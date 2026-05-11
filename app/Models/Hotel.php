@@ -48,4 +48,14 @@ class Hotel extends Model
     {
         return $this->hasMany(HotelImage::class, 'hotel_id');
     }
+
+    public function reviews()
+    {
+        return $this->hasMany(Review::class);
+    }
+
+    public function getAverageRatingAttribute()
+    {
+        return round($this->reviews()->where('is_visible', true)->avg('rating'), 1) ?: 0;
+    }
 }

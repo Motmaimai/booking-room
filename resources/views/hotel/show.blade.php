@@ -151,5 +151,16 @@
                 @endforeach
             </div>
         </div>
+
+        <section id="review-section" class="mt-16 border-t pt-16">
+            <div class="max-w-7xl mx-auto px-4">
+                <h2 class="text-3xl font-bold mb-8">Đánh giá từ cộng đồng</h2>
+                <livewire:hotel-reviews :hotel="$hotel" />
+
+                <div class="mt-20">
+                    <livewire:hotel-reviews-list :hotel="$hotel" />
+                </div>
+            </div>
+        </section>
     </div>
 </x-app-layout>
