@@ -1,0 +1,56 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('hotels', function (Blueprint $table) {
+            $table->ulid('id')->primary();
+
+            $table->foreignUlid('owner_id')
+                ->constrained('users')
+                ->cascadeOnDelete();
+
+            $table->string('name');
+
+            $table->string('slug')->unique();
+
+            $table->text('description')->nullable();
+
+            $table->string('phone')->nullable();
+            $table->string('email')->nullable();
+
+            $table->string('country')->nullable();
+            $table->string('city')->nullable();
+            $table->string('district')->nullable();
+            $table->string('address')->nullable();
+
+            $table->decimal('latitude', 10, 7)->nullable();
+            $table->decimal('longitude', 10, 7)->nullable();
+
+            $table->string('checkin_time')->nullable();
+            $table->string('checkout_time')->nullable();
+
+            $table->decimal('star_rating', 2, 1)->nullable();
+
+            $table->boolean('is_active')->default(true);
+
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('hotels');
+    }
+};

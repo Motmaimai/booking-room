@@ -1,0 +1,38 @@
+<?php
+
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SiteController;
+use App\Http\Controllers\HotelController;
+use Illuminate\Support\Facades\Route;
+use Coderstm\PageBuilder\Facades\Page;
+
+Route::get('/', [SiteController::class, 'index'])->name('index');
+Route::get('/room/{id}', [SiteController::class, 'roomDetail'])->name('room.detail');
+
+Route::get('/hotels/{slug}', [HotelController::class, 'show'])->name('hotels.show');
+Route::get('/hotels/booking/{id}', [HotelController::class, 'booking'])->name('hotels.booking');
+
+Route::middleware('auth')->group(function () {
+    Route::get('/hotel/dashboard', [HotelController::class, 'dashboard'])->name('hotel.dashboard');
+    Route::put('/hotel/update/{id}', [HotelController::class, 'update'])->name('hotel.update');
+});
+
+Route::get('/dashboard', function () {
+    return view('site.dashboard');
+})->name('dashboard');
+
+Route::get('/hotel', function () {
+    return view('site.hotel');
+})->name('hotel');
+
+Route::get('/profile/{id}', function ($id) {
+    return view('profile.show', compact('id'));
+})->name('profile');
+
+Route::middleware('auth')->group(function () {
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+});
+
+require __DIR__.'/auth.php';

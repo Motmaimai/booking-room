@@ -1,0 +1,51 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Concerns\HasUlids;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Hotel extends Model
+{
+    use HasUlids;
+
+    protected $fillable = [
+        'owner_id',
+        'name',
+        'slug',
+        'description',
+        'phone',
+        'email',
+        'country',
+        'city',
+        'district',
+        'address',
+        'latitude',
+        'longitude',
+        'star_rating',
+        'checkin_time',
+        'checkout_time',
+        'is_active'
+    ];
+
+    public function owner()
+    {
+        return $this->belongsTo(User::class, 'owner_id');
+    }
+
+    public function roomTypes()
+    {
+        return $this->hasMany(RoomType::class);
+    }
+
+    public function amenities()
+    {
+        return $this->belongsToMany(Amenity::class, 'hotel_amenities');
+    }
+
+    public function images(): HasMany
+    {
+        return $this->hasMany(HotelImage::class, 'hotel_id');
+    }
+}

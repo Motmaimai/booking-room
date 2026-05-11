@@ -1,0 +1,178 @@
+<?php
+
+use Livewire\Component;
+use App\Models\Hotel;
+use App\Models\Amenity;
+use Illuminate\Support\Facades\DB;
+
+new class extends Component
+{
+    public Hotel $hotel;
+
+    // Dữ liệu form chính
+    public $selectedAmenities = [];
+    public $checkin_time;
+    public $checkout_time;
+
+    // Dữ liệu cho ô thêm nhanh tiện ích
+    public $isAdding = false;
+    public $newName = '';
+    public $newIcon = 'fa-solid fa-star';
+
+    public function mount(Hotel $hotel)
+    {
+        $this->hotel = $hotel;
+        // Lấy danh sách ID các tiện ích hiện tại của khách sạn
+        $this->selectedAmenities = $this->hotel->amenities()->pluck('amenities.id')->toArray();
+
+        $this->checkin_time = $this->hotel->checkin_time ?? '14:00';
+        $this->checkout_time = $this->hotel->checkout_time ?? '12:00';
+    }
+
+    public function createAmenity()
+    {
+        $this->validate([
+            'newName' => 'required|string|max:255|unique:amenities,name',
+            'newIcon' => 'required|string',
+        ]);
+
+        $amenity = Amenity::create([
+            'name' => $this->newName,
+            'icon' => $this->newIcon,
+        ]);
+
+        // Thêm vào danh sách đã chọn ngay lập tức
+        $this->selectedAmenities[] = $amenity->id;
+
+        // Reset trạng thái nhập
+        $this->newName = '';
+        $this->isAdding = false;
+
+        session()->flash('success', 'Đã thêm tiện ích mới!');
+    }
+
+    public function save()
+    {
+        try {
+            DB::transaction(function () {
+                $this->hotel->amenities()->sync($this->selectedAmenities);
+                $this->hotel->update([
+                    'checkin_time' => $this->checkin_time,
+                    'checkout_time' => $this->checkout_time,
+                ]);
+            });
+            session()->flash('success', 'Cập nhật thành công!');
+        } catch (\Exception $e) {
+            session()->flash('error', 'Lỗi: ' . $e->getMessage());
+        }
+    }
+
+    public function with()
+    {
+        return [
+            'allAmenities' => Amenity::orderBy('created_at', 'desc')->get(),
+        ];
+    }
+};
+?>
+
+<div class="bg-white p-8 rounded-2xl shadow-sm border border-gray-200">
+    <div class="flex justify-between items-center mb-6">
+        <h2 class="text-xl font-semibold text-gray-800">3. Tiện ích & Quy định khách sạn</h2>
+    </div>
+
+    @if (session()->has('success'))
+        <div class="mb-4 p-3 bg-green-100 text-green-700 rounded-lg text-sm flex items-center gap-2">
+            <i class="fa-solid fa-circle-check"></i>
+            {{ session('success') }}
+        </div>
+    @endif
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+        <div>
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="font-medium text-gray-900 text-sm italic underline">Dịch vụ khách sạn:</h3>
+                @if(!$isAdding)
+                    <button type="button" wire:click="$set('isAdding', true)" class="text-[11px] font-bold text-rose-500 uppercase hover:text-rose-600">
+                        + Thêm tiện ích mới
+                    </button>
+                @endif
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 mb-4 max-h-[400px] overflow-y-auto pr-2 custom-scrollbar">
+                @if($isAdding)
+                    <div class="col-span-2 p-3 border-2 border-dashed border-rose-200 rounded-xl bg-rose-50/30 mb-2">
+                        <div class="flex gap-2">
+                            <div class="flex-1">
+                                <input type="text" wire:model="newName" placeholder="Tên tiện ích..."
+                                       class="w-full text-xs border-gray-300 rounded-lg focus:ring-rose-500 focus:border-rose-500">
+                            </div>
+                            <div class="w-24">
+                                <input type="text" wire:model="newIcon" placeholder="Icon class"
+                                       class="w-full text-xs border-gray-300 rounded-lg">
+                            </div>
+                            <button type="button" wire:click="createAmenity" class="bg-rose-500 text-white px-3 rounded-lg hover:bg-rose-600">
+                                <i class="fa-solid fa-check text-xs"></i>
+                            </button>
+                            <button type="button" wire:click="$set('isAdding', false)" class="text-gray-400 px-1">
+                                <i class="fa-solid fa-times"></i>
+                            </button>
+                        </div>
+                        @error('newName') <p class="text-[10px] text-red-500 mt-1">{{ $message }}</p> @enderror
+                    </div>
+                @endif
+
+                @foreach($allAmenities as $amenity)
+                    <label class="flex items-center gap-3 p-3 border border-gray-100 rounded-xl cursor-pointer hover:bg-rose-50 transition-all group {{ in_array($amenity->id, $selectedAmenities) ? 'bg-rose-50 border-rose-100' : 'bg-white' }}">
+                        <input type="checkbox"
+                               wire:model="selectedAmenities"
+                               value="{{ $amenity->id }}"
+                               class="rounded text-rose-500 focus:ring-rose-500 border-gray-300 w-4 h-4">
+                        <span class="flex items-center gap-2 text-sm {{ in_array($amenity->id, $selectedAmenities) ? 'text-rose-700 font-medium' : 'text-gray-600' }}">
+                            <i class="{{ $amenity->icon }} {{ in_array($amenity->id, $selectedAmenities) ? 'text-rose-500' : 'text-gray-400' }} w-4 text-center"></i>
+                            {{ $amenity->name }}
+                        </span>
+                    </label>
+                @endforeach
+            </div>
+        </div>
+
+        <div class="flex flex-col justify-between">
+            <div class="space-y-6">
+                <h3 class="font-medium text-gray-900 text-sm italic underline">Quy định thời gian:</h3>
+                <div class="grid grid-cols-2 gap-6 p-6 bg-gray-50 rounded-2xl border border-gray-100">
+                    <div>
+                        <label class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Check-in</label>
+                        <div class="relative mt-1">
+                            <input type="time" wire:model="checkin_time"
+                                   class="w-full border-gray-200 rounded-xl focus:ring-rose-500 focus:border-rose-500 text-sm font-semibold">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Check-out</label>
+                        <div class="relative mt-1">
+                            <input type="time" wire:model="checkout_time"
+                                   class="w-full border-gray-200 rounded-xl focus:ring-rose-500 focus:border-rose-500 text-sm font-semibold">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-blue-50 p-4 rounded-xl border border-blue-100 flex gap-3">
+                    <i class="fa-solid fa-circle-info text-blue-400 mt-1"></i>
+                    <p class="text-[11px] text-blue-700 leading-relaxed">
+                        Thiết lập giờ nhận/trả phòng giúp khách hàng chủ động hơn trong việc lên kế hoạch chuyến đi. Thông tin này sẽ hiển thị trực tiếp trên trang chi tiết khách sạn.
+                    </p>
+                </div>
+            </div>
+
+            <div class="mt-8 pt-6 border-t border-gray-100 flex justify-end">
+                <button type="button" wire:click="save" wire:loading.attr="disabled"
+                        class="px-8 py-3 bg-[#222222] text-white text-sm font-bold rounded-xl hover:bg-black transition-all shadow-lg flex items-center gap-2">
+                    <span wire:loading wire:target="save"><i class="fa-solid fa-spinner fa-spin"></i></span>
+                    <i wire:loading.remove wire:target="save" class="fa-solid fa-cloud-arrow-up"></i>
+                    Cập nhật tiện ích & Quy định
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

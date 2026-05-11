@@ -1,0 +1,147 @@
+<?php
+
+use Livewire\Component;
+use App\Models\Hotel;
+use App\Models\HotelImage;
+use Livewire\WithFileUploads;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\DB;
+
+new class extends Component
+{
+    use WithFileUploads;
+
+    public Hotel $hotel;
+
+    /** @var \Illuminate\Http\UploadedFile[] */
+    public $newImages = []; // Chứa các file tạm thời khi chọn từ máy tính
+
+    public function mount(Hotel $hotel)
+    {
+        $this->hotel = $hotel;
+    }
+
+    public function uploadImages()
+    {
+        $this->validate([
+            'newImages.*' => 'image|max:5120', // Tối đa 5MB mỗi ảnh
+        ], [
+            'newImages.*.image' => 'Tệp phải là hình ảnh.',
+            'newImages.*.max' => 'Ảnh không được vượt quá 5MB.',
+        ]);
+
+        foreach ($this->newImages as $image) {
+            $path = $image->store('hotels', 'public');
+
+            // Tự động đặt làm ảnh chính nếu đây là ảnh đầu tiên
+            $isPrimary = $this->hotel->images()->count() === 0;
+
+            $this->hotel->images()->create([
+                'image' => $path,
+                'is_primary' => $isPrimary,
+                'sort_order' => $this->hotel->images()->count(),
+            ]);
+        }
+
+        $this->newImages = []; // Xóa hàng đợi sau khi upload thành công
+        $this->hotel->load('images'); // Làm mới danh sách ảnh
+        session()->flash('success', 'Đã tải ảnh lên thành công!');
+    }
+
+    public function setPrimary($imageId)
+    {
+        DB::transaction(function () use ($imageId) {
+            // Bỏ đánh dấu ảnh chính cũ
+            $this->hotel->images()->update(['is_primary' => false]);
+            // Thiết lập ảnh chính mới
+            HotelImage::where('id', $imageId)->update(['is_primary' => true]);
+        });
+
+        $this->hotel->load('images');
+    }
+
+    public function deleteImage($imageId)
+    {
+        $image = HotelImage::find($imageId);
+        if ($image) {
+            Storage::disk('public')->delete($image->image);
+            $image->delete();
+
+            // Nếu xóa đúng ảnh chính, hãy chọn ảnh còn lại làm ảnh chính (nếu có)
+            if ($image->is_primary && $this->hotel->images()->count() > 0) {
+                $this->hotel->images()->first()->update(['is_primary' => true]);
+            }
+        }
+
+        $this->hotel->load('images');
+    }
+
+    public function with()
+    {
+        return [
+            'images' => $this->hotel->images()->orderBy('sort_order')->get(),
+        ];
+    }
+};
+?>
+
+<div class="bg-white p-8 rounded-2xl shadow-sm border border-gray-200">
+    <div class="flex justify-between items-center mb-6">
+        <h2 class="text-xl font-semibold text-gray-800">Ảnh thực tế khách sạn</h2>
+        <p class="text-xs text-gray-400 font-medium uppercase tracking-widest">Tối đa 5MB/ảnh</p>
+    </div>
+
+    @if (session()->has('success'))
+        <div class="mb-4 p-3 bg-green-100 text-green-700 rounded-lg text-sm flex items-center gap-2">
+            <i class="fa-solid fa-circle-check"></i>
+            {{ session('success') }}
+        </div>
+    @endif
+
+    <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
+        <label class="relative aspect-square border-2 border-dashed border-gray-300 rounded-2xl flex flex-col items-center justify-center cursor-pointer hover:border-rose-500 hover:bg-rose-50 transition-all group">
+            <input type="file" wire:model="newImages" multiple class="hidden" accept="image/*">
+            <div class="flex flex-col items-center group-hover:scale-110 transition-transform">
+                <i class="fa-solid fa-cloud-arrow-up text-2xl text-gray-400 group-hover:text-rose-500 mb-2"></i>
+                <span class="text-[10px] font-bold text-gray-500 uppercase tracking-tighter">Tải ảnh lên</span>
+            </div>
+
+            <div wire:loading wire:target="newImages" class="absolute inset-0 bg-white/80 rounded-2xl flex items-center justify-center">
+                <i class="fa-solid fa-spinner fa-spin text-rose-500"></i>
+            </div>
+        </label>
+
+        @foreach($images as $img)
+            <div class="relative aspect-square rounded-2xl overflow-hidden border border-gray-100 group shadow-sm bg-gray-50">
+                <img src="{{ Storage::url($img->image) }}" class="w-full h-full object-cover">
+
+                @if($img->is_primary)
+                    <div class="absolute top-2 left-2 bg-rose-500 text-white text-[9px] font-bold px-2 py-1 rounded-lg shadow-sm">
+                        ẢNH CHÍNH
+                    </div>
+                @endif
+
+                <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-2">
+                    @if(!$img->is_primary)
+                        <button wire:click="setPrimary('{{ $img->id }}')" class="bg-white text-gray-800 text-[10px] font-bold py-1 px-3 rounded-lg hover:bg-rose-500 hover:text-white transition-colors">
+                            Đặt làm chính
+                        </button>
+                    @endif
+                    <button wire:click="deleteImage('{{ $img->id }}')"
+                            wire:confirm="Bạn có chắc chắn muốn xóa ảnh này?"
+                            class="bg-white/20 backdrop-blur-md text-white hover:bg-red-500 p-2 rounded-full transition-colors">
+                        <i class="fa-solid fa-trash-can text-xs"></i>
+                    </button>
+                </div>
+            </div>
+        @endforeach
+    </div>
+
+    @if($newImages)
+        <div class="mt-6 flex justify-end">
+            <button wire:click="uploadImages" class="px-6 py-2 bg-rose-500 text-white text-sm font-bold rounded-xl hover:bg-rose-600 shadow-lg flex items-center gap-2">
+                <i class="fa-solid fa-check"></i> Xác nhận lưu {{ count($newImages) }} ảnh mới
+            </button>
+        </div>
+    @endif
+</div>
