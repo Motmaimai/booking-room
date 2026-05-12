@@ -3,20 +3,68 @@
         <div class="flex justify-between h-20">
             <div class="flex items-center">
                 <a href="/" class="text-rose-500 font-bold text-2xl flex items-center gap-1">
-                    <i class="fa-brands fa-airbnb text-3xl"></i>
-                    <span class="hidden md:block tracking-tighter">booking.vn</span>
+                    <i class="fa-solid fa-umbrella-beach text-3xl"></i>
+                    <span class="hidden md:block tracking-tighter">Beach Go</span>
                 </a>
             </div>
 
-            <div class="hidden lg:flex items-center">
-                <div class="flex items-center border border-gray-300 rounded-full py-2 px-4 shadow-sm hover:shadow-md transition cursor-pointer gap-4">
-                    <button class="px-4 border-r border-gray-200 font-semibold text-sm text-[#222222]">Địa điểm bất kỳ</button>
-                    <button class="px-4 border-r border-gray-200 font-semibold text-sm text-[#222222]">Tuần bất kỳ</button>
-                    <button class="px-4 text-gray-500 text-sm">Thêm khách</button>
-                    <div class="bg-rose-500 p-2 rounded-full text-white">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="4" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                        </svg>
+            <div class="hidden lg:flex items-center" x-data="{ openSearch: false }">
+                <div class="flex items-center border border-gray-300 rounded-full p-2 shadow-sm hover:shadow-md transition cursor-pointer bg-white">
+
+                    <a href="{{ route('place.index') }}" class="px-5 py-2 font-semibold text-sm text-[#222222] hover:bg-gray-100 rounded-full transition-colors">
+                        Địa điểm vui chơi
+                    </a>
+                    <div class="h-6 w-[1px] bg-gray-200"></div>
+
+                    <a href="{{ route('hotel.index') }}" class="px-5 py-2 font-semibold text-sm text-[#222222] hover:bg-gray-100 rounded-full transition-colors">
+                        Nhà nghỉ - Khách sạn
+                    </a>
+
+                    <div class="h-6 w-[1px] bg-gray-200"></div>
+
+                    <div @click="openSearch = true" class="flex items-center pl-4 pr-1 gap-3 group">
+                        <span class="text-gray-500 text-sm group-hover:text-black transition-colors">Tìm kiếm...</span>
+                        <div class="bg-rose-500 p-2.5 rounded-full text-white group-hover:bg-rose-600 transition-colors">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <div x-show="openSearch"
+                    x-transition:enter="transition ease-out duration-300"
+                    x-transition:enter-start="opacity-0 scale-95"
+                    x-transition:enter-end="opacity-100 scale-100"
+                    x-transition:leave="transition ease-in duration-200"
+                    x-transition:leave-start="opacity-100 scale-100"
+                    x-transition:leave-end="opacity-0 scale-95"
+                    class="fixed inset-0 z-[100] flex items-start justify-center pt-20 bg-black/50 backdrop-blur-sm"
+                    style="display: none;">
+
+                    <div @click.away="openSearch = false" class="bg-white w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden">
+                        <div class="p-6">
+                            <div class="flex items-center gap-4 border-b-2 border-rose-500 pb-2">
+                                <i class="fa-solid fa-magnifying-glass text-gray-400"></i>
+                                <input type="text"
+                                    placeholder="Bạn muốn đi đâu?"
+                                    class="w-full border-none focus:ring-0 text-lg font-medium"
+                                    wire:model.live.debounce.500ms="search"
+                                    x-init="$el.focus()">
+                                <button @click="openSearch = false" class="text-gray-400 hover:text-black">
+                                    <i class="fa-solid fa-xmark text-xl"></i>
+                                </button>
+                            </div>
+
+                            <div class="mt-4">
+                                <p class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">Gợi ý tìm kiếm</p>
+                                <div class="flex flex-wrap gap-2">
+                                    <button class="px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg text-sm transition">Đà Lạt</button>
+                                    <button class="px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg text-sm transition">Phú Quốc</button>
+                                    <button class="px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg text-sm transition">Vũng Tàu</button>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -50,9 +98,15 @@
                                 <div class="px-4 py-2 text-xs text-gray-400">
                                     Chào, {{ Auth::user()->name }}
                                 </div>
-                                <x-dropdown-link :href="route('hotel.dashboard')">
-                                    {{ __('Bảng điều khiển') }}
-                                </x-dropdown-link>
+                                @if(Auth::user()->role === 'hotel_owner')
+                                    <x-dropdown-link :href="route('hotel.dashboard')">
+                                        {{ __('Bảng điều khiển Chủ khách sạn') }}
+                                    </x-dropdown-link>
+                                @else
+                                    <x-dropdown-link :href="route('user.dashboard')">
+                                        {{ __('Bảng điều khiển của tôi') }}
+                                    </x-dropdown-link>
+                                @endif
                                 <x-dropdown-link :href="route('profile.edit')">
                                     {{ __('Hồ sơ cá nhân') }}
                                 </x-dropdown-link>
@@ -103,9 +157,15 @@
                     <div class="font-medium text-sm text-gray-500">{{ Auth::user()->email }}</div>
                 </div>
                 <div class="mt-3 space-y-1">
+                    @if(Auth::user()->role === 'hotel_owner')
                     <x-responsive-nav-link :href="route('hotel.dashboard')">
-                        {{ __('Dashboard') }}
+                        {{ __('Bảng điều khiển Chủ khách sạn') }}
                     </x-responsive-nav-link>
+                    @else
+                    <x-responsive-nav-link :href="route('user.dashboard')">
+                        {{ __('Bảng điều khiển của tôi') }}
+                    </x-responsive-nav-link>
+                    @endif
                     <x-responsive-nav-link :href="route('profile.edit')">
                         {{ __('Profile') }}
                     </x-responsive-nav-link>

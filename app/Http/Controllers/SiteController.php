@@ -16,9 +16,24 @@ use App\Models\Answer;
 
 class SiteController extends Controller
 {
-    public function index()
+    public function home()
     {
-        return view('site.index');
+        return view('site.home');
+    }
+
+    public function hotels()
+    {
+        return view('site.hotels');
+    }
+
+    public function places()
+    {
+        return view('site.places');
+    }
+
+    public function placeDetail($slug)
+    {
+        return view('site.place-detail', compact('slug'));
     }
 
     public function roomDetail($id)

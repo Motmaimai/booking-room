@@ -3,93 +3,173 @@
 use Livewire\Component;
 use App\Models\Hotel;
 use Illuminate\Support\Facades\Storage;
+use Livewire\WithPagination;
 
 new class extends Component
 {
+    public $sort = 'latest';
+    public $minPrice = 0;
+    public $maxPrice = 10000000;
+
     public function with()
     {
+        $query = Hotel::with(['images', 'roomTypes'])
+            ->where('is_active', true);
+
+        if ($this->minPrice > 0 || $this->maxPrice < 10000000) {
+            $query->whereHas('roomTypes', function($q) {
+                $q->whereBetween('base_price', [$this->minPrice, $this->maxPrice]);
+            });
+        }
+
+        // Xử lý sắp xếp
+        switch ($this->sort) {
+            case 'price_asc':
+                // Sắp xếp theo giá tăng dần (cần join hoặc xử lý collection)
+                $hotels = $query->get()->sortBy(fn($h) => $h->roomTypes->min('base_price'));
+                break;
+            case 'price_desc':
+                $hotels = $query->get()->sortByDesc(fn($h) => $h->roomTypes->min('base_price'));
+                break;
+            case 'rating':
+                // Giả định bạn có cột star_rating hoặc reviews_avg_rating
+                $hotels = $query->orderBy('star_rating', 'desc')->get();
+                break;
+            default: // latest
+                $hotels = $query->latest()->get();
+                break;
+        }
+
         return [
-            'hotels' => Hotel::with(['images', 'roomTypes'])
-                ->where('is_active', true) // Chỉ hiện khách sạn đang hoạt động
-                ->get()
-                ->map(function ($hotel) {
-                    // Lấy ảnh chính hoặc ảnh đầu tiên
-                    $primaryImage = $hotel->images->where('is_primary', true)->first()
-                                    ?? $hotel->images->first();
+            'hotels' => $hotels->map(function ($hotel) {
+                $primaryImage = $hotel->images->where('is_primary', true)->first()
+                                ?? $hotel->images->first();
+                $minPrice = $hotel->roomTypes->min('base_price') ?? 0;
 
-                    // Lấy giá thấp nhất từ các loại phòng
-                    $minPrice = $hotel->roomTypes->min('base_price') ?? 0;
-
-                    return [
-                        'id' => $hotel->id,
-                        'name' => $hotel->name,
-                        'slug' => $hotel->slug,
-                        'address' => $hotel->address,
-                        'star_rating' => $hotel->star_rating,
-                        'image_url' => $primaryImage ? Storage::url($primaryImage->image) : 'https://picsum.photos/600/600',
-                        'price' => $minPrice,
-                    ];
-                }),
+                return [
+                    'id' => $hotel->id,
+                    'name' => $hotel->name,
+                    'slug' => $hotel->slug,
+                    'address' => $hotel->address,
+                    'star_rating' => $hotel->star_rating,
+                    'image_url' => $primaryImage ? Storage::url($primaryImage->image) : 'https://picsum.photos/600/600',
+                    'price' => $minPrice,
+                ];
+            }),
         ];
     }
 };
 ?>
 
-<div class="max-w-[1600px] mx-auto px-6 py-8">
-    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-x-6 gap-y-10">
+<div>
+    <div class="sticky top-[80px] z-40 bg-white border-b border-gray-100 py-3 shadow-sm">
+        <div class="max-w-[1600px] mx-auto px-6 flex items-center justify-between">
 
-        @foreach($hotels as $hotel)
-            <a href="{{ route('hotels.show', $hotel['slug']) }}" class="flex flex-col gap-2 group cursor-pointer">
-                {{-- Khu vực hình ảnh --}}
-                <div class="relative aspect-square overflow-hidden rounded-xl bg-gray-100">
-                    <img src="{{ $hotel['image_url'] }}"
-                         class="object-cover w-full h-full group-hover:scale-105 transition-transform duration-300"
-                         alt="{{ $hotel['name'] }}">
+            <div class="flex items-center bg-gray-100 p-1 rounded-xl">
+                <button wire:click="$set('sort', 'latest')"
+                    class="px-4 py-2 text-xs font-bold rounded-lg transition-all {{ $sort == 'latest' ? 'bg-white shadow-sm text-black' : 'text-gray-500 hover:text-black' }}">
+                    MỚI NHẤT
+                </button>
+                <button wire:click="$set('sort', 'rating')"
+                    class="px-4 py-2 text-xs font-bold rounded-lg transition-all {{ $sort == 'rating' ? 'bg-white shadow-sm text-black' : 'text-gray-500 hover:text-black' }}">
+                    PHỔ BIẾN
+                </button>
+                <button wire:click="$set('sort', 'price_asc')"
+                    class="px-4 py-2 text-xs font-bold rounded-lg transition-all {{ $sort == 'price_asc' ? 'bg-white shadow-sm text-black' : 'text-gray-500 hover:text-black' }}">
+                    GIÁ RẺ NHẤT
+                </button>
+            </div>
 
-                    {{-- Nút yêu thích --}}
-                    <button class="absolute top-3 right-3 text-white/90 drop-shadow-md hover:scale-110 transition z-10"
-                            onclick="event.preventDefault(); /* Logic yêu thích ở đây */">
-                        <i class="fa-regular fa-heart text-xl"></i>
+            <div class="flex items-center gap-6">
+                <div class="hidden md:flex flex-col min-w-[200px]">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-[11px] font-black uppercase tracking-wider text-gray-400">Ngân sách</span>
+                        <span class="text-xs font-bold text-black">
+                            {{ $maxPrice >= 10000000 ? 'Tất cả' : '< ' . number_format($maxPrice/1000, 0) . 'k' }}
+                        </span>
+                    </div>
+                    <input type="range"
+                        wire:model.live.debounce.400ms="maxPrice"
+                        min="500000" max="10000000" step="500000"
+                        class="w-full h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-black hover:accent-gray-800">
+                </div>
+
+                <div class="h-8 w-[1px] bg-gray-200"></div>
+
+                <div class="flex items-center gap-3">
+                    <button class="flex items-center gap-2 px-4 py-2.5 border border-gray-200 rounded-xl hover:border-black transition-all text-sm font-medium">
+                        <i class="fa-solid fa-sliders text-xs"></i>
+                        Bộ lọc
                     </button>
 
-                    {{-- Badge giảm giá hoặc Star rating nếu cần --}}
-                    @if($hotel['star_rating'] > 0)
-                        <div class="absolute bottom-3 left-3 bg-white/90 backdrop-blur-sm px-2 py-0.5 rounded-md text-[10px] font-bold shadow-sm">
-                            {{ $hotel['star_rating'] }} SAO
-                        </div>
+                    @if($sort !== 'latest' || $maxPrice < 10000000)
+                        <button wire:click="$set('maxPrice', 10000000); $set('sort', 'latest')"
+                            class="p-2.5 text-gray-400 hover:text-rose-500 transition-colors" title="Xóa lọc">
+                            <i class="fa-solid fa-circle-xmark text-lg"></i>
+                        </button>
                     @endif
                 </div>
-
-                {{-- Thông tin chữ --}}
-                <div class="flex justify-between items-start pt-1">
-                    <h3 class="font-bold text-[15px] truncate pr-2">{{ $hotel['name'] }}</h3>
-                    <div class="flex items-center gap-1 text-sm shrink-0">
-                        <i class="fa-solid fa-star text-[10px]"></i>
-                        <span>{{ number_format(4.5 + (rand(0, 50)/100), 2) }}</span> {{-- Giả lập rating --}}
-                    </div>
-                </div>
-
-                <p class="text-gray-500 text-[14px] leading-4 truncate">{{ $hotel['address'] }}</p>
-                <p class="text-gray-400 text-[13px] leading-4">Cập nhật mới nhất</p>
-
-                <p class="mt-1 text-[15px]">
-                    @if($hotel['price'] > 0)
-                        <span class="font-bold">₫{{ number_format($hotel['price'], 0, ',', '.') }}</span>
-                        <span class="text-gray-500 font-light text-sm">/ đêm</span>
-                    @else
-                        <span class="text-rose-500 font-medium text-sm">Liên hệ để xem giá</span>
-                    @endif
-                </p>
-            </a>
-        @endforeach
-
-        {{-- Hiển thị thông báo nếu không có khách sạn nào --}}
-        @if($hotels->isEmpty())
-            <div class="col-span-full py-20 text-center">
-                <i class="fa-solid fa-hotel text-4xl text-gray-200 mb-4"></i>
-                <p class="text-gray-500">Hiện chưa có khách sạn nào được đăng ký.</p>
             </div>
-        @endif
 
+        </div>
+    </div>
+
+    <div class="max-w-[1600px] mx-auto px-6 py-8">
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-x-6 gap-y-10">
+
+            @foreach($hotels as $hotel)
+                <a href="{{ route('hotels.show', $hotel['slug']) }}" class="flex flex-col gap-2 group cursor-pointer">
+                    {{-- Khu vực hình ảnh --}}
+                    <div class="relative aspect-square overflow-hidden rounded-xl bg-gray-100">
+                        <img src="{{ $hotel['image_url'] }}"
+                            class="object-cover w-full h-full group-hover:scale-105 transition-transform duration-300"
+                            alt="{{ $hotel['name'] }}">
+
+                        {{-- Nút yêu thích --}}
+                        <button class="absolute top-3 right-3 text-white/90 drop-shadow-md hover:scale-110 transition z-10"
+                                onclick="event.preventDefault(); /* Logic yêu thích ở đây */">
+                            <i class="fa-regular fa-heart text-xl"></i>
+                        </button>
+
+                        {{-- Badge giảm giá hoặc Star rating nếu cần --}}
+                        @if($hotel['star_rating'] > 0)
+                            <div class="absolute bottom-3 left-3 bg-white/90 backdrop-blur-sm px-2 py-0.5 rounded-md text-[10px] font-bold shadow-sm">
+                                {{ $hotel['star_rating'] }} SAO
+                            </div>
+                        @endif
+                    </div>
+
+                    {{-- Thông tin chữ --}}
+                    <div class="flex justify-between items-start pt-1">
+                        <h3 class="font-bold text-[15px] truncate pr-2">{{ $hotel['name'] }}</h3>
+                        <div class="flex items-center gap-1 text-sm shrink-0">
+                            <i class="fa-solid fa-star text-[10px]"></i>
+                            <span>{{ $hotel['star_rating'] }}</span> {{-- Giả lập rating --}}
+                        </div>
+                    </div>
+
+                    <p class="text-gray-500 text-[14px] leading-4 truncate">{{ $hotel['address'] }}</p>
+                    <p class="text-gray-400 text-[13px] leading-4">Cập nhật mới nhất</p>
+
+                    <p class="mt-1 text-[15px]">
+                        @if($hotel['price'] > 0)
+                            <span class="font-bold">₫{{ number_format($hotel['price'], 0, ',', '.') }}</span>
+                            <span class="text-gray-500 font-light text-sm">/ đêm</span>
+                        @else
+                            <span class="text-rose-500 font-medium text-sm">Liên hệ để xem giá</span>
+                        @endif
+                    </p>
+                </a>
+            @endforeach
+
+            {{-- Hiển thị thông báo nếu không có khách sạn nào --}}
+            @if($hotels->isEmpty())
+                <div class="col-span-full py-20 text-center">
+                    <i class="fa-solid fa-hotel text-4xl text-gray-200 mb-4"></i>
+                    <p class="text-gray-500">Hiện chưa có khách sạn nào được đăng ký.</p>
+                </div>
+            @endif
+
+        </div>
     </div>
 </div>

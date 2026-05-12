@@ -18,6 +18,7 @@ class User extends Authenticatable
     const ROLE_ADMIN = 'admin';
     const ROLE_ROOM_OWNER = 'room_owner'; // Chủ phòng đơn
     const ROLE_HOTEL_OWNER = 'hotel_owner'; // Chủ nhà nghỉ - khách sạn
+    const ROLE_USER = 'user';
 
     /**
      * The attributes that are mass assignable.
@@ -72,6 +73,17 @@ class User extends Authenticatable
     public function isHotelOwner(): bool
     {
         return $this->hasRole(self::ROLE_HOTEL_OWNER);
+    }
+
+    // Trong app/Models/User.php
+
+    public function getProfilePhotoUrlAttribute()
+    {
+        if ($this->profile_photo_path) {
+            return Storage::url($this->profile_photo_path);
+        }
+
+        return 'https://ui-avatars.com/api/?name=' . urlencode($this->name) . '&color=FFFFFF&background=F43F5E';
     }
 
     // Ví dụ về quan hệ: Nếu là chủ hotel thì có nhiều khách sạn

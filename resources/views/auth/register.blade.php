@@ -4,19 +4,19 @@
         <p class="text-gray-500">Chọn loại hình kinh doanh phù hợp với bạn</p>
     </div>
 
-    <form method="POST" action="{{ route('register') }}" x-data="{ role: 'room_owner' }">
+    <form method="POST" action="{{ route('register') }}" x-data="{ role: 'user' }">
         @csrf
 
         <div class="grid grid-cols-2 gap-4 mb-6">
             <label class="relative border-2 rounded-xl p-4 cursor-pointer transition-all"
-                :class="role === 'room_owner' ? 'border-rose-500 bg-rose-50' : 'border-gray-200 hover:border-gray-300'">
-                <input type="radio" name="role" value="room_owner" class="hidden" x-model="role">
+                :class="role === 'user' ? 'border-rose-500 bg-rose-50' : 'border-gray-200 hover:border-gray-300'">
+                <input type="radio" name="role" value="user" class="hidden" x-model="role">
                 <div class="flex flex-col items-center text-center">
-                    <i class="fa-solid fa-user text-xl mb-2" :class="role === 'room_owner' ? 'text-rose-500' : 'text-gray-400'"></i>
+                    <i class="fa-solid fa-user text-xl mb-2" :class="role === 'user' ? 'text-rose-500' : 'text-gray-400'"></i>
                     <span class="block font-bold text-sm">Cá nhân</span>
-                    <span class="text-[10px] text-gray-500">Phòng đơn, Homestay nhỏ</span>
+                    <span class="text-[10px] text-gray-500">Người dùng cái nhân</span>
                 </div>
-                <template x-if="role === 'room_owner'">
+                <template x-if="role === 'user'">
                     <div class="absolute top-2 right-2 text-rose-500">
                         <i class="fa-solid fa-circle-check"></i>
                     </div>

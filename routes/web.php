@@ -3,27 +3,29 @@
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SiteController;
 use App\Http\Controllers\HotelController;
+use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 use Coderstm\PageBuilder\Facades\Page;
 
-Route::get('/', [SiteController::class, 'index'])->name('index');
+Route::get('/', [SiteController::class, 'home'])->name('home');
+
 Route::get('/room/{id}', [SiteController::class, 'roomDetail'])->name('room.detail');
+Route::get('/hotels', [SiteController::class, 'hotels'])->name('hotel.index');
+Route::get('/places', [SiteController::class, 'places'])->name('place.index');
+Route::get('/place/{slug}', [SiteController::class, 'placeDetail'])->name('place.detail');
 
 Route::get('/hotels/{slug}', [HotelController::class, 'show'])->name('hotels.show');
 Route::get('/hotels/booking/{id}', [HotelController::class, 'booking'])->name('hotels.booking');
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'hotel_owner'])->group(function () {
     Route::get('/hotel/dashboard', [HotelController::class, 'dashboard'])->name('hotel.dashboard');
     Route::put('/hotel/update/{id}', [HotelController::class, 'update'])->name('hotel.update');
 });
 
-Route::get('/dashboard', function () {
-    return view('site.dashboard');
-})->name('dashboard');
+Route::middleware('auth')->group(function () {
+    Route::get('/user/dashboard', [UserController::class, 'dashboard'])->name('user.dashboard');
+});
 
-Route::get('/hotel', function () {
-    return view('site.hotel');
-})->name('hotel');
 
 Route::get('/profile/{id}', function ($id) {
     return view('profile.show', compact('id'));

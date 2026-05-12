@@ -18,7 +18,7 @@ class HotelController extends Controller
 
         // Nếu không tìm thấy (đề phòng lỗi hệ thống), có thể tạo mới hoặc báo lỗi
         if (!$hotel) {
-            return redirect()->route('dashboard')->with('error', 'Không tìm thấy thông tin khách sạn.');
+            return redirect()->route('user.dashboard')->with('error', 'Không tìm thấy thông tin khách sạn.');
         }
 
         return view('hotel.dashboard', compact('hotel'));
