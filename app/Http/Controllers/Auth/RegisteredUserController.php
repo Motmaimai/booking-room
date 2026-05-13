@@ -29,7 +29,7 @@ class RegisteredUserController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
-            'role' => ['required', 'in:room_owner,hotel_owner'], // Chỉ cho phép 2 role này đăng ký công khai
+            'role' => ['required', 'in:room_owner,hotel_owner,user'], // Chỉ cho phép 3 role này đăng ký công khai
 
             // Validate có điều kiện cho Hotel
             'hotel_name' => ['required_if:role,hotel_owner', 'nullable', 'string', 'max:255'],
@@ -74,13 +74,12 @@ class RegisteredUserController extends Controller
 
             // Redirect dựa trên role (Tùy chọn)
             if ($user->hasRole('hotel_owner')) {
-                return redirect()->route('dashboard')->with('success', 'Chào mừng đối tác khách sạn!');
+                return redirect()->route('hotel.dashboard')->with('success', 'Chào mừng đối tác khách sạn!');
             }
 
-            return redirect(route('dashboard', absolute: false));
+            return redirect(route('user.dashboard', absolute: false));
 
         } catch (\Exception $e) {
-            dd($e);
             // Nếu có lỗi, quay lại form kèm thông báo
             return back()->withInput()->withErrors(['error' => 'Đã có lỗi xảy ra trong quá trình đăng ký. Vui lòng thử lại.']);
         }

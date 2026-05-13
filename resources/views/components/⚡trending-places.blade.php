@@ -1,0 +1,135 @@
+<?php
+
+use Livewire\Component;
+use App\Models\Place;
+use Illuminate\Support\Collection;
+
+new class extends Component {
+    // Khai báo thuộc tính để truyền dữ liệu ra view
+    public function with(): array
+    {
+        return [
+            'trendingPlaces' => Place::query()
+                ->where('is_published', true)
+                ->withCount('likes')
+                ->with(['user', 'primaryImage'])
+                ->orderByDesc('likes_count')
+                ->take(10)
+                ->get(),
+        ];
+    }
+}; ?>
+
+<div class="max-w-7xl mx-auto px-4 py-16">
+    <div class="mb-20" x-data="{
+        scrollNext() { $refs.slider.scrollBy({ left: 400, behavior: 'smooth' }) },
+        scrollPrev() { $refs.slider.scrollBy({ left: -400, behavior: 'smooth' }) }
+    }">
+        <div class="flex items-center justify-between mb-10">
+            <h2 class="text-2xl font-bold text-gray-900 flex items-center gap-3">
+                <span class="w-2 h-8 bg-[#5f5cf0] rounded-full"></span>
+                Cộng đồng Check-in sôi động
+            </h2>
+            <div class="flex gap-2">
+                <button @click="scrollPrev" class="p-2 border rounded-full hover:bg-gray-100 active:scale-95 transition-all">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                    </svg>
+                </button>
+                <button @click="scrollNext" class="p-2 border rounded-full hover:bg-gray-100 active:scale-95 transition-all">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 h-[600px]">
+            <div class="md:col-span-3 overflow-hidden relative">
+                <div x-ref="slider"
+                    class="flex gap-4 overflow-x-auto snap-x snap-mandatory no-scrollbar h-full pb-4"
+                    style="scrollbar-width: none; -ms-overflow-style: none;">
+
+                    @foreach($trendingPlaces as $index => $place)
+                        <a href="{{ route('place.detail',['slug' => $place->slug]) }}" class="{{ $index % 2 == 0 ? 'min-w-[70%] md:min-w-[65%]' : 'min-w-[50%] md:min-w-[32%]' }} snap-start rounded-[2rem] overflow-hidden relative group cursor-pointer border shadow-sm">
+                            <div class="absolute inset-0 bg-gray-200 transition-transform duration-700 group-hover:scale-110">
+                                @if($place->primaryImage)
+                                    <img src="{{ asset('storage/' . $place->primaryImage->image_path) }}" class="w-full h-full object-cover" alt="{{ $place->title }}">
+                                @else
+                                    <div class="w-full h-full bg-gradient-to-br from-[#5f5cf0] to-[#7b79ff] opacity-80"></div>
+                                @endif
+                            </div>
+
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent"></div>
+
+                            <div class="absolute bottom-0 inset-x-0 p-8 text-white">
+                                @if($index === 0)
+                                    <span class="bg-white/20 backdrop-blur-md px-3 py-1 rounded-full text-xs font-medium mb-3 inline-block">🔥 Thịnh hành nhất</span>
+                                @endif
+
+                                <h3 class="{{ $index % 2 == 0 ? 'text-2xl' : 'text-lg' }} font-bold line-clamp-2">
+                                    {{ $place->title }}
+                                </h3>
+
+                                <p class="text-white/70 mt-2 text-sm">
+                                    Đăng bởi: {{ $place->user->name ?? 'Người dùng' }} • {{ $place->created_at->diffForHumans() }}
+                                </p>
+
+                                <div class="flex items-center gap-4 mt-4">
+                                    <span class="flex items-center gap-1 text-sm bg-white/10 backdrop-blur-sm px-2 py-1 rounded-lg">
+                                        ❤️ {{ number_format($place->likes_count) }}
+                                    </span>
+                                    <span class="text-white/80 text-sm">
+                                        📍 {{ $place->city }}
+                                    </span>
+                                </div>
+                            </div>
+                        </a>
+                    @endforeach
+                </div>
+            </div>
+
+            <div class="md:col-span-1 grid grid-rows-2 gap-4 h-full">
+                <div class="rounded-[2rem] overflow-hidden relative group cursor-pointer border shadow-sm bg-gray-50 flex items-center justify-center p-6 text-center hover:bg-gray-100 transition-colors">
+                    <div>
+                        <div class="w-12 h-12 bg-blue-100 text-[#5f5cf0] rounded-full flex items-center justify-center mx-auto mb-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10l4 4v10a2 2 0 01-2 2z" /></svg>
+                        </div>
+                        <p class="font-bold text-gray-800">Khám phá 50+ địa điểm khác</p>
+                        <a href="{{ route('place.index') }}" class="text-[#5f5cf0] text-sm font-semibold mt-2 inline-block transition-transform group-hover:translate-x-1">Xem list →</a>
+                    </div>
+                </div>
+
+                <div class="rounded-[2rem] overflow-hidden relative group cursor-pointer border shadow-sm bg-[#f8fafc] flex flex-col items-center justify-center p-6 hover:border-orange-200 transition-all">
+                    <a href="{{ route('user.dashboard') }}" class="w-14 h-14 bg-orange-100 rounded-2xl flex items-center justify-center text-orange-500 mb-4 group-hover:rotate-12 transition-transform shadow-sm">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
+                    </a>
+                    <a href="{{ route('user.dashboard') }}"  class="font-bold text-gray-900 text-center leading-tight">Đăng điểm<br>check-in của bạn</a>
+                    <p class="text-xs text-gray-400 mt-2 italic">Chia sẻ để nhận quà 🎁</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-6 items-center">
+        <div class="p-10 rounded-[2.5rem] bg-[#5f5cf0] text-white flex flex-col justify-between h-full shadow-xl shadow-blue-200">
+            <div>
+                <h3 class="text-3xl font-bold mb-4">Bạn là chủ dịch vụ?</h3>
+                <p class="text-blue-100 text-lg mb-8">Đưa phòng nghỉ và dịch vụ của bạn đến gần hơn với cộng đồng du lịch.</p>
+            </div>
+            <div class="flex items-center justify-between">
+                <a href="{{ route('register') }}" class="bg-white text-[#5f5cf0] px-8 py-3 rounded-2xl font-bold hover:shadow-lg transition-all">Bắt đầu ngay</a>
+            </div>
+        </div>
+
+        <div class="p-10 rounded-[2.5rem] bg-gray-900 text-white flex flex-col justify-between h-full shadow-xl shadow-gray-200">
+            <div>
+                <h3 class="text-3xl font-bold mb-4">Mọi người đang đợi bạn</h3>
+                <p class="text-gray-400 text-lg mb-8">Chia sẻ những tấm hình check-in đẹp để nhận được nhiều tương tác nhất.</p>
+            </div>
+            <div class="flex items-center justify-between">
+                <a href="{{ route('register') }}" class="bg-[#7b79ff] text-white px-8 py-3 rounded-2xl font-bold hover:shadow-lg transition-all">Đăng bài viết</a>
+            </div>
+        </div>
+    </div>
+</div>

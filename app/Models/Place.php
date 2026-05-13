@@ -12,7 +12,7 @@ class Place extends Model
     use HasFactory, HasUlids;
 
     protected $fillable = [
-        'user_id', 'title', 'slug', 'description',
+        'user_id', 'title', 'slug', 'description','views',
         'address', 'city', 'lat', 'lng', 'category', 'is_published'
     ];
 

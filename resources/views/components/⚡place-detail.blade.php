@@ -10,12 +10,9 @@ new class extends Component {
     public $place;
     public $commentBody = '';
 
-    public function mount($slug)
+    public function mount($place )
     {
-        // Tải dữ liệu place kèm các quan hệ để tối ưu query
-        $this->place = Place::with(['user', 'images', 'likes', 'comments.user'])
-            ->where('slug', $slug)
-            ->firstOrFail();
+        $this->place = $place;
     }
 
     public function toggleLike()

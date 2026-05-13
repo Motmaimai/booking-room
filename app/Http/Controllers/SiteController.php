@@ -3,16 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\YachtType;
-use App\Models\Yacht;
-use App\Models\BlogCategory;
-use App\Models\BlogPost;
-use App\Models\Booking;
-use App\Models\Room;
-use App\Models\Contact;
-use App\Models\Review;
-use App\Models\Question;
-use App\Models\Answer;
+use App\Models\Place;
 
 class SiteController extends Controller
 {
@@ -33,7 +24,14 @@ class SiteController extends Controller
 
     public function placeDetail($slug)
     {
-        return view('site.place-detail', compact('slug'));
+        // Tìm địa điểm theo slug, nếu không thấy sẽ trả về 404
+        $place = Place::where('slug', $slug)->firstOrFail();
+
+        // Tăng lượt xem lên 1 đơn vị
+        $place->increment('views');
+
+        // Trả về view kèm theo dữ liệu của địa điểm
+        return view('site.place-detail', compact('place'));
     }
 
     public function roomDetail($id)

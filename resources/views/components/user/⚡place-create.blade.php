@@ -118,20 +118,34 @@ new class extends Component
             <div class="space-y-2">
                 <label class="text-xs font-black text-gray-400 uppercase tracking-[0.2em] ml-1">Phân loại</label>
                 <div class="relative">
-                    <select wire:model="category" class="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-rose-500/20 appearance-none text-sm font-medium">
-                        <option value="coffee">☕ Quán Cà Phê</option>
-                        <option value="camping">⛺ Cắm trại / Outdoor</option>
-                        <option value="restaurant">🍽️ Nhà hàng / Food</option>
-                        <option value="beach">🏖️ Biển / Đảo</option>
-                        <option value="park">🎡 Công viên / Giải trí</option>
+                    <select wire:model="category"
+                            class="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-rose-500/20 appearance-none text-sm font-medium transition-all">
+                        <option value="">-- Chọn loại hình check-in --</option>
+
+                        @foreach(config('categories.checkin_types') as $key => $item)
+                            <option value="{{ $key }}">
+                                {{ $item['icon'] }} {{ $item['label'] }}
+                            </option>
+                        @endforeach
+
                     </select>
                 </div>
             </div>
 
             <div class="space-y-2">
                 <label class="text-xs font-black text-gray-400 uppercase tracking-[0.2em] ml-1">Thành phố</label>
-                <input type="text" wire:model="city" placeholder="Đà Lạt, Hà Nội..."
+
+                <input type="text"
+                    wire:model="city"
+                    list="provinces-list"
+                    placeholder="Đà Lạt, Hà Nội..."
                     class="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-rose-500/20 text-sm font-medium">
+
+                <datalist id="provinces-list">
+                    @foreach(config('locations.vne_provinces') as $key => $name)
+                        <option value="{{ $name }}">
+                    @endforeach
+                </datalist>
             </div>
 
             <div class="space-y-2 md:col-span-2">

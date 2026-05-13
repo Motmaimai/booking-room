@@ -24,6 +24,19 @@ class HotelController extends Controller
         return view('hotel.dashboard', compact('hotel'));
     }
 
+    public function info()
+    {
+        // Lấy thông tin khách sạn đầu tiên của người dùng đang đăng nhập
+        $hotel = Hotel::where('owner_id', Auth::id())->first();
+
+        // Nếu không tìm thấy (đề phòng lỗi hệ thống), có thể tạo mới hoặc báo lỗi
+        if (!$hotel) {
+            return redirect()->route('user.dashboard')->with('error', 'Không tìm thấy thông tin khách sạn.');
+        }
+
+        return view('hotel.info', compact('hotel'));
+    }
+
     public function update(Request $request, $id)
     {
         // 1. Tìm khách sạn và kiểm tra quyền sở hữu
@@ -72,5 +85,9 @@ class HotelController extends Controller
             'hotel',
             'roomType',
         ));
+    }
+
+    public function bookingManager() {
+        return view('hotel.booking-manager');
     }
 }

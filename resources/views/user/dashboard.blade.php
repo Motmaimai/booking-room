@@ -1,3 +1,3 @@
 <x-app-layout>
-    <livewire:user.place />
+    <livewire:user.dashboard />
 </x-app-layout>

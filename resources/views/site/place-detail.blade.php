@@ -1,3 +1,3 @@
 <x-app-layout>
-    <livewire:place-detail :slug="$slug" />
+    <livewire:place-detail :place="$place" />
 </x-app-layout>

@@ -27,11 +27,7 @@
                 {{ $slot }}
             </main>
 
-            <footer class="border-t border-gray-200 bg-[#f7f7f7] mt-12 py-8">
-                <div class="max-w-[1600px] mx-auto px-6 text-sm text-gray-600">
-                    <p>© 2024 Booking Airbnb Clone - Nhất Dev</p>
-                </div>
-            </footer>
+            @include('layouts.footer')
         </div>
     </body>
 </html>

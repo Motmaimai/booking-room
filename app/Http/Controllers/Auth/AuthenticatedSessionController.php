@@ -28,7 +28,18 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('hotel.dashboard', absolute: false));
+        // Lấy user vừa đăng nhập
+        $user = auth()->user();
+
+        // Kiểm tra Role
+        if ($user->hasRole('hotel_owner')) {
+            return redirect()
+                ->route('hotel.dashboard')
+                ->with('success', 'Chào mừng đối tác khách sạn!');
+        }
+
+        // Mặc định cho User hoặc các role khác
+        return redirect()->intended(route('user.dashboard', absolute: false));
     }
 
     /**

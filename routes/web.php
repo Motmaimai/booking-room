@@ -19,11 +19,15 @@ Route::get('/hotels/booking/{id}', [HotelController::class, 'booking'])->name('h
 
 Route::middleware(['auth', 'hotel_owner'])->group(function () {
     Route::get('/hotel/dashboard', [HotelController::class, 'dashboard'])->name('hotel.dashboard');
+    Route::get('/hotel/info', [HotelController::class, 'info'])->name('hotel.info');
+    Route::get('/hotel/booking-manager', [HotelController::class, 'bookingManager'])->name('hotel.booking.manager');
     Route::put('/hotel/update/{id}', [HotelController::class, 'update'])->name('hotel.update');
 });
 
 Route::middleware('auth')->group(function () {
     Route::get('/user/dashboard', [UserController::class, 'dashboard'])->name('user.dashboard');
+    Route::get('/user/places/create', [UserController::class, 'placesCreate'])->name('user.places.create');
+    Route::get('/user/places', [UserController::class, 'placesList'])->name('user.places.list');
 });
 
 

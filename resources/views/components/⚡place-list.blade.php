@@ -4,11 +4,28 @@ use Livewire\Component;
 use App\Models\Place;
 use App\Models\PlaceLike;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Http\Request;
 
 new class extends Component
 {
     public $search = '';
     public $category = '';
+    public $province = '';
+
+    public function mount(Request $request)
+    {
+        // Nếu trên URL có ?province=hanoi thì gán vào biến search hoặc biến province riêng
+        if ($request->has('province')) {
+            $provinceKey = $request->query('province');
+            $provinces = config('locations.vne_provinces');
+
+            // Tìm tên hiển thị tương ứng với key (ví dụ: 'hanoi' -> 'Hà Nội')
+            // để khớp với dữ liệu city trong database
+            if (isset($provinces[$provinceKey])) {
+                $this->search = $provinces[$provinceKey];
+            }
+        }
+    }
 
     public function with()
     {
@@ -19,7 +36,7 @@ new class extends Component
         if ($this->search) {
             $query->where(function($q) {
                 $q->where('title', 'like', '%' . $this->search . '%')
-                  ->orWhere('city', 'like', '%' . $this->search . '%');
+                ->orWhere('city', 'like', '%' . $this->search . '%'); // Logic lọc theo thành phố đã có ở đây
             });
         }
 
@@ -61,46 +78,57 @@ new class extends Component
 ?>
 
 <div class="max-w-[1600px] mx-auto px-6 py-8">
-    {{-- Thanh Header & Filter --}}
-    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 mb-10">
-        <div>
-            <h1 class="text-3xl font-black text-gray-900 tracking-tight">Khám phá Check-in ✨</h1>
-            <p class="text-gray-500 mt-1">Những địa điểm tuyệt vời được chia sẻ bởi cộng đồng</p>
-        </div>
 
-        <div class="flex items-center gap-4 w-full md:w-auto">
-            {{-- Thanh tìm kiếm nhanh --}}
-            <div class="relative flex-1 md:w-80">
-                <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
-                <input type="text" wire:model.live.debounce.300ms="search"
-                    placeholder="Tìm địa điểm, thành phố..."
-                    class="w-full pl-11 pr-4 py-3 bg-gray-100 border-none rounded-2xl focus:ring-2 focus:ring-rose-500/20 text-sm font-medium transition-all">
+    {{-- Thanh Header & Filter --}}
+    <div class="flex flex-col lg:flex-row items-center gap-4 mb-8">
+        <div class="flex items-center gap-4 w-full">
+            {{-- Lọc theo Thành phố --}}
+            <div class="relative flex-1 max-w-[300px]">
+                <i class="fa-solid fa-location-dot absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+                <select wire:model.live="search"
+                    class="w-full pl-11 pr-10 py-4 bg-gray-50 border border-gray-100 rounded-2xl focus:ring-2 focus:ring-rose-500/20 focus:bg-white text-sm font-medium transition-all appearance-none cursor-pointer">
+                    <option value="">Tất cả thành phố</option>
+                    @foreach(config('locations.vne_provinces') as $key => $name)
+                        <option value="{{ $name }}">{{ $name }}</option>
+                    @endforeach
+                </select>
+                <i class="fa-solid fa-chevron-down absolute right-4 top-1/2 -translate-y-1/2 text-gray-300 text-[10px] pointer-events-none"></i>
             </div>
 
-            <a href="{{ route('user.dashboard') }}" class="bg-black text-white px-6 py-3 rounded-2xl font-bold text-sm hover:bg-gray-800 transition-all shrink-0">
-                + Đăng bài
-            </a>
+            {{-- Tìm kiếm theo tên --}}
+            <div class="relative flex-[2]">
+                <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+                <input type="text" wire:model.live.debounce.300ms="search"
+                    placeholder="Tìm tên địa điểm..."
+                    class="w-full pl-11 pr-4 py-4 bg-gray-50 border border-gray-100 rounded-2xl focus:ring-2 focus:ring-rose-500/20 focus:bg-white text-sm font-medium transition-all">
+            </div>
         </div>
+
+        {{-- Nút Đăng bài --}}
+        <a href="{{ route('user.dashboard') }}" class="w-full lg:w-auto bg-black text-white px-8 py-4 rounded-2xl font-bold text-sm hover:bg-gray-800 transition-all shadow-lg shadow-black/5 shrink-0 text-center">
+            + Đăng bài
+        </a>
     </div>
 
     {{-- Danh mục Filter Icons --}}
     <div class="flex items-center gap-3 overflow-x-auto no-scrollbar mb-10 pb-2">
-        @php
-            $categories = [
-                ['id' => 'coffee', 'label' => 'Cà phê', 'icon' => 'fa-coffee'],
-                ['id' => 'camping', 'label' => 'Cắm trại', 'icon' => 'fa-campground'],
-                ['id' => 'restaurant', 'label' => 'Ăn uống', 'icon' => 'fa-utensils'],
-                ['id' => 'beach', 'label' => 'Biển đảo', 'icon' => 'fa-umbrella-beach'],
-                ['id' => 'park', 'label' => 'Giải trí', 'icon' => 'fa-fort-awesome'],
-            ];
-        @endphp
+        {{-- Nút "Tất cả" để reset filter --}}
+        <button wire:click="setCategory(null)"
+            class="flex items-center gap-2 px-5 py-2.5 rounded-xl border transition-all shrink-0 font-bold text-xs uppercase tracking-wider
+            {{ is_null($category) ? 'bg-black text-white border-black' : 'bg-white text-gray-500 border-gray-100 hover:border-gray-300' }}">
+            <i class="fa-solid fa-border-all"></i>
+            Tất cả
+        </button>
 
-        @foreach($categories as $cat)
-            <button wire:click="setCategory('{{ $cat['id'] }}')"
+        {{-- Lặp qua danh mục từ config/categories.php --}}
+        @foreach(config('categories.checkin_types') as $id => $info)
+            <button wire:click="setCategory('{{ $id }}')"
                 class="flex items-center gap-2 px-5 py-2.5 rounded-xl border transition-all shrink-0 font-bold text-xs uppercase tracking-wider
-                {{ $category === $cat['id'] ? 'bg-black text-white border-black' : 'bg-white text-gray-500 border-gray-100 hover:border-gray-300' }}">
-                <i class="fa-solid {{ $cat['icon'] }}"></i>
-                {{ $cat['label'] }}
+                {{ $category === $id ? 'bg-black text-white border-black' : 'bg-white text-gray-500 border-gray-100 hover:border-gray-300' }}">
+
+                {{-- Hiển thị Emoji từ config hoặc Icon tùy ý --}}
+                <span>{{ $info['icon'] }}</span>
+                {{ $info['label'] }}
             </button>
         @endforeach
     </div>
