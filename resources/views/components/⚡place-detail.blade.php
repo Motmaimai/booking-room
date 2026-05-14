@@ -9,8 +9,9 @@ use Illuminate\Support\Facades\Auth;
 new class extends Component {
     public $place;
     public $commentBody = '';
+    public $selectedImage = null;
 
-    public function mount($place )
+    public function mount(Place $place )
     {
         $this->place = $place;
     }
@@ -53,6 +54,16 @@ new class extends Component {
         $this->commentBody = '';
         $this->place->load('comments.user');
     }
+
+    public function openLightbox($imagePath)
+    {
+        $this->selectedImage = $imagePath;
+    }
+
+    public function closeLightbox()
+    {
+        $this->selectedImage = null;
+    }
 };
 ?>
 
@@ -72,16 +83,37 @@ new class extends Component {
                 <i class="fa-solid fa-location-dot"></i>
                 <span>{{ $place->address }}, {{ $place->city }}</span>
             </div>
-            <div class="bg-gray-50 p-6 rounded-[2rem] text-gray-600 leading-relaxed text-sm italic">
-                "{{ $place->description }}"
+            <div class="bg-gray-50 p-6 rounded-[2rem] text-gray-600 leading-relaxed text-sm italic"
+                style="white-space: pre-line;">
+                {{ $place->description }}
             </div>
         </div>
 
         {{-- Hình ảnh --}}
         <div class="grid grid-cols-2 gap-4">
-            @foreach($place->images as $index => $image)
-                <div class="{{ $index === 0 ? 'col-span-2 aspect-video' : 'aspect-square' }} rounded-[2rem] overflow-hidden shadow-lg">
-                    <img src="{{ Storage::url($image->image_path) }}" class="w-full h-full object-cover">
+            @php
+                // Sắp xếp để ảnh chính (is_primary) luôn lên đầu
+                $sortedImages = $place->images->sortByDesc('is_primary')->values();;
+            @endphp
+
+            @foreach($sortedImages as $index => $image)
+                <div class="{{ $index === 0 ? 'col-span-2 aspect-video' : 'aspect-square' }}
+                            relative rounded-[2rem] overflow-hidden shadow-lg group cursor-zoom-in"
+                     wire:click="openLightbox('{{ Storage::url($image->image_path) }}')">
+
+                    <img src="{{ Storage::url($image->image_path) }}"
+                         class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+
+                    {{-- Overlay khi hover --}}
+                    <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                        <i class="fa-solid fa-magnifying-glass-plus text-white text-2xl"></i>
+                    </div>
+
+                    @if($image->is_primary)
+                        <div class="absolute top-4 left-4 bg-rose-500 text-white text-[10px] font-black uppercase px-3 py-1 rounded-full shadow-lg">
+                            Ảnh chính
+                        </div>
+                    @endif
                 </div>
             @endforeach
         </div>
@@ -151,4 +183,28 @@ new class extends Component {
             </div>
         </div>
     </div>
+
+    {{-- MODAL LIGHTBOX (ZOOM ẢNH) --}}
+    @if($selectedImage)
+        <div class="fixed inset-0 z-[100] flex items-center justify-center backdrop-blur-md transition-all animate-fade-in"
+             wire:click="closeLightbox">
+
+            {{-- Nút đóng --}}
+            <button class="absolute top-6 right-8 text-white/50 hover:text-white text-4xl font-light transition-colors z-[110]">
+                &times;
+            </button>
+
+            {{-- Container ảnh zoom --}}
+            <div class="relative max-w-4xl max-h-[90vh] p-4" wire:click.stop>
+                <img src="{{ $selectedImage }}"
+                     class="w-full h-auto max-h-[85vh] rounded-2xl shadow-2xl object-contain animate-zoom-in">
+
+                <div class="mt-4 text-center">
+                    <a href="{{ $selectedImage }}" download class="text-white/40 hover:text-rose-500 text-[10px] font-black uppercase tracking-widest transition-colors">
+                        <i class="fa-solid fa-download mr-2"></i> Tải ảnh chất lượng cao
+                    </a>
+                </div>
+            </div>
+        </div>
+    @endif
 </div>

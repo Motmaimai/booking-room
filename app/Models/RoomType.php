@@ -34,4 +34,9 @@ class RoomType extends Model
         return $this->hasMany(RoomTypeImage::class);
     }
 
+    public function bookings()
+    {
+        return $this->hasMany(Booking::class);
+    }
+
 }

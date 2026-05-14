@@ -118,7 +118,7 @@ new class extends Component
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-x-6 gap-y-10">
 
             @foreach($hotels as $hotel)
-                <a href="{{ route('hotels.show', $hotel['slug']) }}" class="flex flex-col gap-2 group cursor-pointer">
+                <div class="flex flex-col gap-2 group cursor-pointer">
                     {{-- Khu vực hình ảnh --}}
                     <div class="relative aspect-square overflow-hidden rounded-xl bg-gray-100">
                         <img src="{{ $hotel['image_url'] }}"
@@ -141,7 +141,7 @@ new class extends Component
 
                     {{-- Thông tin chữ --}}
                     <div class="flex justify-between items-start pt-1">
-                        <h3 class="font-bold text-[15px] truncate pr-2">{{ $hotel['name'] }}</h3>
+                        <a href="{{ route('hotels.show', $hotel['slug']) }}" class="font-bold text-[15px] truncate pr-2">{{ $hotel['name'] }}</a>
                         <div class="flex items-center gap-1 text-sm shrink-0">
                             <i class="fa-solid fa-star text-[10px]"></i>
                             <span>{{ $hotel['star_rating'] }}</span> {{-- Giả lập rating --}}
@@ -159,7 +159,7 @@ new class extends Component
                             <span class="text-rose-500 font-medium text-sm">Liên hệ để xem giá</span>
                         @endif
                     </p>
-                </a>
+                </div>
             @endforeach
 
             {{-- Hiển thị thông báo nếu không có khách sạn nào --}}

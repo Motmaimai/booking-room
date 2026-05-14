@@ -1,150 +1,78 @@
 <x-app-layout>
     <div class="max-w-[1200px] mx-auto px-6 py-8">
-        <div class="mb-6">
-            <h1 class="text-3xl font-semibold text-gray-900">{{ $hotel->name }}</h1>
-            <div class="flex items-center gap-4 mt-2 text-sm font-medium">
-                <div class="flex items-center gap-1">
-                    <i class="fa-solid fa-star text-xs"></i>
-                    <span>{{ $hotel->star_rating }} Sao</span>
-                </div>
-                <span class="underline">{{ $hotel->address }}</span>
-            </div>
-        </div>
 
-        <div class="grid grid-cols-4 grid-rows-2 gap-2 h-[450px] rounded-2xl overflow-hidden mb-8">
-            @php $images = $hotel->images; @endphp
+        <livewire:hotel-detail :hotel="$hotel" />
 
-            <div class="col-span-2 row-span-2 bg-gray-100">
-                <img src="{{ Storage::url($images->where('is_primary', true)->first()->image ?? $images->first()->image) }}"
-                     class="w-full h-full object-cover hover:brightness-90 transition cursor-pointer">
-            </div>
+        <div class="mt-16 border-t border-gray-100 pt-12">
+            <h2 class="text-2xl font-black mb-8 uppercase tracking-tight">Các loại phòng còn trống</h2>
 
-            @foreach($images->where('is_primary', false)->take(4) as $img)
-                <div class="bg-gray-100">
-                    <img src="{{ Storage::url($img->image) }}"
-                         class="w-full h-full object-cover hover:brightness-90 transition cursor-pointer">
-                </div>
-            @endforeach
-
-            @for($i = 0; $i < (4 - $images->where('is_primary', false)->take(4)->count()); $i++)
-                <div class="bg-gray-100 flex items-center justify-center">
-                    <i class="fa-regular fa-image text-gray-300 text-3xl"></i>
-                </div>
-            @endfor
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-12">
-            <div class="md:col-span-2">
-                <div class="border-b pb-8 mb-8">
-                    <h2 class="text-2xl font-semibold mb-4">Giới thiệu về chỗ ở này</h2>
-                    <p class="text-gray-600 leading-relaxed">
-                        {{ $hotel->description ?: 'Chưa có mô tả chi tiết cho khách sạn này.' }}
-                    </p>
-                </div>
-
-                <div class="border-b pb-8 mb-8">
-                    <h2 class="text-xl font-semibold mb-6">Tiện nghi khách sạn</h2>
-                    <div class="grid grid-cols-2 gap-y-4">
-                        @foreach($hotel->amenities as $amenity)
-                            <div class="flex items-center gap-4 text-gray-700">
-                                <i class="{{ $amenity->icon }} text-xl w-6"></i>
-                                <span>{{ $amenity->name }}</span>
-                            </div>
-                        @endforeach
-                    </div>
-                </div>
-
-                <div class="pb-8">
-                    <h2 class="text-xl font-semibold mb-6">Quy định chung</h2>
-                    <div class="flex gap-12">
-                        <div class="flex items-center gap-3">
-                            <i class="fa-solid fa-clock-rotate-left text-gray-400"></i>
-                            <div>
-                                <p class="text-sm font-bold">Nhận phòng</p>
-                                <p class="text-gray-500 text-sm">{{ $hotel->checkin_time }}</p>
-                            </div>
-                        </div>
-                        <div class="flex items-center gap-3">
-                            <i class="fa-solid fa-clock text-gray-400"></i>
-                            <div>
-                                <p class="text-sm font-bold">Trả phòng</p>
-                                <p class="text-gray-500 text-sm">{{ $hotel->checkout_time }}</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="relative">
-                <div class="sticky top-24 p-6 border rounded-2xl shadow-xl bg-white">
-                    <div class="flex justify-between items-center mb-6">
-                        <div>
-                            @php $minPrice = $hotel->roomTypes->min('base_price'); @endphp
-                            <span class="text-2xl font-bold">₫{{ number_format($minPrice, 0, ',', '.') }}</span>
-                            <span class="text-gray-500 text-sm">/ đêm</span>
-                        </div>
-                    </div>
-
-                    <div class="border rounded-xl mb-4 overflow-hidden">
-                        <div class="grid grid-cols-2 border-b">
-                            <div class="p-3 border-r">
-                                <label class="block text-[10px] font-bold uppercase">Nhận phòng</label>
-                                <input type="text" placeholder="Thêm ngày" class="w-full text-sm border-none p-0 focus:ring-0">
-                            </div>
-                            <div class="p-3">
-                                <label class="block text-[10px] font-bold uppercase">Trả phòng</label>
-                                <input type="text" placeholder="Thêm ngày" class="w-full text-sm border-none p-0 focus:ring-0">
-                            </div>
-                        </div>
-                        <div class="p-3">
-                            <label class="block text-[10px] font-bold uppercase">Khách</label>
-                            <select class="w-full text-sm border-none p-0 focus:ring-0">
-                                <option>1 khách</option>
-                                <option selected>2 khách</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <button class="w-full py-3 bg-rose-500 text-white font-bold rounded-xl hover:bg-rose-600 transition shadow-lg">
-                        Kiểm tra phòng trống
-                    </button>
-
-                    <p class="text-center text-xs text-gray-500 mt-4 italic">Bạn vẫn chưa bị trừ tiền</p>
-                </div>
-            </div>
-        </div>
-
-        <div class="mt-12 border-t pt-12">
-            <h2 class="text-2xl font-semibold mb-8">Các loại phòng còn trống</h2>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                 @foreach($hotel->roomTypes as $room)
-                    <div class="border rounded-2xl overflow-hidden group hover:shadow-md transition">
-                        <div class="aspect-[4/3] bg-gray-100 relative">
+                    @continue(!$room->is_active) {{-- Chỉ hiện phòng đang active --}}
+
+                    <div class="bg-white border border-gray-100 rounded-[2rem] overflow-hidden group hover:shadow-2xl hover:shadow-gray-200 transition-all duration-500 flex flex-col">
+                        {{-- Image Header --}}
+                        <div class="aspect-[4/3] bg-gray-100 relative overflow-hidden">
                             @php
-                                // Lấy ảnh được đánh dấu là chính (is_primary),
-                                // nếu không có thì lấy ảnh đầu tiên trong danh sách
-                                $primaryRoomImage = $room->images->where('is_primary', true)->first()
-                                                    ?? $room->images->first();
+                                $primaryRoomImage = $room->images->where('is_primary', true)->first() ?? $room->images->first();
                             @endphp
 
                             <img src="{{ $primaryRoomImage ? Storage::url($primaryRoomImage->image) : 'https://picsum.photos/seed/'.$room->id.'/400/300' }}"
-                                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
                                 alt="{{ $room->name }}">
 
-                            <div class="absolute top-3 right-3 bg-white/90 px-2 py-1 rounded-lg text-xs font-bold shadow-sm">
-                                ₫{{ number_format($room->base_price, 0, ',', '.') }}
+                            {{-- Badge Giá --}}
+                            <div class="absolute top-4 right-4 bg-white/95 backdrop-blur-sm px-3 py-1.5 rounded-xl shadow-sm border border-gray-100">
+                                <span class="text-rose-500 font-black text-sm">₫{{ number_format($room->base_price, 0, ',', '.') }}</span>
+                                <span class="text-[9px] text-gray-400 font-bold uppercase tracking-tighter">/đêm</span>
+                            </div>
+
+                            {{-- Badge Diện tích --}}
+                            <div class="absolute bottom-4 left-4 bg-gray-900/60 backdrop-blur-md px-3 py-1 rounded-lg">
+                                <span class="text-white text-[10px] font-bold uppercase tracking-widest">
+                                    <i class="fa-solid fa-maximize mr-1 text-rose-400"></i> {{ $room->room_size }} m²
+                                </span>
                             </div>
                         </div>
 
-                        <div class="p-4">
-                            <h3 class="font-bold text-lg mb-1">{{ $room->name }}</h3>
-                            <div class="flex gap-3 text-gray-500 text-xs mb-4">
-                                <span><i class="fa-solid fa-user-group mr-1"></i> {{ $room->max_adults }} người</span> {{-- Sử dụng max_adults từ model --}}
-                                <span><i class="fa-solid fa-bed mr-1"></i> {{ $room->beds }} giường</span> {{-- Sử dụng số giường beds từ model --}}
+                        {{-- Content --}}
+                        <div class="p-6 flex-1 flex flex-col">
+                            <div class="flex-1">
+                                <h3 class="font-black text-lg mb-2 uppercase tracking-tighter text-gray-900 group-hover:text-rose-500 transition-colors">
+                                    {{ $room->name }}
+                                </h3>
+
+                                {{-- Room Stats Grid --}}
+                                <div class="grid grid-cols-2 gap-y-3 gap-x-2 mb-4">
+                                    <div class="flex items-center text-[11px] font-bold text-gray-500 uppercase tracking-tighter">
+                                        <i class="fa-solid fa-user-group w-5 text-rose-400"></i>
+                                        <span>{{ $room->max_adults }} Lớn, {{ $room->max_children }} Trẻ em</span>
+                                    </div>
+                                    <div class="flex items-center text-[11px] font-bold text-gray-500 uppercase tracking-tighter">
+                                        <i class="fa-solid fa-bed w-5 text-rose-400"></i>
+                                        <span>{{ $room->beds }} Giường / {{ $room->bedrooms }} Phòng ngủ</span>
+                                    </div>
+                                    <div class="flex items-center text-[11px] font-bold text-gray-500 uppercase tracking-tighter">
+                                        <i class="fa-solid fa-bath w-5 text-rose-400"></i>
+                                        <span>{{ $room->bathrooms }} Phòng tắm</span>
+                                    </div>
+                                    <div class="flex items-center text-[11px] font-bold text-gray-500 uppercase tracking-tighter">
+                                        <i class="fa-solid fa-box-open w-5 text-rose-400"></i>
+                                        <span>Số lượng : {{ $room->quantity }} phòng</span>
+                                    </div>
+                                </div>
+
+                                {{-- Description --}}
+                                <p class="text-gray-500 text-xs italic line-clamp-2 mb-6 leading-relaxed">
+                                    {{ $room->description }}
+                                </p>
                             </div>
-                           <a href="{{ route('hotels.booking', $room->id) }}"
-                            class="flex items-center justify-center w-full py-2.5 border-2 border-rose-500 text-rose-500 font-bold rounded-xl hover:bg-rose-50 transition-all duration-200 text-sm">
-                                Chọn phòng này
+
+                            {{-- Action Button --}}
+                            <a href="{{ route('hotels.booking', $room->id) }}"
+                            class="flex items-center justify-center w-full py-4 bg-gray-50 group-hover:bg-rose-500 text-gray-900 group-hover:text-white font-black uppercase tracking-[0.2em] rounded-2xl transition-all duration-300 text-[10px] shadow-sm">
+                                <span>Chọn phòng này</span>
+                                <i class="fa-solid fa-arrow-right ml-2 opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all"></i>
                             </a>
                         </div>
                     </div>

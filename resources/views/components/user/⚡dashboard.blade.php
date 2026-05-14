@@ -53,7 +53,7 @@ new class extends Component {
                     Chào mừng trở lại, {{ $user->name }}! ✨
                 </p>
             </div>
-            <a href="/places/create" class="px-8 py-4 bg-[#fb7185] text-white rounded-[1.5rem] font-black text-xs uppercase tracking-[0.2em] hover:bg-[#f43f5e] transition-all shadow-xl shadow-rose-200 active:scale-95">
+            <a href="{{ route('user.places.create') }}" class="px-8 py-4 bg-[#fb7185] text-white rounded-[1.5rem] font-black text-xs uppercase tracking-[0.2em] hover:bg-[#f43f5e] transition-all shadow-xl shadow-rose-200 active:scale-95">
                 + Đăng trải nghiệm mới
             </a>
         </div>

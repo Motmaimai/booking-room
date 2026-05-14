@@ -35,7 +35,10 @@
                         <x-slot name="content">
                              @auth
                                 <div class="px-4 py-2 text-xs text-gray-400">Chào, {{ Auth::user()->name }}</div>
-                                <x-dropdown-link :href="route(Auth::user()->hasRole('hotel_owner') ? 'hotel.dashboard' : 'user.dashboard')">Dashboard</x-dropdown-link>
+                                <x-dropdown-link :href="route(Auth::user()->hasRole('hotel_owner') ? 'hotel.dashboard' : 'user.dashboard')">Bảng điều khiển</x-dropdown-link>
+                                @if (Auth::user()->hasRole('user'))
+                                <x-dropdown-link :href="route('user.my-bookings')">Booking</x-dropdown-link>
+                                @endif
                                 <x-dropdown-link :href="route('profile.edit')">Hồ sơ</x-dropdown-link>
                                 <hr class="my-1">
                                 <form method="POST" action="{{ route('logout') }}">@csrf<x-dropdown-link :href="route('logout')" onclick="event.preventDefault(); this.closest('form').submit();">Đăng xuất</x-dropdown-link></form>
@@ -85,6 +88,9 @@
                 <div class="space-y-1">
                     <x-responsive-nav-link :href="route(Auth::user()->hasRole('hotel_owner') ? 'hotel.dashboard' : 'user.dashboard')">Bảng điều khiển</x-responsive-nav-link>
                     <x-responsive-nav-link :href="route('profile.edit')">Hồ sơ cá nhân</x-responsive-nav-link>
+                    @if (Auth::user()->hasRole('user'))
+                    <x-responsive-nav-link :href="route('user.my-bookings')">Booking</x-responsive-nav-link>
+                    @endif
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
                         <x-responsive-nav-link :href="route('logout')" onclick="event.preventDefault(); this.closest('form').submit();" class="text-red-600">Đăng xuất</x-responsive-nav-link>

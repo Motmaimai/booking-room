@@ -103,10 +103,8 @@ new class extends Component {
 
             DB::commit();
 
-            session()->flash('success', 'Đặt phòng thành công! Mã đơn hàng của bạn là: ' . $booking->booking_code);
-
             // Chuyển hướng đến trang danh sách đơn hàng hoặc trang thành công
-            return redirect()->route('dashboard');
+            return redirect()->route('hotels.booking.success', ['id' => $booking->id]);
 
         } catch (\Exception $e) {
             DB::rollBack();

@@ -4,9 +4,11 @@ use Livewire\Component;
 use App\Models\Place;
 use Livewire\WithPagination;
 use Illuminate\Support\Facades\Auth;
+use Livewire\WithFileUploads;
+use App\Models\PlaceImage;
 
 new class extends Component {
-    use WithPagination;
+    use WithPagination, WithFileUploads;
 
     public $editingPlaceId = null;
     public $title = '';
@@ -18,6 +20,9 @@ new class extends Component {
     public $confirmingPlaceDeletion = false;
     public $placeIdBeingDeleted = null;
 
+    public $newImages = [];
+    public $existingImages = [];
+
     public function with(): array
     {
         return [
@@ -28,17 +33,42 @@ new class extends Component {
         ];
     }
 
+    public function setPrimary($imageId)
+    {
+        // Reset toàn bộ ảnh của Place này về false
+        PlaceImage::where('place_id', $this->editingPlaceId)->update(['is_primary' => false]);
+
+        // Set ảnh được chọn làm primary
+        PlaceImage::where('id', $imageId)->update(['is_primary' => true]);
+
+        // Refresh lại danh sách để UI cập nhật
+        $this->existingImages = PlaceImage::where('place_id', $this->editingPlaceId)->get()->toArray();
+    }
+
     public function editPlace($id)
     {
-        $place = Place::where('user_id', Auth::id())->findOrFail($id);
+        $place = Place::with('images')->where('user_id', Auth::id())->findOrFail($id);
 
         $this->editingPlaceId = $id;
         $this->title = $place->title;
         $this->city = $place->city;
         $this->address = $place->address;
         $this->is_published = (bool)$place->is_published;
+        $this->existingImages = $place->images->toArray();
 
         $this->showModal = true;
+    }
+
+    public function deleteImage($imageId)
+    {
+        $image = PlaceImage::find($imageId);
+        if ($image) {
+            // Nhớ xóa file vật lý trong storage nữa nhé Nhất
+            Storage::disk('public')->delete($image->image_path);
+            $image->delete();
+            // Refresh lại danh sách ảnh hiện tại
+            $this->existingImages = PlaceImage::where('place_id', $this->editingPlaceId)->get()->toArray();
+        }
     }
 
     public function updatePlace()
@@ -47,6 +77,7 @@ new class extends Component {
             'title' => 'required|min:5',
             'city' => 'required',
             'address' => 'required',
+            'newImages.*' => 'image|max:2048',
         ]);
 
         $place = Place::where('user_id', Auth::id())->findOrFail($this->editingPlaceId);
@@ -58,8 +89,28 @@ new class extends Component {
             'is_published' => $this->is_published,
         ]);
 
+        $currentCount = count($this->existingImages);
+        $availableSlots = 5 - $currentCount;
+
+        if ($this->newImages) {
+            $currentCount = count($this->existingImages);
+            $availableSlots = 5 - $currentCount;
+
+            foreach (array_slice($this->newImages, 0, $availableSlots) as $image) {
+                $path = $image->store('places', 'public');
+
+                // Nếu chưa có ảnh nào thì cái đầu tiên up lên làm primary luôn
+                $isFirst = ($place->images()->count() === 0);
+
+                $place->images()->create([
+                    'image_path' => $path,
+                    'is_primary' => $isFirst
+                ]);
+            }
+        }
+
         $this->showModal = false;
-        $this->reset(['editingPlaceId', 'title', 'city', 'address', 'is_published']);
+        $this->reset(['editingPlaceId', 'title', 'city', 'address', 'is_published', 'newImages', 'existingImages']);
 
         session()->flash('message', 'Cập nhật thành công! 🎉');
     }
@@ -78,6 +129,7 @@ new class extends Component {
     {
         $this->showModal = false;
         $this->confirmingPlaceDeletion = false;
+        $this->reset(['newImages', 'existingImages']);
         $this->resetValidation();
     }
 
@@ -210,6 +262,60 @@ new class extends Component {
                             <label class="text-[11px] font-black text-gray-400 uppercase tracking-[0.2em] ml-1">Tên địa điểm</label>
                             <input type="text" wire:model="title" class="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl text-gray-900 focus:ring-2 focus:ring-rose-500/20 outline-none transition-all font-bold">
                             @error('title') <span class="text-rose-500 text-[10px] font-bold">{{ $message }}</span> @enderror
+                        </div>
+
+                        <div class="space-y-4">
+                            <label class="text-[11px] font-black text-gray-400 uppercase tracking-[0.2em] ml-1">
+                                Album hình ảnh (Tối đa 5 ảnh)
+                            </label>
+
+                            <div class="grid grid-cols-5 gap-3">
+                                {{-- Danh sách ảnh đã có --}}
+                                @foreach($existingImages as $img)
+                                    <div class="relative aspect-square rounded-xl overflow-hidden group border-2 transition-all {{ $img['is_primary'] ? 'border-[#fb7185] shadow-md' : 'border-transparent' }}">
+
+                                        <img src="{{ asset('storage/' . $img['image_path']) }}"
+                                            wire:click="setPrimary('{{ $img['id'] }}')"
+                                            class="w-full h-full object-cover cursor-pointer hover:opacity-80 transition-opacity">
+
+                                        {{-- Label Ảnh chính --}}
+                                        @if($img['is_primary'])
+                                            <div class="absolute top-1 left-1 px-2 py-0.5 bg-[#fb7185] text-white text-[8px] font-black uppercase rounded-md shadow-sm">
+                                                Main
+                                            </div>
+                                        @endif
+
+                                        {{-- Nút Xóa (Chỉ hiện khi hover) --}}
+                                        <button type="button"
+                                                wire:click="deleteImage('{{ $img['id'] }}')"
+                                                class="absolute top-1 right-1 w-6 h-6 bg-white/90 text-rose-500 rounded-lg flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-sm hover:bg-rose-500 hover:text-white">
+                                            <i class="fa-solid fa-xmark text-[10px]"></i>
+                                        </button>
+                                    </div>
+                                @endforeach
+
+                                {{-- Preview ảnh mới sắp up --}}
+                                @if($newImages)
+                                    @foreach($newImages as $index => $image)
+                                        <div class="relative aspect-square rounded-xl overflow-hidden border-2 border-rose-200">
+                                            <img src="{{ $image->temporaryUrl() }}" class="w-full h-full object-cover opacity-60">
+                                            <div class="absolute inset-0 flex items-center justify-center">
+                                                <i class="fa-solid fa-cloud-arrow-up text-rose-500 animate-pulse"></i>
+                                            </div>
+                                        </div>
+                                    @endforeach
+                                @endif
+
+                                {{-- Nút bấm thêm ảnh (Chỉ hiện nếu chưa đủ 5) --}}
+                                @if(count($existingImages) + count($newImages) < 5)
+                                    <label class="aspect-square flex flex-col items-center justify-center border-2 border-dashed border-gray-200 rounded-xl hover:border-rose-400 hover:bg-rose-50 transition-all cursor-pointer">
+                                        <i class="fa-solid fa-plus text-gray-300"></i>
+                                        <input type="file" wire:model="newImages" class="hidden" multiple accept="image/*">
+                                    </label>
+                                @endif
+                            </div>
+
+                            @error('newImages.*') <span class="text-rose-500 text-[10px] font-bold">{{ $message }}</span> @enderror
                         </div>
 
                         <div class="grid grid-cols-2 gap-4">

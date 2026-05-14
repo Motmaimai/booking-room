@@ -78,12 +78,44 @@
                     <div class="relative bg-white rounded-xl p-1.5 flex flex-col md:flex-row gap-1 shadow-2xl">
                         <div class="flex-1 flex items-center px-5 gap-3">
                             <span class="text-xl">📸</span>
-                            <select name="province" class="w-full border-none focus:ring-0 text-gray-800 py-4 font-semibold outline-none appearance-none cursor-pointer">
-                                <option value="">Địa điểm bạn muốn check-in?</option>
+
+                            <!-- Ô này chỉ để hiện tên cho đẹp, không có thuộc tính name để tránh gửi lên server -->
+                            <input
+                                list="provinces-list"
+                                id="province-display"
+                                placeholder="Địa điểm bạn muốn check-in?"
+                                class="w-full border-none focus:ring-0 text-gray-800 py-4 font-semibold outline-none"
+                                autocomplete="off"
+                            >
+
+                            <!-- Ô này mới là ô thực sự gửi data (id/key) lên server -->
+                            <input type="hidden" name="province" id="province-real-value">
+
+                            <datalist id="provinces-list">
                                 @foreach(config('locations.vne_provinces') as $key => $name)
-                                    <option value="{{ $key }}">{{ $name }}</option>
+                                    <!-- Lưu key vào data-id -->
+                                    <option value="{{ $name }}" data-id="{{ $key }}">
                                 @endforeach
-                            </select>
+                            </datalist>
+
+                            <script>
+                            document.getElementById('province-display').addEventListener('input', function(e) {
+                                const inputValue = e.target.value;
+                                const options = document.querySelectorAll('#provinces-list option');
+                                const hiddenInput = document.getElementById('province-real-value');
+
+                                // Tìm key tương ứng với tên vừa chọn
+                                let selectedId = "";
+                                options.forEach(option => {
+                                    if (option.value === inputValue) {
+                                        selectedId = option.getAttribute('data-id');
+                                    }
+                                });
+
+                                hiddenInput.value = selectedId;
+                                console.log("Giá trị thực sẽ gửi đi:", hiddenInput.value); // Để bạn check thử
+                            });
+                            </script>
                         </div>
 
                         <button type="submit" class="bg-rose-500 hover:bg-rose-600 text-white px-10 py-4 rounded-lg font-bold transition-all transform active:scale-95 shadow-lg shadow-rose-500/40">

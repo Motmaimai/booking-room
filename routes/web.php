@@ -16,6 +16,7 @@ Route::get('/place/{slug}', [SiteController::class, 'placeDetail'])->name('place
 
 Route::get('/hotels/{slug}', [HotelController::class, 'show'])->name('hotels.show');
 Route::get('/hotels/booking/{id}', [HotelController::class, 'booking'])->name('hotels.booking');
+Route::get('/hotels/booking/success/{id}', [HotelController::class, 'bookingSuccess'])->name('hotels.booking.success');
 
 Route::middleware(['auth', 'hotel_owner'])->group(function () {
     Route::get('/hotel/dashboard', [HotelController::class, 'dashboard'])->name('hotel.dashboard');
@@ -28,6 +29,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/user/dashboard', [UserController::class, 'dashboard'])->name('user.dashboard');
     Route::get('/user/places/create', [UserController::class, 'placesCreate'])->name('user.places.create');
     Route::get('/user/places', [UserController::class, 'placesList'])->name('user.places.list');
+    Route::get('/user/my-bookings', [UserController::class, 'myBookings'])->name('user.my-bookings');
 });
 
 

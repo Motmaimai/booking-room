@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Hotel;
 use App\Models\RoomType;
+use App\Models\Booking;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
@@ -85,6 +86,19 @@ class HotelController extends Controller
             'hotel',
             'roomType',
         ));
+    }
+
+    public function bookingSuccess($id)
+    {
+        // 1. Lấy thông tin từ bảng Booking (chứa mọi chi tiết về đơn đặt phòng)
+        // 2. Load kèm các quan hệ: hotel (để lấy tên hotel), roomType (để lấy tên loại phòng và ảnh)
+        $booking = Booking::with([
+            'hotel.images',
+            'roomType.images'
+        ])->findOrFail($id);
+
+        // 3. Trả về view với biến $booking đã đầy đủ thông tin
+        return view('hotel.booking-success', compact('booking'));
     }
 
     public function bookingManager() {
