@@ -17,6 +17,8 @@ new class extends Component {
     public $is_published = false;
     public $showModal = false;
 
+    public $searchCity = '';
+
     public $confirmingPlaceDeletion = false;
     public $placeIdBeingDeleted = null;
 
@@ -190,7 +192,7 @@ new class extends Component {
                         </h3>
                         <div class="flex items-center text-gray-500 text-xs font-bold mb-6 uppercase tracking-wider">
                             <i class="fa-solid fa-location-dot mr-2 text-[#fb7185]"></i>
-                            {{ $place->city }}
+                            {{ config('locations.vne_provinces.' . $place->city, $place->city) }}
                         </div>
 
                         <div class="flex items-center justify-between pt-4 border-t border-gray-50">
@@ -318,17 +320,68 @@ new class extends Component {
                             @error('newImages.*') <span class="text-rose-500 text-[10px] font-bold">{{ $message }}</span> @enderror
                         </div>
 
-                        <div class="grid grid-cols-2 gap-4">
-                            <div class="space-y-2">
-                                <label class="text-[11px] font-black text-gray-400 uppercase tracking-[0.2em] ml-1">Thành phố</label>
-                                <input type="text" wire:model="city" class="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl text-gray-900 focus:ring-2 focus:ring-rose-500/20 outline-none transition-all font-bold">
-                            </div>
-                            <div class="flex items-center pt-6">
-                                <label class="relative inline-flex items-center cursor-pointer">
-                                    <input type="checkbox" wire:model="is_published" class="sr-only peer">
-                                    <div class="w-12 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#fb7185]"></div>
-                                    <span class="ml-3 text-[11px] font-black text-gray-400 uppercase tracking-widest">Công khai</span>
-                                </label>
+                        @php
+                            // 1. Lấy toàn bộ danh sách tỉnh thành từ config
+                            $allProvinces = config('locations.vne_provinces', []);
+
+                            // 2. Xác định tên hiển thị ban đầu dựa vào mã $city đang có (Phục vụ trang Edit bài viết)
+                            $initialName = $allProvinces[$city] ?? '';
+                        @endphp
+
+                        <div class="space-y-2"
+                            x-data="{
+                                open: false,
+                                searchLabel: '{{ $initialName }}', // Quản lý chữ hiển thị trên Input
+
+                                selectItem(key, name) {
+                                    this.searchLabel = name; // Điền tên tiếng Việt vào input
+                                    this.open = false;       // Đóng dropdown
+                                    $wire.set('city', key);  // Đẩy mã $key chuẩn về Livewire để lưu DB
+                                    $wire.set('searchCity', name); // Cập nhật lại từ khóa tìm kiếm bằng chính tên vừa chọn
+                                }
+                            }"
+                            @click.away="open = false">
+
+                            <label class="text-[11px] font-black text-gray-400 uppercase tracking-[0.2em] ml-1">Thành phố</label>
+
+                            <div class="relative">
+                                <input type="text"
+                                    wire:model.live.debounce.200ms="searchCity"
+                                    x-model="searchLabel"
+                                    @focus="open = true"
+                                    @input="open = true"
+                                    @keydown.escape="open = false"
+                                    placeholder="Đà Lạt, Hà Nội..."
+                                    class="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl text-gray-900 focus:ring-2 focus:ring-rose-500/20 outline-none transition-all font-bold">
+
+                                <div x-show="open"
+                                    x-transition
+                                    class="absolute z-50 left-0 right-0 mt-2 max-h-60 overflow-y-auto bg-white border border-gray-100 rounded-2xl shadow-xl p-2 custom-scrollbar"
+                                    style="display: none;">
+
+                                    @php
+                                        // Thực hiện lọc mảng dựa trên biến tạm $searchCity
+                                        // Khuyên dùng: Anh nên khai báo thêm public $searchCity = ''; ở trong file Component PHP để Livewire quản lý đồng bộ
+                                        $keyword = $searchCity ?? '';
+
+                                        $filteredProvinces = empty($keyword) ? $allProvinces : array_filter($allProvinces, function($name) use ($keyword) {
+                                            return str_contains(mb_strtolower($name), mb_strtolower($keyword));
+                                        });
+                                    @endphp
+
+                                    @forelse($filteredProvinces as $key => $name)
+                                        <button type="button"
+                                                @mousedown="selectItem('{{ $key }}', '{{ $name }}')"
+                                                class="w-full flex items-center gap-3 px-4 py-3 hover:bg-rose-50 text-gray-700 rounded-xl transition-all group text-left">
+                                            <i class="fa-solid fa-location-dot text-gray-400 group-hover:text-rose-500 transition-colors"></i>
+                                            <span class="font-medium text-sm">{{ $name }}</span>
+                                        </button>
+                                    @empty
+                                        <div class="p-4 text-center text-sm text-gray-400 italic">
+                                            Không tìm thấy thành phố nào
+                                        </div>
+                                    @endforelse
+                                </div>
                             </div>
                         </div>
 

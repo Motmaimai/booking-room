@@ -8,48 +8,56 @@
         @csrf
 
         <div class="grid grid-cols-2 gap-4 mb-6">
-            <label class="relative border-2 rounded-xl p-4 cursor-pointer transition-all"
+            <div class="relative border-2 rounded-xl p-4 cursor-pointer transition-all mb-0 select-none block"
+                @click="role = 'user'"
                 :class="role === 'user' ? 'border-rose-500 bg-rose-50' : 'border-gray-200 hover:border-gray-300'">
-                <input type="radio" name="role" value="user" class="hidden" x-model="role">
+
+                <input type="radio" name="role" value="user" class="hidden" :checked="role === 'user'">
+
                 <div class="flex flex-col items-center text-center">
                     <i class="fa-solid fa-user text-xl mb-2" :class="role === 'user' ? 'text-rose-500' : 'text-gray-400'"></i>
                     <span class="block font-bold text-sm">Cá nhân</span>
-                    <span class="text-[10px] text-gray-500">Người dùng cái nhân</span>
+                    <span class="text-[10px] text-gray-500">Người dùng cá nhân</span>
                 </div>
-                <template x-if="role === 'user'">
-                    <div class="absolute top-2 right-2 text-rose-500">
-                        <i class="fa-solid fa-circle-check"></i>
-                    </div>
-                </template>
-            </label>
+                <div x-show="role === 'user'" class="absolute top-2 right-2 text-rose-500">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+            </div>
 
-            <label class="relative border-2 rounded-xl p-4 cursor-pointer transition-all"
+            <div class="relative border-2 rounded-xl p-4 cursor-pointer transition-all mb-0 select-none block"
+                @click="role = 'hotel_owner'"
                 :class="role === 'hotel_owner' ? 'border-rose-500 bg-rose-50' : 'border-gray-200 hover:border-gray-300'">
-                <input type="radio" name="role" value="hotel_owner" class="hidden" x-model="role">
+
+                <input type="radio" name="role" value="hotel_owner" class="hidden" :checked="role === 'hotel_owner'">
+
                 <div class="flex flex-col items-center text-center">
                     <i class="fa-solid fa-hotel text-xl mb-2" :class="role === 'hotel_owner' ? 'text-rose-500' : 'text-gray-400'"></i>
                     <span class="block font-bold text-sm">Doanh nghiệp</span>
                     <span class="text-[10px] text-gray-500">Khách sạn, Nhà nghỉ</span>
                 </div>
-                <template x-if="role === 'hotel_owner'">
-                    <div class="absolute top-2 right-2 text-rose-500">
-                        <i class="fa-solid fa-circle-check"></i>
-                    </div>
-                </template>
-            </label>
+                <div x-show="role === 'hotel_owner'" class="absolute top-2 right-2 text-rose-500">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+            </div>
         </div>
 
         <div class="space-y-4">
             <div>
-                <x-input-label for="name" :value="__('Họ và tên chủ sở hữu')" />
-                <x-text-input id="name" class="block mt-1 w-full" type="text" name="name" :value="old('name')" required autofocus placeholder="Nguyễn Văn A" />
-                <x-input-error :messages="$errors->get('name')" class="mt-2" />
+                <label for="name" class="block font-medium text-sm text-gray-700" x-text="role === 'hotel_owner' ? 'Họ và tên chủ sở hữu' : 'Họ và tên'"></label>
+                <input id="name" type="text" name="name" value="{{ old('name') }}" required autofocus placeholder="Nguyễn Văn A"
+                    class="block mt-1 w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm">
+                @error('name')
+                    <p class="text-sm text-red-600 mt-2">{{ $message }}</p>
+                @enderror
             </div>
 
             <div>
-                <x-input-label for="email" :value="__('Email đăng nhập')" />
-                <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required />
-                <x-input-error :messages="$errors->get('email')" class="mt-2" />
+                <label for="email" class="block font-medium text-sm text-gray-700">Email đăng nhập</label>
+                <input id="email" type="email" name="email" value="{{ old('email') }}" required
+                    class="block mt-1 w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm">
+                @error('email')
+                    <p class="text-sm text-red-600 mt-2">{{ $message }}</p>
+                @enderror
             </div>
         </div>
 
@@ -57,47 +65,71 @@
             <h3 class="font-bold text-blue-800 text-sm uppercase tracking-wider">Thông tin Khách sạn</h3>
 
             <div>
-                <x-input-label for="hotel_name" :value="__('Tên khách sạn')" />
-                <x-text-input id="hotel_name" class="block mt-1 w-full border-blue-200" type="text" name="hotel_name" :value="old('hotel_name')" placeholder="Ví dụ: Diamond Hotel & Spa" />
-                <x-input-error :messages="$errors->get('hotel_name')" class="mt-2" />
+                <label for="hotel_name" class="block font-medium text-sm text-gray-700">Tên khách sạn</label>
+                <input id="hotel_name" type="text" name="hotel_name" value="{{ old('hotel_name') }}" placeholder="Ví dụ: Diamond Hotel & Spa"
+                    :required="role === 'hotel_owner'"
+                    class="block mt-1 w-full border-blue-200 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm">
+                @error('hotel_name')
+                    <p class="text-sm text-red-600 mt-2">{{ $message }}</p>
+                @enderror
             </div>
 
             <div class="grid grid-cols-2 gap-4">
                 <div>
-                    <x-input-label for="hotel_phone" :value="__('Số điện thoại khách sạn')" />
-                    <x-text-input id="hotel_phone" class="block mt-1 w-full border-blue-200" type="text" name="hotel_phone" :value="old('hotel_phone')" />
+                    <label for="hotel_phone" class="block font-medium text-sm text-gray-700">Số điện thoại khách sạn</label>
+                    <input id="hotel_phone" type="text" name="hotel_phone" value="{{ old('hotel_phone') }}"
+                        :required="role === 'hotel_owner'"
+                        class="block mt-1 w-full border-blue-200 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm">
+                    @error('hotel_phone')
+                        <p class="text-sm text-red-600 mt-2">{{ $message }}</p>
+                    @enderror
                 </div>
                 <div>
-                    <x-input-label for="city" :value="__('Thành phố')" />
-                    <x-text-input id="city" class="block mt-1 w-full border-blue-200" type="text" name="city" :value="old('city')" placeholder="Hà Nội..." />
+                    <label for="city" class="block font-medium text-sm text-gray-700">Thành phố</label>
+                    <input id="city" type="text" name="city" value="{{ old('city') }}" placeholder="Hà Nội..."
+                        :required="role === 'hotel_owner'"
+                        class="block mt-1 w-full border-blue-200 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm">
+                    @error('city')
+                        <p class="text-sm text-red-600 mt-2">{{ $message }}</p>
+                    @enderror
                 </div>
             </div>
 
             <div>
-                <x-input-label for="address" :value="__('Địa chỉ cụ thể')" />
-                <x-text-input id="address" class="block mt-1 w-full border-blue-200" type="text" name="address" :value="old('address')" placeholder="Số 123, đường..." />
+                <label for="address" class="block font-medium text-sm text-gray-700">Địa chỉ cụ thể</label>
+                <input id="address" type="text" name="address" value="{{ old('address') }}" placeholder="Số 123, đường..."
+                    :required="role === 'hotel_owner'"
+                    autocomplete="off"
+                    class="block mt-1 w-full border-blue-200 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm">
+                @error('address')
+                    <p class="text-sm text-red-600 mt-2">{{ $message }}</p>
+                @enderror
             </div>
         </div>
 
         <div class="mt-4 grid grid-cols-2 gap-4">
             <div>
-                <x-input-label for="password" :value="__('Mật khẩu')" />
-                <x-text-input id="password" class="block mt-1 w-full" type="password" name="password" required autocomplete="new-password" />
+                <label for="password" class="block font-medium text-sm text-gray-700">Mật khẩu</label>
+                <input id="password" type="password" name="password" required autocomplete="new-password"
+                    class="block mt-1 w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm">
             </div>
             <div>
-                <x-input-label for="password_confirmation" :value="__('Xác nhận mật khẩu')" />
-                <x-text-input id="password_confirmation" class="block mt-1 w-full" type="password" name="password_confirmation" required autocomplete="new-password" />
+                <label for="password_confirmation" class="block font-medium text-sm text-gray-700">Xác nhận mật khẩu</label>
+                <input id="password_confirmation" type="password" name="password_confirmation" required autocomplete="new-password"
+                    class="block mt-1 w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm">
             </div>
-            <x-input-error :messages="$errors->get('password')" class="col-span-2 mt-1" />
+            @error('password')
+                <p class="text-sm text-red-600 col-span-2 mt-1">{{ $message }}</p>
+            @enderror
         </div>
 
         <div class="flex flex-col gap-4 items-center justify-center mt-8">
-            <x-primary-button class="w-full justify-center !bg-rose-500 hover:!bg-rose-600 py-3 text-lg font-bold">
-                {{ __('Đăng ký đối tác') }}
-            </x-primary-button>
+            <button type="submit" class="w-full flex justify-center bg-rose-500 hover:bg-rose-600 text-white font-bold py-3 text-lg rounded-md transition-colors shadow-sm uppercase tracking-wider">
+                Đăng ký đối tác
+            </button>
 
             <a class="underline text-sm text-gray-600 hover:text-gray-900" href="{{ route('login') }}">
-                {{ __('Bạn đã có tài khoản?') }}
+                Bạn đã có tài khoản?
             </a>
         </div>
     </form>

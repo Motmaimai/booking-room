@@ -9,35 +9,43 @@ use Illuminate\Http\Request;
 new class extends Component
 {
     public $search = '';
+    public $searchCityLabel = '';
+    public $searchCity = '';
     public $category = '';
     public $province = '';
 
     public function mount(Request $request)
     {
-        // Nếu trên URL có ?province=hanoi thì gán vào biến search hoặc biến province riêng
+        // Nếu chưa chọn thành phố nào, gán nhãn mặc định hiển thị ra giao diện
+        if (empty($this->searchCityLabel)) {
+            $this->searchCityLabel = 'Tất cả thành phố';
+        }
+
         if ($request->has('province')) {
             $provinceKey = $request->query('province');
             $provinces = config('locations.vne_provinces');
 
-            // Tìm tên hiển thị tương ứng với key (ví dụ: 'hanoi' -> 'Hà Nội')
-            // để khớp với dữ liệu city trong database
             if (isset($provinces[$provinceKey])) {
-                $this->search = $provinces[$provinceKey];
+                $this->searchCity = $provinceKey;
+                $this->searchCityLabel = $provinces[$provinceKey];
             }
         }
     }
 
     public function with()
     {
+
         $query = Place::with(['user', 'images', 'likes', 'comments'])
             ->where('is_published', true);
 
         // Lọc theo tìm kiếm (Tên hoặc Thành phố)
-        if ($this->search) {
+        if ($this->search || $this->searchCity) {
+
             $query->where(function($q) {
                 $q->where('title', 'like', '%' . $this->search . '%')
-                ->orWhere('city', 'like', '%' . $this->search . '%'); // Logic lọc theo thành phố đã có ở đây
+                ->where('city', 'like', '%' . $this->searchCity . '%'); // Logic lọc theo thành phố đã có ở đây
             });
+
         }
 
         // Lọc theo danh mục
@@ -82,17 +90,69 @@ new class extends Component
     {{-- Thanh Header & Filter --}}
     <div class="flex flex-col lg:flex-row items-center gap-4 mb-8">
         <div class="flex items-center gap-4 w-full">
-            {{-- Lọc theo Thành phố --}}
-            <div class="relative flex-1 max-w-[300px]">
-                <i class="fa-solid fa-location-dot absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
-                <select wire:model.live="search"
-                    class="w-full pl-11 pr-10 py-4 bg-gray-50 border border-gray-100 rounded-2xl focus:ring-2 focus:ring-rose-500/20 focus:bg-white text-sm font-medium transition-all appearance-none cursor-pointer">
-                    <option value="">Tất cả thành phố</option>
-                    @foreach(config('locations.vne_provinces') as $key => $name)
-                        <option value="{{ $name }}">{{ $name }}</option>
-                    @endforeach
-                </select>
-                <i class="fa-solid fa-chevron-down absolute right-4 top-1/2 -translate-y-1/2 text-gray-300 text-[10px] pointer-events-none"></i>
+            @php
+                // Lấy danh sách toàn bộ tỉnh thành từ config hệ thống
+                $allProvinces = config('locations.vne_provinces', []);
+            @endphp
+
+            <div class="relative flex-1 max-w-[300px]"
+                x-data="{ open: false }"
+                @click.away="open = false">
+
+                <i class="fa-solid fa-location-dot absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm z-10"></i>
+
+                <input type="text"
+                    wire:model.live.debounce.200ms="searchCityLabel"
+                    @focus="open = true; if($wire.searchCityLabel === 'Tất cả thành phố') { $wire.set('searchCityLabel', ''); }"
+                    @input="open = true"
+                    @blur="setTimeout(() => { if(!$wire.searchCityLabel) { $wire.set('searchCityLabel', 'Tất cả thành phố'); $wire.set('searchCity', ''); } }, 200)"
+                    @keydown.escape="open = false"
+                    placeholder="Tìm thành phố..."
+                    class="w-full pl-11 pr-10 py-4 bg-gray-50 border border-gray-100 rounded-2xl focus:ring-2 focus:ring-rose-500/20 focus:bg-white text-sm font-bold text-gray-900 transition-all outline-none">
+
+                <i class="fa-solid fa-chevron-down absolute right-4 top-1/2 -translate-y-1/2 text-gray-300 text-[10px] pointer-events-none transition-transform duration-200"
+                :class="open ? 'rotate-180 text-rose-500' : ''"></i>
+
+                <div x-show="open"
+                    x-transition:enter="transition ease-out duration-100"
+                    x-transition:enter-start="opacity-0 transform scale-95 mt-0"
+                    x-transition:enter-end="opacity-100 transform scale-100 mt-2"
+                    x-transition:leave="transition ease-in duration-75"
+                    x-transition:leave-start="opacity-100 transform scale-100 mt-2"
+                    x-transition:leave-end="opacity-0 transform scale-95 mt-0"
+                    class="absolute z-50 left-0 right-0 max-h-60 overflow-y-auto bg-white border border-gray-100 rounded-2xl shadow-xl p-2 custom-scrollbar"
+                    style="display: none;">
+
+                    <button type="button"
+                            @mousedown="open = false; $wire.set('searchCity', ''); $wire.set('searchCityLabel', 'Tất cả thành phố');"
+                            class="w-full flex items-center gap-3 px-4 py-3 hover:bg-gray-50 text-gray-500 rounded-xl transition-all font-semibold text-xs uppercase tracking-wider mb-1">
+                        <i class="fa-solid fa-globe text-gray-400"></i>
+                        <span>Tất cả thành phố</span>
+                    </button>
+
+                    @php
+                        $keyword = $searchCityLabel ?? '';
+
+                        $filteredProvinces = ($keyword === 'Tất cả thành phố' || empty($keyword))
+                            ? $allProvinces
+                            : array_filter($allProvinces, function($name) use ($keyword) {
+                                return str_contains(mb_strtolower($name), mb_strtolower($keyword));
+                            });
+                    @endphp
+
+                    @forelse($filteredProvinces as $key => $name)
+                        <button type="button"
+                                @mousedown="open = false; $wire.set('searchCity', '{{ $key }}'); $wire.set('searchCityLabel', '{{ $name }}');"
+                                class="w-full flex items-center gap-3 px-4 py-3 hover:bg-rose-50 text-gray-700 rounded-xl transition-all group text-left">
+                            <i class="fa-solid fa-location-dot text-gray-400 group-hover:text-rose-500 transition-colors"></i>
+                            <span class="font-medium text-sm">{{ $name }}</span>
+                        </button>
+                    @empty
+                        <div class="p-4 text-center text-xs text-gray-400 italic">
+                            Không tìm thấy kết quả phù hợp
+                        </div>
+                    @endforelse
+                </div>
             </div>
 
             {{-- Tìm kiếm theo tên --}}
@@ -152,7 +212,7 @@ new class extends Component
                             {{ $place->title }}
                         </a>
                         <p class="text-[11px] font-medium text-gray-300 mt-1 flex items-center gap-1">
-                            <i class="fa-solid fa-location-dot text-[10px]"></i> {{ $place->city }}
+                            <i class="fa-solid fa-location-dot text-[10px]"></i> {{ config('locations.vne_provinces.' . $place->city, $place->city) }}
                         </p>
                     </div>
 

@@ -81,7 +81,7 @@ new class extends Component {
             <h1 class="text-4xl font-black text-gray-900 leading-tight uppercase tracking-tighter">{{ $place->title }}</h1>
             <div class="flex items-center gap-2 text-rose-500 font-bold text-sm">
                 <i class="fa-solid fa-location-dot"></i>
-                <span>{{ $place->address }}, {{ $place->city }}</span>
+                <span>{{ $place->address }}, {{ config('locations.vne_provinces.' . $place->city, $place->city) }}</span>
             </div>
             <div class="bg-gray-50 p-6 rounded-[2rem] text-gray-600 leading-relaxed text-sm italic"
                 style="white-space: pre-line;">

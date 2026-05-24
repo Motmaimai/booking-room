@@ -80,7 +80,7 @@ new class extends Component {
                                         ❤️ {{ number_format($place->likes_count) }}
                                     </span>
                                     <span class="text-white/80 text-sm">
-                                        📍 {{ $place->city }}
+                                        📍 {{ config('locations.vne_provinces.' . $place->city, $place->city) }}
                                     </span>
                                 </div>
                             </div>
