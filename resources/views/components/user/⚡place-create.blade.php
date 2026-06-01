@@ -177,7 +177,7 @@ new class extends Component
                         @forelse($filteredProvinces as $key => $name)
                             <button type="button"
                                     @click="open = false"
-                                    wire:click="$set('city', '{{ $name }}')" {{-- Hoặc gán bằng $key tùy thuộc vào logic lưu DB của anh --}}
+                                    wire:click="$set('city', '{{ $key }}')" {{-- Hoặc gán bằng $key tùy thuộc vào logic lưu DB của anh --}}
                                     class="w-full flex items-center gap-3 px-4 py-3 hover:bg-rose-50 text-gray-700 rounded-xl transition-all group text-left">
                                 <i class="fa-solid fa-location-dot text-gray-400 group-hover:text-rose-500 transition-colors"></i>
                                 <span class="font-medium text-sm">{{ $name }}</span>

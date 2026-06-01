@@ -24,7 +24,17 @@ class AuthenticatedSessionController extends Controller
      */
     public function store(LoginRequest $request): RedirectResponse
     {
-        $request->authenticate();
+        // $request->authenticate();
+        // Lấy thông tin đăng nhập từ request (đã được validate qua LoginRequest)
+        $credentials = $request->only('email', 'password');
+
+        // Ép cứng tham số thứ hai là `true` để BẬT cơ chế "Remember Me" vĩnh viễn cho mọi lượt login
+        if (! Auth::attempt($credentials, true)) {
+            // Nếu sai tài khoản mật khẩu, ném ra lỗi của validation
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'email' => __('auth.failed'),
+            ]);
+        }
 
         $request->session()->regenerate();
 

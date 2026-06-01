@@ -327,7 +327,7 @@ new class extends Component {
                                            wire:model.defer="newCommentContent.{{ $place->id }}"
                                            placeholder="{{ Auth::check() ? 'Viết bình luận của bạn...' : 'Đăng nhập để tham gia bình luận' }}"
                                            {{ !Auth::check() ? 'disabled' : '' }}
-                                           class="w-full border border-rose-500/20 focus:border-rose-500 focus:ring-1 focus:ring-rose-500 text-slate-200 placeholder-slate-500 rounded-xl px-4 py-2 text-sm outline-none transition-all pr-12">
+                                           class="w-full border border-rose-500/20 focus:border-rose-500 focus:ring-1 focus:ring-rose-500 text-slate-600 placeholder-slate-500 rounded-xl px-4 py-2 text-sm outline-none transition-all pr-12">
                                     @if(Auth::check())
                                         <button type="submit" class="absolute right-2 top-1/2 -translate-y-1/2 text-rose-500 hover:text-rose-400 p-1 font-bold text-xs">Gửi</button>
                                     @endif
