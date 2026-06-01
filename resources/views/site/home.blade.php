@@ -135,6 +135,8 @@
         </div>
     </div>
 
+    <livewire:new-places />
+
     <livewire:trending-places />
 
 </x-app-layout>

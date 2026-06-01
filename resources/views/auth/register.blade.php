@@ -8,19 +8,21 @@
         @csrf
 
         <div class="grid grid-cols-2 gap-4 mb-6">
+
             <div class="relative border-2 rounded-xl p-4 cursor-pointer transition-all mb-0 select-none block"
                 @click="role = 'user'"
                 :class="role === 'user' ? 'border-rose-500 bg-rose-50' : 'border-gray-200 hover:border-gray-300'">
 
-                <input type="radio" name="role" value="user" class="hidden" :checked="role === 'user'">
+                <input type="radio" name="role" value="user" class="hidden" x-model="role">
 
                 <div class="flex flex-col items-center text-center">
                     <i class="fa-solid fa-user text-xl mb-2" :class="role === 'user' ? 'text-rose-500' : 'text-gray-400'"></i>
                     <span class="block font-bold text-sm">Cá nhân</span>
                     <span class="text-[10px] text-gray-500">Người dùng cá nhân</span>
                 </div>
-                <div x-show="role === 'user'" class="absolute top-2 right-2 text-rose-500">
-                    <i class="fa-solid fa-circle-check"></i>
+
+                <div x-show="role === 'user'" class="absolute top-2 right-2 text-rose-500" x-cloak>
+                    <i class="fa-solid fa-circle-check text-sm"></i>
                 </div>
             </div>
 
@@ -28,17 +30,19 @@
                 @click="role = 'hotel_owner'"
                 :class="role === 'hotel_owner' ? 'border-rose-500 bg-rose-50' : 'border-gray-200 hover:border-gray-300'">
 
-                <input type="radio" name="role" value="hotel_owner" class="hidden" :checked="role === 'hotel_owner'">
+                <input type="radio" name="role" value="hotel_owner" class="hidden" x-model="role">
 
                 <div class="flex flex-col items-center text-center">
                     <i class="fa-solid fa-hotel text-xl mb-2" :class="role === 'hotel_owner' ? 'text-rose-500' : 'text-gray-400'"></i>
                     <span class="block font-bold text-sm">Doanh nghiệp</span>
-                    <span class="text-[10px] text-gray-500">Khách sạn, Nhà nghỉ</span>
+                    <span class="text-[10px] text-gray-500">Chủ khách sạn/Homestay</span>
                 </div>
-                <div x-show="role === 'hotel_owner'" class="absolute top-2 right-2 text-rose-500">
-                    <i class="fa-solid fa-circle-check"></i>
+
+                <div x-show="role === 'hotel_owner'" class="absolute top-2 right-2 text-rose-500" x-cloak>
+                    <i class="fa-solid fa-circle-check text-sm"></i>
                 </div>
             </div>
+
         </div>
 
         <div class="space-y-4">
@@ -124,8 +128,10 @@
         </div>
 
         <div class="flex flex-col gap-4 items-center justify-center mt-8">
-            <button type="submit" class="w-full flex justify-center bg-rose-500 hover:bg-rose-600 text-white font-bold py-3 text-lg rounded-md transition-colors shadow-sm uppercase tracking-wider">
-                Đăng ký đối tác
+            <button type="submit"
+                    class="w-full flex justify-center bg-rose-500 hover:bg-rose-600 text-white font-bold py-3 text-lg rounded-md transition-colors shadow-sm uppercase tracking-wider"
+                    x-text="role === 'hotel_owner' ? 'Đăng ký đối tác' : 'Đăng ký tài khoản'">
+                Đăng ký tài khoản
             </button>
 
             <a class="underline text-sm text-gray-600 hover:text-gray-900" href="{{ route('login') }}">
