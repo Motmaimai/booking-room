@@ -174,7 +174,7 @@ new class extends Component {
                     <div class="p-4 flex items-center justify-between">
                         <div class="flex items-center gap-3">
                             <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-rose-500 to-pink-500 flex items-center justify-center text-white font-bold">
-                                {{ strtoupper(substr($place->user->name ?? 'U', 0, 1)) }}
+                                <img src="{{ $place->user->avatar_url }}" class="w-9 h-9 rounded-full border border-white/50">
                             </div>
                             <div>
                                 <h4 class="font-bold text-rose-400 transition-colors cursor-pointer">
@@ -189,7 +189,8 @@ new class extends Component {
 
                         @if($place->category)
                             <span class="px-3 py-1 text-xs font-bold rounded-full bg-rose-500/10 border border-rose-500/20 text-rose-400">
-                                #{{ $place->category }}
+                                {{ config('categories.checkin_types.' . $place->category . '.icon', config('categories.checkin_types.checkin.icon')) }}
+                                {{ config('categories.checkin_types.' . $place->category . '.label', config('categories.checkin_types.checkin.label')) }}
                             </span>
                         @endif
                     </div>
@@ -320,7 +321,7 @@ new class extends Component {
                         <div class="bg-gray-50 p-4 space-y-4 border-t border-rose-500/20 transition-all duration-300">
                             <form wire:submit.prevent="addComment('{{ $place->id }}')" class="flex gap-3 items-center">
                                 <div class="w-8 h-8 rounded-full bg-rose-700 flex items-center justify-center text-xs font-bold text-white shadow-sm">
-                                    {{ Auth::check() ? strtoupper(substr(Auth::user()->name, 0, 1)) : '?' }}
+                                    <img src="{{ Auth::user()->avatar_url }}" class="w-8 h-8 rounded-full border border-white/50">
                                 </div>
                                 <div class="flex-1 relative">
                                     <input type="text"
@@ -338,7 +339,7 @@ new class extends Component {
                                 @forelse($place->comments as $comment)
                                     <div class="flex gap-3 items-start text-sm">
                                         <div class="w-8 h-8 rounded-full bg-gradient-to-br from-rose-700 to-rose-800 flex items-center justify-center text-xs font-bold text-white flex-shrink-0">
-                                            {{ strtoupper(substr($comment->user->name ?? 'A', 0, 1)) }}
+                                            <img src="{{ $comment->user->avatar_url }}" class="w-8 h-8 rounded-full border border-white/50">
                                         </div>
                                         <div class="rounded-2xl px-4 py-2.5 border border-rose-500/20 max-w-[85%]">
                                             <div class="flex items-baseline justify-between gap-4 mb-0.5">
@@ -359,7 +360,7 @@ new class extends Component {
             @empty
                 <div class="text-center py-12 bg-slate-900/40 rounded-2xl border border-white/[0.06]">
                     <span class="text-4xl">🏝️</span>
-                    <p class="mt-2 text-slate-400 font-semibold">Không tìm thấy địa điểm nào thuộc khu vực này.</p>
+                    <p class="mt-2 text-white/80 ">Không tìm thấy địa điểm nào thuộc khu vực này.</p>
                 </div>
             @endforelse
 

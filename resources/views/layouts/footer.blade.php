@@ -1,4 +1,4 @@
-<footer class="border-t border-gray-200 bg-[#f7f7f7] mt-12 pt-16 pb-8">
+<footer class="border-t border-gray-200 bg-[#f7f7f7] pt-16 pb-8">
     <div class="max-w-[1600px] mx-auto px-6">
         <!-- Main Footer Content -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">

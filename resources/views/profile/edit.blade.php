@@ -1,28 +1,44 @@
 <x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('Profile') }}
-        </h2>
-    </x-slot>
+    <!-- Thiết lập background tối đồng bộ với hệ thống kính mờ -->
+    <div class="min-h-screen bg-[#070a13] py-12 text-slate-100 relative overflow-hidden">
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
-            <div class="p-4 sm:p-8 bg-white shadow sm:rounded-lg">
-                <div class="max-w-xl">
-                    @include('profile.partials.update-profile-information-form')
-                </div>
-            </div>
+        <!-- Các dải đèn Neon định hình không gian mạng xã hội viễn tưởng -->
+        <div class="absolute top-20 left-10 w-96 h-96 bg-rose-500/5 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute top-1/2 right-10 w-80 h-80 bg-pink-500/5 rounded-full blur-3xl pointer-events-none"></div>
 
-            <div class="p-4 sm:p-8 bg-white shadow sm:rounded-lg">
-                <div class="max-w-xl">
-                    @include('profile.partials.update-password-form')
-                </div>
-            </div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
 
-            <div class="p-4 sm:p-8 bg-white shadow sm:rounded-lg">
-                <div class="max-w-xl">
-                    @include('profile.partials.delete-user-form')
+            <!-- BỐ CỤC LAYOUT 2 CỘT MẠNG XÃ HỘI (BENTO GRID) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+                <!-- ================= CỘT TRÁI (4 COLUMNS): COMPONENT LIVEWIRE GAMER PROFILE ================= -->
+                @if(Auth::user()->role === 'user')
+                    <!-- ================= CỘT TRÁI (4 COLUMNS): CHỈ HIỂN THỊ CHO PHƯỢT THỦ (USER) ================= -->
+                    <div class="lg:col-span-4 lg:sticky lg:top-6 space-y-6">
+                        <livewire:user-profile-card />
+                        <livewire:travel-map />
+                    </div>
+                @endif
+                <!-- ================= CỘT PHẢI (8 COLUMNS): BIỂU MẪU CẤU HÌNH CHI TIẾT ================= -->
+                <div class="{{ Auth::user()->role === 'user' ? 'lg:col-span-8' : 'lg:col-span-12 max-w-4xl mx-auto w-full' }} space-y-8">
+
+                    <!-- Khối 1: Cập nhật thông tin cá nhân & Avatar -->
+                    <div class="transition-all duration-300 hover:shadow-rose-500/5">
+                        @include('profile.partials.update-profile-information-form')
+                    </div>
+
+                    <!-- Khối 2: Cấu hình mật mã an toàn -->
+                    <div class="transition-all duration-300 hover:shadow-rose-500/5">
+                        @include('profile.partials.update-password-form')
+                    </div>
+
+                    <!-- Khối 3: Vùng nguy hiểm / Xóa tài khoản (Làm nhỏ gọn, tinh giản lại) -->
+                    <div class="opacity-80 hover:opacity-100 transition-opacity duration-300">
+                        @include('profile.partials.delete-user-form')
+                    </div>
+
                 </div>
+
             </div>
         </div>
     </div>

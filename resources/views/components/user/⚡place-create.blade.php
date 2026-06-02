@@ -18,6 +18,8 @@ new class extends Component
     public $category = 'coffee';
     public $images = [];
 
+    public $searchCity = '';
+
     public function save()
     {
         $this->validate([
@@ -150,41 +152,68 @@ new class extends Component
                 </div>
             </div>
 
-            <div class="space-y-2" x-data="{ open: false }" @click.away="open = false">
-                <label class="text-xs font-black text-gray-400 uppercase tracking-[0.2em] ml-1">Thành phố</label>
+            @php
+                // 1. Lấy toàn bộ danh sách tỉnh thành từ config [source: 10]
+                $allProvinces = config('locations.vne_provinces', []);
+
+                // 2. Xác định tên hiển thị ban đầu dựa trên mã $city hiện tại (Dành cho chế độ Edit nếu có) [source: 10]
+                $initialName = $allProvinces[$city] ?? '';
+            @endphp
+
+            <div class="space-y-2"
+                x-data="{
+                    open: false,
+                    searchLabel: '{{ $initialName }}', // Quản lý chuỗi text hiển thị trên Input [source: 10]
+
+                    selectItem(key, name) {
+                        this.searchLabel = name; // Điền tên tỉnh tiếng Việt vào ô Input [source: 10]
+                        this.open = false;       // Đóng dropdown [source: 10]
+                        $wire.set('city', key);  // Đẩy mã Key (Ví dụ: 'HN', 'DL') về thuộc tính $city để lưu DB [source: 10]
+                        $wire.set('searchCity', name); // Cập nhật từ khóa tìm kiếm trong Livewire bằng chính tên vừa chọn [source: 10]
+                    }
+                }"
+                @click.away="open = false">
+
+                <!-- Label chuẩn style Cyberpunk / High-Contrast -->
+                <label class="text-[11px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Thành phố / Tỉnh</label>
 
                 <div class="relative">
+                    <!-- Input Kính Mờ Đồng Bộ Hệ Thống -->
                     <input type="text"
-                        wire:model.live.debounce.200ms="city"
+                        wire:model.live.debounce.200ms="searchCity" {{-- Lắng nghe biến searchCity giống file mẫu --}}
+                        x-model="searchLabel" {{-- Đồng bộ text hiển thị thông qua AlpineJS --}}
                         @focus="open = true"
+                        @input="open = true"
                         @keydown.escape="open = false"
-                        placeholder="Đà Lạt, Hà Nội..."
-                        class="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-rose-500/20 text-sm font-medium">
+                        placeholder="Tìm kiếm Đà Lạt, Hà Nội..."
+                        class="w-full px-6 py-4 bg-gray-50 backdrop-blur-2xl border border-white/10 rounded-2xl focus:ring-2 focus:ring-rose-500/30 text-sm font-bold placeholder-slate-500 outline-none transition-all">
 
+                    <!-- Dropdown Menu Kính Mờ Sành Điệu -->
                     <div x-show="open"
                         x-transition
-                        class="absolute z-50 left-0 right-0 mt-2 max-h-60 overflow-y-auto bg-white border border-gray-100 rounded-2xl shadow-xl p-2 custom-scrollbar"
+                        class="absolute z-50 left-0 right-0 mt-2 max-h-60 overflow-y-auto bg-gray-50 backdrop-blur-2xl border border-white/10 rounded-2xl shadow-2xl p-2 custom-scrollbar"
                         style="display: none;">
 
                         @php
-                            // Lấy config và lọc trực tiếp ngay trên View theo từ khóa người dùng nhập
-                            $allProvinces = config('locations.vne_provinces', []);
-                            $filteredProvinces = empty($city) ? $allProvinces : array_filter($allProvinces, function($name) use ($city) {
-                                return str_contains(mb_strtolower($name), mb_strtolower($city));
+                            // Thực hiện lọc mảng dựa trên biến tạm $searchCity đồng bộ với Component [source: 10]
+                            $keyword = $searchCity ?? '';
+
+                            $filteredProvinces = empty($keyword) ? $allProvinces : array_filter($allProvinces, function($name) use ($keyword) {
+                                return str_contains(mb_strtolower($name), mb_strtolower($keyword));
                             });
                         @endphp
 
                         @forelse($filteredProvinces as $key => $name)
+                            {{-- Dùng sự kiện @mousedown thay vì @click để tránh lỗi bị focus-out làm mất dropdown trước khi kịp nhận dữ liệu --}}
                             <button type="button"
-                                    @click="open = false"
-                                    wire:click="$set('city', '{{ $key }}')" {{-- Hoặc gán bằng $key tùy thuộc vào logic lưu DB của anh --}}
-                                    class="w-full flex items-center gap-3 px-4 py-3 hover:bg-rose-50 text-gray-700 rounded-xl transition-all group text-left">
-                                <i class="fa-solid fa-location-dot text-gray-400 group-hover:text-rose-500 transition-colors"></i>
-                                <span class="font-medium text-sm">{{ $name }}</span>
+                                    @mousedown="selectItem('{{ $key }}', '{{ $name }}')"
+                                    class="w-full flex items-center gap-3 px-4 py-3 hover:bg-rose-500/20 hover:text-white rounded-xl transition-all group text-left">
+                                <i class="fa-solid fa-location-dot text-slate-500 group-hover:text-rose-400 transition-colors"></i>
+                                <span class="font-bold text-sm">{{ $name }}</span>
                             </button>
                         @empty
-                            <div class="p-4 text-center text-sm text-gray-400 italic">
-                                Không tìm thấy thành phố nào
+                            <div class="p-4 text-center text-sm text-slate-500 italic">
+                                🚀 Radar chưa tìm thấy tỉnh thành này
                             </div>
                         @endforelse
                     </div>

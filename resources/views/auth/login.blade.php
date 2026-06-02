@@ -1,73 +1,151 @@
 <x-guest-layout>
-    <div class="mb-8 text-center">
-        <h2 class="text-2xl font-bold text-gray-900">{{ __('Chào mừng trở lại') }}</h2>
-        <p class="text-gray-500">{{ __('Đăng nhập để quản lý chỗ nghỉ của bạn') }}</p>
-    </div>
+    <div class="min-h-screen grid grid-cols-1 lg:grid-cols-12 relative overflow-hidden bg-[#070a13]">
 
-    <x-auth-session-status class="mb-4" :status="session('status')" />
+        <div class="absolute top-[-10%] left-[-10%] w-[500px] h-[500px] rounded-full bg-[#5f5cf0]/10 blur-[120px] pointer-events-none"></div>
+        <div class="absolute bottom-[-10%] right-[20%] w-[600px] h-[600px] rounded-full bg-rose-500/10 blur-[150px] pointer-events-none"></div>
 
-    <form method="POST" action="{{ route('login') }}">
-        @csrf
+        <div class="hidden lg:flex lg:col-span-7 relative flex-col justify-between p-12 overflow-hidden border-r border-white/5">
+            <div class="absolute inset-0 bg-gradient-to-br from-[#070a13]/90 via-[#070a13]/40 to-transparent z-10"></div>
 
-        <div class="space-y-5">
-            <div>
-                <x-input-label for="email" :value="__('Email đăng nhập')" />
-                <x-text-input id="email"
-                               class="block mt-1 w-full"
-                               type="email"
-                               name="email"
-                               :value="old('email')"
-                               required
-                               autofocus
-                               placeholder="name@example.com"
-                               autocomplete="username" />
-                <x-input-error :messages="$errors->get('email')" class="mt-2" />
-            </div>
+            <img src="https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&w=1200&q=80"
+                 alt="Vietnam Travel"
+                 class="absolute inset-0 w-full h-full object-cover opacity-60 scale-105 animate-[pulse_8s_infinite_alternate]">
 
-            <div>
-                <div class="flex items-center justify-between">
-                    <x-input-label for="password" :value="__('Mật khẩu')" />
-                    @if (Route::has('password.request'))
-                        <a class="text-xs font-semibold text-rose-500 hover:text-rose-600 transition-colors" href="{{ route('password.request') }}">
-                            {{ __('Quên mật khẩu?') }}
-                        </a>
-                    @endif
-                </div>
-                <x-text-input id="password"
-                               class="block mt-1 w-full"
-                               type="password"
-                               name="password"
-                               required
-                               placeholder="••••••••"
-                               autocomplete="current-password" />
-                <x-input-error :messages="$errors->get('password')" class="mt-2" />
-            </div>
-        </div>
-
-        <div class="block mt-4">
-            <label for="remember_me" class="inline-flex items-center cursor-pointer">
-                <input id="remember_me" type="checkbox" class="rounded border-gray-300 text-rose-500 shadow-sm focus:ring-rose-500 w-4 h-4" name="remember">
-                <span class="ms-2 text-sm text-gray-600">{{ __('Ghi nhớ đăng nhập') }}</span>
-            </label>
-        </div>
-
-        <div class="flex flex-col gap-4 items-center justify-center mt-8">
-            <x-primary-button class="w-full justify-center !bg-rose-500 hover:!bg-rose-600 py-3 text-lg font-bold shadow-lg shadow-rose-100 transition-all active:scale-[0.98]">
-                {{ __('Đăng nhập') }}
-            </x-primary-button>
-
-            <div class="relative w-full flex items-center py-2">
-                <div class="flex-grow border-t border-gray-200"></div>
-                <span class="flex-shrink mx-4 text-gray-400 text-xs uppercase tracking-widest">Hoặc</span>
-                <div class="flex-grow border-t border-gray-200"></div>
-            </div>
-
-            <p class="text-sm text-gray-600">
-                {{ __('Chưa là đối tác?') }}
-                <a class="font-bold text-rose-500 hover:text-rose-600 underline-offset-4 hover:underline" href="{{ route('register') }}">
-                    {{ __('Đăng ký ngay') }}
+            <div class="relative z-20 flex items-center gap-3">
+                <a href="/" class="flex items-center gap-2 group">
+                    <span class="text-2xl font-black tracking-wider text-white bg-clip-text">
+                        Checkin<span class="text-transparent bg-clip-text bg-gradient-to-r from-[#5f5cf0] to-rose-500 bg-rose-500 px-2 py-0.5 rounded-xl ml-1 text-sm uppercase">Nào</span>
+                    </span>
                 </a>
+            </div>
+
+            <div class="relative z-20 max-w-xl space-y-6 mt-auto">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 backdrop-blur-md">
+                    <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
+                    <span class="text-xs font-bold text-rose-300 uppercase tracking-widest">Cộng đồng Check-in lớn nhất</span>
+                </div>
+
+                <h1 class="text-4xl xl:text-5xl font-black text-white leading-[1.15] tracking-tight">
+                    Bắt đầu số hóa <br>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#7b79ff] via-pink-400 to-rose-400 drop-shadow-[0_4px_15px_rgba(123,121,255,0.3)]">
+                        Hành Trình Việt Nam
+                    </span> của bạn.
+                </h1>
+
+                <p class="text-slate-300 text-sm leading-relaxed font-medium">
+                    Đăng nhập để thắp sáng các vùng đất bạn đã đi qua trên bản đồ, tích lũy điểm kinh nghiệm, mở khóa danh hiệu Phượt Thủ và lưu giữ những khoảnh khắc check-in tuyệt đẹp dọc miền đất nước.
+                </p>
+
+                <div class="grid grid-cols-3 gap-4 pt-4 border-t border-white/10">
+                    <div>
+                        <p class="text-2xl font-black text-white">63</p>
+                        <p class="text-[11px] text-slate-400 font-bold uppercase tracking-wider">Tỉnh Thành Chờ Bạn</p>
+                    </div>
+                    <div>
+                        <p class="text-2xl font-black text-[#7b79ff]">10k+</p>
+                        <p class="text-[11px] text-slate-400 font-bold uppercase tracking-wider">Điểm Check-In Đẹp</p>
+                    </div>
+                    <div>
+                        <p class="text-2xl font-black text-rose-400">100%</p>
+                        <p class="text-[11px] text-slate-400 font-bold uppercase tracking-wider">Rực Rỡ Đam Mê</p>
+                    </div>
+                </div>
+            </div>
+
+            <p class="relative z-20 text-xs text-slate-500 font-medium">
+                &copy; {{ date('Y') }} CheckinNao. Khám phá vẻ đẹp Việt Nam.
             </p>
         </div>
-    </form>
+
+        <div class="col-span-1 lg:col-span-5 flex flex-col justify-center p-6 md:p-12 xl:p-16 relative z-20">
+
+            <div class="w-full max-w-md mx-auto bg-[#111827]/40 backdrop-blur-2xl border border-white/10 rounded-[32px] p-8 md:p-10 shadow-[0_25px_50px_-12px_rgba(0,0,0,0.5)] relative group">
+
+                <div class="absolute inset-0 rounded-[32px] border border-gradient-to-r from-[#5f5cf0]/30 to-transparent pointer-events-none transition-all duration-500 group-hover:border-rose-500/20"></div>
+
+                <div class="mb-8 text-center lg:text-left">
+                    <h2 class="text-2xl font-black text-white tracking-tight flex items-center justify-center lg:justify-start gap-2">
+                        <span>Chào Bạn Đồng Hành!</span> 👋
+                    </h2>
+                    <p class="text-sm text-slate-400 mt-1.5 font-medium">Xách ba lô lên và tiếp tục cuộc hành trình nào</p>
+                </div>
+
+                <x-auth-session-status class="mb-4 text-xs" :status="session('status')" />
+
+                <form method="POST" action="{{ route('login') }}" class="space-y-5">
+                    @csrf
+
+                    <div class="space-y-1.5">
+                        <x-input-label for="email" class="text-xs font-bold uppercase tracking-wider text-slate-300" :value="__('Email Của Bạn')" />
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-500 text-sm pointer-events-none">✉️</span>
+                            <input id="email"
+                                   type="email"
+                                   name="email"
+                                   value="{{ old('email') }}"
+                                   required
+                                   autofocus
+                                   placeholder="name@example.com"
+                                   class="block w-full pl-10 pr-4 py-3 bg-slate-950/60 border border-white/10 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#7b79ff]/50 focus:border-[#7b79ff] transition-all"
+                                   autocomplete="username">
+                        </div>
+                        <x-input-error :messages="$errors->get('email')" class="mt-1 text-xs text-rose-400" />
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <x-input-label for="password" class="text-xs font-bold uppercase tracking-wider text-slate-300" :value="__('Mật Khẩu')" />
+                            @if (Route::has('password.request'))
+                                <a class="text-xs font-semibold text-[#7b79ff] hover:text-rose-400 transition-colors" href="{{ route('password.request') }}">
+                                    {{ __('Quên mật khẩu?') }}
+                                </a>
+                            @endif
+                        </div>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-500 text-sm pointer-events-none">🔒</span>
+                            <input id="password"
+                                   type="password"
+                                   name="password"
+                                   required
+                                   placeholder="••••••••"
+                                   class="block w-full pl-10 pr-4 py-3 bg-slate-950/60 border border-white/10 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#7b79ff]/50 focus:border-[#7b79ff] transition-all"
+                                   autocomplete="current-password">
+                        </div>
+                        <x-input-error :messages="$errors->get('password')" class="mt-1 text-xs text-rose-400" />
+                    </div>
+
+                    <div class="flex items-center justify-between pt-1">
+                        <label for="remember_me" class="inline-flex items-center cursor-pointer select-none">
+                            <input id="remember_me" type="checkbox" class="rounded border-white/10 bg-slate-950/80 text-[#7b79ff] shadow-sm focus:ring-[#7b79ff] focus:ring-offset-0 w-4 h-4 cursor-pointer" name="remember">
+                            <span class="ms-2 text-xs font-semibold text-slate-400 hover:text-slate-300 transition-colors">{{ __('Ghi nhớ đăng nhập') }}</span>
+                        </label>
+                    </div>
+
+                    <div class="pt-2">
+                        <button type="submit" class="w-full relative group/btn overflow-hidden bg-gradient-to-r from-[#5f5cf0] to-[#7b79ff] hover:from-[#7b79ff] hover:to-rose-500 text-white font-bold py-3 px-4 rounded-xl text-sm transition-all duration-300 shadow-lg shadow-[#5f5cf0]/20 hover:shadow-rose-500/20 active:scale-[0.98]">
+                            <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover/btn:animate-[shimmer_1.5s_infinite]"></div>
+                            <span class="relative z-10 flex items-center justify-center gap-2">
+                                {{ __('Đăng Nhập Khám Phá') }} 🚀
+                            </span>
+                        </button>
+                    </div>
+
+                    <div class="text-center pt-4 border-t border-white/5 mt-4">
+                        <p class="text-xs font-medium text-slate-400">
+                            {{ __('Chưa kích hoạt bản đồ cá nhân?') }}
+                            <a class="font-bold text-[#7b79ff] hover:text-rose-400 transition-colors underline underline-offset-4 ml-1" href="{{ route('register') }}">
+                                {{ __('Đăng ký ngay') }}
+                            </a>
+                        </p>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        @keyframes shimmer {
+            100% { transform: translateX(100%); }
+        }
+    </style>
 </x-guest-layout>

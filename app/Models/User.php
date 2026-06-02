@@ -7,6 +7,9 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Spatie\Permission\Traits\HasRoles;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
+use App\Mail\ResetPasswordMail;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 
 class User extends Authenticatable
 {
@@ -31,6 +34,8 @@ class User extends Authenticatable
         'password',
         'phone', // Nên có số điện thoại để liên lạc chủ nhà
         'status', // Trạng thái tài khoản (active, blocked...)
+        'avatar', // Đường dẫn ảnh đại diện
+        'bio',    // Thêm vào đây để lưu được tiểu sử phượt thủ
     ];
 
     /**
@@ -77,10 +82,10 @@ class User extends Authenticatable
 
     // Trong app/Models/User.php
 
-    public function getProfilePhotoUrlAttribute()
+    public function getAvatarUrlAttribute()
     {
-        if ($this->profile_photo_path) {
-            return Storage::url($this->profile_photo_path);
+        if ($this->avatar) {
+            return Storage::url($this->avatar);
         }
 
         return 'https://ui-avatars.com/api/?name=' . urlencode($this->name) . '&color=FFFFFF&background=F43F5E';
@@ -96,5 +101,17 @@ class User extends Authenticatable
     public function rooms()
     {
         return $this->hasMany(Room::class, 'owner_id');
+    }
+
+    /**
+     * Viết đè phương thức gửi thông báo quên mật khẩu mặc định của Laravel
+     * Chuyển hướng sang dùng Class Custom Mailable Blade độc lập
+     *
+     * @param  string  $token
+     * @return void
+     */
+    public function sendPasswordResetNotification($token)
+    {
+        Mail::to($this->email)->send(new ResetPasswordMail($token, $this->email));
     }
 }

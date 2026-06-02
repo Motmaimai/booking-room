@@ -205,7 +205,7 @@ new class extends Component
                     {{-- Overlay thông tin nhanh --}}
                     <div class="absolute inset-x-0 bottom-0 p-6 bg-gradient-to-t from-black/80 via-black/20 to-transparent text-white">
                         <div class="flex items-center gap-2 mb-2">
-                            <img src="{{ $place->user->profile_photo_url }}" class="w-6 h-6 rounded-full border border-white/50">
+                            <img src="{{ $place->user->avatar_url }}" class="w-6 h-6 rounded-full border border-white/50">
                             <span class="text-[10px] font-bold uppercase tracking-widest">{{ $place->user->name }}</span>
                         </div>
                         <a href="{{ route('place.detail', ['slug' => $place->slug]) }}" class="font-black text-lg leading-tight line-clamp-2 uppercase tracking-tight hover:text-rose-200 transition-colors">

@@ -5,6 +5,7 @@ namespace App\Livewire;
 use Livewire\Component;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Place;
+use Illuminate\Support\Facades\DB;
 
 new class extends Component {
 
@@ -12,11 +13,19 @@ new class extends Component {
     public $visitedCount = 0;
     public $progressPercentage = 0;
     public $visitedProvinces = [];
-    public $rankTitle = 'Người Mới Lên Đường';
+    public $rankTitle = 'Lính Mới Khởi Đầu 📍';
+
+    // Biến phục vụ hệ thống Gamification
+    public $totalPlacesCount = 0;
+    public $userLevel = 1;
+    public $levelTitle = 'Sơ Cấp';
+
+    // Mảng chứa số lượng địa điểm theo từng danh mục
+    public $categoryStats = [];
 
     public function mount()
     {
-        $this->totalProvinces = count( config('locations.vne_provinces', []));
+        $this->totalProvinces = count(config('locations.vne_provinces', []));
         $this->calculateProgress();
     }
 
@@ -28,23 +37,37 @@ new class extends Component {
 
         $user = Auth::user();
 
-        // Lấy danh sách các 'city' duy nhất mà user này đã đăng bài (is_published = true)
-        $this->visitedProvinces = Place::where('user_id', $user->id)
+        // ------------------------------------------------------------------
+        // TRUY VẤN TỐI ƯU: Lấy tất cả dữ liệu thô của User trong 1 câu SQL duy nhất
+        // ------------------------------------------------------------------
+        $userPlaces = Place::select('city', 'category')
+            ->where('user_id', $user->id)
             ->where('is_published', true)
-            ->whereNotNull('city')
-            ->pluck('city')
-            ->unique()
-            ->toArray();
+            ->get();
+
+        // 1. Xử lý danh sách tỉnh thành đã đi qua
+        $this->visitedProvinces = $userPlaces->whereNotNull('city')->pluck('city')->unique()->toArray();
         $this->visitedCount = count($this->visitedProvinces);
 
         if ($this->totalProvinces > 0) {
             $this->progressPercentage = round(($this->visitedCount / $this->totalProvinces) * 100, 1);
         }
 
-        // Phân cấp danh hiệu cho "ngầu" và tăng tính tương tác
+        // 2. Tính tổng số địa điểm check-in dựa trên mảng collection đã lấy (Không query lại DB)
+        $this->totalPlacesCount = $userPlaces->count();
+
+        // 3. Đếm số lượng theo category bằng cơ chế Group của Collection (Tốc độ xử lý PHP cực nhanh)
+        $this->categoryStats = $userPlaces->groupBy('category')
+            ->mapWithKeys(function ($group, $key) {
+                return [$key => $group->count()];
+            })->toArray();
+
+        // Tính toán Rank (Theo số Tỉnh) và Level (Theo số Địa điểm)
         $this->determineRank();
+        $this->determineLevel();
     }
 
+    // Đánh giá Rank dựa theo % diện tích Tỉnh/Thành đã bao phủ
     private function determineRank()
     {
         if ($this->progressPercentage == 100) {
@@ -62,197 +85,200 @@ new class extends Component {
         }
     }
 
+    // Đánh giá Cấp độ Level riêng biệt dựa trên độ "cày cuốc" tổng địa điểm
+    private function determineLevel()
+    {
+        $count = $this->totalPlacesCount;
+
+        if ($count >= 150) {
+            $this->userLevel = floor($count / 10) + 5;
+            $this->levelTitle = 'Mythic 🌟';
+        } elseif ($count >= 80) {
+            $this->userLevel = 15;
+            $this->levelTitle = 'Legend ⚔️';
+        } elseif ($count >= 50) {
+            $this->userLevel = 12;
+            $this->levelTitle = 'Explorer 🧭';
+        } elseif ($count >= 30) {
+            $this->userLevel = 8;
+            $this->levelTitle = 'Adventurer 🗺️';
+        } elseif ($count >= 10) {
+            $this->userLevel = 4;
+            $this->levelTitle = 'Roamer 👟';
+        } elseif ($count > 0) {
+            $this->userLevel = 2;
+            $this->levelTitle = 'Beginner 🪵';
+        } else {
+            $this->userLevel = 1;
+            $this->levelTitle = 'Newbie 🥚';
+        }
+    }
+
     public function with(): array
     {
-        // Lấy toàn bộ danh sách tỉnh để hiển thị đối chiếu ngoài View nếu cần
-        $allProvinces = config('locations.vne_provinces', []);
-
         return [
-            'allProvinces' => $allProvinces
+            'allProvinces' => config('locations.vne_provinces', []),
+            // Đọc trực tiếp danh mục từ file config categories.php của bạn
+            'checkinTypes' => config('categories.checkin_types', [])
         ];
     }
-}
+};
 ?>
 
 <div class="max-w-7xl mx-auto my-12 px-4">
     @auth
-        <!-- Grid tổng thể: 3 cột trên Desktop -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
 
-            <!-- KHỐI 1: TIẾN TRÌNH & DANH HIỆU (Chiếm 2 cột bên trái) -->
-            <div class="lg:col-span-2 relative group overflow-hidden bg-[#1e293b]/60 backdrop-blur-xl border border-white/10 rounded-3xl p-6 md:p-8 shadow-2xl flex flex-col justify-between min-h-[300px]">
-                <!-- Glow Effect phía sau -->
-                <div class="absolute -top-10 -left-10 w-40 h-40 bg-rose-500/10 rounded-full blur-3xl group-hover:bg-rose-500/20 transition-all duration-700"></div>
+            <div class="lg:col-span-2 flex flex-col gap-6">
 
-                <div class="relative z-10 space-y-4">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="relative group overflow-hidden bg-[#1e293b]/60 backdrop-blur-xl border border-white/10 rounded-3xl p-6 md:p-8 shadow-2xl flex flex-col justify-between flex-1">
+                    <div class="absolute -top-10 -left-10 w-40 h-40 bg-rose-500/10 rounded-full blur-3xl group-hover:bg-rose-500/20 transition-all duration-700"></div>
+
+                    <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-800/60">
                         <div class="space-y-1">
-                            <span class="px-3 py-1 rounded-full bg-rose-500/10 border border-rose-500/20 text-rose-400 text-xs font-bold uppercase tracking-wider">
-                                Hành trình của bạn
+                            <span class="inline-block px-2.5 py-0.5 rounded-full bg-rose-500/10 border border-rose-500/20 text-rose-400 text-[10px] font-bold uppercase tracking-wider">
+                                Hành trình cá nhân
                             </span>
-                            <h3 class="text-2xl md:text-3xl font-extrabold text-white tracking-tight pt-1">
-                                Bản đồ Check-in Việt Nam
+                            <h3 class="text-xl font-extrabold text-white tracking-tight flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-green-400 shadow-[0_0_8px_#4ade80]"></span>
+                                {{ Auth::user()->name ?? 'Nguyễn Văn A' }}
                             </h3>
                         </div>
 
-                        <!-- Badge Danh hiệu -->
-                        <div class="self-start sm:self-center inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-rose-500/20 to-pink-500/20 border border-rose-500/30 rounded-xl whitespace-nowrap">
-                            <span class="text-xs text-rose-200 font-medium">Danh hiệu:</span>
+                        <div class="self-start sm:self-center inline-flex items-center gap-2 px-3.5 py-1.5 bg-gradient-to-r from-rose-500/10 to-pink-500/10 border border-rose-500/20 rounded-xl">
+                            <span class="text-[11px] text-slate-300 font-medium">Danh hiệu:</span>
                             <span class="text-xs text-yellow-400 font-bold uppercase tracking-wide">{{ $rankTitle }}</span>
+                        </div>
+                    </div>
+
+                    <div class="relative z-10 grid grid-cols-1 md:grid-cols-3 gap-6 my-6 items-center">
+                        <div class="text-center md:text-left md:border-r md:border-slate-800/80 md:pr-4">
+                            <span class="text-5xl font-black tracking-tighter text-transparent bg-clip-text bg-gradient-to-r from-rose-400 via-pink-500 to-rose-600 drop-shadow-[0_4px_12px_rgba(244,63,94,0.2)]">
+                                {{ $progressPercentage }}%
+                            </span>
+                            <p class="text-[11px] text-slate-300 font-medium mt-1 uppercase tracking-wider">Hoàn thành bản đồ</p>
+                        </div>
+
+                        <div class="md:col-span-2 grid grid-cols-2 gap-3">
+                            <div class="bg-slate-950/40 border border-white/5 rounded-2xl p-3 flex items-center gap-3 transition-all hover:border-slate-700/50">
+                                <div class="w-9 h-9 rounded-xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-400 text-sm">
+                                    🗺️
+                                </div>
+                                <div class="space-y-0.5">
+                                    <p class="text-[10px] font-bold text-slate-300 uppercase tracking-wide">Đã khám phá</p>
+                                    <p class="text-sm font-extrabold text-white">✓ {{ $visitedCount }}/{{ $totalProvinces }} <span class="text-[10px] text-slate-400 font-normal">tỉnh</span></p>
+                                </div>
+                            </div>
+
+                            <div class="bg-slate-950/40 border border-white/5 rounded-2xl p-3 flex items-center gap-3 transition-all hover:border-slate-700/50">
+                                <div class="w-9 h-9 rounded-xl bg-pink-500/10 border border-pink-500/20 flex items-center justify-center text-pink-400 text-sm">
+                                    📸
+                                </div>
+                                <div class="space-y-0.5">
+                                    <p class="text-[10px] font-bold text-slate-300 uppercase tracking-wide">Điểm Check-in</p>
+                                    <p class="text-sm font-extrabold text-white">✓ {{ $visitedCount }} <span class="text-[10px] text-slate-400 font-normal"> địa điểm</span></p>
+                                </div>
+                            </div>
+
+                            @foreach(array_slice($checkinTypes, 0, 3, true) as $key => $type)
+                                <div class="bg-slate-950/40 border border-white/5 rounded-2xl p-3 flex items-center gap-3 transition-all hover:border-slate-700/50 group/item">
+                                    <div class="w-9 h-9 rounded-xl bg-slate-800/60 border border-white/5 flex items-center justify-center text-base group-hover/item:scale-105 transition-transform">
+                                        {{ $type['icon'] ?? '📍' }}
+                                    </div>
+                                    <div class="space-y-0.5">
+                                        <p class="text-[10px] font-bold text-slate-300 uppercase tracking-wide">{{ $type['label'] }}</p>
+                                        <p class="text-sm font-extrabold text-white">
+                                            ✓ {{ $categoryStats[$key] ?? 0 }} <span class="text-[10px] text-slate-400 font-normal">nơi</span>
+                                        </p>
+                                    </div>
+                                </div>
+                            @endforeach
+
+                            <div class="bg-slate-950/40 border border-white/5 rounded-2xl p-3 flex items-center gap-3 transition-all hover:border-slate-700/50">
+                                <div class="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 text-sm">
+                                    ⚡
+                                </div>
+                                <div class="space-y-0.5">
+                                    <p class="text-[10px] font-bold text-slate-300 uppercase tracking-wide">Đẳng cấp</p>
+                                    <p class="text-sm font-extrabold text-emerald-400">
+                                        {{ $levelTitle }} <span class="text-white">Lv.{{ $userLevel }}</span>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="relative z-10 space-y-2 pt-2 border-t border-slate-800/40">
+                        <div class="flex justify-between items-center text-[11px]">
+                            <span class="text-slate-300 font-medium">Thanh kinh nghiệm khám phá (EXP)</span>
+                            <span class="text-slate-300 font-bold tracking-wide">{{ $visitedCount }} / {{ $totalProvinces }} Tỉnh Thành</span>
+                        </div>
+                        <div class="w-full bg-slate-950/80 rounded-full h-2.5 p-0.5 overflow-hidden border border-slate-800">
+                            <div class="bg-gradient-to-r from-rose-500 via-rose-400 to-pink-600 h-full rounded-full transition-all duration-1000 ease-out shadow-[0_0_8px_rgba(244,63,94,0.4)]"
+                                style="width: {{ $progressPercentage }}%"></div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Thanh Tiến Trình -->
-                <div class="relative z-10 space-y-4 pt-6 lg:pt-0">
-                    <div class="flex justify-between items-end">
-                        <span class="text-gray-200 text-sm font-semibold">Đã chinh phục</span>
-                        <span class="text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-rose-400 to-pink-500">
-                            {{ $progressPercentage }}%
-                        </span>
-                    </div>
+                <div class="bg-[#1e293b]/40 backdrop-blur-xl border border-white/5 rounded-3xl p-5 flex flex-col justify-between h-[180px]">
+                    <div class="space-y-2">
+                        <h5 class="text-xs font-bold uppercase tracking-wider text-white flex items-center gap-1">
+                            <span>📍 Tỉnh thành đã check-in</span>
+                        </h5>
 
-                    <!-- Progress Bar -->
-                    <div class="w-full bg-slate-800 rounded-full h-4 p-0.5 overflow-hidden border border-slate-700">
-                        <div class="bg-gradient-to-r from-rose-500 via-rose-400 to-pink-600 h-full rounded-full transition-all duration-1000 ease-out shadow-[0_0_12px_rgba(244,63,94,0.5)]"
-                             style="width: {{ $progressPercentage }}%"></div>
-                    </div>
-
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-200 font-medium">
-                        <p>Bạn đã check-in <span class="text-rose-400 font-bold">{{ $visitedCount }}</span> trên tổng số <span class="text-white font-bold">{{ $totalProvinces }}</span> tỉnh thành.</p>
-
-                        <!-- Danh sách tỉnh mini lướt ngang -->
-                        <div class="flex items-center gap-1.5 overflow-x-auto max-w-xs py-1 no-scrollbar">
+                        <div class="flex flex-wrap gap-1.5 overflow-y-auto max-h-[110px] pr-1 scrollbar-thin">
                             @if($visitedCount > 0)
                                 @foreach($visitedProvinces as $code)
                                     @if(isset($allProvinces[$code]))
-                                        <span class="bg-slate-800 text-rose-300 px-2 py-0.5 rounded border border-slate-700 whitespace-nowrap text-[10px]">
-                                            📍 {{ $allProvinces[$code] }}
+                                        <span class="bg-slate-900/90 text-rose-300 px-2.5 py-1 rounded-xl border border-slate-800/80 text-[11px] font-medium inline-flex items-center gap-1 transition-all hover:border-rose-500/30">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse"></span>
+                                            {{ $allProvinces[$code] }}
                                         </span>
                                     @endif
                                 @endforeach
+                            @else
+                                <p class="text-xs text-white italic pt-2">Chưa có dữ liệu check-in...</p>
                             @endif
                         </div>
                     </div>
                 </div>
-            </div>
 
-            <!-- CỘT PHẢI: MAP VISUAL & ACTION BUTTON -->
-            <div class="flex flex-col gap-6">
-
-                <!-- KHỐI 2: MOCKUP BẢN ĐỒ VIỆT NAM TỰ ĐỘNG TÔ MÀU ĐỘNG -->
-                <div class="bg-slate-900/60 backdrop-blur-xl rounded-3xl p-4 border border-white/10 h-[200px] relative overflow-hidden flex items-center justify-between group/map">
-
-                    <!-- Nhãn nhỏ bên góc bản đồ -->
-                    <div class="absolute top-4 left-4 z-10 space-y-1">
-                        <span class="text-[10px] font-bold uppercase text-slate-400 tracking-wider block">Visual Map</span>
-                        <div class="flex items-center gap-1.5">
-                            <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
-                            <span class="text-xs text-rose-300 font-semibold">Hà Nội</span>
-                        </div>
-                        <div class="flex items-center gap-1.5">
-                            <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
-                            <span class="text-xs text-rose-300 font-semibold">Ninh Bình</span>
-                        </div>
-                        <div class="flex items-center gap-1.5">
-                            <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
-                            <span class="text-xs text-rose-300 font-semibold">Hà Giang</span>
-                        </div>
-                        <div class="flex items-center gap-1.5">
-                            <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
-                            <span class="text-xs text-rose-300 font-semibold">Thanh Hóa</span>
-                        </div>
-                        <div class="flex items-center gap-1.5">
-                            <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
-                            <span class="text-xs text-rose-300 font-semibold">Đà Nẵng</span>
-                        </div>
-                        <div class="flex items-center gap-1.5">
-                            <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
-                            <span class="text-xs text-rose-300 font-semibold">Đà Lạt</span>
-                        </div>
-                    </div>
-
-                    <!-- Bản đồ Việt Nam SVG Tối giản - Tự động tô màu dựa vào dữ liệu thật/mockup -->
-                    <div class="w-full h-full flex justify-center items-center py-2 relative z-0">
-                        <svg viewBox="0 0 200 300" class="h-full w-auto filter drop-shadow-[0_0_15px_rgba(0,0,0,0.5)]" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <!-- BẮC BỘ (Giả định user ĐÃ ghé thăm Ninh Bình nên tô màu sáng hồng) -->
-                            <path d="M40,20 C60,15 80,25 90,40 C85,55 70,65 65,75 C55,70 45,65 35,50 Z"
-                                  class="transition-colors duration-700 fill-rose-500/30 stroke-rose-400/50" stroke-width="1" />
-
-                            <!-- TRUNG BỘ (Giả định chưa đi qua -> màu xám tối Cyberpunk) -->
-                            <path d="M65,75 C75,85 90,100 100,120 C110,140 125,160 120,185 C110,180 95,150 80,120 C70,105 60,90 65,75 Z"
-                                  class="transition-colors duration-700 fill-slate-800 stroke-slate-700" stroke-width="1" />
-
-                            <!-- NAM BỘ (Giả định chưa đi qua -> màu xám tối Cyberpunk) -->
-                            <path d="M120,185 C125,200 130,220 115,240 C100,250 85,245 75,255 C65,245 70,230 75,215 C85,205 105,195 120,185 Z"
-                                  class="transition-colors duration-700 fill-slate-800 stroke-slate-700" stroke-width="1" />
-
-                            <!-- Đảo Hoàng Sa & Trường Sa -->
-                            <circle cx="155" cy="130" r="3" class="fill-slate-700" />
-                            <circle cx="163" cy="135" r="2" class="fill-slate-700" />
-                            <circle cx="175" cy="210" r="4" class="fill-slate-700" />
-                            <circle cx="185" cy="220" r="2" class="fill-slate-700" />
-
-                            <!-- Điểm Check-in định vị phát sáng tại miền Bắc (Ninh Bình) -->
-                            <g class="animate-pulse">
-                                <circle cx="63" cy="68" r="4" class="fill-rose-500" />
-                                <circle cx="63" cy="68" r="8" class="stroke-rose-400/60" stroke-width="1" />
-                            </g>
-                        </svg>
-                    </div>
-
-                    <!-- Chú thích bản đồ ở góc phải -->
-                    <div class="absolute bottom-4 right-4 text-[10px] space-y-1 bg-slate-950/40 p-2 rounded-xl border border-white/5 backdrop-blur-sm">
-                        <div class="flex items-center gap-1.5">
-                            <span class="w-2 h-2 rounded bg-rose-500/40 border border-rose-400/50"></span>
-                            <span class="text-slate-300">Đã đi</span>
-                        </div>
-                        <div class="flex items-center gap-1.5">
-                            <span class="w-2 h-2 rounded bg-slate-800 border border-slate-700"></span>
-                            <span class="text-slate-500">Chưa đi</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- KHỐI 3: KHỐI HÀNH ĐỘNG CHECK-IN (Nút bấm vuông góc dưới) -->
-                <a href="{{ route('user.places.create') }}" class="group/box relative overflow-hidden bg-gradient-to-br from-rose-500/10 to-pink-600/10 hover:from-rose-500/20 hover:to-pink-600/20 border border-rose-500/20 hover:border-rose-500/40 rounded-3xl p-5 h-[100px] flex flex-col justify-between shadow-lg shadow-rose-500/5 transition-all duration-300">
-                    <!-- Hiệu ứng tia sáng quét qua khi hover -->
+                <a href="{{ route('user.places.create') }}" class="group/box relative overflow-hidden bg-gradient-to-br from-rose-500/10 to-pink-600/10 hover:from-rose-500/20 hover:to-pink-600/20 border border-rose-500/20 hover:border-rose-500/40 rounded-3xl p-5 h-[84px] flex items-center justify-between shadow-lg shadow-rose-500/5 transition-all duration-300">
                     <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent -translate-x-full group-hover/box:animate-shimmer"></div>
 
-                    <div class="flex justify-between items-center relative z-10">
-                        <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-500 to-pink-600 flex items-center justify-center text-lg shadow-md shadow-rose-500/30 transform group-hover/box:scale-110 transition-transform duration-300">
-                                📸
-                            </div>
-                            <div class="space-y-0.5">
-                                <h4 class="text-sm font-bold uppercase tracking-wider text-rose-300 transition-colors">
-                                    Khám phá & Check-in
-                                </h4>
-                                <p class="text-[11px] text-slate-400 font-medium">
-                                    Đóng dấu thêm địa điểm trải nghiệm mới!
-                                </p>
-                            </div>
+                    <div class="flex items-center gap-3 relative z-10">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-500 to-pink-600 flex items-center justify-center text-lg shadow-md shadow-rose-500/30 transform group-hover/box:scale-105 transition-transform duration-300">
+                            📸
                         </div>
-                        <!-- Mũi tên chuyển động -->
-                        <div class="text-rose-400 group-hover/box:text-rose-300 transform group-hover/box:translate-x-1 transition-transform duration-300">
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-5 h-5">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-                            </svg>
+                        <div class="space-y-0.5">
+                            <h4 class="text-sm font-bold uppercase tracking-wider text-rose-300">
+                                Khám phá & Check-in
+                            </h4>
+                            <p class="text-[11px] text-slate-300 font-medium">
+                                Đóng dấu thêm địa điểm trải nghiệm mới!
+                            </p>
                         </div>
                     </div>
+                    <div class="text-rose-400 group-hover/box:text-rose-300 transform group-hover/box:translate-x-1 transition-transform duration-300">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-5 h-5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                        </svg>
+                    </div>
                 </a>
-
             </div>
+
+            <div class="lg:col-span-1 bg-slate-900/50 backdrop-blur-xl border border-white/10 rounded-3xl flex flex-col relative overflow-hidden group/map min-h-[550px]">
+                <livewire:travel-map />
+            </div>
+
         </div>
     @else
-        <!-- Giao diện ẩn/Kêu gọi khi chưa đăng nhập -->
         <div class="relative overflow-hidden bg-gradient-to-br from-[#1e293b]/40 to-[#0f172a]/90 backdrop-blur-md border border-white/5 rounded-3xl p-8 text-center shadow-xl">
             <div class="absolute -right-16 -bottom-16 w-48 h-48 bg-pink-500/10 rounded-full blur-3xl"></div>
-
             <div class="max-w-md mx-auto space-y-4 relative z-10">
                 <div class="text-4xl">🗺️</div>
                 <h3 class="text-xl font-bold text-white">Bạn đã đi được bao nhiêu % Việt Nam?</h3>
-                <p class="text-sm text-slate-400">
+                <p class="text-sm text-slate-300">
                     Đăng nhập ngay để tự động đồng bộ hóa các điểm check-in, mở khóa bản đồ cá nhân và nhận những danh hiệu phượt thủ cực chất!
                 </p>
                 <div class="pt-2">
@@ -265,16 +291,14 @@ new class extends Component {
     @endauth
 
     <style>
-        /* Ẩn thanh cuộn của danh sách tỉnh mini */
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        /* Tối ưu thanh cuộn siêu mỏng cho hộp danh sách tỉnh thành */
+        .scrollbar-thin::-webkit-scrollbar { width: 4px; }
+        .scrollbar-thin::-webkit-scrollbar-track { bg: transparent; }
+        .scrollbar-thin::-webkit-scrollbar-thumb { background: #334155; border-radius: 99px; }
+        .scrollbar-thin::-webkit-scrollbar-thumb:hover { background: #f43f5e; }
 
-        @keyframes shimmer {
-            100% { transform: translateX(100%); }
-        }
-        .animate-shimmer {
-            animation: shimmer 1.5s infinite;
-        }
+        @keyframes shimmer { 100% { transform: translateX(100%); } }
+        .animate-shimmer { animation: shimmer 1.5s infinite; }
     </style>
 </div>
 
