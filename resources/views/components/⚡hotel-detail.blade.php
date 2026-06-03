@@ -92,7 +92,7 @@ new class extends Component {
                 @for($i = 0; $i < $hotel->star_rating; $i++)
                     <i class="fa-solid fa-star text-[10px]"></i>
                 @endfor
-                <span class="ml-1 text-gray-900">{{ $hotel->star_rating }} Sao</span>
+                <span class="ml-1 text-gray-900">{{ $hotel->star_rating }} {{ __('be64ffd3-adfd-41df-8abc-dc2b0e2955d9') }}</span>
             </div>
             <span class="text-gray-400 font-medium">•</span>
             <span class="underline text-gray-500 decoration-rose-300 decoration-2 underline-offset-4 cursor-pointer hover:text-rose-500 transition-colors">
@@ -146,7 +146,7 @@ new class extends Component {
         <div class="md:col-span-2">
             {{-- Giới thiệu --}}
             <div class="border-b border-gray-100 pb-10 mb-10">
-                <h2 class="text-2xl font-black mb-4 uppercase tracking-tight text-gray-900">Giới thiệu về chỗ ở này</h2>
+                <h2 class="text-2xl font-black mb-4 uppercase tracking-tight text-gray-900">{{ __('a986fcdc-77de-4b98-a950-07be31eb1113') }}</h2>
                 <div class="text-gray-600 leading-relaxed text-sm bg-gray-50 p-6 rounded-[2rem] border border-gray-100 italic" style="white-space: pre-line;">
                     {{ $hotel->description ?: 'Chưa có mô tả chi tiết cho khách sạn này.' }}
                 </div>
@@ -154,7 +154,7 @@ new class extends Component {
 
             {{-- Tiện nghi Bento Style --}}
             <div class="border-b border-gray-100 pb-10 mb-10">
-                <h2 class="text-xl font-black mb-6 uppercase tracking-tight">Tiện nghi khách sạn</h2>
+                <h2 class="text-xl font-black mb-6 uppercase tracking-tight">{{ __('d3380cd3-d9a1-437d-a8fc-494eae271308') }}</h2>
                 <div class="grid grid-cols-2 gap-4">
                     @foreach($hotel->amenities as $amenity)
                         <div class="flex items-center gap-4 p-4 bg-white border border-gray-100 rounded-2xl hover:border-rose-200 hover:shadow-md transition-all group">
@@ -169,14 +169,14 @@ new class extends Component {
 
             {{-- Quy định chung --}}
             <div class="pb-8">
-                <h2 class="text-xl font-black mb-6 uppercase tracking-tight">Quy định chung</h2>
+                <h2 class="text-xl font-black mb-6 uppercase tracking-tight">{{ __('926fb8d7-0e5a-4231-a2bd-48273d06dd75') }}</h2>
                 <div class="flex gap-12 p-6 bg-gray-900 rounded-[2rem] text-white shadow-xl">
                     <div class="flex items-center gap-4">
                         <div class="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center">
                             <i class="fa-solid fa-clock-rotate-left text-rose-400"></i>
                         </div>
                         <div>
-                            <p class="text-[10px] font-black uppercase text-gray-400 tracking-widest">Nhận phòng</p>
+                            <p class="text-[10px] font-black uppercase text-gray-400 tracking-widest">{{ __('33224df9-0f70-4361-8acf-9adeccf10695') }}</p>
                             <p class="text-lg font-bold">{{ $hotel->checkin_time }}</p>
                         </div>
                     </div>
@@ -185,7 +185,7 @@ new class extends Component {
                             <i class="fa-solid fa-clock text-rose-400"></i>
                         </div>
                         <div>
-                            <p class="text-[10px] font-black uppercase text-gray-400 tracking-widest">Trả phòng</p>
+                            <p class="text-[10px] font-black uppercase text-gray-400 tracking-widest">{{ __('a4fba239-23e8-43ad-9d0e-cf0aa9880e57') }}</p>
                             <p class="text-lg font-bold">{{ $hotel->checkout_time }}</p>
                         </div>
                     </div>
@@ -199,7 +199,7 @@ new class extends Component {
                     @php $minPrice = $hotel->roomTypes->min('base_price'); @endphp
                     <div class="flex flex-col">
                         <span class="text-4xl font-black text-gray-900">₫{{ number_format($minPrice, 0, ',', '.') }}</span>
-                        <span class="text-[10px] text-gray-400 font-black uppercase tracking-[0.2em] mt-1">Giá thấp nhất / đêm</span>
+                        <span class="text-[10px] text-gray-400 font-black uppercase tracking-[0.2em] mt-1">{{ __('3b4eb4a9-884f-41b8-8384-e65cf4f37fa4') }}</span>
                     </div>
                 </div>
 
@@ -212,19 +212,19 @@ new class extends Component {
                 <div class="border-2 border-gray-100 rounded-2xl mb-6 overflow-hidden focus-within:border-rose-200 transition-colors">
                     <div class="grid grid-cols-2 border-b-2 border-gray-100">
                         <div class="p-4 border-r-2 border-gray-100">
-                            <label class="block text-[9px] font-black uppercase tracking-widest text-gray-400 mb-1">Nhận phòng</label>
+                            <label class="block text-[9px] font-black uppercase tracking-widest text-gray-400 mb-1">{{ __('0d283a44-4ac8-4024-9161-922fa620ae12') }}</label>
                             <input type="date" wire:model="checkIn" class="w-full text-xs font-bold border-none p-0 focus:ring-0 cursor-pointer">
                         </div>
                         <div class="p-4">
-                            <label class="block text-[9px] font-black uppercase tracking-widest text-gray-400 mb-1">Trả phòng</label>
+                            <label class="block text-[9px] font-black uppercase tracking-widest text-gray-400 mb-1">{{ __('b2a679bd-bc4e-4a39-b691-ee80818b9c32') }}</label>
                             <input type="date" wire:model="checkOut" class="w-full text-xs font-bold border-none p-0 focus:ring-0 cursor-pointer">
                         </div>
                     </div>
                     <div class="p-4">
-                        <label class="block text-[9px] font-black uppercase tracking-widest text-gray-400 mb-1">Số lượng khách</label>
+                        <label class="block text-[9px] font-black uppercase tracking-widest text-gray-400 mb-1">{{ __('1f7ec6ba-3d3e-47ee-9101-e52c4b6a6595') }}</label>
                         <select wire:model="guests" class="w-full text-sm font-bold border-none p-0 focus:ring-0 bg-transparent cursor-pointer uppercase">
                             @for($i=1; $i<=10; $i++)
-                                <option value="{{ $i }}">{{ $i }} Khách</option>
+                                <option value="{{ $i }}">{{ $i }} {{ __('f7ca9095-ba66-47e4-bdba-24889c71bf17') }}</option>
                             @endfor
                         </select>
                     </div>
@@ -233,11 +233,11 @@ new class extends Component {
                 <button wire:click="checkAvailability"
                         wire:loading.attr="disabled"
                         class="w-full py-5 bg-[#fb7185] text-white font-black uppercase tracking-widest rounded-2xl hover:bg-rose-600 transition-all shadow-lg shadow-rose-200 active:scale-95 disabled:opacity-50">
-                    <span wire:loading.remove>Kiểm tra phòng trống</span>
-                    <span wire:loading><i class="fa-solid fa-circle-notch animate-spin mr-2"></i> Đang check...</span>
+                    <span wire:loading.remove>{{ __('f4bc1ae4-b913-49fa-948d-054ea024cfa3') }}</span>
+                    <span wire:loading><i class="fa-solid fa-circle-notch animate-spin mr-2"></i> {{ __('43f14b6a-97bd-4180-b9ef-dc0c6d28a1af') }}</span>
                 </button>
 
-                <p class="text-center text-[10px] text-gray-400 mt-5 font-bold italic">Check-in nhanh chóng, không tốn phí dịch vụ</p>
+                <p class="text-center text-[10px] text-gray-400 mt-5 font-bold italic">{{ __('98974a40-f378-4f00-8496-a91c63bd5bf2') }}</p>
             </div>
         </div>
 
@@ -245,7 +245,7 @@ new class extends Component {
             {{-- DANH SÁCH PHÒNG TRỐNG (Hiển thị sau khi nhấn Check) --}}
             @if($hasSearched)
                 <div id="available-rooms" class="scroll-mt-24 animate-fade-in">
-                    <h2 class="text-2xl font-black mb-8 uppercase tracking-tight">Phòng trống khả dụng</h2>
+                    <h2 class="text-2xl font-black mb-8 uppercase tracking-tight">{{ __('36d9beb3-91e6-4451-9583-85d78d07164c') }}</h2>
 
                     @if($availableRooms->count() > 0)
                         <div class="grid grid-cols-1 gap-6">
@@ -278,9 +278,9 @@ new class extends Component {
                                             <p class="text-gray-500 text-sm line-clamp-2 italic mb-6">{{ $room->description }}</p>
                                         </div>
 
-                                        <a href="{{ route('hotels.booking', ['id' => $room->id, 'checkin' => $checkIn, 'checkout' => $checkOut]) }}"
+                                        <a href="{{ route('hotel.booking', ['id' => $room->id, 'checkin' => $checkIn, 'checkout' => $checkOut]) }}"
                                             class="w-full py-4 bg-gray-900 text-white text-center text-xs font-black uppercase tracking-[0.2em] rounded-xl hover:bg-rose-500 transition-colors shadow-lg shadow-gray-200">
-                                            Đặt phòng ngay
+                                            {{ __('dbd62bc8-5702-46b0-9d24-95fa21629b54') }}
                                         </a>
                                     </div>
                                 </div>
@@ -289,7 +289,7 @@ new class extends Component {
                     @else
                         <div class="p-12 text-center bg-gray-50 rounded-[2.5rem] border-2 border-dashed border-gray-200">
                             <i class="fa-solid fa-calendar-xmark text-4xl text-gray-200 mb-4"></i>
-                            <p class="text-gray-400 font-bold uppercase tracking-widest text-sm">Không tìm thấy phòng phù hợp cho ngày này</p>
+                            <p class="text-gray-400 font-bold uppercase tracking-widest text-sm">{{ __('04b8344a-ada8-46d8-88e9-922bf129554d') }}</p>
                         </div>
                     @endif
                 </div>
@@ -311,10 +311,10 @@ new class extends Component {
 
                 <div class="mt-6 flex gap-4">
                     <button wire:click="closeLightbox" class="px-8 py-3 bg-gray-900/95 hover:bg-gray/20 text-white text-[10px] font-black uppercase tracking-widest rounded-xl transition-all">
-                        Đóng lại
+                        {{ __('b4ab0e6e-4c5a-42ab-b0d6-a2291e08088e') }}
                     </button>
                     <a href="{{ $selectedImage }}" download class="px-8 py-3 bg-rose-500 hover:bg-rose-600 text-white text-[10px] font-black uppercase tracking-widest rounded-xl transition-all">
-                        Tải ảnh về
+                        {{ __('581fd33e-6db7-4400-bd5b-074d3c2bba3c') }}
                     </a>
                 </div>
             </div>

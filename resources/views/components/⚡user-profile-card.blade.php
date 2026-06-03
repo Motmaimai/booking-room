@@ -133,7 +133,7 @@ new class extends Component {
             <!-- Hệ thống Thanh EXP Tiến Trình Cấp Độ -->
             <div class="space-y-1.5 mb-6 bg-slate-950/50 border border-white/5 p-3 rounded-2xl">
                 <div class="flex justify-between items-center text-[11px] font-bold uppercase tracking-wider">
-                    <span class="text-slate-400">Tiến trình nâng cấp</span>
+                    <span class="text-slate-400">{{ __('42a83fe1-01ec-4ff5-9aa5-de2b14c4393e') }}</span>
                     <span class="text-rose-400">{{ $stats['exp_current'] }} / {{ $stats['exp_next'] }} EXP</span>
                 </div>
                 <div class="w-full bg-slate-900 rounded-full h-2 overflow-hidden p-[2px] border border-white/5">
@@ -143,7 +143,7 @@ new class extends Component {
 
             <!-- ================= CỤM BENTO GRID THÀNH TÍCH MAP VIỆT NAM ================= -->
             <div class="space-y-3">
-                <h4 class="text-xs font-black text-slate-400 uppercase tracking-widest px-1">Bản Đồ Khám Phá</h4>
+                <h4 class="text-xs font-black text-slate-400 uppercase tracking-widest px-1">{{ __('3987e130-0875-4d14-937f-24063bc79753') }}</h4>
 
                 <div class="grid grid-cols-2 gap-3">
                     @foreach(array_slice($checkinTypes, 0, 3, true) as $key => $type)
@@ -154,7 +154,7 @@ new class extends Component {
                             <div class="space-y-0.5">
                                 <p class="text-[10px] font-bold text-slate-300 uppercase tracking-wide">{{ $type['label'] }}</p>
                                 <p class="text-sm font-extrabold text-white">
-                                    ✓ {{ $categoryStats[$key] ?? 0 }} <span class="text-[10px] text-slate-400 font-normal">nơi</span>
+                                    ✓ {{ $categoryStats[$key] ?? 0 }} <span class="text-[10px] text-slate-400 font-normal">{{ __('0c1430d8-a806-4ba8-a783-663d131d430a') }}</span>
                                 </p>
                             </div>
                         </div>
@@ -166,7 +166,7 @@ new class extends Component {
             <!-- Châm ngôn tiểu sử phượt thủ -->
             <div class="mt-5 pt-4 border-t border-white/5 text-center">
                 <p class="text-xs text-slate-400 leading-relaxed italic px-2">
-                    "{{ $user->bio ?? 'Chưa cập nhật châm ngôn hành trình... Hãy đi và trải nghiệm thế giới!' }}"
+                    "{{ $user->bio ?? __('08af740c-ff51-460d-88b5-e2d0cc78baf1') }}"
                 </p>
             </div>
         </div>
@@ -179,8 +179,8 @@ new class extends Component {
               <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
               <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
             </span>
-            <span class="text-xs text-slate-300 font-semibold">Tình trạng radar định vị</span>
+            <span class="text-xs text-slate-300 font-semibold">{{ __('d02f9b58-a7ef-463e-ae51-31bdb550131b') }}</span>
         </div>
-        <span class="text-[10px] bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 font-bold px-2 py-0.5 rounded-md uppercase">ONLINE</span>
+        <span class="text-[10px] bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 font-bold px-2 py-0.5 rounded-md uppercase">{{ __('5db9bf82-d26e-49f1-8d16-cbd52f8afb75') }}</span>
     </div>
 </div>

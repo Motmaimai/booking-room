@@ -62,7 +62,7 @@ class RegisteredUserController extends Controller
                         'phone'    => $request->hotel_phone,
                         'city'     => $request->city,
                         'address'  => $request->address,
-                        'is_active'=> true,
+                        'is_active'=> false, // Mặc định chưa kích hoạt, chờ admin duyệt
                     ]);
                 }
 
@@ -72,12 +72,8 @@ class RegisteredUserController extends Controller
             event(new Registered($user));
             Auth::login($user);
 
-            // Redirect dựa trên role (Tùy chọn)
-            if ($user->hasRole('hotel_owner')) {
-                return redirect()->route('hotel.dashboard')->with('success', 'Chào mừng đối tác khách sạn!');
-            }
-
-            return redirect(route('user.dashboard', absolute: false));
+            return redirect()->route('verification.notice')
+                ->with('success', 'Đăng ký thành công! Vui lòng kiểm tra email để xác thực tài khoản trước khi tiếp tục.');
 
         } catch (\Exception $e) {
             // Nếu có lỗi, quay lại form kèm thông báo

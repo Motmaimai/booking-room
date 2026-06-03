@@ -10,7 +10,7 @@
             <div class="absolute inset-0 bg-gradient-to-br from-[#070a13]/90 via-[#070a13]/50 to-transparent z-10"></div>
 
             <!-- Thay đổi ảnh nền mang tính chất kết nối hành trình/khách sạn -->
-            <img src="https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=1200&q=80"
+            <img src="/images/banner-register.jpg"
                  alt="Vietnam Travel Discovery"
                  class="absolute inset-0 w-full h-full object-cover opacity-50 scale-105 animate-[pulse_10s_infinite_alternate]">
 
@@ -27,23 +27,23 @@
             <div class="relative z-20 space-y-6 mt-auto">
                 <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 backdrop-blur-md">
                     <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                    <span class="text-xs font-bold text-emerald-300 uppercase tracking-widest">Khởi đầu chương mới</span>
+                    <span class="text-xs font-bold text-emerald-300 uppercase tracking-widest">{{ __('e2574c22-bf08-4c0e-89e1-579d9e755032') }}</span>
                 </div>
 
                 <h1 class="text-3xl xl:text-4xl font-black text-white leading-tight tracking-tight">
-                    Tạo Tài Khoản,<br>
+                    {{ __('84285b4e-8587-4048-8040-430e41618c9d') }}<br>
                     <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#7b79ff] via-pink-400 to-rose-400 drop-shadow-[0_4px_15px_rgba(123,121,255,0.3)]">
-                        Mở Khóa Bản Đồ
+                        {{ __('9576f236-1b6d-41ed-80c3-ac975db77f09') }}
                     </span>
                 </h1>
 
                 <p class="text-slate-400 text-xs leading-relaxed">
-                    Trở thành một phần của mạng lưới bản đồ số hóa. Dù là một nhà du hành thích check-in lưu giữ kỷ niệm hay chủ chỗ nghỉ muốn lan tỏa dịch vụ tuyệt vời, hành trình của bạn đều bắt đầu tại đây.
+                    {{ __('cf3d49fb-f406-4586-90bd-c23b784b826c') }}
                 </p>
             </div>
 
             <p class="relative z-20 text-xs text-slate-600 font-medium">
-                &copy; {{ date('Y') }} CheckinNao. All rights reserved.
+                &copy; {{ date('Y') }} {{ __('df721a94-a0da-4768-a657-98cf1453263b') }}
             </p>
         </div>
 
@@ -54,8 +54,8 @@
 
                 <!-- Tiêu đề Form -->
                 <div class="mb-6 text-center lg:text-left">
-                    <h2 class="text-2xl font-black text-white tracking-tight">Tạo tài khoản mới ✨</h2>
-                    <p class="text-xs text-slate-400 mt-1 font-medium">Chọn loại hình tài khoản để thiết lập cấu hình trải nghiệm</p>
+                    <h2 class="text-2xl font-black text-white tracking-tight">{{ __('8ed482fb-7952-4797-969e-be81bae22b5f') }} ✨</h2>
+                    <p class="text-xs text-slate-400 mt-1 font-medium">{{ __('2a8ce031-d455-4874-987b-5ca711969920') }}</p>
                 </div>
 
                 <!-- FORM ĐĂNG KÝ CHÍNH - GIỮ NGUYÊN HOÀN TOÀN LOGIC GỐC CỦA BẠN -->
@@ -74,8 +74,8 @@
 
                             <div class="flex flex-col items-center text-center space-y-1">
                                 <span class="text-xl mb-1 transition-transform group-hover:scale-110" :class="role === 'user' ? 'text-rose-400' : 'text-slate-500'">👤</span>
-                                <span class="block font-bold text-xs text-white">Khách Du Lịch</span>
-                                <span class="text-[9px] text-slate-400">Check-in, cày lv bản đồ</span>
+                                <span class="block font-bold text-xs text-white">{{ __('9bd35311-06ea-4d15-a8fa-74dbaa864354') }}</span>
+                                <span class="text-[9px] text-slate-400">{{ __('869b27c5-56d8-4459-8337-40968b730b37') }}</span>
                             </div>
 
                             <div x-show="role === 'user'" class="absolute top-2 right-2 text-rose-500" x-cloak>
@@ -92,8 +92,8 @@
 
                             <div class="flex flex-col items-center text-center space-y-1">
                                 <span class="text-xl mb-1" :class="role === 'hotel_owner' ? 'text-[#7b79ff]' : 'text-slate-500'">🏨</span>
-                                <span class="block font-bold text-xs text-white">Chủ Chỗ Nghỉ</span>
-                                <span class="text-[9px] text-slate-400">Quản lý phòng, homestay</span>
+                                <span class="block font-bold text-xs text-white">{{ __('7efce05b-fe54-4d0c-9e1a-3d5b36bf2c51') }}</span>
+                                <span class="text-[9px] text-slate-400">{{ __('087a323e-3ada-4088-b3a7-d21a8120cbf1') }}</span>
                             </div>
 
                             <div x-show="role === 'hotel_owner'" class="absolute top-2 right-2 text-[#7b79ff]" x-cloak>
@@ -118,7 +118,7 @@
 
                         <!-- EMAIL -->
                         <div class="space-y-1.5">
-                            <label for="email" class="text-[11px] font-bold uppercase tracking-wider text-slate-300">Email đăng nhập</label>
+                            <label for="email" class="text-[11px] font-bold uppercase tracking-wider text-slate-300">{{ __('140a9768-e7e0-441e-b003-a1ba846eebcd') }}</label>
                             <input id="email" type="email" name="email" value="{{ old('email') }}" required placeholder="partner@example.com"
                                    class="block w-full px-4 py-2.5 bg-slate-950/60 border border-white/10 rounded-xl text-xs text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-[#7b79ff]/50 focus:border-[#7b79ff] transition-all">
                             @error('email')
@@ -135,12 +135,12 @@
 
                         <div class="flex items-center gap-2 pb-2 border-b border-white/5">
                             <span class="text-xs">🏢</span>
-                            <h3 class="font-bold text-[#7b79ff] text-xs uppercase tracking-wider">Thông tin hồ sơ kinh doanh</h3>
+                            <h3 class="font-bold text-[#7b79ff] text-xs uppercase tracking-wider">{{ __('a2f1f1a5-4447-4c78-9331-c51bf261d636') }}</h3>
                         </div>
 
                         <!-- Tên khách sạn -->
                         <div class="space-y-1.5">
-                            <label for="hotel_name" class="text-[10px] font-bold text-slate-300 uppercase">Tên chỗ nghỉ / Khách sạn</label>
+                            <label for="hotel_name" class="text-[10px] font-bold text-slate-300 uppercase">{{ __('5de01782-82f2-41f2-bbd1-025aefd225d1') }}</label>
                             <input id="hotel_name" type="text" name="hotel_name" value="{{ old('hotel_name') }}" placeholder="Ví dụ: Diamond Hotel & Spa"
                                 :required="role === 'hotel_owner'"
                                 class="block w-full px-4 py-2.5 bg-slate-900/60 border border-white/10 rounded-xl text-xs text-white placeholder-slate-600 focus:border-[#7b79ff] focus:ring-0">
@@ -152,7 +152,7 @@
                         <div class="grid grid-cols-2 gap-4">
                             <!-- Số điện thoại -->
                             <div class="space-y-1.5">
-                                <label for="hotel_phone" class="text-[10px] font-bold text-slate-300 uppercase">Hotline liên hệ</label>
+                                <label for="hotel_phone" class="text-[10px] font-bold text-slate-300 uppercase">{{ __('cc9de63c-ce7c-4ac9-aa54-601bdb0320ce') }}</label>
                                 <input id="hotel_phone" type="text" name="hotel_phone" value="{{ old('hotel_phone') }}" placeholder="09xxxxxxx"
                                     :required="role === 'hotel_owner'"
                                     class="block w-full px-4 py-2.5 bg-slate-900/60 border border-white/10 rounded-xl text-xs text-white placeholder-slate-600 focus:border-[#7b79ff] focus:ring-0">
@@ -162,8 +162,8 @@
                             </div>
                             <!-- Thành phố -->
                             <div class="space-y-1.5">
-                                <label for="city" class="text-[10px] font-bold text-slate-300 uppercase">Tỉnh / Thành Phố</label>
-                                <input id="city" type="text" name="city" value="{{ old('city') }}" placeholder="Ví dụ: Hà Nội"
+                                <label for="city" class="text-[10px] font-bold text-slate-300 uppercase">{{ __('e6fe0e72-2c01-4185-bbbb-6e21a46c160a') }}</label>
+                                <input id="city" type="text" name="city" value="{{ old('city') }}" placeholder="{{ __('f2a8ce55-bcde-48b0-8735-264b6caa307a') }}"
                                     :required="role === 'hotel_owner'"
                                     class="block w-full px-4 py-2.5 bg-slate-900/60 border border-white/10 rounded-xl text-xs text-white placeholder-slate-600 focus:border-[#7b79ff] focus:ring-0">
                                 @error('city')
@@ -174,8 +174,8 @@
 
                         <!-- Địa chỉ cụ thể -->
                         <div class="space-y-1.5">
-                            <label for="address" class="text-[10px] font-bold text-slate-300 uppercase">Địa chỉ chi tiết</label>
-                            <input id="address" type="text" name="address" value="{{ old('address') }}" placeholder="Số 123, quận/huyện, đường..."
+                            <label for="address" class="text-[10px] font-bold text-slate-300 uppercase">{{ __('5e8e29c6-59fd-4be8-91ef-32aee415e20c') }}</label>
+                            <input id="address" type="text" name="address" value="{{ old('address') }}" placeholder="{{ __('fcb5bd5a-5dc2-457b-a5a4-aca5861d3d8c') }}"
                                 :required="role === 'hotel_owner'"
                                 autocomplete="off"
                                 class="block w-full px-4 py-2.5 bg-slate-900/60 border border-white/10 rounded-xl text-xs text-white placeholder-slate-600 focus:border-[#7b79ff] focus:ring-0">
@@ -188,12 +188,12 @@
                     <!-- THIẾT LẬP MẬT KHẨU -->
                     <div class="mt-5 grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div class="space-y-1.5">
-                            <label for="password" class="text-[11px] font-bold uppercase tracking-wider text-slate-300">Mật khẩu</label>
+                            <label for="password" class="text-[11px] font-bold uppercase tracking-wider text-slate-300">{{ __('62e388d1-f8f1-4cb4-b059-4afa2e57dce3') }}</label>
                             <input id="password" type="password" name="password" required autocomplete="new-password" placeholder="••••••••"
                                    class="block w-full px-4 py-2.5 bg-slate-950/60 border border-white/10 rounded-xl text-xs text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-[#7b79ff]/50 focus:border-[#7b79ff] transition-all">
                         </div>
                         <div class="space-y-1.5">
-                            <label for="password_confirmation" class="text-[11px] font-bold uppercase tracking-wider text-slate-300">Xác nhận mật khẩu</label>
+                            <label for="password_confirmation" class="text-[11px] font-bold uppercase tracking-wider text-slate-300">{{ __('872784d2-3007-400f-92be-d9de1fecc5e0') }}</label>
                             <input id="password_confirmation" type="password" name="password_confirmation" required autocomplete="new-password" placeholder="••••••••"
                                    class="block w-full px-4 py-2.5 bg-slate-950/60 border border-white/10 rounded-xl text-xs text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-[#7b79ff]/50 focus:border-[#7b79ff] transition-all">
                         </div>
@@ -209,8 +209,8 @@
                                 :class="role === 'hotel_owner'
                                     ? 'bg-gradient-to-r from-[#5f5cf0] to-[#7b79ff] shadow-[#5f5cf0]/20'
                                     : 'bg-gradient-to-r from-rose-500 to-pink-600 shadow-rose-500/20'">
-                            <span class="relative z-10" x-text="role === 'hotel_owner' ? 'Đăng Ký Hợp Tác Doanh Nghiệp 🚀' : 'Kích Hoạt Bản Đồ Cá Nhân ✨'">
-                                Đăng ký tài khoản
+                            <span class="relative z-10" x-text="role === 'hotel_owner' ? '{{ __('f854f5dd-899b-4ce5-98cb-fab8a8d931e2') }} 🚀' : '{{ __('398ff92b-aa05-4a5a-b26d-d44c7d6dde88') }} ✨'">
+                                {{ __('c27a55e9-00ce-422c-849c-15da84d1c8f5') }}
                             </span>
                         </button>
                     </div>
@@ -218,7 +218,7 @@
                     <!-- ĐIỀU HƯỚNG QUAY LẠI ĐĂNG NHẬP -->
                     <div class="text-center mt-5 pt-4 border-t border-white/5">
                         <a class="text-xs font-semibold text-slate-400 hover:text-white transition-colors underline underline-offset-4" href="{{ route('login') }}">
-                            Bạn đã có tài khoản đồng hành? Đăng nhập ngay
+                            {{ __('35b951f0-da3e-4ef9-b40c-b105a4590355') }}
                         </a>
                     </div>
                 </form>

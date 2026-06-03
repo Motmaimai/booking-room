@@ -39,9 +39,9 @@ new class extends Component
             'phone' => 'nullable|string|max:20',
             'description' => 'nullable|string',
         ], [
-            'name.required' => 'Tên khách sạn không được để trống.',
-            'city.required' => 'Thành phố không được để trống.',
-            'address.required' => 'Địa chỉ không được để trống.',
+            'name.required' => __('5272f78e-0250-4082-9d87-5032ead509bb'),
+            'city.required' => __('10a558e7-b58d-4c8a-a34b-c3e4c76a2798'),
+            'address.required' => __('71ddc5fc-a49d-4230-aeb5-8d3e62df6118'),
         ]);
 
         // Tự động tạo slug mới nếu tên thay đổi
@@ -51,16 +51,16 @@ new class extends Component
 
         $this->hotel->update($validated);
 
-        session()->flash('success', 'Thông tin cơ sở lưu trú đã được cập nhật!');
+        session()->flash('success', __('ba8688e5-f8de-4e01-8ec3-7ec8ce48812b'));
     }
 };
 ?>
 
 <div class="bg-white p-8 rounded-2xl shadow-sm border border-gray-200">
     <div class="flex justify-between items-center mb-6 border-b pb-4">
-        <h2 class="text-xl font-semibold text-gray-800">1. Thông tin cơ sở lưu trú</h2>
+        <h2 class="text-xl font-semibold text-gray-800">{{ __('640cf8b2-8968-41a0-86d5-705c4e44cf19') }}</h2>
         <div wire:loading wire:target="save" class="text-rose-500 text-sm italic">
-            <i class="fa-solid fa-spinner fa-spin"></i> Đang lưu...
+            <i class="fa-solid fa-spinner fa-spin"></i> {{ __('c5e6f8e3-50ca-4276-a44e-715f269e9dee') }}
         </div>
     </div>
 
@@ -75,7 +75,7 @@ new class extends Component
 
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div class="md:col-span-2">
-            <label class="block text-xs font-bold text-gray-500 uppercase mb-2 tracking-wider">Tên Khách sạn / Nhà nghỉ</label>
+            <label class="block text-xs font-bold text-gray-500 uppercase mb-2 tracking-wider">{{ __('444d7508-e43e-48ac-954b-dc2d4381ef98') }}</label>
             <input type="text" wire:model="name"
                    placeholder="Ví dụ: Luxury Diamond Hotel & Spa"
                    class="w-full border-gray-300 rounded-xl p-3 focus:ring-rose-500 focus:border-rose-500 transition-all">
@@ -83,7 +83,7 @@ new class extends Component
         </div>
 
         <div>
-            <label class="block text-xs font-bold text-gray-500 uppercase mb-2 tracking-wider">Xếp hạng sao</label>
+            <label class="block text-xs font-bold text-gray-500 uppercase mb-2 tracking-wider">{{ __('52a8c2da-a0ea-4c32-bc13-b334748db245') }}</label>
             <select wire:model="star_rating" class="w-full border-gray-300 rounded-xl p-3 focus:ring-rose-500 focus:border-rose-500 transition-all">
                 <option value="0">Chưa xếp hạng</option>
                 @for ($i = 1; $i <= 5; $i++)
@@ -94,14 +94,14 @@ new class extends Component
         </div>
 
         <div class="md:col-span-3" x-data="{ open: false }" @click.away="open = false">
-            <label class="text-xs font-black text-gray-400 uppercase tracking-[0.2em] ml-1">Thành phố</label>
+            <label class="text-xs font-black text-gray-400 uppercase tracking-[0.2em] ml-1">{{ __('dbeb59dd-cc29-44c9-86b5-0eaa8a11a13c') }}</label>
 
             <div class="relative">
                 <input type="text"
                     wire:model.live.debounce.200ms="city"
                     @focus="open = true"
                     @keydown.escape="open = false"
-                    placeholder="Đà Lạt, Hà Nội..."
+                    placeholder="{{ __('7ade8832-4842-41f3-ba81-618a9f5563cf') }}"
                     class="w-full border-gray-300 rounded-xl p-3 focus:ring-rose-500 focus:border-rose-500 transition-all">
 
                 <div x-show="open"
@@ -127,7 +127,7 @@ new class extends Component
                         </button>
                     @empty
                         <div class="p-4 text-center text-sm text-gray-400 italic">
-                            Không tìm thấy thành phố nào
+                            {{ __('7dacebbd-8411-4be5-adcf-95f82ab1b5d2') }}
                         </div>
                     @endforelse
                 </div>
@@ -135,7 +135,7 @@ new class extends Component
         </div>
 
         <div class="md:col-span-3">
-            <label class="block text-xs font-bold text-gray-500 uppercase mb-2 tracking-wider">Địa chỉ chi tiết</label>
+            <label class="block text-xs font-bold text-gray-500 uppercase mb-2 tracking-wider">{{ __('1e2977fb-e1ad-46ff-b799-d9653f12b737') }}</label>
             <input type="text" wire:model="address"
                    placeholder="Số đường, phường/xã, quận/huyện..."
                    class="w-full border-gray-300 rounded-xl p-3 focus:ring-rose-500 focus:border-rose-500 transition-all">
@@ -143,17 +143,17 @@ new class extends Component
         </div>
 
         <div class="md:col-span-1">
-            <label class="block text-xs font-bold text-gray-500 uppercase mb-2 tracking-wider">Số điện thoại liên hệ</label>
+            <label class="block text-xs font-bold text-gray-500 uppercase mb-2 tracking-wider">{{ __('09e1aa7c-3ccc-4b8b-a28a-b4fa2ad4f5d9') }}</label>
             <input type="text" wire:model="phone"
                    placeholder="0123 456 789"
                    class="w-full border-gray-300 rounded-xl p-3 focus:ring-rose-500 focus:border-rose-500 transition-all">
         </div>
 
         <div class="md:col-span-2">
-            <label class="block text-xs font-bold text-gray-500 uppercase mb-2 tracking-wider">Mô tả ngắn</label>
+            <label class="block text-xs font-bold text-gray-500 uppercase mb-2 tracking-wider">{{ __('f2b2fbd8-1511-429e-ba63-7ce5b1f1a6f8') }}</label>
             <textarea wire:model="description" rows="1"
                       class="w-full border-gray-300 rounded-xl p-3 focus:ring-rose-500 focus:border-rose-500 transition-all"
-                      placeholder="Giới thiệu nhanh về cơ sở của bạn..."></textarea>
+                      placeholder="{{ __('f9aefc2b-7cb8-4527-9b8c-6c7750aac434') }}"></textarea>
         </div>
     </div>
 
@@ -162,7 +162,7 @@ new class extends Component
                 class="px-10 py-3 bg-[#222222] text-white text-sm font-bold rounded-xl hover:bg-black transition-all shadow-lg flex items-center gap-2">
             <span wire:loading wire:target="save"><i class="fa-solid fa-spinner fa-spin"></i></span>
             <i wire:loading.remove wire:target="save" class="fa-solid fa-floppy-disk"></i>
-            Lưu thông tin chính
+            {{ __('59cc3c2a-21f6-4921-84da-2a96360ee74d') }}
         </button>
     </div>
 </div>

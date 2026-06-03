@@ -98,7 +98,7 @@ new class extends Component
 
         $this->newImages = []; // Reset mảng upload
         $this->loadRoomTypes();
-        session()->flash('success', 'Đã cập nhật thông tin và hình ảnh thành công!');
+        session()->flash('success', __('adc4477e-73c9-49aa-b193-b1411c68c6c2'));
     }
 
     public function setPrimaryImage($roomIndex, $imageId)
@@ -120,16 +120,16 @@ new class extends Component
         });
 
         $this->loadRoomTypes();
-        session()->flash('success', 'Đã cập nhật ảnh chính cho loại phòng!');
+        session()->flash('success', __('f1bfb598-b647-4ae4-b66b-e87d6542ae3e'));
     }
 };
 ?>
 
 <div class="bg-white p-8 rounded-2xl shadow-sm border border-gray-200">
     <div class="flex justify-between items-center mb-6">
-        <h2 class="text-xl font-semibold text-gray-800">2. Cấu hình các loại phòng & Ảnh</h2>
+        <h2 class="text-xl font-semibold text-gray-800">{{ __('a68e2715-e856-473a-bb3d-ba7006c80442') }}</h2>
         <button type="button" wire:click="addRoomType" class="text-rose-600 font-semibold text-sm hover:text-rose-700 transition flex items-center gap-1">
-            <i class="fa-solid fa-plus"></i> Thêm loại phòng mới
+            <i class="fa-solid fa-plus"></i> {{ __('67c4b7c6-2bea-421e-b2ea-d81a1b75520c') }}
         </button>
     </div>
 
@@ -146,23 +146,23 @@ new class extends Component
                 <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
                     <div class="md:col-span-2 space-y-4">
                         <div>
-                            <label class="block text-[10px] font-bold uppercase text-gray-500">Tên loại phòng</label>
+                            <label class="block text-[10px] font-bold uppercase text-gray-500">{{ __('6f564cd1-bc94-4953-831d-fc996d213f61') }}</label>
                             <input type="text" wire:model="roomTypes.{{ $index }}.name" class="w-full border-gray-300 rounded-lg mt-1 text-sm">
                         </div>
                         <div class="grid grid-cols-2 gap-4">
                             <div>
-                                <label class="block text-[10px] font-bold uppercase text-gray-500">Số lượng</label>
+                                <label class="block text-[10px] font-bold uppercase text-gray-500">{{ __('d34f79e0-4587-4d26-87fa-150d2ebec81e') }}</label>
                                 <input type="number" wire:model="roomTypes.{{ $index }}.quantity" class="w-full border-gray-300 rounded-lg mt-1 text-sm">
                             </div>
                             <div>
-                                <label class="block text-[10px] font-bold uppercase text-gray-500">Giá (đêm)</label>
+                                <label class="block text-[10px] font-bold uppercase text-gray-500">{{ __('1ee30aa3-3d64-40a8-a216-7721f37e287b') }}</label>
                                 <input type="number" wire:model="roomTypes.{{ $index }}.base_price" class="w-full border-gray-300 rounded-lg mt-1 text-sm font-bold text-rose-600">
                             </div>
                         </div>
                     </div>
 
                     <div class="md:col-span-2">
-                        <label class="block text-[10px] font-bold uppercase text-gray-500 mb-2">Hình ảnh loại phòng</label>
+                        <label class="block text-[10px] font-bold uppercase text-gray-500 mb-2">{{ __('d021d672-8bba-4a03-bc74-a87af5407ea1') }}</label>
 
                         <div class="flex flex-wrap gap-2 mb-3">
                             @foreach($room['images'] as $imgIndex => $img)
@@ -173,14 +173,14 @@ new class extends Component
                                     {{-- Badge hiển thị nếu là ảnh chính --}}
                                     @if($img['is_primary'])
                                         <div class="absolute -top-1 -left-1 bg-rose-500 text-white text-[8px] px-1 rounded shadow-sm font-bold z-10">
-                                            CHÍNH
+                                            {{ __('3f4c6144-8b5c-4d27-abce-b784dab80d01') }}
                                         </div>
                                     @else
                                         {{-- Nút để thiết lập làm ảnh chính khi hover --}}
                                         <button type="button"
                                                 wire:click="setPrimaryImage({{ $index }}, '{{ $img['id'] }}')"
                                                 class="absolute inset-0 bg-black/40 text-white text-[9px] font-bold flex items-center justify-center opacity-0 group-hover:opacity-100 transition rounded-lg">
-                                            LÀM ẢNH CHÍNH
+                                            {{ __('07d8828e-6975-4db0-9737-1cf7d4df8bff') }}
                                         </button>
                                     @endif
 
@@ -205,7 +205,7 @@ new class extends Component
 
                             <label class="w-20 h-20 border-2 border-dashed border-gray-300 rounded-lg flex flex-col items-center justify-center cursor-pointer hover:border-rose-500 hover:bg-rose-50 transition">
                                 <i class="fa-solid fa-camera text-gray-400"></i>
-                                <span class="text-[8px] mt-1 uppercase font-bold text-gray-400">Thêm ảnh</span>
+                                <span class="text-[8px] mt-1 uppercase font-bold text-gray-400">{{ __('567592d1-22e9-4e31-9748-5b7d55bf4ea7') }}</span>
                                 <input type="file" wire:model="newImages.{{ $index }}" class="hidden" multiple accept="image/*">
                             </label>
                         </div>
@@ -215,30 +215,30 @@ new class extends Component
 
                 <div class="grid grid-cols-5 gap-4 mt-6 pt-4 border-t border-gray-200">
                     <div>
-                        <label class="block text-[9px] font-bold text-gray-400 uppercase">Người lớn</label>
+                        <label class="block text-[9px] font-bold text-gray-400 uppercase">{{ __('d2643409-8bb3-455c-8fd1-78bd3bbd8572') }}</label>
                         <input type="number" wire:model="roomTypes.{{ $index }}.max_adults" class="w-full border-gray-300 rounded-lg mt-1 text-xs">
                     </div>
                     <div>
-                        <label class="block text-[9px] font-bold text-gray-400 uppercase">Trẻ em</label>
+                        <label class="block text-[9px] font-bold text-gray-400 uppercase">{{ __('00787c54-6960-45fd-b616-a970b7617f53') }}</label>
                         <input type="number" wire:model="roomTypes.{{ $index }}.max_children" class="w-full border-gray-300 rounded-lg mt-1 text-xs">
                     </div>
                     <div>
-                        <label class="block text-[9px] font-bold text-gray-400 uppercase">P. Ngủ</label>
+                        <label class="block text-[9px] font-bold text-gray-400 uppercase">{{ __('cdb4bf9c-cb36-494e-a24b-1a048c7299a9') }}</label>
                         <input type="number" wire:model="roomTypes.{{ $index }}.bedrooms" class="w-full border-gray-300 rounded-lg mt-1 text-xs">
                     </div>
                     <div>
-                        <label class="block text-[9px] font-bold text-gray-400 uppercase">Giường</label>
+                        <label class="block text-[9px] font-bold text-gray-400 uppercase">{{ __('e2f5066d-91b5-44c9-86e5-558e807fa2cd') }}</label>
                         <input type="number" wire:model="roomTypes.{{ $index }}.beds" class="w-full border-gray-300 rounded-lg mt-1 text-xs">
                     </div>
                     <div>
-                        <label class="block text-[9px] font-bold text-gray-400 uppercase">M²</label>
+                        <label class="block text-[9px] font-bold text-gray-400 uppercase">{{ __('051ec4c9-0bef-4477-b6f9-d4117eff02a5') }}</label>
                         <input type="number" wire:model="roomTypes.{{ $index }}.room_size" class="w-full border-gray-300 rounded-lg mt-1 text-xs">
                     </div>
                 </div>
 
                 <button type="button" wire:click="removeRoomType({{ $index }})"
                         class="mt-4 text-[10px] font-bold text-red-400 hover:text-red-600 uppercase flex items-center gap-1">
-                    <i class="fa-regular fa-trash-can"></i> Xóa loại phòng này
+                    <i class="fa-regular fa-trash-can"></i> {{ __('c35d6b76-41f2-4b98-bacb-3d2837db9ea9') }}
                 </button>
             </div>
         @endforeach
@@ -248,7 +248,7 @@ new class extends Component
         <button type="button" wire:click="save" wire:loading.attr="disabled"
                 class="bg-rose-500 text-white px-10 py-3 rounded-xl font-bold hover:bg-rose-600 transition shadow-lg flex items-center gap-2">
             <span wire:loading wire:target="save"><i class="fa-solid fa-spinner fa-spin"></i></span>
-            Lưu tất cả thay đổi
+            {{ __('d2ad6af9-6b9e-47bf-878b-2b44ea4fbfb7') }}
         </button>
     </div>
 </div>

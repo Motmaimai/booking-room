@@ -69,7 +69,7 @@
                             </div>
 
                             {{-- Action Button --}}
-                            <a href="{{ route('hotels.booking', $room->id) }}"
+                            <a href="{{ route('hotel.booking', $room->id) }}"
                             class="flex items-center justify-center w-full py-4 bg-gray-50 group-hover:bg-rose-500 text-gray-900 group-hover:text-white font-black uppercase tracking-[0.2em] rounded-2xl transition-all duration-300 text-[10px] shadow-sm">
                                 <span>Chọn phòng này</span>
                                 <i class="fa-solid fa-arrow-right ml-2 opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all"></i>

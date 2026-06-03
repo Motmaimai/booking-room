@@ -68,22 +68,22 @@ new class extends Component
             <div class="flex items-center bg-gray-100 p-1 rounded-xl">
                 <button wire:click="$set('sort', 'latest')"
                     class="px-4 py-2 text-xs font-bold rounded-lg transition-all {{ $sort == 'latest' ? 'bg-white shadow-sm text-black' : 'text-gray-500 hover:text-black' }}">
-                    MỚI NHẤT
+                    {{ __('883d0b8e-761a-4852-9624-a1a32ea66e86') }}
                 </button>
                 <button wire:click="$set('sort', 'rating')"
                     class="px-4 py-2 text-xs font-bold rounded-lg transition-all {{ $sort == 'rating' ? 'bg-white shadow-sm text-black' : 'text-gray-500 hover:text-black' }}">
-                    PHỔ BIẾN
+                    {{ __('2c54a0fb-fa2c-48f5-a0dd-a3354497f460') }}
                 </button>
                 <button wire:click="$set('sort', 'price_asc')"
                     class="px-4 py-2 text-xs font-bold rounded-lg transition-all {{ $sort == 'price_asc' ? 'bg-white shadow-sm text-black' : 'text-gray-500 hover:text-black' }}">
-                    GIÁ RẺ NHẤT
+                    {{ __('c90cd82e-5e5d-4688-9b6e-6d785701bb0b') }}
                 </button>
             </div>
 
             <div class="flex items-center gap-6">
                 <div class="hidden md:flex flex-col min-w-[200px]">
                     <div class="flex justify-between items-center mb-2">
-                        <span class="text-[11px] font-black uppercase tracking-wider text-gray-400">Ngân sách</span>
+                        <span class="text-[11px] font-black uppercase tracking-wider text-gray-400">{{ __('76b9979d-5d3e-4003-a609-0150de18ccd9') }}</span>
                         <span class="text-xs font-bold text-black">
                             {{ $maxPrice >= 10000000 ? 'Tất cả' : '< ' . number_format($maxPrice/1000, 0) . 'k' }}
                         </span>
@@ -99,7 +99,7 @@ new class extends Component
                 <div class="flex items-center gap-3">
                     <button class="flex items-center gap-2 px-4 py-2.5 border border-gray-200 rounded-xl hover:border-black transition-all text-sm font-medium">
                         <i class="fa-solid fa-sliders text-xs"></i>
-                        Bộ lọc
+                        {{ __('41c1b01c-1a78-4dc5-9633-a2572f5ab50e') }}
                     </button>
 
                     @if($sort !== 'latest' || $maxPrice < 10000000)
@@ -141,7 +141,7 @@ new class extends Component
 
                     {{-- Thông tin chữ --}}
                     <div class="flex justify-between items-start pt-1">
-                        <a href="{{ route('hotels.show', $hotel['slug']) }}" class="font-bold text-[15px] truncate pr-2">{{ $hotel['name'] }}</a>
+                        <a href="{{ route('hotel.detail', $hotel['slug']) }}" class="font-bold text-[15px] truncate pr-2">{{ $hotel['name'] }}</a>
                         <div class="flex items-center gap-1 text-sm shrink-0">
                             <i class="fa-solid fa-star text-[10px]"></i>
                             <span>{{ $hotel['star_rating'] }}</span> {{-- Giả lập rating --}}
@@ -149,14 +149,14 @@ new class extends Component
                     </div>
 
                     <p class="text-gray-500 text-[14px] leading-4 truncate">{{ $hotel['address'] }}</p>
-                    <p class="text-gray-400 text-[13px] leading-4">Cập nhật mới nhất</p>
+                    <p class="text-gray-400 text-[13px] leading-4">{{ __('bee3d187-dce1-431f-adbd-8a502877ebc6') }}</p>
 
                     <p class="mt-1 text-[15px]">
                         @if($hotel['price'] > 0)
                             <span class="font-bold">₫{{ number_format($hotel['price'], 0, ',', '.') }}</span>
-                            <span class="text-gray-500 font-light text-sm">/ đêm</span>
+                            <span class="text-gray-500 font-light text-sm">{{ __('20268958-71d2-47dc-8af3-4b1f879f79ee') }}</span>
                         @else
-                            <span class="text-rose-500 font-medium text-sm">Liên hệ để xem giá</span>
+                            <span class="text-rose-500 font-medium text-sm">{{ __('0eaacd2e-c289-4e93-9b78-86a5772120a8') }}</span>
                         @endif
                     </p>
                 </div>
@@ -166,7 +166,7 @@ new class extends Component
             @if($hotels->isEmpty())
                 <div class="col-span-full py-20 text-center">
                     <i class="fa-solid fa-hotel text-4xl text-gray-200 mb-4"></i>
-                    <p class="text-gray-500">Hiện chưa có khách sạn nào được đăng ký.</p>
+                    <p class="text-gray-500">{{ __('7f369487-d22f-4b58-bf8b-4bcfd6897192') }}</p>
                 </div>
             @endif
 

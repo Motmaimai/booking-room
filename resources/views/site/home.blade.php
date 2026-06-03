@@ -79,7 +79,7 @@
 
             <div class="space-y-4 -translate-y-4 animate-float-slow">
                 <div class="relative rounded-2xl overflow-hidden group/card border border-white/15 aspect-[3/4] shadow-xl">
-                    <img src="https://images.unsplash.com/photo-1528127269322-539801943592?q=80&w=600&auto=format&fit=crop" class="w-full h-full object-cover transition-transform duration-700 group-hover/card:scale-110" alt="Ninh Binh">
+                    <img src="/images/trang-an.jpg" class="w-full h-full object-cover transition-transform duration-700 group-hover/card:scale-110" alt="Ninh Binh">
                     <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent flex flex-col justify-end p-3">
                         <span class="text-[10px] uppercase font-bold text-rose-400 tracking-wider">🔥 Xu hướng</span>
                         <h4 class="text-xs font-bold text-white truncate">Tràng An, Ninh Bình</h4>
@@ -100,7 +100,7 @@
                     <p class="text-[10px] text-slate-300 font-bold uppercase tracking-wider">Khoảnh khắc / Tháng</p>
                 </div>
                 <div class="relative rounded-2xl overflow-hidden group/card border border-white/15 aspect-[3/4] shadow-xl">
-                    <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?q=80&w=1920&auto=format&fit=crop" class="w-full h-full object-cover transition-transform duration-700 group-hover/card:scale-110" alt="Ha Giang">
+                    <img src="/images/ha-giang.jpg" class="w-full h-full object-cover transition-transform duration-700 group-hover/card:scale-110" alt="Ha Giang">
                     <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent flex flex-col justify-end p-3">
                         <span class="text-[10px] uppercase font-bold text-pink-400 tracking-wider">🏍️ Dân phượt</span>
                         <h4 class="text-xs font-bold text-white truncate">Đèo Mã Pí Lèng, Hà Giang</h4>

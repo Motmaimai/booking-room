@@ -13,7 +13,7 @@ new class extends Component {
     public $visitedCount = 0;
     public $progressPercentage = 0;
     public $visitedProvinces = [];
-    public $rankTitle = 'Lính Mới Khởi Đầu 📍';
+    public $rankTitle = "";
 
     // Biến phục vụ hệ thống Gamification
     public $totalPlacesCount = 0;
@@ -25,6 +25,7 @@ new class extends Component {
 
     public function mount()
     {
+        $this->rankTitle = __('d6acefed-2a8c-4d5d-8d53-9383c85afecf') . ' 📍';
         $this->totalProvinces = count(config('locations.vne_provinces', []));
         $this->calculateProgress();
     }
@@ -71,17 +72,17 @@ new class extends Component {
     private function determineRank()
     {
         if ($this->progressPercentage == 100) {
-            $this->rankTitle = 'Huyền Thoại Phượt Thủ 👑';
+            $this->rankTitle = __('38d4babe-bb09-4b8b-b5a3-a70c5821f4e3') . ' 👑';
         } elseif ($this->progressPercentage >= 70) {
-            $this->rankTitle = 'Đại Sứ Du Lịch 🌟';
+            $this->rankTitle = __('b27a0c3e-ef57-4620-b966-e612c14c1f15') . ' 🌟';
         } elseif ($this->progressPercentage >= 40) {
-            $this->rankTitle = 'Bậc Thầy Khám Phá 🧭';
+            $this->rankTitle = __('19708d19-4b7a-4d1a-8526-0a1c2b8679f6') . ' 🧭';
         } elseif ($this->progressPercentage >= 15) {
-            $this->rankTitle = 'Chân Đi Không Mỏi 🏃‍♂️';
+            $this->rankTitle = __('5ac34373-cb1f-4bca-a2ea-e8ee8e57ad40') . ' 🏃‍♂️';
         } elseif ($this->progressPercentage > 0) {
-            $this->rankTitle = 'Nhà Du Hành Tập Sự 🎒';
+            $this->rankTitle = __('d649c16f-bdaf-4596-b9fe-be33136141ba') . ' 🎒';
         } else {
-            $this->rankTitle = 'Lính Mới Khởi Đầu 📍';
+            $this->rankTitle = __('47ea0418-757c-4e23-8daf-30c45bd91a18') . ' 📍';
         }
     }
 
@@ -137,7 +138,7 @@ new class extends Component {
                     <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-800/60">
                         <div class="space-y-1">
                             <span class="inline-block px-2.5 py-0.5 rounded-full bg-rose-500/10 border border-rose-500/20 text-rose-400 text-[10px] font-bold uppercase tracking-wider">
-                                Hành trình cá nhân
+                                {{ __('57a00acf-7933-4bda-a1f6-df9e49155441') }}
                             </span>
                             <h3 class="text-xl font-extrabold text-white tracking-tight flex items-center gap-2">
                                 <span class="w-2 h-2 rounded-full bg-green-400 shadow-[0_0_8px_#4ade80]"></span>
@@ -146,7 +147,7 @@ new class extends Component {
                         </div>
 
                         <div class="self-start sm:self-center inline-flex items-center gap-2 px-3.5 py-1.5 bg-gradient-to-r from-rose-500/10 to-pink-500/10 border border-rose-500/20 rounded-xl">
-                            <span class="text-[11px] text-slate-300 font-medium">Danh hiệu:</span>
+                            <span class="text-[11px] text-slate-300 font-medium">{{ __('ead36fe7-ff95-4c80-a7a5-2b7bb025d3cc') }}</span>
                             <span class="text-xs text-yellow-400 font-bold uppercase tracking-wide">{{ $rankTitle }}</span>
                         </div>
                     </div>
@@ -156,7 +157,7 @@ new class extends Component {
                             <span class="text-5xl font-black tracking-tighter text-transparent bg-clip-text bg-gradient-to-r from-rose-400 via-pink-500 to-rose-600 drop-shadow-[0_4px_12px_rgba(244,63,94,0.2)]">
                                 {{ $progressPercentage }}%
                             </span>
-                            <p class="text-[11px] text-slate-300 font-medium mt-1 uppercase tracking-wider">Hoàn thành bản đồ</p>
+                            <p class="text-[11px] text-slate-300 font-medium mt-1 uppercase tracking-wider">{{ __('a8f37de3-977d-48d8-8800-486686b83eab') }}</p>
                         </div>
 
                         <div class="md:col-span-2 grid grid-cols-2 gap-3">
@@ -165,7 +166,7 @@ new class extends Component {
                                     🗺️
                                 </div>
                                 <div class="space-y-0.5">
-                                    <p class="text-[10px] font-bold text-slate-300 uppercase tracking-wide">Đã khám phá</p>
+                                    <p class="text-[10px] font-bold text-slate-300 uppercase tracking-wide">{{ __('461a480e-429e-4391-832b-dee72e19e63b') }}</p>
                                     <p class="text-sm font-extrabold text-white">✓ {{ $visitedCount }}/{{ $totalProvinces }} <span class="text-[10px] text-slate-400 font-normal">tỉnh</span></p>
                                 </div>
                             </div>
@@ -175,8 +176,8 @@ new class extends Component {
                                     📸
                                 </div>
                                 <div class="space-y-0.5">
-                                    <p class="text-[10px] font-bold text-slate-300 uppercase tracking-wide">Điểm Check-in</p>
-                                    <p class="text-sm font-extrabold text-white">✓ {{ $visitedCount }} <span class="text-[10px] text-slate-400 font-normal"> địa điểm</span></p>
+                                    <p class="text-[10px] font-bold text-slate-300 uppercase tracking-wide">{{ __('cce91598-a9b6-4118-ba60-218690e7c568') }}</p>
+                                    <p class="text-sm font-extrabold text-white">✓ {{ $visitedCount }} <span class="text-[10px] text-slate-400 font-normal"> {{ __('c4337ee6-77d1-407a-a35e-6c81169c2ddf') }}</span></p>
                                 </div>
                             </div>
 
@@ -199,7 +200,7 @@ new class extends Component {
                                     ⚡
                                 </div>
                                 <div class="space-y-0.5">
-                                    <p class="text-[10px] font-bold text-slate-300 uppercase tracking-wide">Đẳng cấp</p>
+                                    <p class="text-[10px] font-bold text-slate-300 uppercase tracking-wide">{{ __('3f5c49c3-d8c2-48eb-bd0b-9ab3c09a7b09') }}</p>
                                     <p class="text-sm font-extrabold text-emerald-400">
                                         {{ $levelTitle }} <span class="text-white">Lv.{{ $userLevel }}</span>
                                     </p>
@@ -210,8 +211,8 @@ new class extends Component {
 
                     <div class="relative z-10 space-y-2 pt-2 border-t border-slate-800/40">
                         <div class="flex justify-between items-center text-[11px]">
-                            <span class="text-slate-300 font-medium">Thanh kinh nghiệm khám phá (EXP)</span>
-                            <span class="text-slate-300 font-bold tracking-wide">{{ $visitedCount }} / {{ $totalProvinces }} Tỉnh Thành</span>
+                            <span class="text-slate-300 font-medium">{{ __('674f0f69-bcb4-4147-a74c-d1638056403e') }}</span>
+                            <span class="text-slate-300 font-bold tracking-wide">{{ $visitedCount }} / {{ $totalProvinces }} {{ __('b341740a-7948-4b84-b1ea-cb753168c555') }}</span>
                         </div>
                         <div class="w-full bg-slate-950/80 rounded-full h-2.5 p-0.5 overflow-hidden border border-slate-800">
                             <div class="bg-gradient-to-r from-rose-500 via-rose-400 to-pink-600 h-full rounded-full transition-all duration-1000 ease-out shadow-[0_0_8px_rgba(244,63,94,0.4)]"
@@ -223,7 +224,7 @@ new class extends Component {
                 <div class="bg-[#1e293b]/40 backdrop-blur-xl border border-white/5 rounded-3xl p-5 flex flex-col justify-between h-[180px]">
                     <div class="space-y-2">
                         <h5 class="text-xs font-bold uppercase tracking-wider text-white flex items-center gap-1">
-                            <span>📍 Tỉnh thành đã check-in</span>
+                            <span>📍 {{ __('fb7ec64d-7d4a-414d-8d41-355479e40896') }}</span>
                         </h5>
 
                         <div class="flex flex-wrap gap-1.5 overflow-y-auto max-h-[110px] pr-1 scrollbar-thin">
@@ -237,7 +238,7 @@ new class extends Component {
                                     @endif
                                 @endforeach
                             @else
-                                <p class="text-xs text-white italic pt-2">Chưa có dữ liệu check-in...</p>
+                                <p class="text-xs text-white italic pt-2">{{ __('4b90399e-0948-4afe-8e16-35bbc95b1491') }}</p>
                             @endif
                         </div>
                     </div>
@@ -252,10 +253,10 @@ new class extends Component {
                         </div>
                         <div class="space-y-0.5">
                             <h4 class="text-sm font-bold uppercase tracking-wider text-rose-300">
-                                Khám phá & Check-in
+                                {{ __('bc400b52-66da-4c71-8f4f-ab7fb95d5816') }}
                             </h4>
                             <p class="text-[11px] text-slate-300 font-medium">
-                                Đóng dấu thêm địa điểm trải nghiệm mới!
+                                {{ __('1873307e-85a1-4804-9f6e-ffb7917b6120') }}
                             </p>
                         </div>
                     </div>
@@ -277,13 +278,13 @@ new class extends Component {
             <div class="absolute -right-16 -bottom-16 w-48 h-48 bg-pink-500/10 rounded-full blur-3xl"></div>
             <div class="max-w-md mx-auto space-y-4 relative z-10">
                 <div class="text-4xl">🗺️</div>
-                <h3 class="text-xl font-bold text-white">Bạn đã đi được bao nhiêu % Việt Nam?</h3>
+                <h3 class="text-xl font-bold text-white">{{ __('8247ceb0-9698-4f33-a8f9-b2fc12703725') }}</h3>
                 <p class="text-sm text-slate-300">
-                    Đăng nhập ngay để tự động đồng bộ hóa các điểm check-in, mở khóa bản đồ cá nhân và nhận những danh hiệu phượt thủ cực chất!
+                    {{ __('881e60b1-8514-497c-9069-9c71d437f312') }}
                 </p>
                 <div class="pt-2">
                     <a href="{{ route('login') }}" class="inline-block bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 text-white text-sm font-bold px-6 py-2.5 rounded-xl shadow-lg shadow-rose-500/20 transition-transform transform active:scale-95">
-                        Đăng nhập để xem bản đồ
+                        {{ __('9d408e1c-f5dd-4041-bbc8-b60007218614') }}
                     </a>
                 </div>
             </div>

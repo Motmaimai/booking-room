@@ -74,7 +74,7 @@ new class extends Component {
             <div class="flex items-center gap-3 mb-4">
                 <img src="{{ $place->user->profile_photo_url }}" class="w-10 h-10 rounded-full object-cover border-2 border-rose-100">
                 <div>
-                    <p class="text-xs font-black uppercase tracking-widest text-gray-400">Đăng bởi</p>
+                    <p class="text-xs font-black uppercase tracking-widest text-gray-400">{{ __('d2cea948-ea93-4840-b181-6b955d3d2884') }}</p>
                     <p class="text-sm font-bold">{{ $place->user->name }}</p>
                 </div>
             </div>
@@ -129,7 +129,7 @@ new class extends Component {
                 </div>
                 <div>
                     <p class="text-sm font-black">{{ $place->likes->count() }} lượt thích</p>
-                    <p class="text-[10px] text-gray-400 uppercase font-bold tracking-widest">Yêu thích địa điểm này</p>
+                    <p class="text-[10px] text-gray-400 uppercase font-bold tracking-widest">{{ __('c3535100-ef33-4885-984d-d49580dcbaee') }}</p>
                 </div>
             </button>
 
@@ -138,15 +138,15 @@ new class extends Component {
                     <i class="fa-solid fa-comment text-xl"></i>
                 </div>
                 <div>
-                    <p class="text-sm font-black">{{ $place->comments->count() }} bình luận</p>
-                    <p class="text-[10px] text-gray-400 uppercase font-bold tracking-widest">Cộng đồng chia sẻ</p>
+                    <p class="text-sm font-black">{{ $place->comments->count() }} {{ __('ba707d3a-97ee-4654-be45-c32c2eaa8a4b') }}</p>
+                    <p class="text-[10px] text-gray-400 uppercase font-bold tracking-widest">{{ __('85170286-5a84-47b9-8814-a1a3855435a1') }}</p>
                 </div>
             </div>
         </div>
 
         {{-- Form Bình luận --}}
         <div class="bg-gray-50 rounded-[2.5rem] p-8 mb-12">
-            <h3 class="text-lg font-black mb-6 uppercase tracking-tight">Thảo luận</h3>
+            <h3 class="text-lg font-black mb-6 uppercase tracking-tight">{{ __('bc116787-acd2-4c80-a483-eb50fc783f62') }}</h3>
             @auth
                 <div class="flex gap-4 mb-10">
                     <img src="{{ auth()->user()->profile_photo_url }}" class="w-12 h-12 rounded-2xl object-cover shrink-0 shadow-sm">
@@ -154,13 +154,13 @@ new class extends Component {
                         <textarea wire:model="commentBody" placeholder="Viết cảm nghĩ của bạn..."
                             class="w-full border-none rounded-2xl bg-white p-4 text-sm focus:ring-2 focus:ring-rose-500/20 min-h-[100px] resize-none"></textarea>
                         <button wire:click="sendComment" class="absolute bottom-3 right-3 bg-black text-white px-6 py-2 rounded-xl text-xs font-black uppercase tracking-widest hover:bg-rose-500 transition-colors">
-                            Gửi ngay
+                            {{ __('ed35ec33-e6d6-4499-ab51-0eeae2388ee9') }}
                         </button>
                     </div>
                 </div>
             @else
                 <div class="text-center py-6 bg-white rounded-2xl border-2 border-dashed border-gray-200 mb-10">
-                    <p class="text-sm text-gray-500 font-medium">Vui lòng <a href="/login" class="text-rose-500 font-black underline">đăng nhập</a> để tham gia bình luận.</p>
+                    <p class="text-sm text-gray-500 font-medium">{{ __('f1e14398-810e-4a1d-94c0-55136d0f302c') }} <a href="/login" class="text-rose-500 font-black underline">{{ __('307a6cf6-f423-4f3d-95e4-9ef9447ab520') }}</a> {{ __('8a0189c9-a85e-45bb-8c02-8111dc411b40') }}</p>
                 </div>
             @endauth
 
@@ -201,7 +201,7 @@ new class extends Component {
 
                 <div class="mt-4 text-center">
                     <a href="{{ $selectedImage }}" download class="text-white/40 hover:text-rose-500 text-[10px] font-black uppercase tracking-widest transition-colors">
-                        <i class="fa-solid fa-download mr-2"></i> Tải ảnh chất lượng cao
+                        <i class="fa-solid fa-download mr-2"></i> {{ __('5118a6c3-9540-4ccc-ad2c-0d1900aae04c') }}
                     </a>
                 </div>
             </div>

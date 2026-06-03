@@ -2,6 +2,7 @@
 
 use Livewire\Component;
 use App\Models\Place;
+use App\Models\Hotel;
 use App\Models\PlaceComment;
 use Illuminate\Support\Facades\Auth;
 use Stevebauman\Location\Facades\Location;
@@ -67,7 +68,7 @@ new class extends Component {
     {
         if (!Auth::check()) {
             // Bạn có thể dùng dispatch để hiển thị alert thông báo yêu cầu đăng nhập
-            $this->dispatch('notify', ['type' => 'error', 'message' => 'Bạn cần đăng nhập để thực hiện tính năng này!']);
+            $this->dispatch('notify', ['type' => 'error', 'message' => __('56a12d56-d0dc-4bda-a7d7-82889337fe89')]);
             return;
         }
 
@@ -89,7 +90,7 @@ new class extends Component {
     public function addComment($placeId)
     {
         if (!Auth::check()) {
-            return $this->dispatch('notify', ['type' => 'error', 'message' => 'Bạn cần đăng nhập để bình luận!']);
+            return $this->dispatch('notify', ['type' => 'error', 'message' => __('aa04cd8a-9335-46e5-9182-f5bbd6cc956d')]);
         }
 
         $content = trim($this->newCommentContent[$placeId] ?? '');
@@ -112,49 +113,69 @@ new class extends Component {
 
     public function with(): array
     {
-        // 1. Quản lý SEED ngẫu nhiên bằng Session để tránh lỗi lặp bài khi loadMore
         if (!session()->has('homepage_random_seed')) {
             session()->put('homepage_random_seed', rand(1, 99999));
         }
         $seed = session()->get('homepage_random_seed');
 
-        // Khởi tạo Query gốc
+        // I. KHỞI TẠO QUERY CHO PLACES
         $placesQuery = Place::with(['user', 'primaryImage', 'images', 'comments.user'])
             ->where('is_published', true);
 
-        // LƯU Ý: Nếu người dùng ĐANG CHỌN một tỉnh cụ thể ở bộ lọc, thì đi theo logic lọc
-        if ($this->selectedProvince) {
-            $placesQuery->where('city', $this->selectedProvince)
-                        ->inRandomOrder($seed); // Vẫn xáo trộn cho mới mẻ
-        } else {
-            // Mặc định lấy vị trí từ IP người dùng qua thư viện Stevebauman
-            $userLocation = Location::get(request()->ip());
+        // II. KHỞI TẠO QUERY CHO HOTELS ADVERTISEMENT
+        $hotelsQuery = Hotel::with(['images', 'reviews']) // Eager load để không bị N+1 query
+            ->where('is_active', true);
 
+        if ($this->selectedProvince) {
+            $placesQuery->where('city', $this->selectedProvince)->inRandomOrder($seed);
+            $hotelsQuery->where('city', $this->selectedProvince)->inRandomOrder($seed);
+        } else {
+            $userLocation = Location::get(request()->ip());
             $userProvinceKey = null;
 
             if ($userLocation && $userLocation->regionName) {
-                // 1. Tạo slug mặc định (ví dụ: "Thanh Hoa" -> "thanh-hoa")
                 $slugWithDash = \Str::slug($userLocation->regionName);
-
-                // 2. Xóa bỏ hoàn toàn dấu gạch ngang để khớp với config viết liền (ví dụ: "thanh-hoa" -> "thanhhoa")
                 $userProvinceKey = str_replace('-', '', $slugWithDash);
             }
-            // Tạo logic sắp xếp ưu tiên (Sử dụng orderByRaw của MySQL)
+
             if ($userProvinceKey && array_key_exists($userProvinceKey, config('locations.vne_provinces', []))) {
-                // Nếu bài viết thuộc tỉnh của User -> trả về 1, tỉnh khác -> trả về 0. Sắp xếp DESC giúp tỉnh nhà lên đầu.
                 $placesQuery->orderByRaw("CASE WHEN city = '{$userProvinceKey}' THEN 1 ELSE 0 END DESC");
+                $hotelsQuery->orderByRaw("CASE WHEN city = '{$userProvinceKey}' THEN 1 ELSE 0 END DESC");
             }
 
-            // Kết hợp xáo trộn ngẫu nhiên theo Seed cho các bài viết còn lại bên dưới
             $placesQuery->inRandomOrder($seed);
+            $hotelsQuery->inRandomOrder($seed);
         }
 
-        // Thực hiện lấy dữ liệu dựa trên số lượng perPage của Livewire
+        // Thực hiện lấy danh sách dữ liệu gốc
         $places = $placesQuery->take($this->perPage)->get();
+
+        // Tính toán lấy số lượng khách sạn tương ứng (Tỷ lệ 4:1 hoặc 5:1)
+        $neededHotelsCount = ceil($places->count() / 4);
+        $hotels = $hotelsQuery->take($neededHotelsCount)->get();
+
+        // III. THUẬT TOÁN TRỘN XEN KẼ (4 PLACES -> 1 HOTEL)
+        $feedItems = collect();
+        $placeIndex = 0;
+        $hotelIndex = 0;
+
+        while ($placeIndex < $places->count()) {
+            // Đẩy 4 tin Place vào trước
+            for ($i = 0; $i < 4 && $placeIndex < $places->count(); $i++) {
+                $feedItems->push($places[$placeIndex]);
+                $placeIndex++;
+            }
+            // Sau đó chèn xen kẽ 1 tin Hotel nếu còn
+            if ($hotelIndex < $hotels->count()) {
+                $feedItems->push($hotels[$hotelIndex]);
+                $hotelIndex++;
+            }
+        }
+
         $provinces = config('locations.vne_provinces', []);
 
         return [
-            'places' => $places,
+            'feedItems' => $feedItems, // Truyền danh sách đã gộp ra ngoài view
             'provinces' => $provinces
         ];
     }
@@ -168,199 +189,328 @@ new class extends Component {
                 <span>📰</span> Bảng tin Check-in mới nhất
             </h2>
 
-            @forelse($places as $place)
-                <div class="border border-rose-500/20 rounded-2xl shadow-xl overflow-hidden backdrop-blur-md">
+            @forelse($feedItems as $item)
+                @if($item instanceof \App\Models\Place)
+                    <!-- ========================================== -->
+                    <!-- TÊN ITEM LÀ PLACE (BÀI CHECKIN CỦA USER) -->
+                    <!-- ========================================== -->
+                    <div class="border border-rose-500/20 rounded-2xl shadow-xl overflow-hidden backdrop-blur-md">
 
-                    <div class="p-4 flex items-center justify-between">
-                        <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-rose-500 to-pink-500 flex items-center justify-center text-white font-bold">
-                                <img src="{{ $place->user->avatar_url }}" class="w-9 h-9 rounded-full border border-white/50">
+                        <div class="p-4 flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-rose-500 to-pink-500 flex items-center justify-center text-white font-bold">
+                                    <img src="{{ $item->user->avatar_url }}" class="w-9 h-9 rounded-full border border-white/50">
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-rose-400 transition-colors cursor-pointer">
+                                        {{ $item->user->name ?? 'Thành viên ẩn danh' }}
+                                    </h4>
+                                    <span class="text-xs text-slate-500 flex items-center gap-1">
+                                        📍 {{ config('locations.vne_provinces.' . $item->city, $item->city) }}
+                                        • {{ $item->created_at->diffForHumans() }}
+                                    </span>
+                                </div>
+                            </div>
+
+                            @if($item->category)
+                                <span class="px-3 py-1 text-xs font-bold rounded-full bg-rose-500/10 border border-rose-500/20 text-rose-400">
+                                    {{ config('categories.checkin_types.' . $item->category . '.icon', config('categories.checkin_types.checkin.icon')) }}
+                                    {{ config('categories.checkin_types.' . $item->category . '.label', config('categories.checkin_types.checkin.label')) }}
+                                </span>
+                            @endif
+                        </div>
+
+                        <div class="px-4 pb-3">
+                            <h3 class="text-xl font-bold mb-2 text-rose-400 transition-colors">
+                                <a href="{{ route('place.detail', $item->slug) }}">{{ $item->title }}</a>
+                            </h3>
+                            <p class="text-slate-500 text-sm leading-relaxed line-clamp-3">
+                                {{ $item->description }}
+                            </p>
+                        </div>
+
+                        <!-- PHOTO GRID LAYOUT (FACEBOOK STYLE) -->
+                        @php
+                            $images = $item->images->take(5);
+                            $imageCount = $images->count();
+                        @endphp
+
+                        @if($imageCount > 0)
+                        <div x-data="{
+                                openModal: false,
+                                currentImg: '',
+                                allImages: @js($item->images->pluck('image_path')->map(fn($path) => asset('storage/' . $path))),
+                                showImage(path) {
+                                    this.currentImg = path;
+                                    this.openModal = true;
+                                }
+                            }" class="relative border-y border-rose-500/20 overflow-hidden">
+
+                            <div class="grid gap-0.5 {{ $imageCount === 1 ? 'grid-cols-1' : ($imageCount === 2 ? 'grid-cols-2' : 'grid-cols-2') }} h-[300px] md:h-[450px]">
+                                @foreach($images as $index => $img)
+                                    @php $imgUrl = asset('storage/' . $img->image_path); @endphp
+                                    <div class="relative group cursor-pointer overflow-hidden
+                                        {{ $imageCount === 3 && $index === 0 ? 'row-span-2' : '' }}
+                                        {{ $imageCount === 4 && $index === 0 ? 'row-span-2' : '' }}
+                                        {{ $imageCount >= 5 && $index === 0 ? 'row-span-2' : '' }}
+                                        {{ $imageCount >= 5 && $index === 1 ? 'row-span-1' : '' }}
+                                    " @click="showImage('{{ $imgUrl }}')">
+
+                                        <img src="{{ $imgUrl }}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+
+                                        @if($index === 4 && $item->images->count() > 5)
+                                            <div class="absolute inset-0 bg-black/60 flex items-center justify-center">
+                                                <span class="text-white text-2xl font-black">+{{ $item->images->count() - 5 }}</span>
+                                            </div>
+                                        @endif
+                                        <div class="absolute inset-0 bg-white/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                                    </div>
+                                @endforeach
+                            </div>
+
+                            <template x-teleport="body">
+                                <div x-show="openModal"
+                                    x-transition:enter="transition ease-out duration-300"
+                                    x-transition:enter-start="opacity-0"
+                                    x-transition:enter-end="opacity-100"
+                                    x-transition:leave="transition ease-in duration-200"
+                                    x-transition:leave-start="opacity-100"
+                                    x-transition:leave-end="opacity-0"
+                                    class="fixed inset-0 z-[999] flex items-center justify-center bg-black/95 p-4"
+                                    @keydown.escape.window="openModal = false"
+                                    style="display: none;">
+                                    <button @click="openModal = false" class="absolute top-6 right-6 text-white/70 hover:text-white text-3xl z-[1001] transition-transform hover:rotate-90">✕</button>
+                                    <div class="relative max-w-5xl w-full h-full flex items-center justify-center" @click.away="openModal = false">
+                                        <img :src="currentImg" class="max-w-full max-h-full object-contain shadow-2xl rounded-sm">
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+                        @endif
+
+                        <div class="px-4 py-3 flex items-center justify-between text-xs text-slate-500 border-b border-rose-500/20">
+                            <div class="flex items-center gap-1.5">
+                                @if($item->likes()->count() > 0)
+                                    <span class="flex items-center justify-center w-4 h-4 rounded-full bg-rose-500 text-white text-[9px] shadow-sm shadow-rose-500/30 animate-pulse">❤️</span>
+                                    <span class="font-medium text-slate-400">{{ $item->likes()->count() }} lượt thích</span>
+                                @else
+                                    <span class="text-slate-500">🤍 Hãy là người đầu tiên thích</span>
+                                @endif
+                            </div>
+                            <button wire:click="toggleComments('{{ $item->id }}')" class="hover:underline flex items-center gap-1 hover:text-rose-400 transition-colors">
+                                💬 <span>{{ $item->comments->count() }} bình luận</span>
+                            </button>
+                        </div>
+
+                        <div class="px-2 py-1.5 grid grid-cols-2 gap-1 text-center font-bold text-sm text-slate-400 border-b border-rose-500/20">
+                            @php $isLiked = Auth::check() && $item->isLikedBy(Auth::user()); @endphp
+
+                            <button wire:click="toggleLike('{{ $item->id }}')"
+                                    wire:loading.attr="disabled"
+                                    class="flex items-center justify-center gap-2 py-2 rounded-xl transition-all duration-200 active:scale-95
+                                    {{ $isLiked ? 'bg-rose-500/10 text-rose-500 font-extrabold shadow-inner' : 'hover:bg-slate-800/50 hover:text-rose-400 text-slate-400' }}">
+                                @if($isLiked)
+                                    <span class="text-base transform scale-110 transition-transform">❤️</span> <span>Đã thích</span>
+                                @else
+                                    <span class="text-base">👍</span> <span>Thích</span>
+                                @endif
+                            </button>
+
+                            <button wire:click="toggleComments('{{ $item->id }}')"
+                                    class="flex items-center justify-center gap-2 py-2 rounded-xl transition-all duration-200 active:scale-95
+                                    {{ in_array($item->id, $activeCommentsForPlace) ? 'bg-slate-800/80 text-rose-400' : 'hover:bg-slate-800/50 hover:text-rose-400' }}">
+                                <span>💬</span> Bình luận
+                            </button>
+                        </div>
+
+                        @if(in_array($item->id, $activeCommentsForPlace))
+                            <!-- Khối xử lý hiển thị/nhập comment cũ giữ nguyên -->
+                            <div class="bg-gray-50 p-4 space-y-4 border-t border-rose-500/20 transition-all duration-300">
+                                <div class="w-full">
+                                    @if(Auth::check())
+                                        <form wire:submit.prevent="addComment('{{ $item->id }}')" class="flex gap-3 items-center">
+                                            <div class="w-8 h-8 rounded-full bg-rose-700 flex items-center justify-center text-xs font-bold text-white shadow-sm flex-shrink-0">
+                                                <img src="{{ Auth::user()->avatar_url }}" class="w-8 h-8 rounded-full border border-white/50 object-cover">
+                                            </div>
+                                            <div class="flex-1 relative">
+                                                <input type="text"
+                                                    wire:model.defer="newCommentContent.{{ $item->id }}"
+                                                    placeholder="Viết bình luận của bạn..."
+                                                    class="w-full border border-rose-500/20 focus:border-rose-500 focus:ring-1 focus:ring-rose-500 text-slate-600 placeholder-slate-500 rounded-xl px-4 py-2 text-sm outline-none transition-all pr-12">
+                                                <button type="submit" class="absolute right-2 top-1/2 -translate-y-1/2 text-rose-500 hover:text-rose-400 p-1 font-bold text-xs">Gửi</button>
+                                            </div>
+                                        </form>
+                                    @else
+                                        <div class="flex items-center justify-between p-3 bg-rose-50 border border-rose-100 rounded-xl text-sm">
+                                            <div class="flex items-center gap-2 text-rose-700">
+                                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25Z" /></svg>
+                                                <span>Vui lòng <strong>đăng nhập</strong> để tham gia bình luận.</span>
+                                            </div>
+                                            <a href="{{ route('login') }}" class="bg-rose-500 hover:bg-rose-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold shadow-sm transition-all">Đăng nhập ngay</a>
+                                        </div>
+                                    @endif
+                                </div>
+                                <div class="space-y-3 max-h-[300px] overflow-y-auto pr-1 custom-scrollbar">
+                                    @forelse($item->comments as $comment)
+                                        <div class="flex gap-3 items-start text-sm">
+                                            <div class="w-8 h-8 rounded-full bg-gradient-to-br from-rose-700 to-rose-800 flex items-center justify-center text-xs font-bold text-white flex-shrink-0"><img src="{{ $comment->user->avatar_url }}" class="w-8 h-8 rounded-full border border-white/50"></div>
+                                            <div class="rounded-2xl px-4 py-2.5 border border-rose-500/20 max-w-[85%]">
+                                                <div class="flex items-baseline justify-between gap-4 mb-0.5">
+                                                    <span class="font-bold text-slate-500 text-xs">{{ $comment->user->name ?? 'Thành viên' }}</span>
+                                                    <span class="text-[10px] text-slate-500 whitespace-nowrap">{{ $comment->created_at->diffForHumans() }}</span>
+                                                </div>
+                                                <p class="text-slate-500 leading-relaxed text-xs">{{ $comment->content }}</p>
+                                            </div>
+                                        </div>
+                                    @empty
+                                        <p class="text-xs text-slate-500 text-center py-2">Chưa có bình luận nào. Hãy là người đầu tiên bóc tem!</p>
+                                    @endforelse
+                                </div>
+                            </div>
+                        @endif
+                    </div>
+
+                @elseif($item instanceof \App\Models\Hotel)
+                    <!-- ========================================== -->
+                    <!-- TÊN ITEM LÀ HOTEL (QUẢNG CÁO TỐI ƯU BOOKING) -->
+                    <!-- ========================================== -->
+                    <div class="border border-amber-500/30 rounded-2xl shadow-xl overflow-hidden backdrop-blur-md relative">
+
+                        <!-- Badge thông báo tài trợ/quảng cáo nhỏ gọn chuyên nghiệp -->
+                        <div class="absolute top-3 right-3 z-10 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider rounded-md bg-amber-500 text-slate-950 shadow-sm flex items-center gap-1 animate-pulse">
+                            <span>⭐</span> {{ __('b3a3b642-4262-4e03-907c-3cde7e6e92d2') }}
+                        </div>
+
+                        <div class="p-4 flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-lg shadow-inner">
+                                🏨
                             </div>
                             <div>
-                                <h4 class="font-bold text-rose-400 transition-colors cursor-pointer">
-                                    {{ $place->user->name ?? 'Thành viên ẩn danh' }}
-                                </h4>
-                                <span class="text-xs text-slate-500 flex items-center gap-1">
-                                    📍 {{ config('locations.vne_provinces.' . $place->city, $place->city) }}
-                                    • {{ $place->created_at->diffForHumans() }}
+                                <div class="flex items-center gap-1.5">
+                                    <h4 class="font-bold text-amber-400 text-sm tracking-wide">{{ __('e1878c82-6869-4582-aac2-e1c96cc9a1a5') }}</h4>
+                                </div>
+                                <span class="text-[11px] text-slate-500 font-semibold flex items-center gap-1">
+                                    📍 {{ __('2dd2ece7-11bc-43c3-8b23-62381b7cd6c3') }}
                                 </span>
                             </div>
                         </div>
 
-                        @if($place->category)
-                            <span class="px-3 py-1 text-xs font-bold rounded-full bg-rose-500/10 border border-rose-500/20 text-rose-400">
-                                {{ config('categories.checkin_types.' . $place->category . '.icon', config('categories.checkin_types.checkin.icon')) }}
-                                {{ config('categories.checkin_types.' . $place->category . '.label', config('categories.checkin_types.checkin.label')) }}
-                            </span>
-                        @endif
-                    </div>
-
-                    <div class="px-4 pb-3">
-                        <h3 class="text-xl font-bold mb-2 text-rose-400 transition-colors">
-                            <a href="{{ route('place.detail', $place->slug) }}">{{ $place->title }}</a>
-                        </h3>
-                        <p class="text-slate-500 text-sm leading-relaxed line-clamp-3">
-                            {{ $place->description }}
-                        </p>
-                    </div>
-
-                    <!-- PHOTO GRID LAYOUT (FACEBOOK STYLE) -->
-                    @php
-                        // Lấy danh sách ảnh (Giả định bạn có quan hệ 'images' trong Model Place)
-                        // Nếu chưa có, hãy đảm bảo query eager load: Place::with('images')
-                        $images = $place->images->take(5);
-                        $imageCount = $images->count();
-                    @endphp
-
-                    @if($imageCount > 0)
-                    <div x-data="{
-                            openModal: false,
-                            currentImg: '',
-                            allImages: @js($place->images->pluck('image_path')->map(fn($path) => asset('storage/' . $path))),
-                            showImage(path) {
-                                this.currentImg = path;
-                                this.openModal = true;
-                            }
-                        }" class="relative border-y border-rose-500/20 overflow-hidden">
-
-                        <!-- Grid logic linh hoạt dựa trên số lượng ảnh -->
-                        <div class="grid gap-0.5 {{ $imageCount === 1 ? 'grid-cols-1' : ($imageCount === 2 ? 'grid-cols-2' : 'grid-cols-2') }} h-[300px] md:h-[450px]">
-
-                            @foreach($images as $index => $img)
-                                @php $imgUrl = asset('storage/' . $img->image_path); @endphp
-
-                                <div class="relative group cursor-pointer overflow-hidden
-                                    {{ $imageCount === 3 && $index === 0 ? 'row-span-2' : '' }}
-                                    {{ $imageCount === 4 && $index === 0 ? 'row-span-2' : '' }}
-                                    {{ $imageCount >= 5 && $index === 0 ? 'row-span-2' : '' }}
-                                    {{ $imageCount >= 5 && $index === 1 ? 'row-span-1' : '' }}
-                                " @click="showImage('{{ $imgUrl }}')">
-
-                                    <img src="{{ $imgUrl }}"
-                                        class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
-
-                                    <!-- Overlay cho ảnh cuối cùng nếu có nhiều hơn 5 ảnh -->
-                                    @if($index === 4 && $place->images->count() > 5)
-                                        <div class="absolute inset-0 bg-black/60 flex items-center justify-center">
-                                            <span class="text-white text-2xl font-black">+{{ $place->images->count() - 5 }}</span>
-                                        </div>
-                                    @endif
-
-                                    <div class="absolute inset-0 bg-white/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
-                                </div>
-                            @endforeach
-                        </div>
-
-                        <!-- MODAL ZOOM ẢNH (Sử dụng Alpine.js để không lag trang) -->
-                        <template x-teleport="body">
-                            <div x-show="openModal"
-                                x-transition:enter="transition ease-out duration-300"
-                                x-transition:enter-start="opacity-0"
-                                x-transition:enter-end="opacity-100"
-                                x-transition:leave="transition ease-in duration-200"
-                                x-transition:leave-start="opacity-100"
-                                x-transition:leave-end="opacity-0"
-                                class="fixed inset-0 z-[999] flex items-center justify-center bg-black/95 p-4"
-                                @keydown.escape.window="openModal = false"
-                                style="display: none;">
-
-                                <!-- Nút đóng -->
-                                <button @click="openModal = false" class="absolute top-6 right-6 text-white/70 hover:text-white text-3xl z-[1001] transition-transform hover:rotate-90">
-                                    ✕
-                                </button>
-
-                                <!-- Ảnh phóng to -->
-                                <div class="relative max-w-5xl w-full h-full flex items-center justify-center" @click.away="openModal = false">
-                                    <img :src="currentImg" class="max-w-full max-h-full object-contain shadow-2xl rounded-sm">
-                                </div>
-                            </div>
-                        </template>
-                    </div>
-                    @endif
-
-                    <div class="px-4 py-3 flex items-center justify-between text-xs text-slate-500 border-b border-rose-500/20">
-                        <div class="flex items-center gap-1.5">
-                            @if($place->likes()->count() > 0)
-                                <span class="flex items-center justify-center w-4 h-4 rounded-full bg-rose-500 text-white text-[9px] shadow-sm shadow-rose-500/30 animate-pulse">❤️</span>
-                                <span class="font-medium text-slate-400">{{ $place->likes()->count() }} lượt thích</span>
-                            @else
-                                <span class="text-slate-500">🤍 Hãy là người đầu tiên thích</span>
-                            @endif
-                        </div>
-                        <button wire:click="toggleComments('{{ $place->id }}')" class="hover:underline flex items-center gap-1 hover:text-rose-400 transition-colors">
-                            💬 <span>{{ $place->comments->count() }} bình luận</span>
-                        </button>
-                    </div>
-
-                    <div class="px-2 py-1.5 grid grid-cols-2 gap-1 text-center font-bold text-sm text-slate-400 border-b border-rose-500/20">
                         @php
-                            $isLiked = Auth::check() && $place->isLikedBy(Auth::user());
+                            $hotelImages = $item->images->take(5);
+                            $hotelImageCount = $hotelImages->count();
                         @endphp
 
-                        <button wire:click="toggleLike('{{ $place->id }}')"
-                                wire:loading.attr="disabled"
-                                class="flex items-center justify-center gap-2 py-2 rounded-xl transition-all duration-200 active:scale-95
-                                {{ $isLiked ? 'bg-rose-500/10 text-rose-500 font-extrabold shadow-inner' : 'hover:bg-slate-800/50 hover:text-rose-400 text-slate-400' }}">
-                            @if($isLiked)
-                                <span class="text-base transform scale-110 transition-transform">❤️</span>
-                                <span>Đã thích</span>
-                            @else
-                                <span class="text-base">👍</span>
-                                <span>Thích</span>
-                            @endif
-                        </button>
+                        @if($hotelImageCount > 0)
+                        <div x-data="{
+                                openHotelModal: false,
+                                currentHotelImg: '',
+                                showHotelImage(path) {
+                                    this.currentHotelImg = path;
+                                    this.openHotelModal = true;
+                                }
+                            }" class="relative border-y border-amber-500/20 overflow-hidden">
 
-                        <button wire:click="toggleComments('{{ $place->id }}')"
-                                class="flex items-center justify-center gap-2 py-2 rounded-xl transition-all duration-200 active:scale-95
-                                {{ in_array($place->id, $activeCommentsForPlace) ? 'bg-slate-800/80 text-rose-400' : 'hover:bg-slate-800/50 hover:text-rose-400' }}">
-                            <span>💬</span> Bình luận
-                        </button>
-                    </div>
+                            <div class="grid gap-0.5 {{ $hotelImageCount === 1 ? 'grid-cols-1' : ($hotelImageCount === 2 ? 'grid-cols-2' : 'grid-cols-2') }} h-[240px] md:h-[350px]">
+                                @foreach($hotelImages as $index => $img)
+                                    @php $imgUrl = asset('storage/' . $img->image); @endphp
+                                    <div class="relative group cursor-pointer overflow-hidden
+                                        {{ $hotelImageCount === 3 && $index === 0 ? 'row-span-2' : '' }}
+                                        {{ $hotelImageCount === 4 && $index === 0 ? 'row-span-2' : '' }}
+                                        {{ $hotelImageCount >= 5 && $index === 0 ? 'row-span-2' : '' }}
+                                        {{ $hotelImageCount >= 5 && $index === 1 ? 'row-span-1' : '' }}
+                                    " @click="showHotelImage('{{ $imgUrl }}')">
 
-                    @if(in_array($place->id, $activeCommentsForPlace))
-                        <div class="bg-gray-50 p-4 space-y-4 border-t border-rose-500/20 transition-all duration-300">
-                            <form wire:submit.prevent="addComment('{{ $place->id }}')" class="flex gap-3 items-center">
-                                <div class="w-8 h-8 rounded-full bg-rose-700 flex items-center justify-center text-xs font-bold text-white shadow-sm">
-                                    <img src="{{ Auth::user()->avatar_url }}" class="w-8 h-8 rounded-full border border-white/50">
-                                </div>
-                                <div class="flex-1 relative">
-                                    <input type="text"
-                                           wire:model.defer="newCommentContent.{{ $place->id }}"
-                                           placeholder="{{ Auth::check() ? 'Viết bình luận của bạn...' : 'Đăng nhập để tham gia bình luận' }}"
-                                           {{ !Auth::check() ? 'disabled' : '' }}
-                                           class="w-full border border-rose-500/20 focus:border-rose-500 focus:ring-1 focus:ring-rose-500 text-slate-600 placeholder-slate-500 rounded-xl px-4 py-2 text-sm outline-none transition-all pr-12">
-                                    @if(Auth::check())
-                                        <button type="submit" class="absolute right-2 top-1/2 -translate-y-1/2 text-rose-500 hover:text-rose-400 p-1 font-bold text-xs">Gửi</button>
-                                    @endif
-                                </div>
-                            </form>
+                                        <img src="{{ $imgUrl }}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" alt="{{ $item->name }}">
 
-                            <div class="space-y-3 max-h-[300px] overflow-y-auto pr-1 custom-scrollbar">
-                                @forelse($place->comments as $comment)
-                                    <div class="flex gap-3 items-start text-sm">
-                                        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-rose-700 to-rose-800 flex items-center justify-center text-xs font-bold text-white flex-shrink-0">
-                                            <img src="{{ $comment->user->avatar_url }}" class="w-8 h-8 rounded-full border border-white/50">
-                                        </div>
-                                        <div class="rounded-2xl px-4 py-2.5 border border-rose-500/20 max-w-[85%]">
-                                            <div class="flex items-baseline justify-between gap-4 mb-0.5">
-                                                <span class="font-bold text-slate-500 text-xs">{{ $comment->user->name ?? 'Thành viên' }}</span>
-                                                <span class="text-[10px] text-slate-500 whitespace-nowrap">{{ $comment->created_at->diffForHumans() }}</span>
+                                        @if($index === 4 && $item->images->count() > 5)
+                                            <div class="absolute inset-0 bg-black/70 flex items-center justify-center backdrop-blur-sm">
+                                                <span class="text-amber-400 text-xl font-black">+{{ $item->images->count() - 5 }} Ảnh</span>
                                             </div>
-                                            <p class="text-slate-500 leading-relaxed text-xs">{{ $comment->content }}</p>
-                                        </div>
+                                        @endif
+                                        <div class="absolute inset-0 bg-white/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
                                     </div>
-                                @empty
-                                    <p class="text-xs text-slate-500 text-center py-2">Chưa có bình luận nào. Hãy là người đầu tiên bóc tem!</p>
-                                @endforelse
+                                @endforeach
+                            </div>
+
+                            <template x-teleport="body">
+                                <div x-show="openHotelModal"
+                                    x-transition:enter="transition ease-out duration-300"
+                                    x-transition:enter-start="opacity-0"
+                                    x-transition:enter-end="opacity-100"
+                                    x-transition:leave="transition ease-in duration-200"
+                                    x-transition:leave-start="opacity-100"
+                                    x-transition:leave-end="opacity-0"
+                                    class="fixed inset-0 z-[1000] flex items-center justify-center bg-black/95 p-4"
+                                    @keydown.escape.window="openHotelModal = false"
+                                    style="display: none;">
+
+                                    <button @click="openHotelModal = false" class="absolute top-6 right-6 text-amber-400/70 hover:text-amber-400 text-3xl z-[1002] transition-transform hover:rotate-90">✕</button>
+
+                                    <div class="relative max-w-5xl w-full h-full flex items-center justify-center" @click.away="openHotelModal = false">
+                                        <img :src="currentHotelImg" class="max-w-full max-h-full object-contain shadow-2xl rounded-sm border border-amber-500/20">
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+                        @endif
+
+                        <div class="p-5">
+                            <div class="flex items-start justify-between gap-4 mb-2">
+                                <h3 class="text-xl font-extrabold text-amber-400 tracking-wide hover:text-amber-300 transition-colors">
+                                    <a href="{{ route('hotel.detail', $item->slug) }}">{{ $item->name }}</a>
+                                </h3>
+
+                                <!-- Star Rating -->
+                                <div class="flex text-amber-400 text-xs gap-0.5 flex-shrink-0 pt-1.5">
+                                    @for($i = 1; $i <= 5; $i++)
+                                        <span>{{ $i <= $item->star_rating ? '★' : '☆' }}</span>
+                                    @endfor
+                                </div>
+                            </div>
+
+                            <!-- Địa chỉ & Đánh giá -->
+                            <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-400 mb-3 font-medium">
+                                <span class="flex items-center gap-1">📍 {{ $item->address }}, {{ config('locations.vne_provinces.' . $item->city, $item->city) }}</span>
+                                @if($item->average_rating > 0)
+                                    <span class="text-amber-400 flex items-center gap-0.5">
+                                        ✨ {{ $item->average_rating }}/5 ({{ $item->reviews->count() }} {{ __('37c8d25b-a45e-419d-8c36-a47e0d5122c5') }})
+                                    </span>
+                                @endif
+                            </div>
+
+                            <p class="text-slate-500 text-xs leading-relaxed line-clamp-2 mb-4">
+                                {{ $item->description }}
+                            </p>
+
+                            <!-- Tiện ích nổi bật của khách sạn (Lấy nhanh tối đa 4 cái) -->
+                            @if($item->amenities->count() > 0)
+                                <div class="flex flex-wrap gap-1.5 mb-5">
+                                    @foreach($item->amenities->take(4) as $amenity)
+                                        <span class="px-2 py-0.5 text-[10px] font-semibold rounded bg-slate-800/80 text-slate-400 border border-slate-700/50">
+                                            {{ $amenity->name }}
+                                        </span>
+                                    @endforeach
+                                </div>
+                            @endif
+
+                            <!-- Nút CTA để kích thích click ăn tiền % hoa hồng hoa múp -->
+                            <div class="flex items-center justify-between pt-3 border-t border-amber-500/10">
+                                <div class="text-xs text-slate-500">
+                                    {{ __('7ef4ed1c-ddd5-4a5d-b24a-5fed5260310c') }} <span class="text-rose-400 font-extrabold text-sm block md:inline md:ml-1">{{ __('601f45e9-ca87-4f82-bdca-eb45f13199a9') }}</span>
+                                </div>
+                                <a href="{{ route('hotel.detail', $item->slug) }}"
+                                   class="px-5 py-2 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-950 font-black text-xs uppercase tracking-wider rounded-xl shadow-lg shadow-amber-500/10 active:scale-98 transition-all">
+                                    {{ __('0f3dc1e5-9efc-486a-92e2-0712bd006b9f') }} ⚡
+                                </a>
                             </div>
                         </div>
-                    @endif
 
-                </div>
+                    </div>
+                @endif
             @empty
                 <div class="text-center py-12 bg-slate-900/40 rounded-2xl border border-white/[0.06]">
                     <span class="text-4xl">🏝️</span>
-                    <p class="mt-2 text-white/80 ">Không tìm thấy địa điểm nào thuộc khu vực này.</p>
+                    <p class="mt-2 text-white/80 ">{{ __('0153275f-e562-463a-bf4e-98a320e08610') }}</p>
                 </div>
             @endforelse
 
@@ -378,9 +528,9 @@ new class extends Component {
                     <div class="animate-spin rounded-full h-6 w-6 border-2 border-rose-500 border-t-transparent"></div>
                 </div>
             @else
-                @if(count($places) > 0)
+                @if(count($feedItems) > 0)
                     <div class="text-center text-xs text-slate-500 font-bold py-6 uppercase tracking-wider">
-                        ✨ Bạn đã xem hết danh sách check-in mới nhất ✨
+                        ✨ {{ __('010a395c-0335-4ea1-8435-30ffbb14714e') }} ✨
                     </div>
                 @endif
             @endif
@@ -460,7 +610,7 @@ new class extends Component {
                     <div x-show="Object.values(provinces).filter(name => match(name)).length === 0"
                         class="text-center py-4 lg:py-8 text-xs text-slate-500 font-semibold whitespace-nowrap px-4 w-full"
                         style="display: none;">
-                        🚫 Trống
+                        🚫 {{ __('38dae0d8-1279-4311-9264-49862aaba19a') }}
                     </div>
                 </div>
 
@@ -482,23 +632,23 @@ new class extends Component {
                             </div>
                             <div class="flex-1">
                                 <h4 class="text-xs font-black uppercase tracking-wider text-rose-400">
-                                    Chia sẻ hành trình
+                                    {{ __('fa30488a-2926-4706-8bad-4460f375ff82') }}
                                 </h4>
                                 <p class="text-[10px] text-slate-500 font-bold mt-0.5">
-                                    Cộng đồng đang chờ bạn!
+                                    {{ __('28a216e2-be46-47a8-b99b-9f2a4ad3b852') }}
                                 </p>
                             </div>
                         </div>
 
                         <!-- Đoạn văn bản mô tả ngắn gọn, dễ đọc -->
                         <p class="text-xs text-slate-300 leading-relaxed font-medium mb-4">
-                            Bạn vừa khám phá ra một góc check-in "triệu view" mới? Hãy chia sẻ những bức ảnh lung linh của bạn để mọi người cùng vi vu nhé! 🚀
+                            {{ __('c94c14e8-c29e-46b9-9e53-fc631592b4e9') }} 🚀
                         </p>
 
                         <!-- Nút bấm thiết kế lại dạng Khối Nổi 3D Phát Sáng -->
                         <a href="{{ route('user.dashboard') }}"
                         class="block w-full text-center py-3 bg-gradient-to-r from-rose-500 to-pink-600 text-white text-xs font-black uppercase tracking-wider rounded-xl transition-all duration-300 transform active:scale-98 hover:brightness-110 shadow-lg shadow-rose-500/20 hover:shadow-rose-500/40 border border-white/10">
-                            Đăng bài ngay 🌟
+                            {{ __('d88e9ff7-a662-41bd-bda7-7faa6051eb7b') }} 🌟
                         </a>
 
                     </div>

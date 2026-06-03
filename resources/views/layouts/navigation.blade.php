@@ -1,6 +1,7 @@
 <nav x-data="{ open: false }" class="bg-white border-b border-gray-100 sticky top-0 z-50">
     <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-16">
         <div class="flex justify-between h-16 lg:h-20">
+            <!-- Logo -->
             <div class="flex items-center">
                 <a href="/" class="group flex items-center gap-2 font-bold transition-all duration-300 hover:scale-105">
                     <div class="relative flex h-10 w-10 lg:h-12 lg:w-12 items-center justify-center rounded-full bg-rose-500 text-white shadow-lg group-hover:bg-rose-600">
@@ -18,10 +19,26 @@
                 </a>
             </div>
 
+            <!-- Search Component -->
             <livewire:common.header-search />
 
+            <!-- Right Actions Area -->
             <div class="flex items-center gap-2 lg:gap-4">
 
+                <!-- [NEW] Language Switcher for Desktop -->
+                <div class="hidden sm:flex items-center">
+                    @if(app()->getLocale() == 'en')
+                        <a href="{{ route('change-language', 'vi') }}" class="flex items-center gap-2 px-3 py-1.5 rounded-full border border-gray-200 hover:bg-gray-50 transition text-sm font-medium text-gray-700 shadow-sm" title="Chuyển sang Tiếng Việt">
+                            <span class="text-base">🇻🇳</span> <span class="hidden lg:inline">VI</span>
+                        </a>
+                    @else
+                        <a href="{{ route('change-language', 'en') }}" class="flex items-center gap-2 px-3 py-1.5 rounded-full border border-gray-200 hover:bg-gray-50 transition text-sm font-medium text-gray-700 shadow-sm" title="Switch to English">
+                            <span class="text-base">🇬🇧</span> <span class="hidden lg:inline">EN</span>
+                        </a>
+                    @endif
+                </div>
+
+                <!-- User Dropdown Menu (Desktop) -->
                 <div class="hidden sm:flex sm:items-center">
                     <x-dropdown align="right" width="48">
                         <x-slot name="trigger">
@@ -50,6 +67,7 @@
                     </x-dropdown>
                 </div>
 
+                <!-- Hamburger Button (Mobile) -->
                 <div class="flex items-center sm:hidden">
                     <button @click="open = ! open" class="inline-flex items-center justify-center p-2 rounded-full text-gray-500 bg-gray-100 hover:bg-rose-500 hover:text-white transition-colors">
                         <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
@@ -62,6 +80,7 @@
         </div>
     </div>
 
+    <!-- Mobile Responsive Menu -->
     <div x-show="open"
          x-transition:enter="transition ease-out duration-200"
          x-transition:enter-start="opacity-0 -translate-y-2"
@@ -79,6 +98,7 @@
             </x-responsive-nav-link>
         </div>
 
+        <!-- User Authentication Section (Mobile) -->
         <div class="pt-4 mt-4 border-t border-gray-100">
             @auth
                 <div class="px-4 mb-3">
@@ -103,5 +123,20 @@
                 </div>
             @endauth
         </div>
+
+        <!-- [NEW] Language Switcher Section (Mobile) -->
+        <div class="pt-4 mt-4 border-t border-gray-100 px-4">
+            <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider block mb-2">Ngôn ngữ / Language</span>
+            @if(app()->getLocale() == 'en')
+                <a href="{{ route('change-language', 'vi') }}" class="flex items-center gap-3 py-2.5 px-3 rounded-xl bg-gray-50 border border-gray-200 text-sm font-medium text-gray-700 active:bg-gray-100">
+                    <span>🇻🇳</span> Tiếng Việt (VI)
+                </a>
+            @else
+                <a href="{{ route('change-language', 'en') }}" class="flex items-center gap-3 py-2.5 px-3 rounded-xl bg-gray-50 border border-gray-200 text-sm font-medium text-gray-700 active:bg-gray-100">
+                    <span>🇬🇧</span> English (EN)
+                </a>
+            @endif
+        </div>
+
     </div>
 </nav>

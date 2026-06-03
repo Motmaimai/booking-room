@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -10,18 +11,25 @@ use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use App\Mail\ResetPasswordMail;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
+use Filament\Models\Contracts\FilamentUser;
+use App\Notifications\VerifyEmail;
+use Filament\Panel;
 
-class User extends Authenticatable
+class User extends Authenticatable implements FilamentUser, MustVerifyEmail
 {
     use HasFactory, Notifiable, HasRoles, HasUlids;
 
     /**
      * Định nghĩa các hằng số Role để tránh dùng "magic strings" trong code.
      */
+    const ROLE_SUPER_ADMIN = 'super_admin';
     const ROLE_ADMIN = 'admin';
     const ROLE_ROOM_OWNER = 'room_owner'; // Chủ phòng đơn
     const ROLE_HOTEL_OWNER = 'hotel_owner'; // Chủ nhà nghỉ - khách sạn
     const ROLE_USER = 'user';
+
+    const STATUS_ACTIVE = 'active';
+    const STATUS_BLOCKED = 'blocked';
 
     /**
      * The attributes that are mass assignable.
@@ -113,5 +121,16 @@ class User extends Authenticatable
     public function sendPasswordResetNotification($token)
     {
         Mail::to($this->email)->send(new ResetPasswordMail($token, $this->email));
+    }
+
+    public function sendEmailVerificationNotification()
+    {
+        $this->notify(new VerifyEmail);
+    }
+
+    public function canAccessPanel(Panel $panel): bool
+    {
+        // Hoặc nếu bro dùng Spatie Permission:
+        return $this->hasRole('admin') || $this->hasRole('super_admin');
     }
 }

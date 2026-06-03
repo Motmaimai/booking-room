@@ -129,7 +129,7 @@ new class extends Component {
     @else
         <div class="text-center py-10 bg-gray-50 rounded-3xl border-2 border-dashed border-gray-200">
             <i class="fa-solid fa-comment-slash text-4xl text-gray-300 mb-3"></i>
-            <p class="text-gray-500">Chưa có đánh giá nào cho khách sạn này.</p>
+            <p class="text-gray-500">{{ __('6421842a-eea2-46e0-a001-612f64098706') }}</p>
         </div>
     @endif
 </div>

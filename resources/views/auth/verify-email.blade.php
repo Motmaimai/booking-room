@@ -31,19 +31,19 @@
                 </div>
 
                 <h1 class="text-3xl xl:text-4xl font-black text-white leading-tight tracking-tight">
-                    Xác Thực Email,<br>
+                    {{ __('c96cc8e6-e902-43f9-91fd-505200e23912') }}<br>
                     <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#7b79ff] via-pink-400 to-rose-400 drop-shadow-[0_4px_15px_rgba(123,121,255,0.3)]">
-                        Kích Hoạt Radar
+                        {{ __('8a3c7633-b9fe-44c2-8938-205f2149e13b') }}
                     </span>
                 </h1>
 
                 <p class="text-slate-400 text-xs leading-relaxed">
-                    Hòm thư của bạn chính là nơi nhận các thông báo đặt phòng quan trọng hoặc những cột mốc danh hiệu check-in mới. Hãy kiểm tra và xác thực để chính thức mở khóa toàn bộ tính năng.
+                    {{ __('eb5cd014-cac7-4be9-b676-fb09743470c6') }}
                 </p>
             </div>
 
             <p class="relative z-20 text-xs text-slate-600 font-medium">
-                &copy; {{ date('Y') }} CheckinNao. Xác thực một chạm.
+                &copy; {{ date('Y') }} {{ __('2e341403-b09f-49c8-9cb6-bd1b25609e54') }}
             </p>
         </div>
 
@@ -58,20 +58,20 @@
                 <!-- Tiêu đề Form -->
                 <div class="mb-6 text-center lg:text-left">
                     <h2 class="text-2xl font-black text-white tracking-tight flex items-center justify-center lg:justify-start gap-2">
-                        <span>Kiểm Tra Hộp Thư</span> 📩
+                        <span>{{ __('f43af08c-c871-477c-a859-65315f870d9c') }}</span> 📩
                     </h2>
-                    <p class="text-xs text-slate-400 mt-1.5 font-medium">Một liên kết xác nhận đã được phát đi</p>
+                    <p class="text-xs text-slate-400 mt-1.5 font-medium">{{ __('1ac4bad4-cd00-4151-9166-10ed9879e359') }}</p>
                 </div>
 
                 <!-- Nội dung thông báo chào mừng và hướng dẫn bằng tiếng Việt mượt mà -->
                 <div class="mb-6 text-xs text-slate-300 bg-slate-950/50 border border-white/5 rounded-2xl p-4 leading-relaxed font-medium">
-                    {{ __('Cảm ơn bạn đã đăng ký thành viên! Trước khi bắt đầu hành trình, bạn có thể kiểm tra hộp thư đến và nhấn vào liên kết xác thực mà chúng tôi vừa gửi không? Nếu vẫn chưa nhận được thư, chúng tôi sẵn sàng gửi lại một liên kết khác.') }}[cite: 10]
+                    {{ __('4947593d-1fb9-46b9-b1e3-dd9e5c527db0') }}
                 </div>
 
                 <!-- Trạng thái thông báo đã gửi lại mail thành công -->
-                @if (session('status') == 'verification-link-sent')[cite: 10]
+                @if (session('status') == 'verification-link-sent')
                     <div class="mb-6 text-xs p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 font-semibold">
-                        {{ __('Một liên kết xác thực mới đã được gửi tới địa chỉ email mà bạn cung cấp lúc đăng ký.') }}[cite: 10]
+                        {{ __('e0fc0f59-3ee5-405f-a223-97fa32baf8c4') }}
                     </div>
                 @endif
 
@@ -79,24 +79,24 @@
                 <div class="mt-6 flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-white/5">
 
                     <!-- FORM 1: GỬI LẠI EMAIL XÁC THỰC -->
-                    <form method="POST" action="{{ route('verification.send') }}" class="w-full sm:w-auto">[cite: 10]
-                        @csrf[cite: 10]
+                    <form method="POST" action="{{ route('verification.send') }}" class="w-full sm:w-auto">
+                        @csrf
 
                         <button type="submit" class="w-full sm:w-auto relative group/btn overflow-hidden bg-gradient-to-r from-[#5f5cf0] to-[#7b79ff] hover:from-[#7b79ff] hover:to-rose-500 text-white font-bold py-2.5 px-5 rounded-xl text-xs transition-all duration-300 shadow-lg shadow-[#5f5cf0]/20 active:scale-[0.98] uppercase tracking-wider">
                             <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover/btn:animate-[shimmer_1.5s_infinite]"></div>
                             <span class="relative z-10 flex items-center justify-center gap-1.5">
-                                {{ __('Gửi Lại Email Xác Thực') }} 🔄
+                                {{ __('9f1ebb9c-e770-4458-98ec-486a8ead41e5') }} 🔄
                             </span>
                         </button>
                     </form>
 
                     <!-- FORM 2: ĐĂNG XUẤT (NẾU USER MUỐN ĐỔI TÀI KHOẢN KHÁC) -->
-                    <form method="POST" action="{{ route('logout') }}" class="w-full sm:w-auto text-center">[cite: 10]
-                        @csrf[cite: 10]
+                    <form method="POST" action="{{ route('logout') }}" class="w-full sm:w-auto text-center">
+                        @csrf
 
                         <button type="submit" class="text-xs font-bold text-slate-400 hover:text-rose-400 underline underline-offset-4 transition-colors py-2 px-4 rounded-xl focus:outline-none">
-                            {{ __('Đăng Xuất') }} 🚪
-                        </button>[cite: 10]
+                            {{ __('14bc2f37-8599-41de-8448-f92c44ce1b86') }} 🚪
+                        </button>
                     </form>
                 </div>
             </div>

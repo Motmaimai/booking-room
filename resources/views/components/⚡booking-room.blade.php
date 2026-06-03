@@ -104,11 +104,11 @@ new class extends Component {
             DB::commit();
 
             // Chuyển hướng đến trang danh sách đơn hàng hoặc trang thành công
-            return redirect()->route('hotels.booking.success', ['id' => $booking->id]);
+            return redirect()->route('hotel.booking.success', ['id' => $booking->id]);
 
         } catch (\Exception $e) {
             DB::rollBack();
-            session()->flash('error', 'Có lỗi xảy ra: ' . $e->getMessage());
+            session()->flash('error', __( '8c59f719-e8c3-4815-ad70-2946b157a093' ) . $e->getMessage());
         }
     }
 }; ?>
@@ -116,10 +116,10 @@ new class extends Component {
 <div class="flex flex-col lg:flex-row gap-10">
     <div class="lg:w-2/3 space-y-8">
         <div class="flex items-center gap-4">
-            <a href="{{ route('hotels.show', $hotel->slug) }}" class="p-2 hover:bg-gray-100 rounded-full transition">
+            <a href="{{ route('hotel.detail', $hotel->slug) }}" class="p-2 hover:bg-gray-100 rounded-full transition">
                 <i class="fa-solid fa-chevron-left"></i>
             </a>
-            <h1 class="text-3xl font-bold text-gray-900">Xác nhận đặt phòng</h1>
+            <h1 class="text-3xl font-bold text-gray-900">{{ __('9abd8021-1d93-4ebe-ba69-33ee5b0e2b26') }}</h1>
         </div>
 
         <section class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm flex flex-col md:flex-row gap-6">
@@ -145,65 +145,65 @@ new class extends Component {
 
             <div class="flex-1 flex flex-col justify-between">
                 <div>
-                    <p class="text-[10px] font-bold text-rose-500 uppercase tracking-widest">Loại phòng đang chọn</p>
+                    <p class="text-[10px] font-bold text-rose-500 uppercase tracking-widest">{{ __('78d144b9-d678-44b1-bf94-48aa96cf3dba') }}</p>
                     <h2 class="text-2xl font-bold text-gray-900">{{ $roomType->name }}</h2>
 
                     <div class="flex flex-wrap gap-x-6 gap-y-2 mt-3 text-sm text-gray-600">
                         <span class="flex items-center gap-2">
                             <i class="fa-solid fa-user-group text-gray-400"></i>
-                            Tối đa {{ $roomType->max_adults }} người lớn
+                            {{ __('c00e1e17-4255-4247-9ae8-43cb8ad78152') }} {{ $roomType->max_adults }} {{ __('ba9d69c8-c6d1-44e6-a026-ec445d85f147') }}
                         </span>
                         <span class="flex items-center gap-2">
                             <i class="fa-solid fa-child text-gray-400"></i>
-                            {{ $roomType->max_children }} trẻ em
+                            {{ $roomType->max_children }} {{ __('b1e8925c-f3c6-4df7-98af-8da7cf0f5d62') }}
                         </span>
                         <span class="flex items-center gap-2">
                             <i class="fa-solid fa-bed text-gray-400"></i>
-                            {{ $roomType->beds }} giường
+                            {{ $roomType->beds }} {{ __('956c203f-b443-4df4-ad50-7f50ff26500c') }}
                         </span>
                         <span class="flex items-center gap-2">
                             <i class="fa-solid fa-maximize text-gray-400"></i>
-                            {{ $roomType->room_size }} m²
+                            {{ $roomType->room_size }} {{ __('25555509-6252-45ed-b980-9739d62b81ad') }}
                         </span>
                     </div>
                 </div>
 
                 <div class="mt-4 flex gap-2">
                     <span class="text-[10px] bg-green-50 text-green-700 px-2 py-1 rounded-md border border-green-100 font-bold uppercase">
-                        <i class="fa-solid fa-check mr-1"></i> Còn phòng
+                        <i class="fa-solid fa-check mr-1"></i> {{ __('3d609c55-d852-4ee0-be85-d6849b24f4d8') }}
                     </span>
                     <span class="text-[10px] bg-blue-50 text-blue-700 px-2 py-1 rounded-md border border-blue-100 font-bold uppercase">
-                        <i class="fa-solid fa-bolt mr-1"></i> Xác nhận ngay
+                        <i class="fa-solid fa-bolt mr-1"></i> {{ __('c697362f-a249-44df-b6dd-4b46d7108d10') }}
                     </span>
                 </div>
             </div>
         </section>
 
         <section class="space-y-6 pt-4 bg-gray-50 p-6 rounded-2xl border border-dashed border-gray-300">
-            <h3 class="text-xl font-semibold italic">Chỉnh sửa chuyến đi của bạn</h3>
+            <h3 class="text-xl font-semibold italic">{{ __('732a834a-aee2-498a-ad97-7e51f10d7c24') }}</h3>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                    <label class="block text-[10px] font-bold uppercase text-gray-400">Ngày nhận phòng</label>
+                    <label class="block text-[10px] font-bold uppercase text-gray-400">{{ __('a4063f2a-b1e5-44cb-8943-9736a1c099fa') }}</label>
                     <input type="date" wire:model.live="checkin" class="w-full border-gray-300 rounded-xl mt-1 focus:ring-rose-500">
                 </div>
                 <div>
-                    <label class="block text-[10px] font-bold uppercase text-gray-400">Ngày trả phòng</label>
+                    <label class="block text-[10px] font-bold uppercase text-gray-400">{{ __('48b26774-875f-491c-a6b5-ee28e09705d3') }}</label>
                     <input type="date" wire:model.live="checkout" class="w-full border-gray-300 rounded-xl mt-1 focus:ring-rose-500">
                 </div>
                 <div>
-                    <label class="block text-[10px] font-bold uppercase text-gray-400">Người lớn</label>
+                    <label class="block text-[10px] font-bold uppercase text-gray-400">{{ __('6a6bfa5a-af73-439b-9ddb-f9fc90002bbb') }}</label>
                     <select wire:model.live="adults" class="w-full border-gray-300 rounded-xl mt-1">
                         @for($i=1; $i<=$roomType->max_adults; $i++)
-                            <option value="{{ $i }}">{{ $i }} người lớn</option>
+                            <option value="{{ $i }}">{{ $i }} {{ __('345bcc67-d3db-49b5-9d8c-789107e5d757') }}</option>
                         @endfor
                     </select>
                 </div>
                 <div>
-                    <label class="block text-[10px] font-bold uppercase text-gray-400">Trẻ em</label>
+                    <label class="block text-[10px] font-bold uppercase text-gray-400">{{ __('829aa7bd-7cb2-4241-84ad-5e602820dd18') }}</label>
                     <select wire:model.live="children" class="w-full border-gray-300 rounded-xl mt-1">
                         @for($i=0; $i<=4; $i++)
-                            <option value="{{ $i }}">{{ $i }} trẻ em</option>
+                            <option value="{{ $i }}">{{ $i }} {{ __('13c73aeb-a02a-4759-927f-ae75d08e2945') }}</option>
                         @endfor
                     </select>
                 </div>
@@ -211,14 +211,14 @@ new class extends Component {
         </section>
 
         <section class="border-t pt-8">
-            <h3 class="text-xl font-semibold mb-6">Phương thức thanh toán</h3>
+            <h3 class="text-xl font-semibold mb-6">{{ __('1e33a344-ed7f-4a6d-9d19-fbd2768cc707') }}</h3>
             <div class="grid grid-cols-1 gap-3">
                 <button class="flex items-center justify-between p-5 border-2 border-rose-500 bg-rose-50 rounded-2xl">
                     <div class="flex items-center gap-4 text-left">
                         <i class="fa-solid fa-credit-card text-rose-500 text-xl"></i>
                         <div>
-                            <p class="font-bold text-sm">Thanh toán ngay</p>
-                            <p class="text-xs text-gray-500">Sử dụng Thẻ tín dụng/Ghi nợ hoặc Chuyển khoản</p>
+                            <p class="font-bold text-sm">{{ __('3e105f11-fd4e-4a59-a58e-e373d86f7690') }}</p>
+                            <p class="text-xs text-gray-500">{{ __('3d141702-2921-4c2c-b3cf-8006024ffe0e') }}</p>
                         </div>
                     </div>
                     <i class="fa-solid fa-circle-check text-rose-500"></i>
@@ -240,47 +240,47 @@ new class extends Component {
             </div>
 
             <div class="space-y-4">
-                <h3 class="text-lg font-bold">Chi tiết giá</h3>
+                <h3 class="text-lg font-bold">{{ __('87e65ba3-5713-46b1-8b53-1c04f4f1ed79') }}</h3>
                 <div class="flex justify-between text-sm text-gray-600">
                     <span class="underline">₫{{ number_format($roomType->base_price, 0, ',', '.') }} x {{ $days }} đêm</span>
                     <span>₫{{ number_format($subtotal, 0, ',', '.') }}</span>
                 </div>
                 <div class="flex justify-between text-sm text-gray-600">
-                    <span class="underline">Phí dịch vụ (5%)</span>
+                    <span class="underline">{{ __('6de9497f-3526-41c3-98c1-52a11d216696') }}</span>
                     <span>₫{{ number_format($serviceFee, 0, ',', '.') }}</span>
                 </div>
                 <div class="flex justify-between text-sm text-gray-600">
-                    <span class="underline">Thuế VAT (8%)</span>
+                    <span class="underline">{{ __('cf82ef47-9249-410f-8eed-0abada9e4a33') }}</span>
                     <span>₫{{ number_format($tax, 0, ',', '.') }}</span>
                 </div>
             </div>
 
             <div class="pt-6 border-t flex justify-between items-center">
-                <span class="text-lg font-extrabold text-gray-900">Tổng cộng</span>
+                <span class="text-lg font-extrabold text-gray-900">{{ __('e8bb287f-eff5-436a-9923-e052339e510d') }}</span>
                 <span class="text-2xl font-black text-rose-500">₫{{ number_format($total, 0, ',', '.') }}</span>
             </div>
 
             <section class="border-t pt-8 space-y-4">
-                <h3 class="text-xl font-semibold">Thông tin khách hàng</h3>
+                <h3 class="text-xl font-semibold">{{ __('12457e22-a495-4976-8291-dd5f08194b2d') }}</h3>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-xs font-bold text-gray-500 uppercase">Họ và tên</label>
+                        <label class="block text-xs font-bold text-gray-500 uppercase">{{ __('ef6fa5cd-71a9-4293-8e25-6b8aab7d11ef') }}</label>
                         <input type="text" wire:model="customer_name" class="w-full border-gray-300 rounded-xl mt-1 focus:ring-rose-500">
                         @error('customer_name') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-gray-500 uppercase">Số điện thoại</label>
+                        <label class="block text-xs font-bold text-gray-500 uppercase">{{ __('eb6b48be-b6aa-437d-b541-dac2534a0b77') }}</label>
                         <input type="text" wire:model="customer_phone" class="w-full border-gray-300 rounded-xl mt-1 focus:ring-rose-500">
                         @error('customer_phone') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
                     </div>
                     <div class="md:col-span-2">
-                        <label class="block text-xs font-bold text-gray-500 uppercase">Email nhận thông báo</label>
+                        <label class="block text-xs font-bold text-gray-500 uppercase">{{ __('e3604482-cf7b-4225-8f36-788ca6cb8ae1') }}</label>
                         <input type="email" wire:model="customer_email" class="w-full border-gray-300 rounded-xl mt-1 focus:ring-rose-500">
                         @error('customer_email') <span class="text-red-500 text-xs">{{ $message }}</span> @enderror
                     </div>
                     <div class="md:col-span-2">
-                        <label class="block text-xs font-bold text-gray-500 uppercase">Ghi chú thêm</label>
-                        <textarea wire:model="note" rows="3" class="w-full border-gray-300 rounded-xl mt-1 focus:ring-rose-500" placeholder="Yêu cầu đặc biệt (ví dụ: tầng cao, phòng không hút thuốc...)"></textarea>
+                        <label class="block text-xs font-bold text-gray-500 uppercase">{{ __('12f05694-b1cd-41ed-8ebc-6c9247cb198c') }}</label>
+                        <textarea wire:model="note" rows="3" class="w-full border-gray-300 rounded-xl mt-1 focus:ring-rose-500" placeholder="{{ __('c03ed572-38d7-4627-b3d7-fd77712fc6a7') }}"></textarea>
                     </div>
                 </div>
             </section>
@@ -288,7 +288,7 @@ new class extends Component {
             <button wire:click="confirmBooking" wire:loading.attr="disabled"
                 class="w-full py-4 bg-rose-500 text-white font-black rounded-2xl hover:bg-rose-600 transition-all text-lg shadow-lg flex justify-center items-center gap-2">
                 <span wire:loading wire:target="confirmBooking"><i class="fa-solid fa-spinner fa-spin"></i></span>
-                Hoàn tất đặt phòng
+                {{ __('bfa579e2-343b-4b07-90a9-8a1485d88175') }}
             </button>
         </div>
     </div>

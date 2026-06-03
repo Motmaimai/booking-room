@@ -18,7 +18,7 @@ new class extends Component
     {
         // Nếu chưa chọn thành phố nào, gán nhãn mặc định hiển thị ra giao diện
         if (empty($this->searchCityLabel)) {
-            $this->searchCityLabel = 'Tất cả thành phố';
+            $this->searchCityLabel = __('ae528168-40d4-4695-a29e-5bddd265ec18');
         }
 
         if ($request->has('province')) {
@@ -107,7 +107,7 @@ new class extends Component
                     @input="open = true"
                     @blur="setTimeout(() => { if(!$wire.searchCityLabel) { $wire.set('searchCityLabel', 'Tất cả thành phố'); $wire.set('searchCity', ''); } }, 200)"
                     @keydown.escape="open = false"
-                    placeholder="Tìm thành phố..."
+                    placeholder="{{ __('0d8603dd-8eb8-4e37-8f0d-c3981bccf3db') }}"
                     class="w-full pl-11 pr-10 py-4 bg-gray-50 border border-gray-100 rounded-2xl focus:ring-2 focus:ring-rose-500/20 focus:bg-white text-sm font-bold text-gray-900 transition-all outline-none">
 
                 <i class="fa-solid fa-chevron-down absolute right-4 top-1/2 -translate-y-1/2 text-gray-300 text-[10px] pointer-events-none transition-transform duration-200"
@@ -127,7 +127,7 @@ new class extends Component
                             @mousedown="open = false; $wire.set('searchCity', ''); $wire.set('searchCityLabel', 'Tất cả thành phố');"
                             class="w-full flex items-center gap-3 px-4 py-3 hover:bg-gray-50 text-gray-500 rounded-xl transition-all font-semibold text-xs uppercase tracking-wider mb-1">
                         <i class="fa-solid fa-globe text-gray-400"></i>
-                        <span>Tất cả thành phố</span>
+                        <span>{{ __('ff9dcee0-0f9a-4e40-8ecd-59042e4f3a03') }}</span>
                     </button>
 
                     @php
@@ -149,7 +149,7 @@ new class extends Component
                         </button>
                     @empty
                         <div class="p-4 text-center text-xs text-gray-400 italic">
-                            Không tìm thấy kết quả phù hợp
+                            {{ __('d8792c23-07a8-41a7-8bb1-d5924727d4dd') }}
                         </div>
                     @endforelse
                 </div>
@@ -166,7 +166,7 @@ new class extends Component
 
         {{-- Nút Đăng bài --}}
         <a href="{{ route('user.dashboard') }}" class="w-full lg:w-auto bg-black text-white px-8 py-4 rounded-2xl font-bold text-sm hover:bg-gray-800 transition-all shadow-lg shadow-black/5 shrink-0 text-center">
-            + Đăng bài
+            {{ __('e299b05c-bb94-480f-8fa3-580bc9d52f6a') }}
         </a>
     </div>
 
@@ -177,7 +177,7 @@ new class extends Component
             class="flex items-center gap-2 px-5 py-2.5 rounded-xl border transition-all shrink-0 font-bold text-xs uppercase tracking-wider
             {{ is_null($category) ? 'bg-black text-white border-black' : 'bg-white text-gray-500 border-gray-100 hover:border-gray-300' }}">
             <i class="fa-solid fa-border-all"></i>
-            Tất cả
+            {{ __('000fdc2d-b1a1-4135-8027-0b025b7433db') }}
         </button>
 
         {{-- Lặp qua danh mục từ config/categories.php --}}
@@ -245,7 +245,7 @@ new class extends Component
                 <div class="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-4">
                     <i class="fa-solid fa-map-pin text-3xl text-gray-200"></i>
                 </div>
-                <p class="text-gray-400 font-medium">Chưa có địa điểm nào phù hợp với tìm kiếm của bạn.</p>
+                <p class="text-gray-400 font-medium">{{ __('b192811d-1da9-4460-951d-974385a2db7c') }}</p>
             </div>
         @endforelse
     </div>

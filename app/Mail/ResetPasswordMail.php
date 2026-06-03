@@ -32,7 +32,7 @@ class ResetPasswordMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: '🔒 Khôi Phục Mật Mã Hành Trình - CheckinNao',
+            subject: '🔒 Khôi Phục Mật Mã Hành Trình - ' . config('app.name'),
         );
     }
 

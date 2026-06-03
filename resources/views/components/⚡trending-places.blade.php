@@ -28,7 +28,7 @@ new class extends Component {
         <div class="flex items-center justify-between mb-10">
             <h2 class="text-2xl font-bold text-gray-900 flex items-center gap-3">
                 <span class="w-2 h-8 bg-[#5f5cf0] rounded-full"></span>
-                Cộng đồng Check-in sôi động
+                {{ __('7cb410f5-3cec-4701-bd59-b29c616f1827') }}
             </h2>
             <div class="flex gap-2">
                 <button @click="scrollPrev" class="p-2 border rounded-full hover:bg-gray-100 active:scale-95 transition-all">
@@ -64,7 +64,7 @@ new class extends Component {
 
                             <div class="absolute bottom-0 inset-x-0 p-8 text-white">
                                 @if($index === 0)
-                                    <span class="bg-white/20 backdrop-blur-md px-3 py-1 rounded-full text-xs font-medium mb-3 inline-block">🔥 Thịnh hành nhất</span>
+                                    <span class="bg-white/20 backdrop-blur-md px-3 py-1 rounded-full text-xs font-medium mb-3 inline-block">🔥 {{ __('3db4bdfe-294e-409a-ac31-3e0d9bd927fe') }}</span>
                                 @endif
 
                                 <h3 class="{{ $index % 2 == 0 ? 'text-2xl' : 'text-lg' }} font-bold line-clamp-2">
@@ -72,7 +72,7 @@ new class extends Component {
                                 </h3>
 
                                 <p class="text-white/70 mt-2 text-sm">
-                                    Đăng bởi: {{ $place->user->name ?? 'Người dùng' }} • {{ $place->created_at->diffForHumans() }}
+                                    {{ __('35c0aded-5aed-4e40-bcef-950ccb4f19cc') }} {{ $place->user->name ?? 'Người dùng' }} • {{ $place->created_at->diffForHumans() }}
                                 </p>
 
                                 <div class="flex items-center gap-4 mt-4">
@@ -95,7 +95,7 @@ new class extends Component {
                         <div class="w-12 h-12 bg-blue-100 text-[#5f5cf0] rounded-full flex items-center justify-center mx-auto mb-4">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10l4 4v10a2 2 0 01-2 2z" /></svg>
                         </div>
-                        <p class="font-bold text-gray-800">Khám phá 50+ địa điểm khác</p>
+                        <p class="font-bold text-gray-800">{{ __('e4ae076d-287e-400b-bd5a-10407edaf499') }}</p>
                         <a href="{{ route('place.index') }}" class="text-[#5f5cf0] text-sm font-semibold mt-2 inline-block transition-transform group-hover:translate-x-1">Xem list →</a>
                     </div>
                 </div>
@@ -104,8 +104,8 @@ new class extends Component {
                     <a href="{{ route('user.dashboard') }}" class="w-14 h-14 bg-orange-100 rounded-2xl flex items-center justify-center text-orange-500 mb-4 group-hover:rotate-12 transition-transform shadow-sm">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
                     </a>
-                    <a href="{{ route('user.dashboard') }}"  class="font-bold text-gray-900 text-center leading-tight">Đăng điểm<br>check-in của bạn</a>
-                    <p class="text-xs text-gray-400 mt-2 italic">Chia sẻ để nhận quà 🎁</p>
+                    <a href="{{ route('user.dashboard') }}"  class="font-bold text-gray-900 text-center leading-tight">{{ __('6740a27b-5393-44a7-8d2a-89468672cbe5') }}<br>{{ __('4bcfd14a-f7ca-4cf7-b6bd-de74ea19b9cc') }}</a>
+                    <p class="text-xs text-gray-400 mt-2 italic">{{ __('d06df3d2-af79-4502-908d-f43904d58893') }} 🎁</p>
                 </div>
             </div>
         </div>
@@ -114,21 +114,21 @@ new class extends Component {
     <div class="grid md:grid-cols-2 gap-6 items-center">
         <div class="p-10 rounded-[2.5rem] bg-[#5f5cf0] text-white flex flex-col justify-between h-full shadow-xl shadow-blue-200">
             <div>
-                <h3 class="text-3xl font-bold mb-4">Bạn là chủ dịch vụ?</h3>
-                <p class="text-blue-100 text-lg mb-8">Đưa phòng nghỉ và dịch vụ của bạn đến gần hơn với cộng đồng du lịch.</p>
+                <h3 class="text-3xl font-bold mb-4">{{ __('5b9d4cfc-c117-4c0f-8e6b-e420546c8c68') }}</h3>
+                <p class="text-blue-100 text-lg mb-8">{{ __('e8472d66-cf57-4961-97ce-3666e43c07e7') }}</p>
             </div>
             <div class="flex items-center justify-between">
-                <a href="{{ route('register') }}" class="bg-white text-[#5f5cf0] px-8 py-3 rounded-2xl font-bold hover:shadow-lg transition-all">Bắt đầu ngay</a>
+                <a href="{{ route('register') }}" class="bg-white text-[#5f5cf0] px-8 py-3 rounded-2xl font-bold hover:shadow-lg transition-all">{{ __('56c2fc32-531f-4e5e-a536-983c1402fcd0') }}</a>
             </div>
         </div>
 
         <div class="p-10 rounded-[2.5rem] bg-gray-900 text-white flex flex-col justify-between h-full shadow-xl shadow-gray-200">
             <div>
-                <h3 class="text-3xl font-bold mb-4">Mọi người đang đợi bạn</h3>
-                <p class="text-gray-400 text-lg mb-8">Chia sẻ những tấm hình check-in đẹp để nhận được nhiều tương tác nhất.</p>
+                <h3 class="text-3xl font-bold mb-4">{{ __('8c844284-af58-4dca-9152-0214e8585b04') }}</h3>
+                <p class="text-gray-400 text-lg mb-8">{{ __('28bd1410-a2ad-4f03-b05a-6c76c0a9d139') }}</p>
             </div>
             <div class="flex items-center justify-between">
-                <a href="{{ route('register') }}" class="bg-[#7b79ff] text-white px-8 py-3 rounded-2xl font-bold hover:shadow-lg transition-all">Đăng bài viết</a>
+                <a href="{{ route('register') }}" class="bg-[#7b79ff] text-white px-8 py-3 rounded-2xl font-bold hover:shadow-lg transition-all">{{ __('141c84fe-5ac1-4583-9f40-5fecbc876c13') }}</a>
             </div>
         </div>
     </div>

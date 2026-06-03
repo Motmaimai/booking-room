@@ -27,18 +27,18 @@
             <div class="relative z-20 space-y-6 mt-auto">
                 <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 backdrop-blur-md">
                     <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
-                    <span class="text-xs font-bold text-amber-300 uppercase tracking-widest">Hỗ trợ định vị tài khoản</span>
+                    <span class="text-xs font-bold text-amber-300 uppercase tracking-widest"> {{ __('7d785ae6-f195-41f0-906d-a2e98173787d') }}</span>
                 </div>
 
                 <h1 class="text-3xl xl:text-4xl font-black text-white leading-tight tracking-tight">
-                    Lạc mất lối vào?<br>
+                    {{ __('4fc95a71-6d49-4331-ae77-14a097042409') }}<br>
                     <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#7b79ff] via-pink-400 to-rose-400 drop-shadow-[0_4px_15px_rgba(123,121,255,0.3)]">
-                        Kết Nối Lại Bản Đồ
+                        {{ __('2a8b0f2c-2cd6-4548-bd8a-4b3eb343f959') }}
                     </span>
                 </h1>
 
                 <p class="text-slate-400 text-xs leading-relaxed">
-                    Đừng lo lắng, ngay cả những nhà thám hiểm dày dạn kinh nghiệm nhất đôi khi cũng cần một tấm bản đồ dự phòng. Hãy cung cấp email đăng ký để nhận lại mật mã tiếp tục hành trình.
+                    {{ __('12b70f43-b062-4517-8786-833667ec5e1d') }}
                 </p>
             </div>
 
@@ -55,14 +55,14 @@
                 <!-- Tiêu đề Form -->
                 <div class="mb-6 text-center lg:text-left">
                     <h2 class="text-2xl font-black text-white tracking-tight flex items-center justify-center lg:justify-start gap-2">
-                        <span>Khôi Phục Mật Khẩu</span> 🔑
+                        <span>{{ __('c0a1bc1d-d654-4d2a-b45e-122d0b28d3a2') }}</span> 🔑
                     </h2>
                     <p class="text-xs text-slate-400 mt-1.5 font-medium">Cấp lại chìa khóa bảo mật cho tài khoản của bạn</p>
                 </div>
 
                 <!-- Nội dung thông báo chuyển từ tiếng Anh mặc định sang tiếng Việt tạo cảm giác gần gũi -->
                 <div class="mb-6 text-xs text-slate-300 bg-slate-950/50 border border-white/5 rounded-2xl p-4 leading-relaxed font-medium">
-                    {{ __('Bạn quên mật khẩu? Không sao cả. Hãy nhập địa chỉ email đã đăng ký tài khoản, chúng tôi sẽ gửi một liên kết đặt lại mật khẩu mới qua email để bạn có thể tiếp tục hành trình check-in.') }}
+                    {{ __('f650bafe-f528-4490-bc54-2fc639d54642') }}
                 </div>
 
                 <!-- Trạng thái Session Status thông báo gửi Email thành công -->
@@ -94,7 +94,7 @@
                         <button type="submit" class="w-full relative group/btn overflow-hidden bg-gradient-to-r from-[#5f5cf0] to-[#7b79ff] hover:from-[#7b79ff] hover:to-rose-500 text-white font-bold py-3 px-4 rounded-xl text-xs transition-all duration-300 shadow-lg shadow-[#5f5cf0]/20 hover:shadow-rose-500/20 active:scale-[0.98] uppercase tracking-wider">
                             <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover/btn:animate-[shimmer_1.5s_infinite]"></div>
                             <span class="relative z-10 flex items-center justify-center gap-2">
-                                {{ __('Gửi Liên Kết Khôi Phục') }} ✉️
+                                {{ __('35a9251f-16cd-4439-92a5-09e2908808fb') }} ✉️
                             </span>
                         </button>
                     </div>
@@ -102,7 +102,7 @@
                     <!-- ĐIỀU HƯỚNG QUAY LẠI TRANG LOGIN -->
                     <div class="text-center pt-4 border-t border-white/5 mt-4">
                         <a class="text-xs font-semibold text-[#7b79ff] hover:text-rose-400 transition-colors underline underline-offset-4" href="{{ route('login') }}">
-                            {{ __('Quay lại màn hình Đăng nhập') }}
+                            {{ __('00afa747-6b8b-4f4e-8490-0c88ec481e81') }}
                         </a>
                     </div>
                 </form>

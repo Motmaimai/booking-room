@@ -61,7 +61,7 @@ new class extends Component
                     'checkout_time' => $this->checkout_time,
                 ]);
             });
-            session()->flash('success', 'Cập nhật thành công!');
+            session()->flash('success', __('7f084678-bda6-42df-ae09-b702a856b335'));
         } catch (\Exception $e) {
             session()->flash('error', 'Lỗi: ' . $e->getMessage());
         }
@@ -78,7 +78,7 @@ new class extends Component
 
 <div class="bg-white p-8 rounded-2xl shadow-sm border border-gray-200">
     <div class="flex justify-between items-center mb-6">
-        <h2 class="text-xl font-semibold text-gray-800">3. Tiện ích & Quy định khách sạn</h2>
+        <h2 class="text-xl font-semibold text-gray-800">{{ __('7fa3029e-8917-48f3-add0-5663803ab5ce') }}</h2>
     </div>
 
     @if (session()->has('success'))
@@ -91,10 +91,10 @@ new class extends Component
     <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
         <div>
             <div class="flex justify-between items-center mb-4">
-                <h3 class="font-medium text-gray-900 text-sm italic underline">Dịch vụ khách sạn:</h3>
+                <h3 class="font-medium text-gray-900 text-sm italic underline">{{ __('15ca5c2e-f41a-4191-a405-2df71c80878f') }}</h3>
                 @if(!$isAdding)
                     <button type="button" wire:click="$set('isAdding', true)" class="text-[11px] font-bold text-rose-500 uppercase hover:text-rose-600">
-                        + Thêm tiện ích mới
+                        {{ __('a632583c-3710-4dd4-920e-04fc472c46f5') }}
                     </button>
                 @endif
             </div>
@@ -139,17 +139,17 @@ new class extends Component
 
         <div class="flex flex-col justify-between">
             <div class="space-y-6">
-                <h3 class="font-medium text-gray-900 text-sm italic underline">Quy định thời gian:</h3>
+                <h3 class="font-medium text-gray-900 text-sm italic underline">{{ __('7bde3146-58f2-4621-bff3-2cc0864929f6') }}</h3>
                 <div class="grid grid-cols-2 gap-6 p-6 bg-gray-50 rounded-2xl border border-gray-100">
                     <div>
-                        <label class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Check-in</label>
+                        <label class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{{ __('f6de0804-c42e-42fa-be6f-f29177d8a8ee') }}</label>
                         <div class="relative mt-1">
                             <input type="time" wire:model="checkin_time"
                                    class="w-full border-gray-200 rounded-xl focus:ring-rose-500 focus:border-rose-500 text-sm font-semibold">
                         </div>
                     </div>
                     <div>
-                        <label class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Check-out</label>
+                        <label class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{{ __('6cf9e856-4039-4f61-bae1-85ea8686ec5b') }}</label>
                         <div class="relative mt-1">
                             <input type="time" wire:model="checkout_time"
                                    class="w-full border-gray-200 rounded-xl focus:ring-rose-500 focus:border-rose-500 text-sm font-semibold">
@@ -160,7 +160,7 @@ new class extends Component
                 <div class="bg-blue-50 p-4 rounded-xl border border-blue-100 flex gap-3">
                     <i class="fa-solid fa-circle-info text-blue-400 mt-1"></i>
                     <p class="text-[11px] text-blue-700 leading-relaxed">
-                        Thiết lập giờ nhận/trả phòng giúp khách hàng chủ động hơn trong việc lên kế hoạch chuyến đi. Thông tin này sẽ hiển thị trực tiếp trên trang chi tiết khách sạn.
+                        {{ __('1b8decbf-dd8e-4458-a637-93f3b62dd10d') }}
                     </p>
                 </div>
             </div>
@@ -170,7 +170,7 @@ new class extends Component
                         class="px-8 py-3 bg-[#222222] text-white text-sm font-bold rounded-xl hover:bg-black transition-all shadow-lg flex items-center gap-2">
                     <span wire:loading wire:target="save"><i class="fa-solid fa-spinner fa-spin"></i></span>
                     <i wire:loading.remove wire:target="save" class="fa-solid fa-cloud-arrow-up"></i>
-                    Cập nhật tiện ích & Quy định
+                    {{ __('f7c1db72-a4d0-4129-b662-47410fb635ef') }}
                 </button>
             </div>
         </div>

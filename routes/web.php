@@ -6,6 +6,7 @@ use App\Http\Controllers\HotelController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 use Coderstm\PageBuilder\Facades\Page;
+use App\Http\Controllers\LanguageController;
 
 Route::get('/', [SiteController::class, 'home'])->name('home');
 
@@ -14,9 +15,7 @@ Route::get('/hotels', [SiteController::class, 'hotels'])->name('hotel.index');
 Route::get('/places', [SiteController::class, 'places'])->name('place.index');
 Route::get('/place/{slug}', [SiteController::class, 'placeDetail'])->name('place.detail');
 
-Route::get('/hotels/{slug}', [HotelController::class, 'show'])->name('hotels.show');
-Route::get('/hotels/booking/{id}', [HotelController::class, 'booking'])->name('hotels.booking');
-Route::get('/hotels/booking/success/{id}', [HotelController::class, 'bookingSuccess'])->name('hotels.booking.success');
+Route::get('/hotel/{slug}', [HotelController::class, 'detail'])->name('hotel.detail');
 
 Route::middleware(['auth', 'hotel_owner'])->group(function () {
     Route::get('/hotel/dashboard', [HotelController::class, 'dashboard'])->name('hotel.dashboard');
@@ -26,6 +25,10 @@ Route::middleware(['auth', 'hotel_owner'])->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
+    Route::get('/hotel/booking/{id}', [HotelController::class, 'booking'])->name('hotel.booking');
+    Route::get('/hotel/booking/success/{id}', [HotelController::class, 'bookingSuccess'])->name('hotel.booking.success');
+
+
     Route::get('/user/dashboard', [UserController::class, 'dashboard'])->name('user.dashboard');
     Route::get('/user/places/create', [UserController::class, 'placesCreate'])->name('user.places.create');
     Route::get('/user/places', [UserController::class, 'placesList'])->name('user.places.list');
@@ -43,5 +46,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
     Route::delete('/profile/avatar', [ProfileController::class, 'removeAvatar'])->name('profile.avatar.destroy');
 });
+
+Route::get('lang/{locale}', [LanguageController::class, 'switchLang'])->name('change-language');
 
 require __DIR__.'/auth.php';

@@ -27,23 +27,23 @@
             <div class="relative z-20 space-y-6 mt-auto">
                 <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 backdrop-blur-md">
                     <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                    <span class="text-xs font-bold text-emerald-400 uppercase tracking-widest">Xác thực thành công</span>
+                    <span class="text-xs font-bold text-emerald-400 uppercase tracking-widest">{{ __('a22052c2-d038-42f9-aa48-4b935b5cc939') }}</span>
                 </div>
 
                 <h1 class="text-3xl xl:text-4xl font-black text-white leading-tight tracking-tight">
-                    Thiết Lập Lại<br>
+                    {{ __('f56824a2-05a0-4f35-a1b8-c1998d98036f') }}<br>
                     <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#7b79ff] via-pink-400 to-rose-400 drop-shadow-[0_4px_15px_rgba(123,121,255,0.3)]">
-                        Mật Mã Hành Trình
+                        {{ __('d818da4a-238c-4aa2-a2c1-e5e5d4b7675f') }}
                     </span>
                 </h1>
 
                 <p class="text-slate-400 text-xs leading-relaxed">
-                    Tuyệt vời! Bạn đã kết nối lại đúng tuyến đường định vị. Bây giờ hãy cập nhật một mật mã mới an toàn hơn để tiếp tục hành trình khám phá và quản lý lưu trú trên bản đồ số.
+                    {{ __('58b05037-0e56-4f21-9210-66572f205138') }}
                 </p>
             </div>
 
             <p class="relative z-20 text-xs text-slate-600 font-medium">
-                &copy; {{ date('Y') }} CheckinNao. Khám phá không giới hạn.
+                &copy; {{ date('Y') }} {{ __('5dd92cb5-68c8-44b1-8aea-07d9a4fad34d') }}
             </p>
         </div>
 
@@ -58,9 +58,9 @@
                 <!-- Tiêu đề Form -->
                 <div class="mb-6 text-center lg:text-left">
                     <h2 class="text-2xl font-black text-white tracking-tight flex items-center justify-center lg:justify-start gap-2">
-                        <span>Cập Nhật Mật Khẩu</span> 🔄
+                        <span>{{ __('684421fc-6729-43fe-8572-6d9f6dd65e11') }}</span> 🔄
                     </h2>
-                    <p class="text-xs text-slate-400 mt-1.5 font-medium">Tạo mật khẩu mới cho tài khoản đồng hành của bạn</p>
+                    <p class="text-xs text-slate-400 mt-1.5 font-medium">{{ __('0500a570-1761-47f2-9f02-31906dfdd4d9') }}</p>
                 </div>
 
                 <!-- FORM GỐC CỦA BẠN - GIỮ NGUYÊN HOÀN TOÀN LOGIC ĐẦU VÀO -->
@@ -72,7 +72,7 @@
 
                     <!-- TRƯỜNG EMAIL (Có sẵn dữ liệu cũ) -->
                     <div class="space-y-1.5">
-                        <x-input-label for="email" class="text-xs font-bold uppercase tracking-wider text-slate-300" :value="__('Địa chỉ Email')" />
+                        <x-input-label for="email" class="text-xs font-bold uppercase tracking-wider text-slate-300" :value="__('63db32e5-e508-417e-ac74-7923739e3c89')" />
                         <div class="relative">
                             <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-500 text-sm pointer-events-none">✉️</span>
                             <input id="email"
@@ -89,7 +89,7 @@
 
                     <!-- TRƯỜNG MẬT KHẨU MỚI -->
                     <div class="space-y-1.5">
-                        <x-input-label for="password" class="text-xs font-bold uppercase tracking-wider text-slate-300" :value="__('Mật khẩu mới')" />
+                        <x-input-label for="password" class="text-xs font-bold uppercase tracking-wider text-slate-300" :value="__('f177365f-9176-41d7-86f7-c2e584bf58c6')" />
                         <div class="relative">
                             <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-500 text-sm pointer-events-none">🔒</span>
                             <input id="password"
@@ -105,7 +105,7 @@
 
                     <!-- TRƯỜNG XÁC NHẬN MẬT KHẨU MỚI -->
                     <div class="space-y-1.5">
-                        <x-input-label for="password_confirmation" class="text-xs font-bold uppercase tracking-wider text-slate-300" :value="__('Xác nhận mật khẩu mới')" />
+                        <x-input-label for="password_confirmation" class="text-xs font-bold uppercase tracking-wider text-slate-300" :value="__('5d1169ee-1328-4eb0-8ab7-ac077043ca59')" />
                         <div class="relative">
                             <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-500 text-sm pointer-events-none">🛡️</span>
                             <input id="password_confirmation"
@@ -124,7 +124,7 @@
                         <button type="submit" class="w-full relative group/btn overflow-hidden bg-gradient-to-r from-rose-500 to-pink-600 hover:from-[#7b79ff] hover:to-[#5f5cf0] text-white font-bold py-3 px-4 rounded-xl text-xs transition-all duration-300 shadow-lg shadow-rose-500/20 hover:shadow-[#5f5cf0]/20 active:scale-[0.98] uppercase tracking-wider">
                             <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover/btn:animate-[shimmer_1.5s_infinite]"></div>
                             <span class="relative z-10 flex items-center justify-center gap-2">
-                                {{ __('Lưu Mật Mã Mới & Đăng Nhập') }} 🚀
+                                {{ __('5f3a8137-441d-4b26-9bc1-f6a68432564b') }} 🚀
                             </span>
                         </button>
                     </div>

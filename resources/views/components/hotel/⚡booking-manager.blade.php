@@ -47,7 +47,7 @@ new class extends Component {
     {
         $allowedStatus = ['pending', 'confirmed', 'checked_in', 'checked_out', 'cancelled'];
         if (!in_array($newStatus, $allowedStatus)) {
-            session()->flash('error', 'Trạng thái không hợp lệ bro ơi!');
+            session()->flash('error', __('bc2a40da-b58a-43d3-9d17-f464aa21eca1'));
             return;
         }
         $booking = Booking::whereHas('hotel', function($q) {
@@ -56,7 +56,7 @@ new class extends Component {
 
         $booking->update(['status' => $newStatus]);
 
-        session()->flash('message', "Mã đơn {$booking->booking_code} đã chuyển sang: " . strtoupper($newStatus));
+        session()->flash('message', __('184c04c7-bcde-493b-a288-dff73074aa45') . " {$booking->booking_code} " . __('910f6d71-796b-432f-a905-71523b83296e') . " " . strtoupper($newStatus));
     }
 
     public function updatingSearch() { $this->resetPage(); }
@@ -67,8 +67,8 @@ new class extends Component {
         {{-- Header --}}
         <div class="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
             <div>
-                <h2 class="text-3xl font-black tracking-tight text-gray-900 uppercase">Quản lý Booking</h2>
-                <p class="text-gray-500 text-sm font-bold mt-1 uppercase tracking-widest">Theo dõi và xử lý đơn đặt phòng</p>
+                <h2 class="text-3xl font-black tracking-tight text-gray-900 uppercase">{{ __('934292ba-ec62-4cb1-b433-0483743b0e66') }}</h2>
+                <p class="text-gray-500 text-sm font-bold mt-1 uppercase tracking-widest">{{ __('665dca40-2d67-410a-bd41-ae2ba53e501e') }}</p>
             </div>
 
             <div class="flex gap-3 w-full md:w-auto">
@@ -76,12 +76,12 @@ new class extends Component {
                     class="flex-1 md:w-64 px-6 py-3 bg-white border border-gray-100 rounded-2xl text-sm font-bold focus:ring-2 focus:ring-rose-500/20 outline-none shadow-sm">
 
                 <select wire:model.live="statusFilter" class="px-4 py-3 bg-white border border-gray-100 rounded-2xl text-xs font-black uppercase tracking-widest outline-none shadow-sm text-gray-600">
-                    <option value="">Tất cả trạng thái</option>
-                    <option value="pending">Chờ xử lý</option>
-                    <option value="confirmed">Đã xác nhận</option>
-                    <option value="checked_in">Đã nhận phòng</option>
-                    <option value="checked_out">Đã trả phòng</option>
-                    <option value="cancelled">Đã hủy</option>
+                    <option value="">{{ __('9ed4a482-760d-425b-a96b-f2c7de4be89e') }}</option>
+                    <option value="pending">{{ __('c0b9b2f2-1193-44f1-b16d-5b10c1ab7e1c') }}</option>
+                    <option value="confirmed">{{ __('655c647e-e66a-4bb5-805c-8a212d13d946') }}</option>
+                    <option value="checked_in">{{ __('ede6a677-f041-4540-a0bf-f9331db489ff') }}</option>
+                    <option value="checked_out">{{ __('74df8736-8be2-469b-9a3d-f1ce3be5afd7') }}</option>
+                    <option value="cancelled">{{ __('40e6c28a-f5ee-408f-b3c9-551c9f94bb25') }}</option>
                 </select>
             </div>
         </div>
@@ -98,12 +98,12 @@ new class extends Component {
                 <table class="w-full text-left border-collapse">
                     <thead>
                         <tr class="bg-gray-50/50">
-                            <th class="px-8 py-5 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">Khách hàng</th>
-                            <th class="px-8 py-5 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">Thông tin phòng</th>
-                            <th class="px-8 py-5 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">Thời gian</th>
-                            <th class="px-8 py-5 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">Thanh toán</th>
-                            <th class="px-8 py-5 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">Trạng thái</th>
-                            <th class="px-8 py-5 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] text-center">Xử lý</th>
+                            <th class="px-8 py-5 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">{{ __('610f8df9-397e-477a-b037-4a4692c836e5') }}</th>
+                            <th class="px-8 py-5 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">{{ __('af6faff8-3167-49a1-bb51-b41425dd68d4') }}</th>
+                            <th class="px-8 py-5 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">{{ __('4881b156-d768-4980-bf50-bb1b1c0ff282') }}</th>
+                            <th class="px-8 py-5 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">{{ __('63cd6eac-048c-4b19-9abc-6371aa965ebc') }}</th>
+                            <th class="px-8 py-5 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">{{ __('00aa158f-3bd0-4223-8c10-fa62dd381741') }}</th>
+                            <th class="px-8 py-5 text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] text-center">{{ __('63d7634e-a518-4fec-a57c-8f0d295e5c8d') }}</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-50">
@@ -115,23 +115,23 @@ new class extends Component {
                                 </td>
                                 <td class="px-8 py-6">
                                     <div class="text-xs font-black text-gray-700 uppercase tracking-tighter">{{ $booking->roomType->name ?? 'N/A' }}</div>
-                                    <div class="text-[10px] text-gray-400 font-bold mt-1 italic">{{ $booking->rooms }} Phòng - {{ $booking->adults }}NL/{{ $booking->children }}TE</div>
+                                    <div class="text-[10px] text-gray-400 font-bold mt-1 italic">{{ $booking->rooms }} {{ __('95d002d5-2554-4b69-acf5-8270a8a7fa78') }} - {{ $booking->adults }}NL/{{ $booking->children }}TE</div>
                                 </td>
                                 <td class="px-8 py-6">
                                     <div class="flex items-center gap-2">
                                         <div class="text-center bg-gray-50 px-2 py-1 rounded-lg border border-gray-100">
-                                            <p class="text-[9px] font-black text-gray-400 uppercase">In</p>
+                                            <p class="text-[9px] font-black text-gray-400 uppercase">{{ __('93dbd924-ef9c-493b-a27d-e33922bd61a9') }}</p>
                                             <p class="text-xs font-black text-gray-900 leading-none">{{ $booking->check_in_date->format('d/m') }}</p>
                                         </div>
                                         <i class="fa-solid fa-arrow-right text-[10px] text-gray-300"></i>
                                         <div class="text-center bg-gray-50 px-2 py-1 rounded-lg border border-gray-100">
-                                            <p class="text-[9px] font-black text-gray-400 uppercase">Out</p>
+                                            <p class="text-[9px] font-black text-gray-400 uppercase">{{ __('005977b2-78a5-4b9a-90df-0f99940c517c') }}</p>
                                             <p class="text-xs font-black text-gray-900 leading-none">{{ $booking->check_out_date->format('d/m') }}</p>
                                         </div>
                                     </div>
                                 </td>
                                 <td class="px-8 py-6">
-                                    <p class="text-sm font-black text-rose-500">VND {{ number_format($booking->total_price, 0) }}</p>
+                                    <p class="text-sm font-black text-rose-500">{{ __('c4e6aca5-9959-4850-8f93-0905ff329d7a') }} {{ number_format($booking->total_price, 0) }}</p>
                                     <p class="text-[9px] font-bold text-gray-400 uppercase tracking-widest mt-1">{{ $booking->booking_code }}</p>
                                 </td>
                                 <td class="px-8 py-6">
@@ -185,7 +185,7 @@ new class extends Component {
                                     <div class="w-20 h-20 bg-gray-50 rounded-[2rem] flex items-center justify-center mx-auto mb-4">
                                         <i class="fa-solid fa-calendar-xmark text-gray-200 text-3xl"></i>
                                     </div>
-                                    <p class="text-gray-400 font-bold uppercase text-xs tracking-[0.3em]">Không tìm thấy dữ liệu</p>
+                                    <p class="text-gray-400 font-bold uppercase text-xs tracking-[0.3em]">{{ __('a3ba2558-1889-4d28-bc79-cb356cc8a5e0') }}</p>
                                 </td>
                             </tr>
                         @endforelse

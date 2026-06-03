@@ -42,7 +42,7 @@ new class extends Component {
     {
         // 1. Kiểm tra đăng nhập
         if (!Auth::check()) {
-            return session()->flash('error', 'Bạn cần đăng nhập để gửi đánh giá.');
+            return session()->flash('error', __('528e79cf-a237-44b3-a3df-ab19a9dfe80b'));
         }
 
         // 2. Validate dữ liệu
@@ -89,11 +89,11 @@ new class extends Component {
 
             // 5. Reset form và thông báo
             $this->reset(['comment', 'photos', 'rating', 'cleanliness', 'service', 'location', 'value']);
-            session()->flash('success', 'Đánh giá của bạn đã được gửi thành công. Cảm ơn đóng góp của bạn!');
+            session()->flash('success', __('d24a8a6d-43b6-49db-bfce-4864f4ea80db'));
 
         } catch (\Exception $e) {
             DB::rollBack();
-            session()->flash('error', 'Có lỗi xảy ra khi lưu đánh giá: ' . $e->getMessage());
+            session()->flash('error', __('336dd40f-d0f4-46e3-942a-27376fb4a7a9') . ' ' . $e->getMessage());
         }
     }
 }; ?>
@@ -124,12 +124,12 @@ new class extends Component {
     @endif
     <div class="bg-white rounded-3xl border border-gray-100 shadow-xl overflow-hidden">
         <div class="p-8">
-            <h2 class="text-2xl font-black text-gray-900 mb-2">Đánh giá kỳ nghỉ của bạn</h2>
-            <p class="text-gray-500 text-sm mb-8">Trải nghiệm của bạn sẽ giúp những khách hàng khác có lựa chọn tốt hơn.</p>
+            <h2 class="text-2xl font-black text-gray-900 mb-2">{{ __('6ecd3b73-322c-4d3d-b6fc-06b482973a29') }}</h2>
+            <p class="text-gray-500 text-sm mb-8">{{ __('138a5328-ba25-4a7a-86f1-474f5287dd2b') }}</p>
 
             <form wire:submit.prevent="submitReview" class="space-y-8">
                 <div class="flex flex-col items-center justify-center p-6 bg-rose-50 rounded-2xl border border-rose-100">
-                    <span class="text-sm font-bold text-rose-600 uppercase tracking-widest mb-3">Xếp hạng tổng thể</span>
+                    <span class="text-sm font-bold text-rose-600 uppercase tracking-widest mb-3">{{ __('1ac5bb24-7eab-43bd-aeaa-cb6b3aa9734c') }}</span>
                     <div class="flex gap-2">
                         @for ($i = 1; $i <= 5; $i++)
                             <button type="button" wire:click="$set('rating', {{ $i }})" class="transition-transform hover:scale-110">
@@ -152,7 +152,7 @@ new class extends Component {
                 </div>
 
                 <div>
-                    <label class="block text-sm font-bold text-gray-700 mb-2 font-bold italic">Chia sẻ chi tiết trải nghiệm:</label>
+                    <label class="block text-sm font-bold text-gray-700 mb-2 font-bold italic">{{ __('ab267e55-cc4a-4191-93db-2ec7e38a9fe5') }}</label>
                     <textarea wire:model="comment" rows="4"
                         class="w-full border-gray-200 rounded-2xl focus:ring-rose-500 focus:border-rose-500 placeholder:text-gray-300 transition-all"
                         placeholder="Phòng ốc như thế nào? Nhân viên có nhiệt tình không?..."></textarea>
@@ -160,7 +160,7 @@ new class extends Component {
                 </div>
 
                 <div>
-                    <label class="block text-sm font-bold text-gray-700 mb-3">Hình ảnh thực tế (nếu có):</label>
+                    <label class="block text-sm font-bold text-gray-700 mb-3">{{ __('db450e0f-fd21-4fc5-9b80-b9a0116186dd') }}</label>
                     <div class="flex flex-wrap gap-4">
                         @foreach($photos as $photo)
                             <div class="relative w-24 h-24 rounded-xl overflow-hidden border-2 border-rose-500">
@@ -170,18 +170,18 @@ new class extends Component {
 
                         <label class="w-24 h-24 border-2 border-dashed border-gray-300 rounded-xl flex flex-col items-center justify-center cursor-pointer hover:border-rose-500 hover:bg-rose-50 transition group">
                             <i class="fa-solid fa-camera text-gray-400 group-hover:text-rose-500 text-xl"></i>
-                            <span class="text-[10px] mt-1 font-bold text-gray-400 uppercase">Thêm ảnh</span>
+                            <span class="text-[10px] mt-1 font-bold text-gray-400 uppercase">{{ __('683d4792-db9b-429c-be01-e9139b4b9db1') }}</span>
                             <input type="file" wire:model="photos" class="hidden" multiple accept="image/*">
                         </label>
                     </div>
-                    <p class="text-[10px] text-gray-400 mt-2 italic">* Định dạng hỗ trợ: JPG, PNG. Tối đa 2MB/ảnh.</p>
+                    <p class="text-[10px] text-gray-400 mt-2 italic">{{ __('6f9b256f-2e7f-4399-ad42-ca001b19b680') }}</p>
                 </div>
 
                 <div class="pt-6 border-t border-gray-50">
                     <button type="submit" wire:loading.attr="disabled"
                         class="w-full py-4 bg-gray-900 text-white font-black rounded-2xl hover:bg-black transition-all shadow-xl flex justify-center items-center gap-2">
                         <span wire:loading wire:target="submitReview"><i class="fa-solid fa-spinner fa-spin"></i></span>
-                        Gửi đánh giá ngay
+                        {{ __('8e82138a-dbe0-41a2-9614-2b4ba55c85f8') }}
                     </button>
                 </div>
             </form>

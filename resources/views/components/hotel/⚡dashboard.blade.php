@@ -39,9 +39,9 @@ new class extends Component {
             <div class="inline-flex items-center justify-center w-20 h-20 bg-amber-50 text-amber-500 rounded-3xl mb-6">
                 <i class="fa-solid fa-hotel text-3xl"></i>
             </div>
-            <h2 class="text-2xl font-black text-gray-900 uppercase">Bạn chưa đăng ký khách sạn</h2>
-            <p class="text-gray-500 mt-2">Hãy bắt đầu kinh doanh bằng cách tạo hồ sơ khách sạn của bạn.</p>
-            <a href="/hotels/create" class="inline-block mt-8 px-8 py-4 bg-gray-900 text-white rounded-2xl font-bold uppercase tracking-widest text-xs">Đăng ký ngay</a>
+            <h2 class="text-2xl font-black text-gray-900 uppercase">{{ __('34526859-4fb6-49b5-b830-3ca8091239c4') }}</h2>
+            <p class="text-gray-500 mt-2">{{ __('1702ad2c-678f-4eb9-8bdd-e50c5bdadffa') }}</p>
+            <a href="/hotels/create" class="inline-block mt-8 px-8 py-4 bg-gray-900 text-white rounded-2xl font-bold uppercase tracking-widest text-xs">{{ __('db10c34f-a9ba-41bf-90be-91da41b56149') }}</a>
         </div>
     @else
         <div class="max-w-7xl mx-auto px-4 md:px-8 pt-10">
@@ -49,23 +49,23 @@ new class extends Component {
             <div class="flex flex-col md:flex-row justify-between items-start mb-10 gap-6">
                 <div>
                     <h1 class="text-3xl font-black text-gray-900 tracking-tighter uppercase leading-none">
-                        Quản trị Khách sạn
+                        {{ __('9381e36d-d910-470c-b6b6-c7cdb152a411') }}
                     </h1>
                     <div class="flex items-center gap-3 mt-3">
                         <span class="px-3 py-1 bg-emerald-50 text-emerald-600 text-[10px] font-black uppercase rounded-lg">
                             {{ $hotel->name }}
                         </span>
                         <span class="text-gray-400 text-xs font-bold uppercase tracking-widest italic">
-                            ID: {{ substr($hotel->id, 0, 8) }}
+                            {{ __('58c63e1d-4f71-42f6-b94e-8c6077a5bd56') }} {{ substr($hotel->id, 0, 8) }}
                         </span>
                     </div>
                 </div>
                 <div class="flex gap-3">
                     <a href="{{ route('hotel.info') }}" class="px-6 py-3 bg-white border border-gray-100 text-gray-900 rounded-xl font-bold text-xs uppercase tracking-widest shadow-sm hover:bg-gray-50 transition-all">
-                        Cài đặt phòng
+                        {{ __('5a9c5b20-ca29-403a-9f72-e9b7bc38d326') }}
                     </a>
                     <button class="px-6 py-3 bg-gray-900 text-white rounded-xl font-bold text-xs uppercase tracking-widest shadow-xl shadow-gray-200 hover:bg-black transition-all">
-                        Xem báo cáo
+                        {{ __('843fa177-e66f-473e-aff0-16a293dc3c55') }}
                     </button>
                 </div>
             </div>
@@ -73,15 +73,15 @@ new class extends Component {
             {{-- Bento Stats --}}
             <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-10">
                 <div class="bg-white p-6 rounded-[2rem] border border-gray-100 shadow-sm transition-all hover:shadow-md">
-                    <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-4">Doanh thu tháng</p>
+                    <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-4">{{ __('0b2ed9d3-2dd1-4380-a222-b7add11fbc39') }}</p>
                     <div class="flex items-end justify-between">
-                        <span class="text-2xl font-black text-gray-900">VND {{ number_format($stats['total_revenue'], 0) }}</span>
+                        <span class="text-2xl font-black text-gray-900">{{ __('7f1cc490-05f5-414d-a7ff-254bb1a65006') }} {{ number_format($stats['total_revenue'], 0) }}</span>
                         <div class="text-emerald-500 text-xs font-bold">+12% <i class="fa-solid fa-arrow-trend-up"></i></div>
                     </div>
                 </div>
 
                 <div class="bg-white p-6 rounded-[2rem] border border-gray-100 shadow-sm transition-all hover:shadow-md">
-                    <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-4">Đơn hàng mới</p>
+                    <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-4">{{ __('3ba798f1-7d86-4a38-a472-a886413907bf') }}</p>
                     <div class="flex items-end justify-between">
                         <span class="text-2xl font-black text-gray-900">{{ $stats['pending_bookings'] }}</span>
                         <span class="w-8 h-8 bg-rose-50 text-rose-500 rounded-lg flex items-center justify-center text-xs">
@@ -91,7 +91,7 @@ new class extends Component {
                 </div>
 
                 <div class="bg-white p-6 rounded-[2rem] border border-gray-100 shadow-sm transition-all hover:shadow-md">
-                    <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-4">Tổng lượt đặt</p>
+                    <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-4">{{ __('b343553e-3cd5-4976-aa48-32f8cdd25c71') }}</p>
                     <div class="flex items-end justify-between">
                         <span class="text-2xl font-black text-gray-900">{{ $stats['total_bookings'] }}</span>
                         <i class="fa-solid fa-calendar-check text-gray-100 text-3xl"></i>
@@ -99,7 +99,7 @@ new class extends Component {
                 </div>
 
                 <div class="bg-white p-6 rounded-[2rem] border border-gray-100 shadow-sm transition-all hover:shadow-md">
-                    <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-4">Đánh giá</p>
+                    <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-4">{{ __('b35e9dcc-7e5e-4f62-89f8-da9e1b4c6313') }}</p>
                     <div class="flex items-end justify-between">
                         <span class="text-2xl font-black text-gray-900">{{ $stats['avg_rating'] }}/5</span>
                         <div class="flex text-amber-400 text-[10px] mb-1">
@@ -116,17 +116,17 @@ new class extends Component {
                 {{-- Recent Bookings Table --}}
                 <div class="lg:col-span-2 bg-white rounded-[2.5rem] border border-gray-100 shadow-sm overflow-hidden">
                     <div class="p-8 border-b border-gray-50 flex justify-between items-center">
-                        <h3 class="text-sm font-black text-gray-900 uppercase tracking-[0.2em]">Danh sách đặt phòng gần đây</h3>
-                        <a href="{{ route('hotel.booking.manager') }}" class="text-[10px] font-black text-rose-500 uppercase tracking-widest">Tất cả đơn</a>
+                        <h3 class="text-sm font-black text-gray-900 uppercase tracking-[0.2em]">{{ __('1a5a650c-3dd8-44d4-bbbe-fa1082e25430') }}</h3>
+                        <a href="{{ route('hotel.booking.manager') }}" class="text-[10px] font-black text-rose-500 uppercase tracking-widest">{{ __('1fdaaf4d-77ac-4555-85ff-baee05d87d37') }}</a>
                     </div>
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse">
                             <thead>
                                 <tr class="bg-gray-50/50">
-                                    <th class="px-8 py-4 text-[10px] font-black text-gray-400 uppercase tracking-widest">Khách hàng</th>
-                                    <th class="px-8 py-4 text-[10px] font-black text-gray-400 uppercase tracking-widest">Mã/Ngày</th>
-                                    <th class="px-8 py-4 text-[10px] font-black text-gray-400 uppercase tracking-widest">Trạng thái</th>
-                                    <th class="px-8 py-4 text-[10px] font-black text-gray-400 uppercase tracking-widest text-right">Giá</th>
+                                    <th class="px-8 py-4 text-[10px] font-black text-gray-400 uppercase tracking-widest">{{ __('63da3c5d-cac1-4c08-9fc9-885b056d1ba0') }}</th>
+                                    <th class="px-8 py-4 text-[10px] font-black text-gray-400 uppercase tracking-widest">{{ __('34a7ee48-2cb1-49ab-94f5-9e7a0627482c') }}</th>
+                                    <th class="px-8 py-4 text-[10px] font-black text-gray-400 uppercase tracking-widest">{{ __('1401b891-1807-4cc8-a4c7-72320dcbd12e') }}</th>
+                                    <th class="px-8 py-4 text-[10px] font-black text-gray-400 uppercase tracking-widest text-right">{{ __('41b9df48-2d9b-4b00-899e-bd278c34a282') }}</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-gray-50">
@@ -155,7 +155,7 @@ new class extends Component {
                                 @empty
                                     <tr>
                                         <td colspan="4" class="px-8 py-20 text-center text-gray-400 font-bold text-xs uppercase tracking-widest">
-                                            Chưa có đơn đặt phòng nào
+                                           {{ __('c7757b2e-36a9-4d2f-aa3e-4832775658cc') }}
                                         </td>
                                     </tr>
                                 @endforelse
@@ -168,27 +168,27 @@ new class extends Component {
                 <div class="space-y-8">
                     <div class="bg-gray-900 rounded-[2.5rem] p-8 text-white relative overflow-hidden group">
                         <div class="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full -mr-16 -mt-16 transition-transform group-hover:scale-150 duration-700"></div>
-                        <h4 class="text-xs font-black uppercase tracking-[0.3em] text-gray-400 mb-6 italic">Thông tin cơ sở</h4>
+                        <h4 class="text-xs font-black uppercase tracking-[0.3em] text-gray-400 mb-6 italic">{{ __('587e2c4f-d24f-456f-9d57-1c1c83d9a7c5') }}</h4>
 
                         <div class="space-y-6 relative z-10">
                             <div>
-                                <p class="text-[9px] font-black text-gray-500 uppercase tracking-[0.2em] mb-1">Địa chỉ</p>
+                                <p class="text-[9px] font-black text-gray-500 uppercase tracking-[0.2em] mb-1">{{ __('c16e76e8-5113-41a5-9d86-82848f4ff323') }}</p>
                                 <p class="text-sm font-bold leading-relaxed text-gray-200">
                                     {{ $hotel->address }}, {{ $hotel->district }}, {{ $hotel->city }}
                                 </p>
                             </div>
                             <div class="grid grid-cols-2 gap-4">
                                 <div>
-                                    <p class="text-[9px] font-black text-gray-500 uppercase tracking-[0.2em] mb-1">Giờ Check-in</p>
+                                    <p class="text-[9px] font-black text-gray-500 uppercase tracking-[0.2em] mb-1">{{ __('cfad1cac-5212-4793-b1cd-69d27627821e') }}</p>
                                     <p class="text-sm font-black text-white italic">{{ $hotel->checkin_time }}</p>
                                 </div>
                                 <div>
-                                    <p class="text-[9px] font-black text-gray-500 uppercase tracking-[0.2em] mb-1">Giờ Check-out</p>
+                                    <p class="text-[9px] font-black text-gray-500 uppercase tracking-[0.2em] mb-1">{{ __('6a4c2aed-efae-441a-87ea-b47d79d9316b') }}</p>
                                     <p class="text-sm font-black text-white italic">{{ $hotel->checkout_time }}</p>
                                 </div>
                             </div>
                             <div class="pt-6 border-t border-white/10">
-                                <p class="text-[9px] font-black text-gray-500 uppercase tracking-[0.2em] mb-3">Loại phòng đang có</p>
+                                <p class="text-[9px] font-black text-gray-500 uppercase tracking-[0.2em] mb-3">{{ __('c101cfb7-d52a-4e62-916c-52f534ce5b04') }}</p>
                                 <div class="flex flex-wrap gap-2">
                                     @foreach($hotel->roomTypes as $room)
                                         <span class="px-3 py-1 bg-white/10 rounded-lg text-[10px] font-bold text-gray-300">
@@ -206,10 +206,10 @@ new class extends Component {
                             <div class="w-8 h-8 bg-amber-400 rounded-xl flex items-center justify-center text-white text-xs shadow-lg shadow-amber-200">
                                 <i class="fa-solid fa-lightbulb"></i>
                             </div>
-                            <span class="text-[10px] font-black uppercase tracking-widest text-amber-700">Mẹo vận hành</span>
+                            <span class="text-[10px] font-black uppercase tracking-widest text-amber-700">{{ __('7ec419fd-fc3d-44fa-824b-0f532e46c442') }}</span>
                         </div>
                         <p class="text-xs font-medium text-amber-800 leading-relaxed italic">
-                            "Phản hồi các review mới trong vòng 24h sẽ giúp điểm Star Rating của khách sạn tăng đáng kể bro!"
+                            "{{ __('bbf4c5ad-720b-4e92-ad03-db4d4611f961') }}"
                         </p>
                     </div>
                 </div>

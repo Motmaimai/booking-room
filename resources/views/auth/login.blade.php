@@ -7,7 +7,7 @@
         <div class="hidden lg:flex lg:col-span-7 relative flex-col justify-between p-12 overflow-hidden border-r border-white/5">
             <div class="absolute inset-0 bg-gradient-to-br from-[#070a13]/90 via-[#070a13]/40 to-transparent z-10"></div>
 
-            <img src="https://images.unsplash.com/photo-1528127269322-539801943592?auto=format&fit=crop&w=1200&q=80"
+            <img src="/images/banner-login.jpg"
                  alt="Vietnam Travel"
                  class="absolute inset-0 w-full h-full object-cover opacity-60 scale-105 animate-[pulse_8s_infinite_alternate]">
 
@@ -22,38 +22,38 @@
             <div class="relative z-20 max-w-xl space-y-6 mt-auto">
                 <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 backdrop-blur-md">
                     <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
-                    <span class="text-xs font-bold text-rose-300 uppercase tracking-widest">Cộng đồng Check-in lớn nhất</span>
+                    <span class="text-xs font-bold text-rose-300 uppercase tracking-widest">{{ __('2a81d495-34f4-48f4-bc5c-3750251b2837') }}</span>
                 </div>
 
                 <h1 class="text-4xl xl:text-5xl font-black text-white leading-[1.15] tracking-tight">
-                    Bắt đầu số hóa <br>
+                    {{ __('9d296db9-bb97-4501-995f-2d2f500d1797') }} <br>
                     <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#7b79ff] via-pink-400 to-rose-400 drop-shadow-[0_4px_15px_rgba(123,121,255,0.3)]">
-                        Hành Trình Việt Nam
-                    </span> của bạn.
+                        {{ __('ef323328-864b-4dec-b49d-3ef89ce98da2') }}
+                    </span> {{ __('c345da80-00b7-4ae6-845e-ce1509f16d9e') }}
                 </h1>
 
                 <p class="text-slate-300 text-sm leading-relaxed font-medium">
-                    Đăng nhập để thắp sáng các vùng đất bạn đã đi qua trên bản đồ, tích lũy điểm kinh nghiệm, mở khóa danh hiệu Phượt Thủ và lưu giữ những khoảnh khắc check-in tuyệt đẹp dọc miền đất nước.
+                    {{ __('4adf4cf8-4c42-4e39-a64d-7d8b3ff3198e') }}
                 </p>
 
                 <div class="grid grid-cols-3 gap-4 pt-4 border-t border-white/10">
                     <div>
                         <p class="text-2xl font-black text-white">63</p>
-                        <p class="text-[11px] text-slate-400 font-bold uppercase tracking-wider">Tỉnh Thành Chờ Bạn</p>
+                        <p class="text-[11px] text-slate-400 font-bold uppercase tracking-wider">{{ __('ae491d94-8400-4571-b467-f40a9eedf2cd') }}</p>
                     </div>
                     <div>
                         <p class="text-2xl font-black text-[#7b79ff]">10k+</p>
-                        <p class="text-[11px] text-slate-400 font-bold uppercase tracking-wider">Điểm Check-In Đẹp</p>
+                        <p class="text-[11px] text-slate-400 font-bold uppercase tracking-wider">{{ __('d43d296a-b64e-478e-aa91-fea7a450cdf2') }}</p>
                     </div>
                     <div>
                         <p class="text-2xl font-black text-rose-400">100%</p>
-                        <p class="text-[11px] text-slate-400 font-bold uppercase tracking-wider">Rực Rỡ Đam Mê</p>
+                        <p class="text-[11px] text-slate-400 font-bold uppercase tracking-wider">{{ __('19649614-9dbe-4edf-9bea-60cedbbb7b96') }}</p>
                     </div>
                 </div>
             </div>
 
             <p class="relative z-20 text-xs text-slate-500 font-medium">
-                &copy; {{ date('Y') }} CheckinNao. Khám phá vẻ đẹp Việt Nam.
+                &copy; {{ date('Y') }} {{ __('6e80039f-525c-4340-99e5-24f86b9f59a3') }}
             </p>
         </div>
 
@@ -65,9 +65,9 @@
 
                 <div class="mb-8 text-center lg:text-left">
                     <h2 class="text-2xl font-black text-white tracking-tight flex items-center justify-center lg:justify-start gap-2">
-                        <span>Chào Bạn Đồng Hành!</span> 👋
+                        <span>{{ __('c8647253-6216-41b3-a2a5-37a21c86b5e8') }}</span> 👋
                     </h2>
-                    <p class="text-sm text-slate-400 mt-1.5 font-medium">Xách ba lô lên và tiếp tục cuộc hành trình nào</p>
+                    <p class="text-sm text-slate-400 mt-1.5 font-medium">{{ __('6260b6bb-bc20-47cd-88c1-9d6981eed604') }}</p>
                 </div>
 
                 <x-auth-session-status class="mb-4 text-xs" :status="session('status')" />
@@ -76,7 +76,7 @@
                     @csrf
 
                     <div class="space-y-1.5">
-                        <x-input-label for="email" class="text-xs font-bold uppercase tracking-wider text-slate-300" :value="__('Email Của Bạn')" />
+                        <x-input-label for="email" class="text-xs font-bold uppercase tracking-wider text-slate-300" :value="__('bc56693f-e97f-4fe1-89b5-05df4364e774')" />
                         <div class="relative">
                             <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-500 text-sm pointer-events-none">✉️</span>
                             <input id="email"
@@ -94,10 +94,10 @@
 
                     <div class="space-y-1.5">
                         <div class="flex items-center justify-between">
-                            <x-input-label for="password" class="text-xs font-bold uppercase tracking-wider text-slate-300" :value="__('Mật Khẩu')" />
+                            <x-input-label for="password" class="text-xs font-bold uppercase tracking-wider text-slate-300" :value="__('cbfce036-0db7-4eae-8e8f-a4a9649afba4')" />
                             @if (Route::has('password.request'))
                                 <a class="text-xs font-semibold text-[#7b79ff] hover:text-rose-400 transition-colors" href="{{ route('password.request') }}">
-                                    {{ __('Quên mật khẩu?') }}
+                                    {{ __('fa8eff30-d160-410d-981f-e5e17c39c80a') }}
                                 </a>
                             @endif
                         </div>
@@ -117,7 +117,7 @@
                     <div class="flex items-center justify-between pt-1">
                         <label for="remember_me" class="inline-flex items-center cursor-pointer select-none">
                             <input id="remember_me" type="checkbox" class="rounded border-white/10 bg-slate-950/80 text-[#7b79ff] shadow-sm focus:ring-[#7b79ff] focus:ring-offset-0 w-4 h-4 cursor-pointer" name="remember">
-                            <span class="ms-2 text-xs font-semibold text-slate-400 hover:text-slate-300 transition-colors">{{ __('Ghi nhớ đăng nhập') }}</span>
+                            <span class="ms-2 text-xs font-semibold text-slate-400 hover:text-slate-300 transition-colors">{{ __('becfb09e-c0f3-465b-bcda-b7dc81c918e5') }}</span>
                         </label>
                     </div>
 
@@ -125,16 +125,16 @@
                         <button type="submit" class="w-full relative group/btn overflow-hidden bg-gradient-to-r from-[#5f5cf0] to-[#7b79ff] hover:from-[#7b79ff] hover:to-rose-500 text-white font-bold py-3 px-4 rounded-xl text-sm transition-all duration-300 shadow-lg shadow-[#5f5cf0]/20 hover:shadow-rose-500/20 active:scale-[0.98]">
                             <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover/btn:animate-[shimmer_1.5s_infinite]"></div>
                             <span class="relative z-10 flex items-center justify-center gap-2">
-                                {{ __('Đăng Nhập Khám Phá') }} 🚀
+                                {{ __('3e4ce300-9d41-464d-9186-88ca516666b1') }} 🚀
                             </span>
                         </button>
                     </div>
 
                     <div class="text-center pt-4 border-t border-white/5 mt-4">
                         <p class="text-xs font-medium text-slate-400">
-                            {{ __('Chưa kích hoạt bản đồ cá nhân?') }}
+                            {{ __('71fd8382-5a1c-4404-aafd-7d4f201ebc0a') }}
                             <a class="font-bold text-[#7b79ff] hover:text-rose-400 transition-colors underline underline-offset-4 ml-1" href="{{ route('register') }}">
-                                {{ __('Đăng ký ngay') }}
+                                {{ __('5169087f-26c2-4ed3-af8d-2e6bf6fceedf') }}
                             </a>
                         </p>
                     </div>

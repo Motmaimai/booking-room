@@ -26,8 +26,8 @@ new class extends Component
         $this->validate([
             'newImages.*' => 'image|max:5120', // Tối đa 5MB mỗi ảnh
         ], [
-            'newImages.*.image' => 'Tệp phải là hình ảnh.',
-            'newImages.*.max' => 'Ảnh không được vượt quá 5MB.',
+            'newImages.*.image' => __('b1f1f339-1541-4801-ba49-95a3c77d8cd7'),
+            'newImages.*.max' => __('b03c5d7e-fe31-4b04-a717-3528ebafc80c'),
         ]);
 
         foreach ($this->newImages as $image) {
@@ -45,7 +45,7 @@ new class extends Component
 
         $this->newImages = []; // Xóa hàng đợi sau khi upload thành công
         $this->hotel->load('images'); // Làm mới danh sách ảnh
-        session()->flash('success', 'Đã tải ảnh lên thành công!');
+        session()->flash('success', __('c08d627f-f592-4b65-af48-c38d10d8fae7'));
     }
 
     public function setPrimary($imageId)
@@ -87,8 +87,8 @@ new class extends Component
 
 <div class="bg-white p-8 rounded-2xl shadow-sm border border-gray-200">
     <div class="flex justify-between items-center mb-6">
-        <h2 class="text-xl font-semibold text-gray-800">Ảnh thực tế khách sạn</h2>
-        <p class="text-xs text-gray-400 font-medium uppercase tracking-widest">Tối đa 5MB/ảnh</p>
+        <h2 class="text-xl font-semibold text-gray-800">{{ __('1bcc1378-0659-4f69-bf0c-a85d7a0928ab') }}</h2>
+        <p class="text-xs text-gray-400 font-medium uppercase tracking-widest">{{ __('88fd06a9-9af3-4610-ad9c-2cffcd596935') }}</p>
     </div>
 
     @if (session()->has('success'))
@@ -103,7 +103,7 @@ new class extends Component
             <input type="file" wire:model="newImages" multiple class="hidden" accept="image/*">
             <div class="flex flex-col items-center group-hover:scale-110 transition-transform">
                 <i class="fa-solid fa-cloud-arrow-up text-2xl text-gray-400 group-hover:text-rose-500 mb-2"></i>
-                <span class="text-[10px] font-bold text-gray-500 uppercase tracking-tighter">Tải ảnh lên</span>
+                <span class="text-[10px] font-bold text-gray-500 uppercase tracking-tighter">{{ __('07305a32-c7ef-4cef-8859-39a9e11116b0') }}</span>
             </div>
 
             <div wire:loading wire:target="newImages" class="absolute inset-0 bg-white/80 rounded-2xl flex items-center justify-center">
@@ -117,14 +117,14 @@ new class extends Component
 
                 @if($img->is_primary)
                     <div class="absolute top-2 left-2 bg-rose-500 text-white text-[9px] font-bold px-2 py-1 rounded-lg shadow-sm">
-                        ẢNH CHÍNH
+                        {{ __('0fef6b7e-784c-4802-9d52-ebc25c1e88bd') }}
                     </div>
                 @endif
 
                 <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-2">
                     @if(!$img->is_primary)
                         <button wire:click="setPrimary('{{ $img->id }}')" class="bg-white text-gray-800 text-[10px] font-bold py-1 px-3 rounded-lg hover:bg-rose-500 hover:text-white transition-colors">
-                            Đặt làm chính
+                            {{ __('764fc635-d49b-4fa3-863f-3f772ebc0925') }}
                         </button>
                     @endif
                     <button wire:click="deleteImage('{{ $img->id }}')"
@@ -140,7 +140,7 @@ new class extends Component
     @if($newImages)
         <div class="mt-6 flex justify-end">
             <button wire:click="uploadImages" class="px-6 py-2 bg-rose-500 text-white text-sm font-bold rounded-xl hover:bg-rose-600 shadow-lg flex items-center gap-2">
-                <i class="fa-solid fa-check"></i> Xác nhận lưu {{ count($newImages) }} ảnh mới
+                <i class="fa-solid fa-check"></i> {{ __('23025ade-c4a8-4dbd-99ae-d628f378dbf1') }} {{ count($newImages) }} {{ __('13f8ada4-632a-47c1-9854-cc81d34e8c36') }}
             </button>
         </div>
     @endif

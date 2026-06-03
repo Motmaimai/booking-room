@@ -44,7 +44,7 @@ new class extends Component {
                     <span class="text-gray-700 font-medium">{{ $name }}</span>
                 </button>
             @empty
-                <div class="p-4 text-center text-gray-500 italic">Không tìm thấy kết quả</div>
+                <div class="p-4 text-center text-gray-500 italic">{{ __('1384e031-f0de-4577-a30c-60fbee02019e') }}</div>
             @endforelse
         </div>
     @endif

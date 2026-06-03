@@ -66,13 +66,13 @@ class HotelController extends Controller
         return redirect()->back()->with('success', 'Thông tin khách sạn đã được cập nhật thành công!');
     }
 
-    public function show($slug)
+    public function detail($slug)
     {
         // Tìm khách sạn theo slug
         $hotel = Hotel::where('slug', $slug)->firstOrFail();
 
         // Trả về view chi tiết khách sạn
-        return view('hotel.show', compact('hotel'));
+        return view('hotel.detail', compact('hotel'));
     }
 
     public function booking($roomTypeId)
