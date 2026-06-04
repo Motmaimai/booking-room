@@ -10,7 +10,6 @@ use App\Http\Controllers\LanguageController;
 
 Route::get('/', [SiteController::class, 'home'])->name('home');
 
-Route::get('/room/{id}', [SiteController::class, 'roomDetail'])->name('room.detail');
 Route::get('/hotels', [SiteController::class, 'hotels'])->name('hotel.index');
 Route::get('/places', [SiteController::class, 'places'])->name('place.index');
 Route::get('/place/{slug}', [SiteController::class, 'placeDetail'])->name('place.detail');
@@ -28,11 +27,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/hotel/booking/{id}', [HotelController::class, 'booking'])->name('hotel.booking');
     Route::get('/hotel/booking/success/{id}', [HotelController::class, 'bookingSuccess'])->name('hotel.booking.success');
 
-
     Route::get('/user/dashboard', [UserController::class, 'dashboard'])->name('user.dashboard');
     Route::get('/user/places/create', [UserController::class, 'placesCreate'])->name('user.places.create');
     Route::get('/user/places', [UserController::class, 'placesList'])->name('user.places.list');
     Route::get('/user/my-bookings', [UserController::class, 'myBookings'])->name('user.my-bookings');
+    Route::get('/user/{id}', [UserController::class, 'profile'])->name('user.profile');
+
 });
 
 

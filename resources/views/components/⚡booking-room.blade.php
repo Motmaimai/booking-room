@@ -8,6 +8,9 @@ use Carbon\Carbon;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\CustomerBookingConfirmedMail;
+use App\Mail\HotelNewBookingMail;
 
 new class extends Component {
     public Hotel $hotel;
@@ -102,6 +105,15 @@ new class extends Component {
             ]);
 
             DB::commit();
+
+            Mail::to($booking->customer_email)
+                ->send(new CustomerBookingConfirmedMail($booking));
+
+            // Mail 2: Gửi cho khách sạn tương ứng (Giả định Model Hotel có trường email hoặc hotline_email)
+            if ($this->hotel->email) {
+                Mail::to($this->hotel->email)
+                    ->send(new HotelNewBookingMail($booking));
+            }
 
             // Chuyển hướng đến trang danh sách đơn hàng hoặc trang thành công
             return redirect()->route('hotel.booking.success', ['id' => $booking->id]);

@@ -66,7 +66,7 @@ new class extends Component {
         $image = PlaceImage::find($imageId);
         if ($image) {
             // Nhớ xóa file vật lý trong storage nữa nhé Nhất
-            Storage::disk('public')->delete($image->image_path);
+            Storage::disk('public')->delete($image->image);
             $image->delete();
             // Refresh lại danh sách ảnh hiện tại
             $this->existingImages = PlaceImage::where('place_id', $this->editingPlaceId)->get()->toArray();
@@ -105,7 +105,7 @@ new class extends Component {
                 $isFirst = ($place->images()->count() === 0);
 
                 $place->images()->create([
-                    'image_path' => $path,
+                    'image' => $path,
                     'is_primary' => $isFirst
                 ]);
             }
@@ -170,7 +170,7 @@ new class extends Component {
                     {{-- Image Preview --}}
                     <div class="relative h-52 overflow-hidden bg-gray-100">
                         @if($place->primaryImage)
-                            <img src="{{ asset('storage/' . $place->primaryImage->image_path) }}"
+                            <img src="{{ asset('storage/' . $place->primaryImage->image) }}"
                                  class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
                         @else
                             <div class="w-full h-full flex items-center justify-center text-gray-300">
@@ -276,7 +276,7 @@ new class extends Component {
                                 @foreach($existingImages as $img)
                                     <div class="relative aspect-square rounded-xl overflow-hidden group border-2 transition-all {{ $img['is_primary'] ? 'border-[#fb7185] shadow-md' : 'border-transparent' }}">
 
-                                        <img src="{{ asset('storage/' . $img['image_path']) }}"
+                                        <img src="{{ asset('storage/' . $img['image']) }}"
                                             wire:click="setPrimary('{{ $img['id'] }}')"
                                             class="w-full h-full object-cover cursor-pointer hover:opacity-80 transition-opacity">
 

@@ -25,50 +25,65 @@
         @csrf
         @method('patch')
 
-        <div class="bg-slate-950/40 border border-white/5 rounded-2xl p-4 md:p-6 flex flex-col sm:flex-row items-center gap-6">
-            <div class="relative group">
-                <div class="absolute inset-0 rounded-full bg-gradient-to-tr from-rose-500 to-pink-500 blur-sm opacity-40 group-hover:opacity-70 transition-opacity"></div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 bg-white/5 p-6 rounded-2xl border border-white/5">
 
-                <div class="relative w-28 h-28 rounded-full overflow-hidden border-4 border-[#070a13] bg-slate-900 shadow-xl">
-                    <template x-if="avatarPreview">
-                        <img :src="avatarPreview" class="w-full h-full object-cover">
-                    </template>
-                    <template x-if="!avatarPreview">
-                        <img src="{{ $user->avatar_url }}" alt="{{ $user->name }}" class="w-full h-full object-cover">
-                    </template>
-                </div>
-
-                <label for="avatar-input" class="absolute inset-0 flex items-center justify-center bg-black/60 rounded-full opacity-0 group-hover:opacity-100 transition-all cursor-pointer text-white text-xs font-bold backdrop-blur-xs">
-                    Đổi Ảnh 📸
+            <div class="space-y-2">
+                <label class="text-xs font-black text-rose-400 uppercase tracking-wider flex items-center gap-1">
+                    <span>Ảnh Bìa Radar</span> 🖼️
                 </label>
-            </div>
+                <div class="relative group/cover h-32 w-full bg-slate-800 rounded-xl border border-white/10 overflow-hidden">
+                    <img id="cover-preview"
+                         src="{{ $user->cover_photo ? Storage::url($user->cover_photo) : '/images/default-cover.jpg' }}"
+                         class="w-full h-full object-cover opacity-60 group-hover/cover:opacity-40 transition-opacity">
 
-            <div class="flex-1 text-center sm:text-left space-y-2">
-                <h4 class="text-sm font-bold text-white uppercase tracking-wider">Ảnh Đại Diện Radar</h4>
-                <p class="text-xs text-slate-400 leading-relaxed">Hỗ trợ định dạng JPG, PNG hoặc SVG. Dung lượng file tải lên giới hạn tối đa 2MB.</p>
-
-                <div class="flex flex-wrap justify-center sm:justify-start items-center gap-3 pt-1">
-                    <button type="button" @click="$refs.avatarFile.click()" class="bg-white/5 hover:bg-white/10 text-white text-xs font-bold py-2 px-4 rounded-xl border border-white/10 transition-colors">
-                        Chọn tệp ảnh mới
-                    </button>
-
-                    <input type="file"
-                           id="avatar-input"
-                           name="avatar"
-                           x-ref="avatarFile"
-                           class="hidden"
-                           accept="image/*"
-                           @change="const file = $event.target.files[0]; if (file) { const reader = new FileReader(); reader.onload = (e) => { avatarPreview = e.target.result; }; reader.readAsDataURL(file); }">
-
-                    @if ($user->avatar)
-                        <button type="button" onclick="document.getElementById('delete-avatar-form').submit();" class="text-xs font-bold text-rose-400 hover:text-rose-500 transition-colors py-2 px-3 rounded-xl hover:bg-rose-500/5">
-                            Gỡ ảnh
-                        </button>
-                    @endif
+                    <label for="cover_photo" class="absolute inset-0 flex items-center justify-center cursor-pointer opacity-0 group-hover/cover:opacity-100 transition-opacity bg-black/40 text-white text-xs font-bold gap-2">
+                        <i class="fa-solid fa-cloud-arrow-up"></i> Thay đổi Banner
+                    </label>
+                    <input type="file" id="cover_photo" name="cover_photo" class="hidden" accept="image/*" onchange="previewImage(event, 'cover-preview')">
                 </div>
-                <x-input-error class="mt-1 text-xs text-rose-400" :messages="$errors->get('avatar')" />
+                <p class="text-[10px] text-slate-400 font-medium">Khuyến nghị tỉ lệ 3:1 hoặc landscape góc rộng.</p>
+                <x-input-error class="mt-2" :messages="$errors->get('cover_photo')" />
             </div>
+
+            <div class="space-y-2">
+                <label class="text-xs font-black text-rose-400 uppercase tracking-wider flex items-center gap-1">
+                    <span>Avatar Định Danh</span> 👤
+                </label>
+                <div class="flex items-center gap-4">
+                    <div class="relative group/avatar w-20 h-20 bg-slate-800 rounded-xl border border-white/10 overflow-hidden shrink-0">
+                        <img id="avatar-preview"
+                             src="{{ $user->avatar ? Storage::url($user->avatar) : '/images/default-avatar.jpg' }}"
+                             class="w-full h-full object-cover group-hover/avatar:opacity-60 transition-opacity">
+                        <label for="avatar" class="absolute inset-0 flex items-center justify-center cursor-pointer opacity-0 group-hover/avatar:opacity-100 transition-opacity bg-black/40 text-[10px] font-bold text-white text-center">
+                            Sửa
+                        </label>
+                        <input type="file" id="avatar" name="avatar" class="hidden" accept="image/*" onchange="previewImage(event, 'avatar-preview')">
+                    </div>
+                    <div class="space-y-1">
+                        <p class="text-xs font-bold text-white">Ảnh đại diện nhỏ</p>
+                        <p class="text-[10px] text-slate-400 font-medium">Định dạng JPG, PNG. Tối đa 2MB.</p>
+                        @if ($user->avatar)
+                            <button type="button" onclick="document.getElementById('delete-avatar-form').submit();" class="text-xs font-bold text-rose-400 hover:text-rose-500 transition-colors py-2 px-3 rounded-xl hover:bg-rose-500/5">
+                                Gỡ ảnh
+                            </button>
+                        @endif
+                    </div>
+                </div>
+                <x-input-error class="mt-2" :messages="$errors->get('avatar')" />
+            </div>
+
         </div>
+
+        <script>
+            function previewImage(event, previewId) {
+                const reader = new FileReader();
+                reader.onload = function(){
+                    const output = document.getElementById(previewId);
+                    output.src = reader.result;
+                };
+                reader.readAsDataURL(event.target.files[0]);
+            }
+        </script>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
 
@@ -101,19 +116,6 @@
                 </div>
                 <x-input-error class="mt-1 text-xs text-rose-400" :messages="$errors->get('email')" />
 
-                {{-- @if ($user instanceof Illuminate\\Contracts\\Auth\\MustVerifyEmail && ! $user->hasVerifiedEmail())
-                    <div class="mt-2 p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs">
-                        {{ __('Địa chỉ email của bạn hiện chưa được kích hoạt radar.') }}
-                        <button form="send-verification" class="underline font-bold text-amber-300 hover:text-amber-400 transition-colors ml-1 focus:outline-none">
-                            {{ __('Nhấp vào đây để gửi lại mã kích hoạt email.') }}
-                        </button>
-                        @if (session('status') === 'verification-link-sent')
-                            <p class="mt-1.5 font-semibold text-emerald-400">
-                                {{ __('Một liên kết kích hoạt mới đã bay thẳng tới hòm thư của bạn.') }}
-                            </p>
-                        @endif
-                    </div>
-                @endif --}}
             </div>
 
             <div class="space-y-1.5 md:col-span-2">

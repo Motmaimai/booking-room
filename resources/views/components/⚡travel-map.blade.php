@@ -10,12 +10,16 @@ new class extends Component {
 
     public array $visitedCities = [];
 
-    public function mount()
+     public $user;
+
+    public function mount($user)
     {
-        if (Auth::check()) {
+        $this->user = $user;
+
+        if ($this->user) {
             // Lấy danh sách các thành phố duy nhất mà user đã tạo bài viết
             // Đảm bảo định dạng trả về khớp với ID bạn đặt trong file SVG (ví dụ: chuỗi viết thường, slug,...)
-            $this->visitedCities = Place::where('user_id', Auth::id())
+            $this->visitedCities = Place::where('user_id', $this->user->id)
                 ->where('is_published', true)
                 ->pluck('city')
                 ->unique()

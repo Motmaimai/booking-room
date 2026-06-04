@@ -44,6 +44,15 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         'status', // Trạng thái tài khoản (active, blocked...)
         'avatar', // Đường dẫn ảnh đại diện
         'bio',    // Thêm vào đây để lưu được tiểu sử phượt thủ
+        'last_seen_at', // Thêm vào đây để lưu thời gian online gần nhất
+        'ip_address', // Thêm vào đây để lưu IP
+        'device_type', // Thêm vào đây để lưu loại thiết bị
+        'browser_name', // Thêm vào đây để lưu tên trình duyệt
+        'browser_version', // Thêm vào đây để lưu phiên bản trình duyệt
+        'platform_name', // Thêm vào đây để lưu tên hệ điều hành
+        'platform_version', // Thêm vào đây để lưu phiên bản hệ điều hành
+        'device_model', // Thêm vào đây để lưu model thiết bị (nếu là mobile)
+        'cover_photo',
     ];
 
     /**
@@ -66,6 +75,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'last_seen_at' => 'datetime', // Thêm dòng này vào đây bro nhé
         ];
     }
 
@@ -89,6 +99,15 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     }
 
     // Trong app/Models/User.php
+
+    public function getCoverPhotoUrlAttribute()
+    {
+        if ($this->cover_photo) {
+            return Storage::url($this->cover_photo);
+        }
+
+        return 'https://ui-avatars.com/api/?name=' . urlencode($this->name) . '&color=FFFFFF&background=F43F5E';
+    }
 
     public function getAvatarUrlAttribute()
     {
@@ -128,9 +147,20 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         $this->notify(new VerifyEmail);
     }
 
+    public function places()
+    {
+        return $this->hasMany(Place::class);
+    }
+
+
     public function canAccessPanel(Panel $panel): bool
     {
         // Hoặc nếu bro dùng Spatie Permission:
         return $this->hasRole('admin') || $this->hasRole('super_admin');
+    }
+
+    public function isOnline(): bool
+    {
+        return $this->last_seen_at && $this->last_seen_at->gt(now()->subMinutes(5));
     }
 }

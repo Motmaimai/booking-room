@@ -13,7 +13,7 @@ new class extends Component
 
     public function with()
     {
-        $query = Hotel::with(['images', 'roomTypes'])
+        $query = Hotel::with(['images', 'roomTypes', 'primaryImage'])
             ->where('is_active', true);
 
         if ($this->minPrice > 0 || $this->maxPrice < 10000000) {
@@ -42,8 +42,7 @@ new class extends Component
 
         return [
             'hotels' => $hotels->map(function ($hotel) {
-                $primaryImage = $hotel->images->where('is_primary', true)->first()
-                                ?? $hotel->images->first();
+                $primaryImage = $hotel->primaryImage ? $hotel->primaryImage->image : null;
                 $minPrice = $hotel->roomTypes->min('base_price') ?? 0;
 
                 return [
@@ -52,7 +51,7 @@ new class extends Component
                     'slug' => $hotel->slug,
                     'address' => $hotel->address,
                     'star_rating' => $hotel->star_rating,
-                    'image_url' => $primaryImage ? Storage::url($primaryImage->image) : 'https://picsum.photos/600/600',
+                    'image_url' => $primaryImage ? Storage::url($primaryImage) : 'https://picsum.photos/600/600',
                     'price' => $minPrice,
                 ];
             }),

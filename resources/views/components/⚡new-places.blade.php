@@ -201,7 +201,7 @@ new class extends Component {
                                 <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-rose-500 to-pink-500 flex items-center justify-center text-white font-bold">
                                     <img src="{{ $item->user->avatar_url }}" class="w-9 h-9 rounded-full border border-white/50">
                                 </div>
-                                <div>
+                                <a href="{{ route('user.profile', $item->user->id) }}">
                                     <h4 class="font-bold text-rose-400 transition-colors cursor-pointer">
                                         {{ $item->user->name ?? 'Thành viên ẩn danh' }}
                                     </h4>
@@ -209,7 +209,7 @@ new class extends Component {
                                         📍 {{ config('locations.vne_provinces.' . $item->city, $item->city) }}
                                         • {{ $item->created_at->diffForHumans() }}
                                     </span>
-                                </div>
+                                </a>
                             </div>
 
                             @if($item->category)
@@ -239,7 +239,7 @@ new class extends Component {
                         <div x-data="{
                                 openModal: false,
                                 currentImg: '',
-                                allImages: @js($item->images->pluck('image_path')->map(fn($path) => asset('storage/' . $path))),
+                                allImages: @js($item->images->pluck('image')->map(fn($path) => asset('storage/' . $path))),
                                 showImage(path) {
                                     this.currentImg = path;
                                     this.openModal = true;
@@ -248,7 +248,7 @@ new class extends Component {
 
                             <div class="grid gap-0.5 {{ $imageCount === 1 ? 'grid-cols-1' : ($imageCount === 2 ? 'grid-cols-2' : 'grid-cols-2') }} h-[300px] md:h-[450px]">
                                 @foreach($images as $index => $img)
-                                    @php $imgUrl = asset('storage/' . $img->image_path); @endphp
+                                    @php $imgUrl = asset('storage/' . $img->image); @endphp
                                     <div class="relative group cursor-pointer overflow-hidden
                                         {{ $imageCount === 3 && $index === 0 ? 'row-span-2' : '' }}
                                         {{ $imageCount === 4 && $index === 0 ? 'row-span-2' : '' }}

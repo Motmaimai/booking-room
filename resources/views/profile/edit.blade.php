@@ -12,15 +12,15 @@
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
 
                 <!-- ================= CỘT TRÁI (4 COLUMNS): COMPONENT LIVEWIRE GAMER PROFILE ================= -->
-                @if(Auth::user()->role === 'user')
+                @if(Auth::user()->hasRole('user'))
                     <!-- ================= CỘT TRÁI (4 COLUMNS): CHỈ HIỂN THỊ CHO PHƯỢT THỦ (USER) ================= -->
                     <div class="lg:col-span-4 lg:sticky lg:top-6 space-y-6">
                         <livewire:user-profile-card />
-                        <livewire:travel-map />
+                        <livewire:travel-map :user="Auth::user()" />
                     </div>
                 @endif
                 <!-- ================= CỘT PHẢI (8 COLUMNS): BIỂU MẪU CẤU HÌNH CHI TIẾT ================= -->
-                <div class="{{ Auth::user()->role === 'user' ? 'lg:col-span-8' : 'lg:col-span-12 max-w-4xl mx-auto w-full' }} space-y-8">
+                <div class="{{ Auth::user()->hasRole('user') ? 'lg:col-span-8' : 'lg:col-span-12 max-w-4xl mx-auto w-full' }} space-y-8">
 
                     <!-- Khối 1: Cập nhật thông tin cá nhân & Avatar -->
                     <div class="transition-all duration-300 hover:shadow-rose-500/5">

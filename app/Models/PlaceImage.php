@@ -10,7 +10,7 @@ class PlaceImage extends Model
 {
     use HasFactory, HasUlids;
 
-    protected $fillable = ['place_id', 'image_path', 'is_primary'];
+    protected $fillable = ['place_id', 'image', 'is_primary'];
 
     public function place()
     {

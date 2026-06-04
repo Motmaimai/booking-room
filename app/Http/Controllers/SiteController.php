@@ -33,9 +33,4 @@ class SiteController extends Controller
         // Trả về view kèm theo dữ liệu của địa điểm
         return view('site.place-detail', compact('place'));
     }
-
-    public function roomDetail($id)
-    {
-        return view('site.room-detail');
-    }
 }

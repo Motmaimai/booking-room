@@ -49,6 +49,11 @@ class Hotel extends Model
         return $this->hasMany(HotelImage::class, 'hotel_id');
     }
 
+    public function primaryImage()
+    {
+        return $this->hasOne(HotelImage::class)->where('is_primary', true);
+    }
+
     public function reviews()
     {
         return $this->hasMany(Review::class);

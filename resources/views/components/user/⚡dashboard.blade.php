@@ -109,7 +109,7 @@ new class extends Component {
                         <div class="bg-white p-4 rounded-[2rem] border border-gray-100 shadow-sm flex flex-col gap-4">
                             <div class="h-40 rounded-[1.5rem] overflow-hidden bg-gray-50">
                                 @if($place->primaryImage)
-                                    <img src="{{ asset('storage/' . $place->primaryImage->image_path) }}" class="w-full h-full object-cover">
+                                    <img src="{{ asset('storage/' . $place->primaryImage->image) }}" class="w-full h-full object-cover">
                                 @else
                                     <div class="w-full h-full flex items-center justify-center text-gray-200 text-3xl">
                                         <i class="fa-solid fa-image"></i>

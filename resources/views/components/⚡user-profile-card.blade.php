@@ -95,7 +95,7 @@ new class extends Component {
         <!-- Cover Ảnh Nền Tối Ưu Tông Đen Đỏ -->
         <div class="h-36 w-full bg-gradient-to-r from-rose-600/20 to-slate-900 relative">
             <div class="absolute inset-0 bg-linear-to-b from-black/10 via-slate-950/40 to-[#070a13]"></div>
-            <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=600&q=80" alt="Cover" class="w-full h-full object-cover opacity-40 blend-luminosity">
+            <img src="{{ $user->cover_photo_url }}" alt="Cover" class="w-full h-full object-cover opacity-40 blend-luminosity">
 
             <!-- Badge Level góc trên -->
             <span class="absolute top-4 right-4 bg-rose-500/20 backdrop-blur-md text-[11px] text-rose-400 font-black px-2.5 py-1 rounded-xl border border-rose-500/30 uppercase tracking-widest shadow-lg shadow-rose-950/50">

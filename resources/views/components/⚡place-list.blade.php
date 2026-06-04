@@ -199,15 +199,15 @@ new class extends Component
             <div class="group cursor-pointer">
                 {{-- Hình ảnh --}}
                 <div class="relative aspect-[3/4] overflow-hidden rounded-[2rem] bg-gray-100 shadow-sm transition-all group-hover:shadow-xl">
-                    <img src="{{ $place->primaryImage ? Storage::url($place->primaryImage->image_path) : 'https://picsum.photos/600/800' }}"
+                    <img src="{{ $place->primaryImage ? Storage::url($place->primaryImage->image) : 'https://picsum.photos/600/800' }}"
                         class="object-cover w-full h-full group-hover:scale-110 transition-transform duration-500">
 
                     {{-- Overlay thông tin nhanh --}}
                     <div class="absolute inset-x-0 bottom-0 p-6 bg-gradient-to-t from-black/80 via-black/20 to-transparent text-white">
-                        <div class="flex items-center gap-2 mb-2">
+                        <a href="{{ route('user.profile', $place->user->id) }}" class="flex items-center gap-2 mb-2">
                             <img src="{{ $place->user->avatar_url }}" class="w-6 h-6 rounded-full border border-white/50">
                             <span class="text-[10px] font-bold uppercase tracking-widest">{{ $place->user->name }}</span>
-                        </div>
+                        </a>
                         <a href="{{ route('place.detail', ['slug' => $place->slug]) }}" class="font-black text-lg leading-tight line-clamp-2 uppercase tracking-tight hover:text-rose-200 transition-colors">
                             {{ $place->title }}
                         </a>

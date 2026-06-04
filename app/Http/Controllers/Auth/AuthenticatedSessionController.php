@@ -8,6 +8,8 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
+use App\Models\User;
+use Illuminate\Validation\ValidationException;
 
 class AuthenticatedSessionController extends Controller
 {
@@ -27,6 +29,16 @@ class AuthenticatedSessionController extends Controller
         // $request->authenticate();
         // Lấy thông tin đăng nhập từ request (đã được validate qua LoginRequest)
         $credentials = $request->only('email', 'password');
+
+        $userCheck = User::where('email', $credentials['email'])->first();
+
+        if ($userCheck && $userCheck->status === User::STATUS_BLOCKED) {
+            throw ValidationException::withMessages([
+                'email' => 'Tài khoản của bạn đã bị khóa. Vui lòng liên hệ quản trị viên để giải quyết.',
+            ]);
+        }
+
+        $credentials['status'] = User::STATUS_ACTIVE;
 
         // Ép cứng tham số thứ hai là `true` để BẬT cơ chế "Remember Me" vĩnh viễn cho mọi lượt login
         if (! Auth::attempt($credentials, true)) {

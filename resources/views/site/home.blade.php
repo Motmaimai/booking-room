@@ -1,4 +1,25 @@
 <x-app-layout>
+
+    @push('meta_seo')
+        <title>CheckinNao - Nền Tảng Đặt Phòng & Khám Phá Địa Điểm Check-in Du Lịch</title>
+
+        <meta name="description" content="Checkinnao giúp bạn tìm kiếm, đặt phòng khách sạn, homestay giá tốt và khám phá những địa điểm check-in du lịch, sống ảo cực hot từ cộng đồng xê dịch.">
+
+        <meta name="keywords" content="checkinnao, đặt phòng khách sạn, đặt homestay giá rẻ, địa điểm checkin, bản đồ du lịch, kinh nghiệm du lịch, check in việt nam">
+
+        <meta property="og:type" content="website">
+        <meta property="og:title" content="CheckinNao - Nền Tảng Đặt Phòng & Khám Phá Địa Điểm Check-in Du Lịch">
+        <meta property="og:description" content="Tìm phòng khách sạn, homestay ưng ý và bỏ túi hàng trăm tọa độ check-in sống ảo siêu đẹp cùng CheckinNao.">
+        <meta property="og:image" content="{{ asset('images/home-banner.jpg') }}">
+        <meta property="og:url" content="{{ request()->url() }}">
+        <meta property="og:site_name" content="CheckinNao">
+
+        <meta name="twitter:card" content="summary_large_image">
+        <meta name="twitter:title" content="CheckinNao - Nền Tảng Đặt Phòng & Khám Phá Địa Điểm Check-in Du Lịch">
+        <meta name="twitter:description" content="Tìm phòng khách sạn giá tốt và khám phá các địa điểm check-in hot nhất ngay hôm nay.">
+        <meta name="twitter:image" content="{{ asset('images/home-banner.jpg') }}">
+    @endpush
+
     <div class="relative min-h-[650px] lg:h-[620px] flex items-center bg-[#0f172a] overflow-hidden font-sans pt-16 lg:pt-0">
 
     <div class="absolute inset-0 overflow-hidden opacity-40 pointer-events-none">
@@ -47,7 +68,11 @@
             <div class="w-full max-w-xl bg-slate-900/60 border border-white/10 rounded-2xl p-4 shadow-2xl backdrop-blur-xl relative group transition-all duration-300 hover:border-rose-500/30">
                 <div class="flex items-start gap-3">
                     <div class="w-10 h-10 rounded-full bg-gradient-to-br from-rose-500 to-pink-600 flex items-center justify-center font-bold text-white shadow-md shadow-rose-500/20 flex-shrink-0">
-                        {{ auth()->check() ? Str::upper(Str::substr(auth()->user()->name, 0, 1)) : '📸' }}
+                        @if (auth()->check())
+                            <img src="{{ Auth::user()->avatar_url }}" class="w-8 h-8 rounded-full border border-white/50 object-cover">
+                        @else
+                            📸
+                        @endif
                     </div>
 
                     <div class="flex-1 space-y-3">
@@ -75,41 +100,7 @@
 
         </div>
 
-        <div class="lg:col-span-5 hidden lg:grid grid-cols-2 gap-4 relative h-[460px] items-center">
-
-            <div class="space-y-4 -translate-y-4 animate-float-slow">
-                <div class="relative rounded-2xl overflow-hidden group/card border border-white/15 aspect-[3/4] shadow-xl">
-                    <img src="/images/trang-an.jpg" class="w-full h-full object-cover transition-transform duration-700 group-hover/card:scale-110" alt="Ninh Binh">
-                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent flex flex-col justify-end p-3">
-                        <span class="text-[10px] uppercase font-bold text-rose-400 tracking-wider">🔥 Xu hướng</span>
-                        <h4 class="text-xs font-bold text-white truncate">Tràng An, Ninh Bình</h4>
-                    </div>
-                </div>
-                <div class="bg-slate-900/80 border border-white/10 rounded-xl p-3 backdrop-blur-md shadow-lg flex items-center gap-2.5">
-                    <div class="text-base">✨</div>
-                    <div class="min-w-0">
-                        <p class="text-[10px] text-slate-400 font-semibold uppercase tracking-wide">Vừa cập bến</p>
-                        <p class="text-xs font-bold text-white truncate">102+ địa điểm lội suối cực mát</p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="space-y-4 translate-y-4 animate-float-delayed">
-                <div class="bg-gradient-to-br from-rose-500/10 to-pink-500/5 border border-rose-500/20 rounded-xl p-4 backdrop-blur-md shadow-xl text-center space-y-1">
-                    <p class="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-rose-400 to-pink-500">1,000+</p>
-                    <p class="text-[10px] text-slate-300 font-bold uppercase tracking-wider">Khoảnh khắc / Tháng</p>
-                </div>
-                <div class="relative rounded-2xl overflow-hidden group/card border border-white/15 aspect-[3/4] shadow-xl">
-                    <img src="/images/ha-giang.jpg" class="w-full h-full object-cover transition-transform duration-700 group-hover/card:scale-110" alt="Ha Giang">
-                    <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent flex flex-col justify-end p-3">
-                        <span class="text-[10px] uppercase font-bold text-pink-400 tracking-wider">🏍️ Dân phượt</span>
-                        <h4 class="text-xs font-bold text-white truncate">Đèo Mã Pí Lèng, Hà Giang</h4>
-                    </div>
-                </div>
-            </div>
-
-            <div class="absolute -right-4 -bottom-4 w-24 h-24 bg-gradient-to-r from-rose-500/10 to-transparent rounded-full blur-xl pointer-events-none"></div>
-        </div>
+        <livewire:top-trending-hero />
 
     </div>
 </div>

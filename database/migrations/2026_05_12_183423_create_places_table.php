@@ -34,7 +34,7 @@ return new class extends Migration
         Schema::create('place_images', function (Blueprint $table) {
             $table->ulid('id')->primary();
             $table->foreignUlid('place_id')->constrained()->onDelete('cascade');
-            $table->string('image_path');
+            $table->string('image');
             $table->boolean('is_primary')->default(false);
             $table->timestamps();
         });

@@ -46,7 +46,7 @@ new class extends Component
             $path = $image->store('places', 'public');
             PlaceImage::create([
                 'place_id' => $place->id,
-                'image_path' => $path,
+                'image' => $path,
                 'is_primary' => $index === 0,
             ]);
         }

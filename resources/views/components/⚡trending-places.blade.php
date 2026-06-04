@@ -54,7 +54,7 @@ new class extends Component {
                         <a href="{{ route('place.detail',['slug' => $place->slug]) }}" class="{{ $index % 2 == 0 ? 'min-w-[70%] md:min-w-[65%]' : 'min-w-[50%] md:min-w-[32%]' }} snap-start rounded-[2rem] overflow-hidden relative group cursor-pointer border shadow-sm">
                             <div class="absolute inset-0 bg-gray-200 transition-transform duration-700 group-hover:scale-110">
                                 @if($place->primaryImage)
-                                    <img src="{{ asset('storage/' . $place->primaryImage->image_path) }}" class="w-full h-full object-cover" alt="{{ $place->title }}">
+                                    <img src="{{ asset('storage/' . $place->primaryImage->image) }}" class="w-full h-full object-cover" alt="{{ $place->title }}">
                                 @else
                                     <div class="w-full h-full bg-gradient-to-br from-[#5f5cf0] to-[#7b79ff] opacity-80"></div>
                                 @endif

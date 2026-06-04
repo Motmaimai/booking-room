@@ -72,7 +72,7 @@ new class extends Component {
     <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
         <div class="space-y-4">
             <div class="flex items-center gap-3 mb-4">
-                <img src="{{ $place->user->profile_photo_url }}" class="w-10 h-10 rounded-full object-cover border-2 border-rose-100">
+                <img src="{{ $place->user->avatar_url }}" class="w-10 h-10 rounded-full object-cover border-2 border-rose-100">
                 <div>
                     <p class="text-xs font-black uppercase tracking-widest text-gray-400">{{ __('d2cea948-ea93-4840-b181-6b955d3d2884') }}</p>
                     <p class="text-sm font-bold">{{ $place->user->name }}</p>
@@ -99,9 +99,9 @@ new class extends Component {
             @foreach($sortedImages as $index => $image)
                 <div class="{{ $index === 0 ? 'col-span-2 aspect-video' : 'aspect-square' }}
                             relative rounded-[2rem] overflow-hidden shadow-lg group cursor-zoom-in"
-                     wire:click="openLightbox('{{ Storage::url($image->image_path) }}')">
+                     wire:click="openLightbox('{{ Storage::url($image->image) }}')">
 
-                    <img src="{{ Storage::url($image->image_path) }}"
+                    <img src="{{ Storage::url($image->image) }}"
                          class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
 
                     {{-- Overlay khi hover --}}
@@ -121,27 +121,55 @@ new class extends Component {
 
     {{-- Khu vực tương tác (Like & Comment) --}}
     <div class="border-t border-gray-100 pt-10">
-        <div class="flex items-center gap-8 mb-10">
-            <button wire:click="toggleLike" class="flex items-center gap-3 group">
-                <div class="w-14 h-14 rounded-full flex items-center justify-center transition-all
-                    {{ $place->isLikedBy(auth()->user()) ? 'bg-rose-500 text-white shadow-rose-200 shadow-lg' : 'bg-gray-100 text-gray-400 group-hover:bg-gray-200' }}">
-                    <i class="fa-solid fa-heart text-xl"></i>
-                </div>
-                <div>
-                    <p class="text-sm font-black">{{ $place->likes->count() }} lượt thích</p>
-                    <p class="text-[10px] text-gray-400 uppercase font-bold tracking-widest">{{ __('c3535100-ef33-4885-984d-d49580dcbaee') }}</p>
-                </div>
-            </button>
+        <div class="flex flex-wrap items-center justify-between gap-4 py-4 border-y border-gray-100 my-6 bg-slate-50/50 px-4 rounded-xl">
 
-            <div class="flex items-center gap-3">
-                <div class="w-14 h-14 rounded-full bg-gray-100 flex items-center justify-center text-gray-400">
-                    <i class="fa-solid fa-comment text-xl"></i>
-                </div>
-                <div>
-                    <p class="text-sm font-black">{{ $place->comments->count() }} {{ __('ba707d3a-97ee-4654-be45-c32c2eaa8a4b') }}</p>
-                    <p class="text-[10px] text-gray-400 uppercase font-bold tracking-widest">{{ __('85170286-5a84-47b9-8814-a1a3855435a1') }}</p>
+            <div class="flex items-center gap-6">
+                <button wire:click="toggleLike" class="flex items-center gap-2 group transition-all">
+                    <span class="w-9 h-9 rounded-full flex items-center justify-center transition-colors
+                        {{ $place->isLikedBy(Auth::user()) ? 'bg-rose-500 text-white' : 'bg-gray-100 text-gray-500 group-hover:bg-rose-50' }}">
+                        <i class="fa-{{ $place->isLikedBy(Auth::user()) ? 'solid' : 'regular' }} fa-heart text-sm {{ $place->isLikedBy(Auth::user()) ? 'animate-pulse' : 'group-hover:text-rose-500' }}"></i>
+                    </span>
+                    <span class="text-xs font-bold {{ $place->isLikedBy(Auth::user()) ? 'text-rose-600' : 'text-gray-600' }}">
+                        {{ number_format($place->likes->count()) }} lượt thích
+                    </span>
+                </button>
+
+                <div class="flex items-center gap-2 text-gray-500">
+                    <span class="w-9 h-9 rounded-full bg-gray-100 flex items-center justify-center">
+                        <i class="fa-regular fa-comment text-sm"></i>
+                    </span>
+                    <span class="text-xs font-bold text-gray-600">
+                        {{ number_format($place->comments->count()) }} bình luận
+                    </span>
                 </div>
             </div>
+
+            <div class="flex items-center gap-2.5">
+                <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider mr-1 hidden sm:inline-block">
+                    Chia sẻ tọa độ:
+                </span>
+
+                <a href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode(request()->url()) }}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#1877F2]/10 hover:bg-[#1877F2] text-[#1877F2] hover:text-white text-xs font-bold transition-all duration-300 shadow-sm"
+                title="Chia sẻ lên Facebook">
+                    <i class="fa-brands fa-facebook text-sm"></i>
+                    <span class="text-[11px]">Facebook</span>
+                </a>
+
+                <a href="https://zalo.me/share?url={{ urlencode(request()->url()) }}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#0068FF]/10 hover:bg-[#0068FF] text-[#0068FF] hover:text-white text-xs font-bold transition-all duration-300 shadow-sm"
+                title="Chia sẻ qua Zalo">
+                    <span class="w-4 h-4 rounded bg-[#0068FF] group-hover/zalo:bg-white flex items-center justify-center text-white group-hover/zalo:text-[#0068FF] font-black text-[10px] leading-none transition-colors duration-300">
+                        Z
+                    </span>
+                    <span class="text-[11px]">Zalo</span>
+                </a>
+            </div>
+
         </div>
 
         {{-- Form Bình luận --}}
@@ -149,7 +177,7 @@ new class extends Component {
             <h3 class="text-lg font-black mb-6 uppercase tracking-tight">{{ __('bc116787-acd2-4c80-a483-eb50fc783f62') }}</h3>
             @auth
                 <div class="flex gap-4 mb-10">
-                    <img src="{{ auth()->user()->profile_photo_url }}" class="w-12 h-12 rounded-2xl object-cover shrink-0 shadow-sm">
+                    <img src="{{ auth()->user()->avatar_url }}" class="w-12 h-12 rounded-2xl object-cover shrink-0 shadow-sm">
                     <div class="flex-1 relative">
                         <textarea wire:model="commentBody" placeholder="Viết cảm nghĩ của bạn..."
                             class="w-full border-none rounded-2xl bg-white p-4 text-sm focus:ring-2 focus:ring-rose-500/20 min-h-[100px] resize-none"></textarea>
@@ -168,7 +196,7 @@ new class extends Component {
             <div class="space-y-6">
                 @foreach($place->comments as $comment)
                     <div class="flex gap-4 group">
-                        <img src="{{ $comment->user->profile_photo_url }}" class="w-10 h-10 rounded-xl object-cover shrink-0">
+                        <img src="{{ $comment->user->avatar_url }}" class="w-10 h-10 rounded-xl object-cover shrink-0">
                         <div class="flex-1">
                             <div class="bg-white p-4 rounded-2xl rounded-tl-none shadow-sm relative">
                                 <div class="flex justify-between items-center mb-1">

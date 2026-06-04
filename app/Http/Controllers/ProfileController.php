@@ -48,6 +48,16 @@ class ProfileController extends Controller
             $validated['avatar'] = $request->file('avatar')->store('avatars', 'public');
         }
 
+        if ($request->hasFile('cover_photo')) {
+            // Xóa ảnh bìa cũ nếu tồn tại để tránh rác storage
+            if ($user->cover_photo) {
+                Storage::disk('public')->delete($user->cover_photo);
+            }
+
+            // Lưu ảnh bìa mới vào thư mục 'covers'
+            $validated['cover_photo'] = $request->file('cover_photo')->store('covers', 'public');
+        }
+
         // 3. Đánh dấu chưa xác thực lại nếu user đổi email mới
         $user->fill($validated);
 
