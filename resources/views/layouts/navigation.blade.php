@@ -45,7 +45,11 @@
                             <button class="flex items-center border border-gray-300 rounded-full p-2 gap-3 hover:shadow-md transition bg-white">
                                 <i class="fa-solid fa-bars ml-1 text-gray-600"></i>
                                 <div class="bg-gray-500 text-white rounded-full w-8 h-8 flex items-center justify-center overflow-hidden">
-                                    @auth <span>{{ substr(Auth::user()->name, 0, 1) }}</span> @else <i class="fa-solid fa-user text-sm"></i> @endauth
+                                    @auth
+                                        <img src="{{ auth()->user()->avatar_url }}" class="w-8 h-8 rounded-2xl object-cover shrink-0 shadow-sm">
+                                    @else
+                                        <i class="fa-solid fa-user text-sm"></i>
+                                    @endauth
                                 </div>
                             </button>
                         </x-slot>

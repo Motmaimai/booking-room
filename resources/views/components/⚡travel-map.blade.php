@@ -29,7 +29,7 @@ new class extends Component {
 }
 ?>
 
-<div class="w-full mx-auto p-6 backdrop-blur-md border border-slate-700/50 rounded-2xl shadow-xl"
+<div class="w-full h-full mx-auto p-6 backdrop-blur-md border border-slate-700/50 rounded-2xl shadow-xl"
      x-data="{
         visited: @js($visitedCities),
         hoveredCity: ''
@@ -38,7 +38,7 @@ new class extends Component {
         <span x-text="hoveredCity ? '🏍️ Xách balo lên và đi ' + hoveredCity + ' thôi bro!' : '🗺️ Nơi nào trên dải đất chữ S sẽ in dấu chân bạn tiếp theo?'"></span>
     </div>
 
-    <div class="flex justify-center items-center overflow-hidden rounded-xl p-4">
+    <div class="flex h-full justify-center items-center overflow-hidden rounded-xl p-4">
         <svg
             class="map-svg"
             xmlns:mapsvg="http://mapsvg.com"

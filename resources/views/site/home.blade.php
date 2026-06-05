@@ -20,112 +20,117 @@
         <meta name="twitter:image" content="{{ asset('images/home-banner.jpg') }}">
     @endpush
 
-    <div class="relative min-h-[650px] lg:h-[620px] flex items-center bg-[#0f172a] overflow-hidden font-sans pt-16 lg:pt-0">
+    <!-- MAIN CONTAINER: Nền sáng nhạt, đổ gradient dải mờ hồng Rose nhận diện thương hiệu -->
+    <div class="relative min-h-screen font-sans text-slate-800 pt-6 pb-12 overflow-hidden">
 
-    <div class="absolute inset-0 overflow-hidden opacity-40 pointer-events-none">
-        <div class="absolute top-[-20%] left-[-10%] w-[50%] h-[50%] bg-rose-500/15 rounded-full blur-[140px]"></div>
-        <div class="absolute bottom-[-20%] right-[10%] w-[45%] h-[45%] bg-pink-500/15 rounded-full blur-[140px]"></div>
+        <!-- Background Effects -->
+        <div class="absolute inset-0 overflow-hidden opacity-40 pointer-events-none">
+            <div class="absolute top-[-10%] left-[-5%] w-[40%] h-[40%] bg-rose-200/50 rounded-full blur-[120px]"></div>
+            <div class="absolute top-[30%] right-[-10%] w-[50%] h-[50%] bg-pink-100/60 rounded-full blur-[140px]"></div>
+            <div class="absolute inset-0 bg-[linear-gradient(to_right,#00000003_1px,transparent_1px),linear-gradient(to_bottom,#00000003_1px,transparent_1px)] bg-[size:32px_32px]"></div>
+        </div>
 
-        <div class="absolute inset-0 bg-[linear-gradient(to_right,#ffffff03_1px,transparent_1px),linear-gradient(to_bottom,#ffffff03_1px,transparent_1px)] bg-[size:32px_32px]"></div>
-    </div>
+        <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 w-full">
 
-    <div class="relative z-10 max-w-7xl mx-auto px-4 md:px-6 w-full grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-
-        <div class="lg:col-span-7 space-y-8 text-center lg:text-left flex flex-col items-center lg:items-start">
-
-            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-rose-500/10 border border-rose-500/20 text-rose-300 text-xs font-semibold backdrop-blur-md tracking-wide animate-fade-in">
-                <span class="flex h-2 w-2 relative">
-                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
-                    <span class="relative inline-flex rounded-full h-2 w-2 bg-rose-500"></span>
-                </span>
-                Mạng xã hội xu hướng lữ hành Việt Nam
-            </div>
-
-            <div class="space-y-3 max-w-2xl">
-                <h1 class="text-4xl md:text-6xl lg:text-7xl font-black tracking-tight uppercase italic leading-none text-white">
-                    Ghi dấu <br class="hidden lg:block">
-                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-rose-400 via-rose-500 to-pink-500 drop-shadow-[0_0_30px_rgba(244,63,94,0.2)]">
-                        Hành trình
-                    </span>
-                </h1>
-                <p class="text-slate-400 text-sm md:text-base font-medium max-w-lg leading-relaxed">
-                    Nơi hơn <span class="text-white font-bold">24,000+ phượt thủ</span> chia sẻ những khoảnh khắc check-in rực rỡ và bản đồ chinh phục 63 tỉnh thành.
-                </p>
-            </div>
-
-            <div class="flex flex-col sm:flex-row items-center gap-4 pt-2">
-                <div class="flex -space-x-3 overflow-hidden">
-                    <img class="inline-block h-9 w-9 rounded-full ring-2 ring-slate-900 object-cover" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&h=100&fit=crop" alt="">
-                    <img class="inline-block h-9 w-9 rounded-full ring-2 ring-slate-900 object-cover" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop" alt="">
-                    <img class="inline-block h-9 w-9 rounded-full ring-2 ring-slate-900 object-cover" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&h=100&fit=crop" alt="">
-                    <img class="inline-block h-9 w-9 rounded-full ring-2 ring-slate-900 object-cover" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&h=100&fit=crop" alt="">
-                </div>
-                <div class="text-xs text-slate-400 font-medium text-center sm:text-left">
-                    <span class="text-emerald-400 font-bold">● 1,204 thành viên</span> đang trực tuyến chia sẻ chuyến đi
-                </div>
-            </div>
-
-            <div class="w-full max-w-xl bg-slate-900/60 border border-white/10 rounded-2xl p-4 shadow-2xl backdrop-blur-xl relative group transition-all duration-300 hover:border-rose-500/30">
-                <div class="flex items-start gap-3">
-                    <div class="w-10 h-10 rounded-full bg-gradient-to-br from-rose-500 to-pink-600 flex items-center justify-center font-bold text-white shadow-md shadow-rose-500/20 flex-shrink-0">
-                        @if (auth()->check())
-                            <img src="{{ Auth::user()->avatar_url }}" class="w-8 h-8 rounded-full border border-white/50 object-cover">
-                        @else
-                            📸
-                        @endif
+            <!-- TIÊU ĐỀ CHÍNH SÁNG SỦA, TINH TẾ -->
+            <div class="mb-6 space-y-2 flex flex-col md:flex-row md:items-end md:justify-between border-b border-slate-200/60 pb-5">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-rose-50 border border-rose-100 text-rose-600 text-xs font-semibold mb-2">
+                        <span class="flex h-2 w-2 relative">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-2 w-2 bg-rose-500"></span>
+                        </span>
+                        Mạng xã hội xu hướng lữ hành Việt Nam
                     </div>
+                    <h1 class="text-2xl md:text-3xl font-black tracking-tight uppercase italic leading-none text-slate-950">
+                        Ghi dấu <span class="text-transparent bg-clip-text bg-gradient-to-r from-rose-500 to-pink-600">Hành trình Chinh Phục</span>
+                    </h1>
+                </div>
+                <div class="text-xs text-slate-500 font-medium pt-2 md:pt-0">
+                    <span class="text-emerald-500 font-bold">● 1,204 phượt thủ</span> đang online chia sẻ tọa độ
+                </div>
+            </div>
 
-                    <div class="flex-1 space-y-3">
-                        <a href="{{ route('user.places.create') }}" class="block w-full bg-slate-950/40 border border-slate-800 hover:border-slate-700 rounded-xl px-4 py-3 text-left transition-colors cursor-pointer">
-                            <span class="text-xs md:text-sm font-medium text-slate-400">Bạn vừa đặt chân đến vùng đất mới nào? Chia sẻ ngay...</span>
-                        </a>
+            <!-- BENTO GRID SYSTEM: Ép chiều cao các cột bằng nhau trên giao diện Desktop thông qua items-stretch -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
 
-                        <div class="flex items-center justify-between pt-1 flex-wrap gap-2">
-                            <div class="flex items-center gap-3">
-                                <a href="{{ route('user.places.create') }}" class="flex items-center gap-1.5 text-xs font-bold text-slate-400 hover:text-rose-400 transition-colors">
-                                    <span class="text-sm">🖼️</span> Hình ảnh/Video
-                                </a>
-                                <a href="{{ route('user.places.create') }}" class="flex items-center gap-1.5 text-xs font-bold text-slate-400 hover:text-pink-400 transition-colors">
-                                    <span class="text-sm">📍</span> Định vị tỉnh thành
-                                </a>
+                <!-- =============== CỘT TRÁI (4 CỘT): ĐĂNG BÀI & KHÁM PHÁ NHIỀU NHẤT =============== -->
+                <!-- Sử dụng flex flex-col h-full để ép các phần tử con tự chia đều không gian -->
+                <div class="lg:col-span-4 flex flex-col justify-between space-y-6">
+
+                    <!-- BOX 1: Hộp đăng bài chia sẻ nhanh -->
+                    <div class="w-full bg-white border border-slate-200/80 rounded-2xl p-4 shadow-sm transition-all duration-300 hover:border-rose-300 flex-shrink-0">
+                        <div class="flex items-start gap-3">
+                            <div class="w-9 h-9 rounded-full bg-rose-100 flex items-center justify-center font-bold text-rose-600 flex-shrink-0 overflow-hidden border border-rose-200">
+                                @if (auth()->check())
+                                    <img src="{{ Auth::user()->avatar_url }}" class="w-full h-full object-cover">
+                                @else
+                                    <span class="text-sm">📸</span>
+                                @endif
                             </div>
 
-                            <a href="{{ route('user.places.create') }}" class="px-4 py-1.5 bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 text-white text-xs font-bold rounded-lg shadow-md shadow-rose-500/20 transition-all transform active:scale-95 inline-flex items-center gap-1">
-                                Đăng bài 🚀
-                            </a>
+                            <div class="flex-1 space-y-3">
+                                <a href="{{ route('user.places.create') }}" class="block w-full bg-slate-50 border border-slate-200 hover:border-slate-300 rounded-xl px-3.5 py-2 text-left transition-colors cursor-pointer">
+                                    <span class="text-xs font-medium text-slate-400">Bạn vừa khám phá vùng đất mới nào?...</span>
+                                </a>
+
+                                <div class="flex items-center justify-between pt-0.5 flex-wrap gap-2">
+                                    <div class="flex items-center gap-3">
+                                        <a href="{{ route('user.places.create') }}" class="flex items-center gap-1 text-[11px] font-bold text-slate-500 hover:text-rose-600 transition-colors">
+                                            <span>🖼️</span> Ảnh/Video
+                                        </a>
+                                        <a href="{{ route('user.places.create') }}" class="flex items-center gap-1 text-[11px] font-bold text-slate-500 hover:text-rose-600 transition-colors">
+                                            <span>📍</span> Vị trí
+                                        </a>
+                                    </div>
+
+                                    <a href="{{ route('user.places.create') }}" class="px-3 py-1 bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold rounded-lg shadow-sm transition-all transform active:scale-95">
+                                        Đăng bài 🚀
+                                    </a>
+                                </div>
+                            </div>
                         </div>
                     </div>
+
+                    <!-- BOX 2: Khám phá nhiều nhất (Dãn cách chiều cao linh hoạt để vừa vặn với Cột Phải) -->
+                    <div class="w-full bg-white border border-slate-200/80 rounded-2xl p-1 shadow-sm overflow-hidden flex-1 flex flex-col">
+                        <div class="p-3 bg-gradient-to-r from-rose-50 to-pink-50 text-rose-700 font-bold text-xs uppercase tracking-wider rounded-t-xl flex items-center gap-1.5 flex-shrink-0">
+                            🔥 Khám phá nhiều nhất
+                        </div>
+                        <div class="p-2 flex-1 overflow-hidden">
+                            <livewire:top-trending-hero />
+                        </div>
+                    </div>
+
                 </div>
+
+                <!-- =============== CỘT PHẢI (8 CỘT): TÂM ĐIỂM TIẾN TRÌNH & BẢN ĐỒ VIỆT NAM =============== -->
+                <!-- Chiều cao của khối này sẽ làm chuẩn thước đo cho Cột Trái -->
+                <div class="lg:col-span-8 flex flex-col justify-between overflow-hidden">
+
+                    <div class="space-y-1.5 mb-4 bg-white border border-slate-200/80 rounded-2xl p-4 shadow-sm ">
+                        <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                            <span class="text-rose-500">📍</span> Tiến Trình Hoạt Động & Bản Đồ Tương Tác
+                        </h2>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            Xem tiến trình tích lũy danh hiệu cá nhân và chọn các tỉnh thành trên bản đồ để cập nhật dòng bản tin.
+                        </p>
+                    </div>
+
+                    <!-- Nơi chứa component bản đồ xử lý dữ liệu lớn -->
+                    <div class="w-full flex-1 flex items-center justify-center relative z-0 min-h-[450px]">
+                        <livewire:travel-map-progress />
+                    </div>
+
+                </div>
+
             </div>
 
         </div>
 
-        <livewire:top-trending-hero />
-
     </div>
-</div>
-
-<style>
-    @keyframes float {
-        0%, 100% { transform: translateY(-16px); }
-        50% { transform: translateY(-4px); }
-    }
-    @keyframes floatDelayed {
-        0%, 100% { transform: translateY(16px); }
-        50% { transform: translateY(28px); }
-    }
-    .animate-float-slow {
-        animation: float 6s ease-in-out infinite;
-    }
-    .animate-float-delayed {
-        animation: floatDelayed 6s ease-in-out infinite;
-    }
-</style>
-
-    <livewire:travel-map-progress />
 
     <livewire:new-places />
 
     <livewire:trending-places />
-
 </x-app-layout>

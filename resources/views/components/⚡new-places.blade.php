@@ -196,37 +196,44 @@ new class extends Component {
                     <!-- ========================================== -->
                     <div class="border border-rose-500/20 rounded-2xl shadow-xl overflow-hidden backdrop-blur-md">
 
-                        <div class="p-4 flex items-center justify-between">
-                            <div class="flex items-center gap-3">
-                                <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-rose-500 to-pink-500 flex items-center justify-center text-white font-bold">
-                                    <img src="{{ $item->user->avatar_url }}" class="w-9 h-9 rounded-full border border-white/50">
+                        <!-- KHỐI HEADER & CONTENT ĐÃ ĐỔI VỊ TRÍ: NHẤN MẠNH ĐIỂM ĐẾN -->
+                        <div class="p-4 space-y-3">
+                            <!-- 1. DÒNG THÔNG TIN KHU VỰC VÀ TAG (ĐƯỢC ĐẨY LÊN ĐẦU TIÊN) -->
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-1.5 text-xs text-rose-400 font-black uppercase tracking-wider">
+                                    <span>📍</span>
+                                    <span>{{ config('locations.vne_provinces.' . $item->city, $item->city) }}</span>
+                                    <span class="text-slate-600 font-normal">•</span>
+                                    <span class="text-[11px] text-slate-500 lowercase font-normal">{{ $item->created_at->diffForHumans() }}</span>
                                 </div>
-                                <a href="{{ route('user.profile', $item->user->id) }}">
-                                    <h4 class="font-bold text-rose-400 transition-colors cursor-pointer">
-                                        {{ $item->user->name ?? 'Thành viên ẩn danh' }}
-                                    </h4>
-                                    <span class="text-xs text-slate-500 flex items-center gap-1">
-                                        📍 {{ config('locations.vne_provinces.' . $item->city, $item->city) }}
-                                        • {{ $item->created_at->diffForHumans() }}
+
+                                @if($item->category)
+                                    <span class="px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider rounded-md bg-rose-500/10 border border-rose-500/20 text-rose-400">
+                                        {{ config('categories.checkin_types.' . $item->category . '.icon', config('categories.checkin_types.checkin.icon')) }}
+                                        {{ config('categories.checkin_types.' . $item->category . '.label', config('categories.checkin_types.checkin.label')) }}
+                                    </span>
+                                @endif
+                            </div>
+
+                            <!-- 2. TIÊU ĐỀ & MÔ TẢ (LÀM TRỌNG TÂM) -->
+                            <div class="space-y-1.5">
+                                <h3 class="text-xl font-black text-rose-400 hover:text-rose-300 transition-colors tracking-tight leading-snug">
+                                    <a href="{{ route('place.detail', $item->slug) }}">{{ $item->title }}</a>
+                                </h3>
+                                <p class="text-slate-400 text-sm leading-relaxed line-clamp-3">
+                                    {{ $item->description }}
+                                </p>
+                            </div>
+
+                            <!-- 3. THÔNG TIN NGƯỜI ĐĂNG (HẠ CẤP XUỐNG LÀM YẾU TỐ PHỤ) -->
+                            <div class="pt-2 flex items-center justify-start border-t border-rose-500/5">
+                                <a href="{{ route('user.profile', $item->user->id) }}" class="flex items-center gap-2 group opacity-60 hover:opacity-100 transition-opacity">
+                                    <img src="{{ $item->user->avatar_url }}" class="w-5 h-5 rounded-full border border-white/20 object-cover grayscale group-hover:grayscale-0 transition-all">
+                                    <span class="text-xs font-semibold text-slate-400 group-hover:text-rose-400 transition-colors">
+                                        by {{ $item->user->name ?? 'Kẻ lữ hành' }}
                                     </span>
                                 </a>
                             </div>
-
-                            @if($item->category)
-                                <span class="px-3 py-1 text-xs font-bold rounded-full bg-rose-500/10 border border-rose-500/20 text-rose-400">
-                                    {{ config('categories.checkin_types.' . $item->category . '.icon', config('categories.checkin_types.checkin.icon')) }}
-                                    {{ config('categories.checkin_types.' . $item->category . '.label', config('categories.checkin_types.checkin.label')) }}
-                                </span>
-                            @endif
-                        </div>
-
-                        <div class="px-4 pb-3">
-                            <h3 class="text-xl font-bold mb-2 text-rose-400 transition-colors">
-                                <a href="{{ route('place.detail', $item->slug) }}">{{ $item->title }}</a>
-                            </h3>
-                            <p class="text-slate-500 text-sm leading-relaxed line-clamp-3">
-                                {{ $item->description }}
-                            </p>
                         </div>
 
                         <!-- PHOTO GRID LAYOUT (FACEBOOK STYLE) -->

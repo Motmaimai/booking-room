@@ -126,7 +126,7 @@ new class extends Component {
 };
 ?>
 
-<div class="max-w-7xl mx-auto my-12 px-4">
+<div class="max-w-7xl mx-auto">
     @auth
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
 

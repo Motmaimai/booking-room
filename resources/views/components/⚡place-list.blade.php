@@ -160,12 +160,12 @@ new class extends Component
                 <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
                 <input type="text" wire:model.live.debounce.300ms="search"
                     placeholder="Tìm tên địa điểm..."
-                    class="w-full pl-11 pr-4 py-4 bg-gray-50 border border-gray-100 rounded-2xl focus:ring-2 focus:ring-rose-500/20 focus:bg-white text-sm font-medium transition-all">
+                    class="w-full pl-11 pr-4 py-4 bg-gray-50 border border-rose-300 rounded-2xl focus:ring-2 focus:ring-rose-500/20 focus:bg-white text-sm font-medium transition-all">
             </div>
         </div>
 
         {{-- Nút Đăng bài --}}
-        <a href="{{ route('user.dashboard') }}" class="w-full lg:w-auto bg-black text-white px-8 py-4 rounded-2xl font-bold text-sm hover:bg-gray-800 transition-all shadow-lg shadow-black/5 shrink-0 text-center">
+        <a href="{{ route('user.places.create') }}" class="w-full lg:w-auto bg-rose-500 text-white px-8 py-4 rounded-2xl font-bold text-sm hover:bg-gray-800 transition-all shadow-lg shadow-black/5 shrink-0 text-center">
             {{ __('e299b05c-bb94-480f-8fa3-580bc9d52f6a') }}
         </a>
     </div>

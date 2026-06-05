@@ -138,7 +138,7 @@ new class extends Component {
                     <div class="absolute top-0 left-0 w-full h-24 bg-[#fb7185] transition-transform group-hover:scale-110 duration-700"></div>
                     <div class="relative z-10">
                         <div class="w-24 h-24 rounded-[2rem] bg-white p-1 shadow-xl mx-auto mb-5">
-                            <img src="https://ui-avatars.com/api/?name={{ urlencode($user->name) }}&background=fff&color=fb7185&size=128" class="w-full h-full rounded-[1.8rem] object-cover">
+                            <img src="{{ $user->avatar_url }}" class="w-full h-full rounded-[1.8rem] object-cover">
                         </div>
                         <h4 class="text-lg font-black text-gray-900 uppercase tracking-tight">{{ $user->name }}</h4>
                         <p class="text-gray-400 text-[10px] font-black uppercase tracking-[0.2em] mt-1 italic">Thành viên năng nổ</p>
