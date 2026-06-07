@@ -118,7 +118,8 @@ new class extends Component {
                         <div class="space-y-1.5">
                             <!-- Danh mục (Category) kèm Icon tượng trưng -->
                             <span class="text-[10px] font-black uppercase tracking-widest text-rose-500 bg-rose-50 px-2 py-0.5 rounded-md inline-block">
-                                {{ $place->category ?? 'Khám phá' }}
+                                {{ config('categories.checkin_types.' . $place->category . '.icon', config('categories.checkin_types.checkin.icon')) }}
+                                {{ config('categories.checkin_types.' . $place->category . '.label', config('categories.checkin_types.checkin.label')) }}
                             </span>
 
                             <!-- Tiêu đề click dẫn link sang trang chi tiết bài viết -->

@@ -33,4 +33,19 @@ class SiteController extends Controller
         // Trả về view kèm theo dữ liệu của địa điểm
         return view('site.place-detail', compact('place'));
     }
+
+    public function terms()
+    {
+        return view('site.terms');
+    }
+
+    public function privacy()
+    {
+        return view('site.privacy');
+    }
+
+    public function cookies()
+    {
+        return view('site.cookies');
+    }
 }

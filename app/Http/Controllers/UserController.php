@@ -15,10 +15,6 @@ class UserController extends Controller
         return view('user.places-create');
     }
 
-    public function placesList() {
-        return view('user.places');
-    }
-
     public function myBookings() {
         return view('user.my-bookings');
     }

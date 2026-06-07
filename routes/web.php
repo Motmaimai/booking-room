@@ -29,7 +29,6 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/user/dashboard', [UserController::class, 'dashboard'])->name('user.dashboard');
     Route::get('/user/places/create', [UserController::class, 'placesCreate'])->name('user.places.create');
-    Route::get('/user/places', [UserController::class, 'placesList'])->name('user.places.list');
     Route::get('/user/my-bookings', [UserController::class, 'myBookings'])->name('user.my-bookings');
     Route::get('/user/{id}', [UserController::class, 'profile'])->name('user.profile');
 
@@ -46,6 +45,10 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
     Route::delete('/profile/avatar', [ProfileController::class, 'removeAvatar'])->name('profile.avatar.destroy');
 });
+
+Route::get('/terms', [SiteController::class, 'terms'])->name('site.terms');
+Route::get('/privacy', [SiteController::class, 'privacy'])->name('site.privacy');
+Route::get('/cookies', [SiteController::class, 'cookies'])->name('site.cookies');
 
 Route::get('lang/{locale}', [LanguageController::class, 'switchLang'])->name('change-language');
 

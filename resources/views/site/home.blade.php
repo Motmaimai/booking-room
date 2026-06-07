@@ -42,12 +42,45 @@
                         </span>
                         Mạng xã hội xu hướng lữ hành Việt Nam
                     </div>
-                    <h1 class="text-2xl md:text-3xl font-black tracking-tight uppercase italic leading-none text-slate-950">
-                        Ghi dấu <span class="text-transparent bg-clip-text bg-gradient-to-r from-rose-500 to-pink-600">Hành trình Chinh Phục</span>
+                    <h1 class="text-2xl md:text-4xl font-black tracking-tight uppercase italic text-slate-950 leading-tight md:leading-snug text-center md:text-left">
+                        <span class="block">
+                            Ghi dấu <span class="text-transparent bg-clip-text bg-gradient-to-r from-rose-500 to-pink-600">Hành trình Chinh Phục</span>
+                        </span>
                     </h1>
                 </div>
                 <div class="text-xs text-slate-500 font-medium pt-2 md:pt-0">
-                    <span class="text-emerald-500 font-bold">● 1,204 phượt thủ</span> đang online chia sẻ tọa độ
+                    <div x-data="{
+                            onlineCount: 1204,
+                            init() {
+                                // Cứ mỗi 4 đến 7 giây sẽ tự động cập nhật số một lần
+                                setInterval(() => {
+                                    // Tạo một biến ngẫu nhiên tăng hoặc giảm từ -3 đến +4 đơn vị
+                                    let change = Math.floor(Math.random() * 8) - 3;
+                                    this.onlineCount += change;
+
+                                    // Giữ con số ổn định trong khoảng đẹp (ví dụ: 1150 đến 1280)
+                                    if (this.onlineCount < 999) this.onlineCount = 999;
+                                    if (this.onlineCount > 1999) this.onlineCount = 1999;
+                                }, Math.floor(Math.random() * 3000) + 4000);
+                            }
+                        }"
+                        class="inline-flex items-center gap-2.5 px-4 py-2 bg-emerald-500/10 border border-emerald-500/20 rounded-full backdrop-blur-md select-none">
+
+                        <!-- Chấm tròn LED nhấp nháy real-time -->
+                        <span class="relative flex h-2 w-2">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                        </span>
+
+                        <!-- Nội dung hiển thị tự động cập nhật số -->
+                        <p class="text-xs md:text-sm text-emerald-700 font-medium tracking-wide">
+                            <span class="font-bold text-emerald-600">
+                                <!-- Hàm .toLocaleString() để tự động thêm dấu phẩy hàng nghìn (1,204) -->
+                                <span x-text="onlineCount.toLocaleString('en-US')">1,204</span> phượt thủ
+                            </span>
+                            đang online chia sẻ tọa độ
+                        </p>
+                    </div>
                 </div>
             </div>
 

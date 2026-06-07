@@ -165,7 +165,13 @@ new class extends Component
             @if($hotels->isEmpty())
                 <div class="col-span-full py-20 text-center">
                     <i class="fa-solid fa-hotel text-4xl text-gray-200 mb-4"></i>
-                    <p class="text-gray-500">{{ __('7f369487-d22f-4b58-bf8b-4bcfd6897192') }}</p>
+                    <p class="text-gray-500 mb-6">{{ __('7f369487-d22f-4b58-bf8b-4bcfd6897192') }}</p>
+                    <!-- Nút điều hướng đăng ký đối tác -->
+                    <a href="{{ route('register') }}" class="inline-flex items-center gap-2 px-5 py-2.5 bg-rose-500 hover:bg-rose-600 text-white text-sm font-semibold rounded-xl shadow-sm hover:shadow-md transition-all duration-200 group">
+                        <i class="fa-solid fa-handshake group-hover:scale-110 transition-transform"></i>
+                        <span>Trở thành đối tác của chúng tôi</span>
+                        <i class="fa-solid fa-arrow-right text-xs opacity-70 group-hover:translate-x-1 transition-transform"></i>
+                    </a>
                 </div>
             @endif
 

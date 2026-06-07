@@ -239,7 +239,7 @@ new class extends Component {
                 </div>
             @else
                 <div class="sm:mb-4 shrink-0 w-full sm:w-auto text-center sm:text-right">
-                    <a href="{{ route('profile.edit') }}" class="px-5 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-black uppercase tracking-widest rounded-xl transition-all inline-block w-full sm:w-auto">
+                    <a href="{{ route('user.dashboard') }}" class="px-5 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-black uppercase tracking-widest rounded-xl transition-all inline-block w-full sm:w-auto">
                         <i class="fa-solid fa-user-gear mr-1"></i> Sửa trang cá nhân
                     </a>
                 </div>

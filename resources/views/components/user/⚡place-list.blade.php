@@ -152,9 +152,6 @@ new class extends Component {
                 </h2>
                 <p class="text-gray-500 text-sm font-bold mt-1">Quản lý danh sách check-in của bạn</p>
             </div>
-            <a href="{{ route('user.places.create') }}" class="px-6 py-3 bg-[#fb7185] text-white rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-[#f43f5e] transition-all shadow-lg shadow-rose-200">
-                + Thêm trải nghiệm
-            </a>
         </div>
 
         @if (session()->has('message'))
@@ -164,7 +161,7 @@ new class extends Component {
         @endif
 
         {{-- Bento Grid List --}}
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-8">
             @forelse($places as $place)
                 <div class="group bg-white border border-gray-100 rounded-[2rem] overflow-hidden shadow-sm hover:shadow-xl hover:border-rose-200 transition-all duration-300">
                     {{-- Image Preview --}}

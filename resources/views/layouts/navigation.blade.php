@@ -38,37 +38,155 @@
                     @endif
                 </div>
 
-                <!-- User Dropdown Menu (Desktop) -->
-                <div class="hidden sm:flex sm:items-center">
-                    <x-dropdown align="right" width="48">
-                        <x-slot name="trigger">
-                            <button class="flex items-center border border-gray-300 rounded-full p-2 gap-3 hover:shadow-md transition bg-white">
-                                <i class="fa-solid fa-bars ml-1 text-gray-600"></i>
-                                <div class="bg-gray-500 text-white rounded-full w-8 h-8 flex items-center justify-center overflow-hidden">
-                                    @auth
-                                        <img src="{{ auth()->user()->avatar_url }}" class="w-8 h-8 rounded-2xl object-cover shrink-0 shadow-sm">
-                                    @else
-                                        <i class="fa-solid fa-user text-sm"></i>
-                                    @endauth
-                                </div>
-                            </button>
-                        </x-slot>
-                        <x-slot name="content">
-                             @auth
-                                <div class="px-4 py-2 text-xs text-gray-400">Chào, {{ Auth::user()->name }}</div>
-                                <x-dropdown-link :href="route(Auth::user()->hasRole('hotel_owner') ? 'hotel.dashboard' : 'user.dashboard')">Bảng điều khiển</x-dropdown-link>
-                                @if (Auth::user()->hasRole('user'))
-                                <x-dropdown-link :href="route('user.my-bookings')">Booking</x-dropdown-link>
-                                @endif
-                                <x-dropdown-link :href="route('profile.edit')">Hồ sơ</x-dropdown-link>
-                                <hr class="my-1">
-                                <form method="POST" action="{{ route('logout') }}">@csrf<x-dropdown-link :href="route('logout')" onclick="event.preventDefault(); this.closest('form').submit();">Đăng xuất</x-dropdown-link></form>
+                <!-- User Sidebar Menu (Desktop & Mobile) - Thiết kế Trượt Phải Cao Cấp -->
+                <div class="hidden sm:flex sm:items-center" x-data="{ sidebarOpen: false }">
+
+                    {{-- 1. NÚT TRIGGER MỞ SIDEBAR --}}
+                    <button @click="sidebarOpen = true" class="flex items-center border border-slate-200 hover:border-rose-300 rounded-full p-1.5 pl-3.5 pr-1.5 gap-3 hover:shadow-lg hover:shadow-rose-500/5 transition-all duration-300 bg-white group select-none">
+                        <i class="fa-solid fa-bars text-slate-500 group-hover:text-rose-500 transition-colors duration-300 text-sm"></i>
+                        <div class="bg-gradient-to-br from-slate-100 to-slate-200 text-slate-600 rounded-full w-8 h-8 flex items-center justify-center overflow-hidden border border-slate-100 shrink-0 shadow-inner">
+                            @auth
+                                <img src="{{ auth()->user()->avatar_url }}" class="w-full h-full object-cover shrink-0 group-hover:scale-105 transition-transform duration-300">
                             @else
-                                <x-dropdown-link :href="route('login')" class="font-bold">Đăng nhập</x-dropdown-link>
-                                <x-dropdown-link :href="route('register')">Đăng ký</x-dropdown-link>
+                                <i class="fa-solid fa-user text-xs"></i>
                             @endauth
-                        </x-slot>
-                    </x-dropdown>
+                        </div>
+                    </button>
+
+                    {{-- 2. TOÀN BỘ KHÔNG GIAN SIDEBAR --}}
+                    <template x-teleport="body">
+                        <div x-show="sidebarOpen" class="fixed inset-0 z-[100] overflow-hidden" aria-labelledby="slide-over-title" role="dialog" aria-modal="true" style="display: none;">
+                            <div class="absolute inset-0 overflow-hidden">
+
+                                {{-- Lớp nền mờ (Overlay Backdrop) làm tối màn hình phía sau --}}
+                                <div x-show="sidebarOpen"
+                                    x-transition:enter="ease-in-out duration-300"
+                                    x-transition:enter-start="opacity-0"
+                                    x-transition:enter-end="opacity-100"
+                                    x-transition:leave="ease-in-out duration-300"
+                                    x-transition:leave-start="opacity-100"
+                                    x-transition:leave-end="opacity-0"
+                                    @click="sidebarOpen = false"
+                                    class="absolute inset-0 bg-slate-950/40 backdrop-blur-sm transition-opacity"></div>
+
+                                {{-- Khung chứa Nội dung Sidebar trượt từ Phải sang --}}
+                                <div class="pointer-events-none fixed inset-y-0 right-0 flex max-w-full pl-10">
+                                    <div x-show="sidebarOpen"
+                                        x-transition:enter="transform transition ease-in-out duration-300 sm:duration-400"
+                                        x-transition:enter-start="translate-x-full"
+                                        x-transition:enter-end="translate-x-0"
+                                        x-transition:leave="transform transition ease-in-out duration-300 sm:duration-400"
+                                        x-transition:leave-start="translate-x-0"
+                                        x-transition:leave-end="translate-x-full"
+                                        class="pointer-events-auto w-screen max-w-sm bg-white shadow-2xl flex flex-col justify-between border-l border-slate-100">
+
+                                        {{-- PHẦN THÂN TRÊN (HEADER & MENU LINKS) --}}
+                                        <div class="flex-1 overflow-y-auto py-6 px-4 sm:px-6 scrollbar-none">
+                                            {{-- Header của Sidebar: Tiêu đề & Nút Close --}}
+                                            <div class="flex items-center justify-between pb-6 border-b border-slate-100">
+                                                <h2 class="text-sm font-black text-slate-800 uppercase tracking-wider" id="slide-over-title">Trung tâm tài khoản</h2>
+                                                <button @click="sidebarOpen = false" class="w-8 h-8 rounded-full bg-slate-50 hover:bg-rose-50 hover:text-rose-500 text-slate-400 flex items-center justify-center transition-colors">
+                                                    <i class="fa-solid fa-xmark text-sm"></i>
+                                                </button>
+                                            </div>
+
+                                            @auth
+                                                {{-- Khu vực User Info: Thiết kế cực kỳ sang xịn mịn (Bento-style) --}}
+                                                <div class="mt-6 p-4 bg-gradient-to-br from-slate-900 to-slate-950 text-white rounded-2xl shadow-lg relative overflow-hidden group">
+                                                    <div class="absolute -right-6 -bottom-6 w-24 h-24 bg-rose-500/10 rounded-full blur-2xl"></div>
+                                                    <div class="flex items-center gap-4 relative z-10">
+                                                        <img src="{{ auth()->user()->avatar_url }}" class="w-12 h-12 rounded-xl object-cover border border-white/10 shadow-md">
+                                                        <div class="overflow-hidden">
+                                                            <div class="text-xs font-black uppercase text-rose-400 tracking-widest">Thành viên</div>
+                                                            <div class="text-sm font-black truncate text-slate-100">{{ Auth::user()->name }}</div>
+                                                            <div class="text-[11px] text-slate-400 truncate mt-0.5">{{ Auth::user()->email }}</div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                {{-- NHÓM MENU ĐIỀU HƯỚNG CHÍNH --}}
+                                                <div class="mt-8 space-y-1.5">
+                                                    <span class="text-[10px] font-black uppercase text-slate-400 tracking-wider block px-3 mb-2">Hệ thống</span>
+
+                                                    <a href="{{ route(Auth::user()->hasRole('hotel_owner') ? 'hotel.dashboard' : 'user.dashboard') }}"
+                                                    class="flex items-center justify-between px-4 py-3 text-xs font-bold text-slate-600 hover:text-rose-600 rounded-xl hover:bg-rose-50/50 transition-all duration-200 group">
+                                                        <div class="flex items-center gap-3">
+                                                            <i class="fa-solid fa-chart-pie text-slate-400 group-hover:text-rose-500 text-sm w-5 text-center"></i>
+                                                            <span>Bảng điều khiển</span>
+                                                        </div>
+                                                        <i class="fa-solid fa-chevron-right text-[10px] text-slate-300 group-hover:translate-x-0.5 transition-transform"></i>
+                                                    </a>
+
+                                                    @if (Auth::user()->hasRole('user'))
+                                                    <a href="{{ route('user.my-bookings') }}"
+                                                    class="flex items-center justify-between px-4 py-3 text-xs font-bold text-slate-600 hover:text-rose-600 rounded-xl hover:bg-rose-50/50 transition-all duration-200 group">
+                                                        <div class="flex items-center gap-3">
+                                                            <i class="fa-solid fa-suitcase-rolling text-slate-400 group-hover:text-rose-500 text-sm w-5 text-center"></i>
+                                                            <span>Chuyến đi của tôi</span>
+                                                        </div>
+                                                        <i class="fa-solid fa-chevron-right text-[10px] text-slate-300 group-hover:translate-x-0.5 transition-transform"></i>
+                                                    </a>
+                                                    @endif
+
+                                                    <a href="{{ route('profile.edit') }}"
+                                                    class="flex items-center justify-between px-4 py-3 text-xs font-bold text-slate-600 hover:text-rose-600 rounded-xl hover:bg-rose-50/50 transition-all duration-200 group">
+                                                        <div class="flex items-center gap-3">
+                                                            <i class="fa-solid fa-circle-user text-slate-400 group-hover:text-rose-500 text-sm w-5 text-center"></i>
+                                                            <span>Hồ sơ cá nhân</span>
+                                                        </div>
+                                                        <i class="fa-solid fa-chevron-right text-[10px] text-slate-300 group-hover:translate-x-0.5 transition-transform"></i>
+                                                    </a>
+                                                </div>
+
+                                                {{-- [KHÔNG GIAN MỞ RỘNG] - BRO CÓ THỂ THÊM TIỆN ÍCH/MENU Ở ĐÂY --}}
+                                                <div class="mt-8 pt-6 border-t border-slate-100 space-y-3">
+                                                    <span class="text-[10px] font-black uppercase text-slate-400 tracking-wider block px-3">Tiện ích nhanh</span>
+
+                                                    {{-- Ví dụ: Widget hiển thị nhanh số dư hoặc thông báo ngắn --}}
+                                                    <div class="mx-3 p-3.5 bg-amber-50/60 border border-amber-100 rounded-xl flex items-start gap-3">
+                                                        <i class="fa-solid fa-gift text-amber-500 mt-0.5"></i>
+                                                        <div>
+                                                            <h4 class="text-[11px] font-black text-amber-800 uppercase">Ưu đãi độc quyền</h4>
+                                                            <p class="text-[11px] text-amber-700 font-medium mt-0.5">Bro đang có 2 mã giảm giá chưa sử dụng trong ví!</p>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            @else
+                                                {{-- Giao diện khi chưa đăng nhập --}}
+                                                <div class="mt-8 space-y-3 px-2">
+                                                    <div class="text-center py-6 bg-slate-50 rounded-2xl border border-dashed border-slate-200 mb-4">
+                                                        <div class="w-10 h-10 bg-white text-slate-400 rounded-full flex items-center justify-center mx-auto mb-2 shadow-sm">
+                                                            <i class="fa-solid fa-passport text-base"></i>
+                                                        </div>
+                                                        <p class="text-xs text-slate-500 font-medium px-4">Đăng nhập để lưu giữ khoảnh khắc du lịch và nhận ưu đãi đặt phòng tốt nhất!</p>
+                                                    </div>
+                                                    <a href="{{ route('login') }}" class="flex justify-center items-center py-3 bg-slate-900 hover:bg-slate-950 text-white rounded-xl font-black text-xs uppercase tracking-wider transition-colors shadow-md">Đăng nhập</a>
+                                                    <a href="{{ route('register') }}" class="flex justify-center items-center py-3 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl font-bold text-xs uppercase tracking-wider transition-colors">Đăng ký thành viên</a>
+                                                </div>
+                                            @endauth
+
+                                        </div>
+
+                                        {{-- PHẦN CHÂN ĐẾ (FOOTER SIDEBAR) - NƠI ĐỂ NÚT ĐĂNG XUẤT HOẶC BẢN QUYỀN --}}
+                                        @auth
+                                            <div class="border-t border-slate-100 p-4 bg-slate-50/50">
+                                                <form method="POST" action="{{ route('logout') }}">
+                                                    @csrf
+                                                    <button type="submit" onclick="event.preventDefault(); this.closest('form').submit();"
+                                                            class="w-full flex items-center justify-center gap-2 py-3 px-4 bg-white border border-slate-200 hover:bg-rose-50 text-rose-600 rounded-xl font-black text-xs uppercase tracking-wider transition-all duration-200 shadow-sm hover:border-rose-100">
+                                                        <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                                                        <span>Đăng xuất tài khoản</span>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        @endauth
+
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </template>
                 </div>
 
                 <!-- Hamburger Button (Mobile) -->
