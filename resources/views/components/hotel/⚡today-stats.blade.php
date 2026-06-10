@@ -4,17 +4,24 @@ namespace App\Livewire\Merchant;
 
 use Livewire\Component;
 use App\Models\Booking;
+use App\Models\RoomType;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Auth;
 
 new class extends Component
 {
     public function with()
     {
+        $ownerId = Auth::id();
         // Lấy số lượng đơn check-in trong ngày hôm nay
         $todayCheckins = Booking::whereDate('check_in_date', Carbon::today())->count();
 
         // Giả lập số lượng phòng trống thực tế (hoặc truy vấn tùy DB của bro)
-        $availableRooms = 8;
+        $availableRooms = RoomType::whereHas('hotel', function ($query) use ($ownerId) {
+                $query->where('owner_id', $ownerId);
+            })
+            ->where('is_active', true)
+            ->sum('quantity');
 
         return [
             'todayCheckins' => $todayCheckins,
@@ -39,7 +46,7 @@ new class extends Component
             <p class="text-xl font-extrabold text-slate-800 mt-1">{{ $todayCheckins }} <span class="text-xs font-normal text-slate-500">đơn</span></p>
         </div>
         <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
-            <p class="text-[10px] font-bold text-slate-400 uppercase">Phòng trống</p>
+            <p class="text-[10px] font-bold text-slate-400 uppercase">Số lượng phòng</p>
             <p class="text-xl font-extrabold text-emerald-600 mt-1">{{ $availableRooms }} <span class="text-xs font-normal text-slate-500">phòng</span></p>
         </div>
     </div>

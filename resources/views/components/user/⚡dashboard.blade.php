@@ -111,9 +111,18 @@ new class extends Component {
     // Tự động chạy khi người dùng chọn Ảnh đại diện mới
     public function updatedAvatar()
     {
-        $this->validate([
-            'avatar' => 'image|max:2048|mimes:jpeg,png,jpg,webp', // Tối đa 2MB
-        ]);
+        $this->validate(
+            // 1. Mảng quy tắc (Rules)
+            [
+                'avatar' => 'image|max:2048|mimes:jpeg,png,jpg,webp', // Tối đa 2MB
+            ],
+            // 2. Mảng thông báo lỗi (Custom Messages)
+            [
+                'avatar.image' => 'Tệp tải lên phải là định dạng hình ảnh.',
+                'avatar.max'   => 'Ảnh đại diện không được vượt quá dung lượng 2MB.',
+                'avatar.mimes' => 'Ảnh đại diện chỉ chấp nhận các định dạng: jpeg, png, jpg, webp.',
+            ]
+        );
 
         $user = Auth::user();
         // Lưu file vào thư mục public/avatars
@@ -130,9 +139,18 @@ new class extends Component {
     // Tự động chạy khi người dùng chọn Ảnh bìa mới
     public function updatedCoverPhoto()
     {
-        $this->validate([
-            'coverPhoto' => 'image|max:5120|mimes:jpeg,png,jpg,webp', // Tối đa 5MB
-        ]);
+        $this->validate(
+            // 1. Mảng quy tắc (Rules)
+            [
+                'coverPhoto' => 'image|max:5120|mimes:jpeg,png,jpg,webp', // Tối đa 5MB
+            ],
+            // 2. Mảng thông báo lỗi (Custom Messages)
+            [
+                'coverPhoto.image' => 'Tệp tải lên phải là định dạng hình ảnh.',
+                'coverPhoto.max'   => 'Ảnh bìa không được vượt quá dung lượng 5MB.',
+                'coverPhoto.mimes' => 'Ảnh bìa chỉ chấp nhận các định dạng: jpeg, png, jpg, webp.',
+            ]
+        );
 
         $user = Auth::user();
         // Lưu file vào thư mục public/covers

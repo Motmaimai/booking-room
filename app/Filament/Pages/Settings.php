@@ -3,19 +3,21 @@
 namespace App\Filament\Pages;
 
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\FileUpload;
 use Filament\Schemas\Schema;
 use Filament\Pages\Page;
 use Filament\Forms\Contracts\HasForms;
 use Filament\Forms\Concerns\InteractsWithForms;
-use Filament\Schemas\Components\Section;
 use App\Settings\GeneralSettings;
 use Filament\Support\Icons\Heroicon;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
-use Filament\Forms\Components\Repeater;
-use Filament\Forms\Components\RichEditor;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\Support\Arr;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use BackedEnum;
 
 class Settings extends Page implements HasForms
@@ -33,30 +35,25 @@ class Settings extends Page implements HasForms
         $settings = app(GeneralSettings::class);
 
         $this->form->fill([
-            'site_name' => $settings->site_name,
-            'site_email' => $settings->site_email,
-            'site_phone' => $settings->site_phone,
-            'site_address' => $settings->site_address,
-            'site_contact' => $settings->site_contact,
-            'slogan' => $settings->slogan,
-            'google_map' => $settings->google_map,
+            'site_name'        => $settings->site_name,
+            'site_email'       => $settings->site_email,
+            'site_phone'       => $settings->site_phone,
+            'site_address'     => $settings->site_address,
+            'site_contact'     => $settings->site_contact,
+            'logo'             => $settings->logo,
+            'tax'              => $settings->tax,
+            'floor_fee'        => $settings->floor_fee,
+            'slogan'           => $settings->slogan,
+            'google_map'       => $settings->google_map,
 
-            'site_facebook' => $settings->site_facebook,
-            'site_twitter' => $settings->site_twitter,
-            'site_instagram' => $settings->site_instagram,
-            'site_pinterest' => $settings->site_pinterest,
+            'site_facebook'    => $settings->site_facebook,
+            'site_twitter'     => $settings->site_twitter,
+            'site_instagram'   => $settings->site_instagram,
+            'site_pinterest'   => $settings->site_pinterest,
 
-            'rate_adults' => $settings->rate_adults,
-            'rate_children' => $settings->rate_children,
-            'rate_dollar' => $settings->rate_dollar,
-
-            'frequently' => $settings->frequently,
-
-            'meta_title' => $settings->meta_title,
+            'meta_title'       => $settings->meta_title,
             'meta_description' => $settings->meta_description,
-            'meta_keywords' => $settings->meta_keywords,
-
-            'terms_conditions' => $settings->terms_conditions,
+            'meta_keywords'    => $settings->meta_keywords,
         ]);
     }
 
@@ -67,112 +64,121 @@ class Settings extends Page implements HasForms
                 Tabs::make('Settings')
                     ->tabs([
 
+                        // TAB 1: CÀI ĐẶT CHUNG
                         Tab::make('General')
                             ->schema([
                                 TextInput::make('site_name')
-                                    ->label('Site Name')
-                                    ->required(),
-
-                                TextInput::make('site_email')
-                                    ->label('Site Email')
-                                    ->email(),
-
-                                TextInput::make('site_phone')
-                                    ->label('Site Phone'),
-
-                                TextInput::make('site_address')
-                                    ->label('Site Address'),
-
-                                TextInput::make('site_contact')
-                                    ->label('Site Contact'),
+                                    ->label('Tên hệ thống')
+                                    ->required()
+                                    ->placeholder('Ví dụ: Checkin Nào')
+                                    ->columnSpan(1),
 
                                 TextInput::make('slogan')
-                                    ->label('Slogan'),
+                                    ->label('Slogan hệ thống')
+                                    ->placeholder('Ví dụ: Khám phá và Đặt phòng nhanh chóng')
+                                    ->columnSpan(1),
 
-                                TextInput::make('google_map')
-                                    ->label('Google Map'),
+                                TextInput::make('site_email')
+                                    ->label('Email hệ thống')
+                                    ->email()
+                                    ->required()
+                                    ->placeholder('contact@checkinnao.com'),
+
+                                TextInput::make('site_phone')
+                                    ->label('Hotline liên hệ')
+                                    ->tel()
+                                    ->placeholder('090xxxxxxx'),
+
+                                TextInput::make('site_contact')
+                                    ->label('Người/Phòng ban đại diện')
+                                    ->placeholder('Hỗ trợ khách hàng Checkin Nào')
+                                    ->columnSpan(2),
+
+                                TextInput::make('site_address')
+                                    ->label('Địa chỉ văn phòng')
+                                    ->placeholder('Nhập địa chỉ đầy đủ trụ sở chính')
+                                    ->columnSpan(2),
 
                                 FileUpload::make('logo')
+                                    ->label('Logo hệ thống')
                                     ->image()
                                     ->imageEditor()
                                     ->directory('settings')
-                                    ->disk('public'),
+                                    ->disk('public')
+                                    ->columnSpan(2)
+                                    ->multiple(false),
+
                             ])->columns(2),
 
-                        Tab::make('Social Media')
+                        // TAB 2: CẤU HÌNH PHÍ & TÀI CHÍNH (Mới thêm vào cho chuyên nghiệp)
+                        Tab::make('Financials')
+                            ->schema([
+                                TextInput::make('tax')
+                                    ->label('Thuế suất (VAT)')
+                                    ->numeric()
+                                    ->suffix('%')
+                                    ->default(0)
+                                    ->required(),
+
+                                TextInput::make('floor_fee')
+                                    ->label('Phí sàn hệ thống')
+                                    ->numeric()
+                                    ->suffix('%')
+                                    ->helperText('Tỷ lệ % chiết khấu tính trên mỗi đơn đặt phòng thành công.')
+                                    ->default(0)
+                                    ->required(),
+                            ])->columns(2),
+
+                        // TAB 3: MẠNG XÃ HỘI & BẢN ĐỒ
+                        Tab::make('Integrations')
+                            ->label('Social & Maps')
                             ->schema([
                                 TextInput::make('site_facebook')
-                                    ->label('Facebook'),
+                                    ->label('Facebook URL')
+                                    ->url()
+                                    ->prefix('https://facebook.com/'),
 
                                 TextInput::make('site_twitter')
-                                    ->label('Twitter'),
+                                    ->label('Twitter URL')
+                                    ->url()
+                                    ->prefix('https://twitter.com/'),
 
                                 TextInput::make('site_instagram')
-                                    ->label('Instagram'),
+                                    ->label('Instagram URL')
+                                    ->url()
+                                    ->prefix('https://instagram.com/'),
 
                                 TextInput::make('site_pinterest')
-                                    ->label('Pinterest'),
-                            ]),
+                                    ->label('Pinterest URL')
+                                    ->url()
+                                    ->prefix('https://pinterest.com/'),
 
-                        Tab::make('Rate')
-                            ->schema([
-                                TextInput::make('rate_adults')
-                                    ->numeric()
-                                    ->label('Rate adults'),
+                                Textarea::make('google_map')
+                                    ->label('Mã nhúng Google Map (Iframe)')
+                                    ->placeholder('<iframe src="https://www.google.com/maps/embed..."></iframe>')
+                                    ->rows(3)
+                                    ->columnSpan(2),
+                            ])->columns(2),
 
-                                TextInput::make('rate_children')
-                                    ->numeric()
-                                    ->label('Rate children'),
-
-                                TextInput::make('rate_dollar')
-                                    ->numeric()
-                                    ->label('Rate dollar'),
-                            ]),
-
-                        Tab::make('Frequently')
-                            ->schema([
-                                Repeater::make('frequently')
-                                    ->label('Frequently Asked Questions')
-                                    ->schema([
-                                        TextInput::make('questions')
-                                            ->label('Questions')
-                                            ->required(),
-
-                                        RichEditor::make('asked')
-                                            ->label('Content')
-                                            ->json(false)
-                                            ->columnSpanFull(),
-
-                                    ])
-                                    ->columns(1)
-                                    ->reorderable()
-                                    ->defaultItems(2)
-                                    ->addActionLabel('Add frequently')
-                                    ->columnSpanFull(),
-                            ]),
-
-                        Tab::make('Terms & Conditions')
-                            ->schema([
-                                RichEditor::make('terms_conditions')
-                                    ->label('Content')
-                                    ->default([
-                                        'type' => 'doc',
-                                        'content' => [],
-                                    ])
-                                    ->columnSpanFull(),
-
-                            ]),
-
-                        Tab::make('SEO')
+                        // TAB 4: CẤU HÌNH SEO HỆ THỐNG
+                        Tab::make('SEO Cấu hình')
+                            ->label('SEO')
                             ->schema([
                                 TextInput::make('meta_title')
-                                    ->label('Meta title'),
+                                    ->label('Meta Title')
+                                    ->placeholder('Tiêu đề hiển thị trên Google search')
+                                    ->columnSpan(2),
 
-                                TextInput::make('meta_description')
-                                    ->label('Meta description'),
+                                Textarea::make('meta_description')
+                                    ->label('Meta Description')
+                                    ->placeholder('Mô tả ngắn gọn nội dung website cho công cụ tìm kiếm')
+                                    ->rows(3)
+                                    ->columnSpan(2),
 
                                 TextInput::make('meta_keywords')
-                                    ->label('Meta keywords'),
+                                    ->label('Meta Keywords')
+                                    ->placeholder('Từ khóa hệ thống, cách nhau bằng dấu phẩy (,) (Ví dụ: dat phong, homestay...)')
+                                    ->columnSpan(2),
                             ]),
 
                     ])
@@ -182,30 +188,79 @@ class Settings extends Page implements HasForms
 
     public function save()
     {
-        $settings = app(GeneralSettings::class);
+        $group = 'general';
+        $logoValue = $this->data['logo'];
 
-        $settings->site_name = $this->data['site_name'];
-        $settings->site_email = $this->data['site_email'];
-        $settings->logo = $this->data['logo'];
-        $settings->site_phone = $this->data['site_phone'];
-        $settings->site_address = $this->data['site_address'];
-        $settings->site_contact = $this->data['site_contact'];
-        $settings->slogan = $this->data['slogan'];
-        $settings->google_map = $this->data['google_map'];
-        $settings->site_facebook = $this->data['site_facebook'];
-        $settings->site_twitter = $this->data['site_twitter'];
-        $settings->site_instagram = $this->data['site_instagram'];
-        $settings->site_pinterest = $this->data['site_pinterest'];
-        $settings->frequently = $this->data['frequently'];
-        $settings->rate_adults = $this->data['rate_adults'];
-        $settings->rate_children = $this->data['rate_children'];
-        $settings->rate_dollar = $this->data['rate_dollar'];
-        $settings->terms_conditions = $this->data['terms_conditions'];
+        // CHỖ NÀY QUAN TRỌNG: Nếu logo là file mới upload (Object TemporaryUploadedFile)
+        if ($logoValue instanceof TemporaryUploadedFile) {
+            // Gọi hàm store() của Filament để lưu file vào disk public, thư mục settings
+            $logoValue = $logoValue->store('settings', 'public');
+        }
+        // Nếu Filament ném về dạng mảng chứa Object file tạm
+        elseif (is_array($logoValue)) {
+            $firstElement = reset($logoValue);
+            if ($firstElement instanceof TemporaryUploadedFile) {
+                $logoValue = $firstElement->store('settings', 'public');
+            } else {
+                $logoValue = $firstElement; // Giữ nguyên chuỗi đường dẫn cũ nếu không thay đổi ảnh
+            }
+        }
+        // Gom dữ liệu từ form thành mảng để lặp cho gọn
+        $settingsData = [
+            'site_name'        => $this->data['site_name'],
+            'site_email'       => $this->data['site_email'],
+            'logo'             => $logoValue,
+            'site_phone'       => $this->data['site_phone'],
+            'site_address'     => $this->data['site_address'],
+            'site_contact'     => $this->data['site_contact'],
+            'tax'              => $this->data['tax'],
+            'floor_fee'        => $this->data['floor_fee'],
+            'slogan'           => $this->data['slogan'],
+            'google_map'       => $this->data['google_map'],
+            'site_facebook'    => $this->data['site_facebook'],
+            'site_twitter'     => $this->data['site_twitter'],
+            'site_instagram'   => $this->data['site_instagram'],
+            'site_pinterest'   => $this->data['site_pinterest'],
+            'meta_title'       => $this->data['meta_title'],
+            'meta_description' => $this->data['meta_description'],
+            'meta_keywords'    => $this->data['meta_keywords'],
+        ];
 
-        $settings->save();
+        foreach ($settingsData as $name => $value) {
+            // Kiểm tra xem bản ghi (group + name) đã tồn tại chưa
+            $exists = DB::table('settings')
+                ->where('group', $group)
+                ->where('name', $name)
+                ->exists();
+
+            if ($exists) {
+                // Nếu đã có thì cập nhật payload
+                DB::table('settings')
+                    ->where('group', $group)
+                    ->where('name', $name)
+                    ->update([
+                        'payload'    => json_encode($value, JSON_UNESCAPED_UNICODE),
+                        'updated_at' => now(),
+                    ]);
+            } else {
+                // Nếu chưa có (trường mới) thì insert kèm ULID
+                DB::table('settings')->insert([
+                    'id'         => (string) Str::ulid(), // Tự sinh ULID hợp lệ cho cột id char(26)
+                    'group'      => $group,
+                    'name'       => $name,
+                    'locked'     => false,
+                    'payload'    => json_encode($value, JSON_UNESCAPED_UNICODE),
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+            }
+        }
+
+        // Xóa cache settings để hệ thống cập nhật lại giá trị mới ngay lập tức
+        app(\Spatie\LaravelSettings\SettingsContainer::class)->clearCache();
 
         Notification::make()
-            ->title('Saved successfully')
+            ->title('Đã lưu cấu hình thành công!')
             ->success()
             ->send();
     }

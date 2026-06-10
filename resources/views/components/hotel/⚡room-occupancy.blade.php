@@ -53,7 +53,7 @@ new class extends Component
                         ₫{{ number_format($room->base_price, 0, ',', '.') }}
                     </p>
                     <p class="text-[10px] text-slate-500 mt-1">
-                        Sức chứa: <b>{{ $room->max_adults }}L + {{ $room->max_children }}N</b> | Số lượng: <b>{{ $room->quantity }} phg</b>
+                        Sức chứa: <b>{{ $room->max_adults }}L + {{ $room->max_children }}N</b> | Số lượng: <b>{{ $room->quantity }} phòng</b>
                     </p>
                 </div>
             </div>

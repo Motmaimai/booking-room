@@ -33,15 +33,45 @@ new class extends Component
 
     public function save()
     {
-        $this->validate([
-            'title' => 'required|min:5|max:255',
-            'description' => 'required|min:20',
-            'address' => 'required',
-            'city' => 'required',
-            'category' => 'required',
-            'images.*' => 'image|max:5120',
-            'images' => 'required|min:1|max:5',
-        ]);
+        $this->validate(
+            // 1. Mảng quy tắc (Rules)
+            [
+                'title'       => 'required|min:5|max:255',
+                'description' => 'required|min:20',
+                'address'     => 'required',
+                'city'        => 'required',
+                'category'    => 'required',
+                'images.*'    => 'image|max:5120',
+                'images'      => 'required|min:1|max:5',
+            ],
+            // 2. Mảng thông báo lỗi (Custom Messages)
+            [
+                // Tiêu đề
+                'title.required'       => 'Vui lòng nhập tiêu đề.',
+                'title.min'            => 'Tiêu đề phải có ít nhất 5 ký tự.',
+                'title.max'            => 'Tiêu đề không được vượt quá 255 ký tự.',
+
+                // Mô tả
+                'description.required' => 'Vui lòng nhập nội dung mô tả.',
+                'description.min'      => 'Nội dung mô tả phải có ít nhất 20 ký tự.',
+
+                // Địa chỉ và Thành phố
+                'address.required'     => 'Vui lòng nhập địa chỉ chi tiết.',
+                'city.required'        => 'Vui lòng chọn hoặc nhập thành phố.',
+
+                // Danh mục
+                'category.required'    => 'Vui lòng chọn danh mục.',
+
+                // Kiểm tra từng file ảnh đơn lẻ trong mảng
+                'images.*.image'       => 'Tệp tải lên phải là định dạng hình ảnh.',
+                'images.*.max'         => 'Mỗi ảnh tải lên không được vượt quá dung lượng 5MB.',
+
+                // Kiểm tra tổng số lượng ảnh được gửi lên
+                'images.required'      => 'Vui lòng tải lên ít nhất 1 hình ảnh.',
+                'images.min'           => 'Bạn phải tải lên ít nhất 1 hình ảnh.',
+                'images.max'           => 'Bạn chỉ được tải lên tối đa 5 hình ảnh.',
+            ]
+        );
 
         $place = Place::create([
             'user_id' => Auth::id(),
@@ -249,7 +279,7 @@ new class extends Component
                 {{-- KHỐI 4: PHÂN LOẠI DANH MỤC (Nâng cấp từ Select sang Radio Card dạng thiết kế hiện đại) --}}
 
                 <div class="bg-white border border-slate-100 p-5 rounded-2xl shadow-sm space-y-3">
-                    <label class="text-[11px] font-black text-slate-400 uppercase tracking-wider ml-1">Phân loại</label>
+                    <label class="text-[11px] font-black text-slate-400 uppercase tracking-wider ml-1">Phân loại <span class="text-rose-500">*</span></label>
                     <div class="flex flex-wrap gap-1.5 pt-0.5">
                         @foreach(config('categories.checkin_types') as $key => $item)
                             <button type="button"
@@ -286,7 +316,7 @@ new class extends Component
                             }"
                             @click.away="open = false">
 
-                            <label class="text-[11px] font-black text-slate-400 uppercase tracking-wider ml-1">Thành phố / Tỉnh</label>
+                            <label class="text-[11px] font-black text-slate-400 uppercase tracking-wider ml-1">Thành phố / Tỉnh <span class="text-rose-500">*</span></label>
 
                             <div class="relative">
                                 <input type="text"

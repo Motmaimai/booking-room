@@ -31,10 +31,23 @@ new class extends Component
 
     public function createAmenity()
     {
-        $this->validate([
-            'newName' => 'required|string|max:255|unique:amenities,name',
-            'newIcon' => 'required|string',
-        ]);
+        $this->validate(
+            // 1. Mảng quy tắc (Rules)
+            [
+                'newName' => 'required|string|max:255|unique:amenities,name',
+                'newIcon' => 'required|string',
+            ],
+            // 2. Mảng thông báo lỗi (Custom Messages)
+            [
+                'newName.required' => 'Tên tiện ích không được để trống.',
+                'newName.string'   => 'Tên tiện ích phải là một chuỗi ký tự.',
+                'newName.max'      => 'Tên tiện ích không được vượt quá 255 ký tự.',
+                'newName.unique'   => 'Tên tiện ích này đã tồn tại, vui lòng chọn tên khác.',
+
+                'newIcon.required' => 'Vui lòng chọn hoặc nhập mã icon.',
+                'newIcon.string'   => 'Mã icon phải là một chuỗi ký tự.',
+            ]
+        );
 
         $amenity = Amenity::create([
             'name' => $this->newName,

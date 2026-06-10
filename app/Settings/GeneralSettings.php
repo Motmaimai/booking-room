@@ -16,7 +16,11 @@ class GeneralSettings extends Settings
 
     public string $site_address;
 
-    public ?array $logo;
+    public ?string $logo;
+
+    public string $tax;
+
+    public string $floor_fee;
 
     public string $slogan;
 
@@ -29,16 +33,6 @@ class GeneralSettings extends Settings
     public string $site_instagram;
 
     public string $site_pinterest;
-
-    public string $rate_adults;
-
-    public string $rate_children;
-
-    public string $rate_dollar;
-
-    public ?array $frequently;
-
-    public ?array $terms_conditions;
 
     public string $meta_title;
 

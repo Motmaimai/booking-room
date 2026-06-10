@@ -125,7 +125,6 @@ class BookingsTable
 
             ->recordActions([
                 ViewAction::make(),
-                EditAction::make(),
             ])
 
             ->toolbarActions([

@@ -46,15 +46,60 @@ new class extends Component {
         }
 
         // 2. Validate dữ liệu
-        $this->validate([
-            'rating' => 'required|integer|min:1|max:5',
-            'comment' => 'required|string|min:10|max:1000',
-            'cleanliness' => 'required|integer|min:1|max:5',
-            'service' => 'required|integer|min:1|max:5',
-            'location' => 'required|integer|min:1|max:5',
-            'value' => 'required|integer|min:1|max:5',
-            'photos.*' => 'nullable|image|max:2048', // 2MB mỗi ảnh
-        ]);
+        $this->validate(
+            // Mảng quy tắc (Rules)
+            [
+                'rating'      => 'required|integer|min:1|max:5',
+                'comment'     => 'required|string|min:10|max:1000',
+                'cleanliness' => 'required|integer|min:1|max:5',
+                'service'     => 'required|integer|min:1|max:5',
+                'location'    => 'required|integer|min:1|max:5',
+                'value'       => 'required|integer|min:1|max:5',
+                'photos.*'    => 'nullable|image|max:2048', // 2MB mỗi ảnh
+            ],
+            // Mảng thông báo lỗi (Custom Messages)
+            [
+                // Điểm đánh giá chung
+                'rating.required'      => 'Vui lòng chọn số sao đánh giá tổng thể.',
+                'rating.integer'       => 'Điểm đánh giá phải là số nguyên.',
+                'rating.min'           => 'Điểm đánh giá thấp nhất là 1 sao.',
+                'rating.max'           => 'Điểm đánh giá cao nhất là 5 sao.',
+
+                // Bình luận
+                'comment.required'     => 'Vui lòng nhập nội dung bình luận.',
+                'comment.string'       => 'Nội dung bình luận phải là một chuỗi ký tự.',
+                'comment.min'          => 'Nội dung bình luận phải có ít nhất 10 ký tự.',
+                'comment.max'          => 'Nội dung bình luận không được vượt quá 1000 ký tự.',
+
+                // Độ sạch sẽ
+                'cleanliness.required' => 'Vui lòng đánh giá mức độ sạch sẽ.',
+                'cleanliness.integer'  => 'Điểm sạch sẽ phải là số nguyên.',
+                'cleanliness.min'      => 'Điểm sạch sẽ thấp nhất là 1 sao.',
+                'cleanliness.max'      => 'Điểm sạch sẽ cao nhất là 5 sao.',
+
+                // Dịch vụ
+                'service.required'     => 'Vui lòng đánh giá chất lượng dịch vụ.',
+                'service.integer'      => 'Điểm dịch vụ phải là số nguyên.',
+                'service.min'          => 'Điểm dịch vụ thấp nhất là 1 sao.',
+                'service.max'          => 'Điểm dịch vụ cao nhất là 5 sao.',
+
+                // Vị trí
+                'location.required'    => 'Vui lòng đánh giá vị trí.',
+                'location.integer'     => 'Điểm vị trí phải là số nguyên.',
+                'location.min'         => 'Điểm vị trí thấp nhất là 1 sao.',
+                'location.max'         => 'Điểm vị trí cao nhất là 5 sao.',
+
+                // Giá trị nhận lại (Giá cả)
+                'value.required'       => 'Vui lòng đánh giá mức độ đáng tiền.',
+                'value.integer'        => 'Điểm đáng tiền phải là số nguyên.',
+                'value.min'            => 'Điểm đáng tiền thấp nhất là 1 sao.',
+                'value.max'            => 'Điểm đáng tiền cao nhất là 5 sao.',
+
+                // Hình ảnh (Mảng photos.*)
+                'photos.*.image'       => 'Tệp tải lên phải là định dạng hình ảnh (jpg, jpeg, png, webp...).',
+                'photos.*.max'         => 'Mỗi ảnh tải lên không được vượt quá dung lượng 2MB.',
+            ]
+        );
 
         try {
             DB::beginTransaction();

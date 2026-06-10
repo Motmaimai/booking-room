@@ -80,11 +80,28 @@ new class extends Component {
 
     public function checkAvailability()
     {
-        $this->validate([
-            'checkIn' => 'required|date|after_or_equal:today',
-            'checkOut' => 'required|date|after:checkIn',
-            'guests' => 'required|integer|min:1',
-        ]);
+        $this->validate(
+            // 1. Mảng quy tắc (Rules)
+            [
+                'checkIn'  => 'required|date|after_or_equal:today',
+                'checkOut' => 'required|date|after:checkIn',
+                'guests'   => 'required|integer|min:1',
+            ],
+            // 2. Mảng thông báo lỗi (Custom Messages)
+            [
+                'checkIn.required'       => 'Vui lòng chọn ngày nhận phòng (Check-in).',
+                'checkIn.date'           => 'Ngày nhận phòng không đúng định dạng ngày tháng.',
+                'checkIn.after_or_equal' => 'Ngày nhận phòng phải từ ngày hôm nay trở đi.',
+
+                'checkOut.required'      => 'Vui lòng chọn ngày trả phòng (Check-out).',
+                'checkOut.date'          => 'Ngày trả phòng không đúng định dạng ngày tháng.',
+                'checkOut.after'         => 'Ngày trả phòng phải sau ngày nhận phòng.',
+
+                'guests.required'        => 'Vui lòng nhập số lượng khách.',
+                'guests.integer'         => 'Số lượng khách phải là một số nguyên.',
+                'guests.min'             => 'Số lượng khách tối thiểu phải từ 1 người.',
+            ]
+        );
 
         $this->availableRooms = RoomType::where('hotel_id', $this->hotel->id)
             ->where('is_active', true)

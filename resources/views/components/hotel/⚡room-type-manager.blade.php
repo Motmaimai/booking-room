@@ -68,11 +68,30 @@ new class extends Component
 
     public function save()
     {
-        $this->validate([
-            'roomTypes.*.name' => 'required|string|max:255',
-            'roomTypes.*.base_price' => 'required|numeric|min:0',
-            'newImages.*.*' => 'nullable|image|max:2048', // Max 2MB/ảnh
-        ]);
+        $this->validate(
+            // 1. Mảng quy tắc (Rules)
+            [
+                'roomTypes.*.name'       => 'required|string|max:255',
+                'roomTypes.*.base_price' => 'required|numeric|min:0',
+                'newImages.*.*'          => 'nullable|image|max:2048', // Max 2MB/ảnh
+            ],
+            // 2. Mảng thông báo lỗi (Custom Messages)
+            [
+                // Tên loại phòng
+                'roomTypes.*.name.required'       => 'Tên loại phòng không được để trống.',
+                'roomTypes.*.name.string'         => 'Tên loại phòng phải là một chuỗi ký tự.',
+                'roomTypes.*.name.max'            => 'Tên loại phòng không được vượt quá 255 ký tự.',
+
+                // Giá cơ bản
+                'roomTypes.*.base_price.required' => 'Giá phòng cơ bản không được để trống.',
+                'roomTypes.*.base_price.numeric'  => 'Giá phòng cơ bản phải là một số hợp lệ.',
+                'roomTypes.*.base_price.min'      => 'Giá phòng cơ bản không được nhỏ hơn 0đ.',
+
+                // Hình ảnh mới (Mảng lặp hai tầng)
+                'newImages.*.*.image'             => 'Tệp tải lên phải là định dạng hình ảnh (jpg, jpeg, png, webp...).',
+                'newImages.*.*.max'               => 'Mỗi ảnh tải lên không được vượt quá dung lượng 2MB.',
+            ]
+        );
 
         foreach ($this->roomTypes as $index => $data) {
             // 1. Lưu/Cập nhật RoomType

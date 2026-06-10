@@ -41,9 +41,18 @@ new class extends Component {
     {
         if (!Auth::check()) return;
 
-        $this->validate([
-            'commentBody' => 'required|min:3|max:1000'
-        ]);
+        $this->validate(
+            // 1. Mảng quy tắc (Rules)
+            [
+                'commentBody' => 'required|min:3|max:1000'
+            ],
+            // 2. Mảng thông báo lỗi (Custom Messages)
+            [
+                'commentBody.required' => 'Nội dung bình luận không được để trống.',
+                'commentBody.min'      => 'Nội dung bình luận phải có ít nhất 3 ký tự.',
+                'commentBody.max'      => 'Nội dung bình luận không được vượt quá 1000 ký tự.',
+            ]
+        );
 
         PlaceComment::create([
             'user_id' => Auth::id(),

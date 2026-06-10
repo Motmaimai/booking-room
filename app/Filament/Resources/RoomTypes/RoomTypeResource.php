@@ -50,7 +50,6 @@ class RoomTypeResource extends Resource
     {
         return [
             'index' => ListRoomTypes::route('/'),
-            'create' => CreateRoomType::route('/create'),
             'view' => ViewRoomType::route('/{record}'),
             'edit' => EditRoomType::route('/{record}/edit'),
         ];

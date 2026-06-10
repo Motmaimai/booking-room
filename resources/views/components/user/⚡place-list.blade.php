@@ -75,12 +75,29 @@ new class extends Component {
 
     public function updatePlace()
     {
-        $this->validate([
-            'title' => 'required|min:5',
-            'city' => 'required',
-            'address' => 'required',
-            'newImages.*' => 'image|max:2048',
-        ]);
+        $this->validate(
+            // 1. Mảng quy tắc (Rules)
+            [
+                'title'       => 'required|min:5',
+                'city'        => 'required',
+                'address'     => 'required',
+                'newImages.*' => 'image|max:2048',
+            ],
+            // 2. Mảng thông báo lỗi (Custom Messages)
+            [
+                // Tiêu đề
+                'title.required'    => 'Vui lòng nhập tiêu đề.',
+                'title.min'         => 'Tiêu đề phải có ít nhất 5 ký tự.',
+
+                // Thành phố và Địa chỉ
+                'city.required'     => 'Vui lòng chọn hoặc nhập thành phố.',
+                'address.required'  => 'Vui lòng nhập địa chỉ chi tiết.',
+
+                // Hình ảnh mới (Kiểm tra từng file trong mảng)
+                'newImages.*.image' => 'Tệp tải lên phải là định dạng hình ảnh.',
+                'newImages.*.max'   => 'Mỗi ảnh tải lên không được vượt quá dung lượng 2MB.',
+            ]
+        );
 
         $place = Place::where('user_id', Auth::id())->findOrFail($this->editingPlaceId);
 
