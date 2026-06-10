@@ -76,6 +76,12 @@ new class extends Component
         $this->hotel->load('images');
     }
 
+    // Thêm hàm xóa ảnh khỏi hàng đợi preview nếu người dùng đổi ý
+    public function removePreview($index)
+    {
+        array_splice($this->newImages, $index, 1);
+    }
+
     public function with()
     {
         return [
@@ -99,6 +105,7 @@ new class extends Component
     @endif
 
     <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
+        <!-- Ô chọn file ảnh -->
         <label class="relative aspect-square border-2 border-dashed border-gray-300 rounded-2xl flex flex-col items-center justify-center cursor-pointer hover:border-rose-500 hover:bg-rose-50 transition-all group">
             <input type="file" wire:model="newImages" multiple class="hidden" accept="image/*">
             <div class="flex flex-col items-center group-hover:scale-110 transition-transform">
@@ -111,6 +118,28 @@ new class extends Component
             </div>
         </label>
 
+        <!-- HIỂN THỊ ẢNH PREVIEW (ẢNH TẠM THỜI) -->
+        @if ($newImages)
+            @foreach($newImages as $index => $image)
+                <div class="relative aspect-square rounded-2xl overflow-hidden border-2 border-dashed border-rose-300 group shadow-sm bg-gray-50">
+                    <img src="{{ $image->temporaryUrl() }}" class="w-full h-full object-cover opacity-70 group-hover:opacity-100 transition-opacity">
+
+                    <!-- Badge trạng thái Chờ Lưu -->
+                    <div class="absolute top-2 left-2 bg-amber-500 text-white text-[9px] font-bold px-2 py-1 rounded-lg shadow-sm">
+                        Chờ lưu...
+                    </div>
+
+                    <!-- Nút hủy chọn ảnh này -->
+                    <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                        <button type="button" wire:click="removePreview({{ $index }})" class="bg-white text-rose-500 hover:bg-rose-500 hover:text-white p-2 rounded-full shadow-md transition-colors">
+                            <i class="fa-solid fa-xmark text-sm px-0.5"></i>
+                        </button>
+                    </div>
+                </div>
+            @endforeach
+        @endif
+
+        <!-- DANH SÁCH ẢNH ĐÃ CÓ TRONG DATABASE -->
         @foreach($images as $img)
             <div class="relative aspect-square rounded-2xl overflow-hidden border border-gray-100 group shadow-sm bg-gray-50">
                 <img src="{{ Storage::url($img->image) }}" class="w-full h-full object-cover">

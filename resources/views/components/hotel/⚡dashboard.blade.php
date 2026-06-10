@@ -4,8 +4,10 @@ use Livewire\Component;
 use App\Models\Hotel;
 use App\Models\Booking;
 use Illuminate\Support\Facades\Auth;
+use Carbon\Carbon;
 
 new class extends Component {
+
     public function with(): array
     {
         $userId = Auth::id();
@@ -16,16 +18,39 @@ new class extends Component {
         if (!$hotel) {
             return ['hotel' => null];
         }
-
         // Thống kê Booking
         $bookings = Booking::where('hotel_id', $hotel->id)->latest();
+
+        $currentMonthRevenue = $bookings->clone()
+            ->whereMonth('created_at', Carbon::now()->month)
+            ->whereYear('created_at', Carbon::now()->year)
+            ->whereIn('status', ['confirmed', 'checked_in', 'checked_out'])
+            ->sum('total_price');
+
+        $lastMonth = Carbon::now()->subMonth();
+        $lastMonthRevenue = $bookings->clone()
+            ->whereMonth('created_at', $lastMonth->month)
+            ->whereYear('created_at', $lastMonth->year)
+            ->whereIn('status', ['confirmed', 'checked_in', 'checked_out'])
+            ->sum('total_price');
+
+        $revenueGrowth = 0;
+        if ($lastMonthRevenue > 0) {
+            // Áp dụng công thức tăng trưởng
+            $revenueGrowth = (($currentMonthRevenue - $lastMonthRevenue) / $lastMonthRevenue) * 100;
+            $revenueGrowth = round($revenueGrowth, 1); // Làm tròn 1 chữ số thập phân
+        } elseif ($currentMonthRevenue > 0) {
+            // Nếu tháng trước bằng 0 mà tháng này có doanh thu -> Tăng trưởng 100%
+            $revenueGrowth = 100;
+        }
 
         return [
             'hotel' => $hotel,
             'stats' => [
-                'total_revenue' => $bookings->clone()->where('status', 'completed')->sum('total_price'),
-                'pending_bookings' => $bookings->clone()->where('status', 'pending')->count(),
-                'total_bookings' => $bookings->clone()->count(),
+                'total_revenue' => $currentMonthRevenue,
+                'revenue_growth' => $revenueGrowth,
+                'pending_bookings' => Booking::where('hotel_id', $hotel->id)->where('status', 'pending')->count(),
+                'total_bookings' => Booking::where('hotel_id', $hotel->id)->count(),
                 'avg_rating' => $hotel->average_rating,
             ],
             'recentBookings' => $bookings->clone()->take(5)->get(),
@@ -33,7 +58,7 @@ new class extends Component {
     }
 }; ?>
 
-<div class="min-h-screen bg-[#fdfdfd] pb-12">
+<div class="min-h-screen bg-[#fdfdfd] pb-12" x-data="{ showReportModal: false }">
     @if(!$hotel)
         <div class="max-w-7xl mx-auto px-8 pt-20 text-center">
             <div class="inline-flex items-center justify-center w-20 h-20 bg-amber-50 text-amber-500 rounded-3xl mb-6">
@@ -51,20 +76,36 @@ new class extends Component {
                     <h1 class="text-3xl font-black text-gray-900 tracking-tighter uppercase leading-none">
                         {{ __('9381e36d-d910-470c-b6b6-c7cdb152a411') }}
                     </h1>
-                    <div class="flex items-center gap-3 mt-3">
-                        <span class="px-3 py-1 bg-emerald-50 text-emerald-600 text-[10px] font-black uppercase rounded-lg">
+                    <div class="flex items-center gap-3 mt-3 flex-wrap">
+                        {{-- Tên khách sạn --}}
+                        <span class="px-3 py-1 bg-emerald-50/10 border border-emerald-500/20 text-emerald-400 text-[10px] font-black uppercase rounded-lg">
                             {{ $hotel->name }}
                         </span>
+
+                        {{-- ID Khách sạn --}}
                         <span class="text-gray-400 text-xs font-bold uppercase tracking-widest italic">
                             {{ __('58c63e1d-4f71-42f6-b94e-8c6077a5bd56') }} {{ substr($hotel->id, 0, 8) }}
                         </span>
+
+                        {{-- Cột trạng thái duyệt --}}
+                        @if($hotel->is_active)
+                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[10px] font-bold uppercase tracking-wider">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                                Đã Duyệt
+                            </span>
+                        @else
+                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-400 text-[10px] font-bold uppercase tracking-wider">
+                                <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+                                Chờ Duyệt
+                            </span>
+                        @endif
                     </div>
                 </div>
                 <div class="flex gap-3">
                     <a href="{{ route('hotel.info') }}" class="px-6 py-3 bg-white border border-gray-100 text-gray-900 rounded-xl font-bold text-xs uppercase tracking-widest shadow-sm hover:bg-gray-50 transition-all">
                         {{ __('5a9c5b20-ca29-403a-9f72-e9b7bc38d326') }}
                     </a>
-                    <button class="px-6 py-3 bg-gray-900 text-white rounded-xl font-bold text-xs uppercase tracking-widest shadow-xl shadow-gray-200 hover:bg-black transition-all">
+                    <button @click="showReportModal = true" class="px-6 py-3 bg-gray-900 text-white rounded-xl font-bold text-xs uppercase tracking-widest shadow-xl shadow-gray-200 hover:bg-black transition-all">
                         {{ __('843fa177-e66f-473e-aff0-16a293dc3c55') }}
                     </button>
                 </div>
@@ -76,7 +117,15 @@ new class extends Component {
                     <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-4">{{ __('0b2ed9d3-2dd1-4380-a222-b7add11fbc39') }}</p>
                     <div class="flex items-end justify-between">
                         <span class="text-2xl font-black text-gray-900">{{ __('7f1cc490-05f5-414d-a7ff-254bb1a65006') }} {{ number_format($stats['total_revenue'], 0) }}</span>
-                        <div class="text-emerald-500 text-xs font-bold">+12% <i class="fa-solid fa-arrow-trend-up"></i></div>
+                        @if($stats['revenue_growth'] >= 0)
+                            <div class="text-emerald-500 text-xs font-bold">
+                                +{{ $stats['revenue_growth'] }}% <i class="fa-solid fa-arrow-trend-up"></i>
+                            </div>
+                        @else
+                            <div class="text-rose-500 text-xs font-bold">
+                                {{ $stats['revenue_growth'] }}% <i class="fa-solid fa-arrow-trend-down"></i>
+                            </div>
+                        @endif
                     </div>
                 </div>
 
@@ -145,7 +194,7 @@ new class extends Component {
                                         <td class="px-8 py-5">
                                             <span class="px-2 py-1 text-[9px] font-black uppercase rounded-md
                                                 {{ $booking->status == 'pending' ? 'bg-amber-50 text-amber-600' : 'bg-emerald-50 text-emerald-600' }}">
-                                                {{ $booking->status }}
+                                                {{ $booking->status_title }}
                                             </span>
                                         </td>
                                         <td class="px-8 py-5 text-right font-black text-gray-900 text-sm">
@@ -216,4 +265,45 @@ new class extends Component {
             </div>
         </div>
     @endif
+
+    <div x-show="showReportModal"
+        class="fixed inset-0 z-50 overflow-y-auto"
+        style="display: none;"
+        x-transition:enter="transition ease-out duration-300"
+        x-transition:enter-start="opacity-0"
+        x-transition:enter-end="opacity-100"
+        x-transition:leave="transition ease-in duration-200"
+        x-transition:leave-start="opacity-100"
+        x-transition:leave-end="opacity-0">
+
+        <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity" @click="showReportModal = false"></div>
+
+        <div class="flex min-h-full items-center justify-center p-4 sm:p-6 lg:p-8 relative z-10">
+            <div class="relative w-full max-w-7xl bg-white rounded-[2rem] shadow-2xl border border-slate-100 transform transition-all overflow-hidden"
+                x-show="showReportModal"
+                x-transition:enter="transition ease-out duration-300"
+                x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+                x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
+                x-transition:leave="transition ease-in duration-200"
+                x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
+                x-transition:leave-end="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95">
+
+                <div class="absolute top-5 right-5 z-50">
+                    <button @click="showReportModal = false"
+                            type="button"
+                            class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-rose-500 hover:text-white text-slate-500 flex items-center justify-center shadow-sm transition-all duration-300 group">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"
+                            class="w-5 h-5 transform group-hover:rotate-90 transition-transform duration-300">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="p-2 sm:p-4 bg-slate-50/50">
+                    <livewire:hotel.room-grid-report />
+                </div>
+
+            </div>
+        </div>
+    </div>
 </div>

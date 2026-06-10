@@ -82,15 +82,49 @@ new class extends Component
             @error('name') <span class="text-red-500 text-[10px] mt-1">{{ $message }}</span> @enderror
         </div>
 
-        <div>
-            <label class="block text-xs font-bold text-gray-500 uppercase mb-2 tracking-wider">{{ __('52a8c2da-a0ea-4c32-bc13-b334748db245') }}</label>
-            <select wire:model="star_rating" class="w-full border-gray-300 rounded-xl p-3 focus:ring-rose-500 focus:border-rose-500 transition-all">
-                <option value="0">Chưa xếp hạng</option>
-                @for ($i = 1; $i <= 5; $i++)
-                    <option value="{{ $i }}">{{ $i }} Sao</option>
-                @endfor
-            </select>
-            @error('star_rating') <span class="text-red-500 text-[10px] mt-1">{{ $message }}</span> @enderror
+        <div class="space-y-1.5" x-data="{
+            rating: @entangle('star_rating'),
+            hoverRating: 0
+        }">
+            <label class="block text-xs font-bold uppercase tracking-wider text-gray-500 ml-1">
+                {{ __('52a8c2da-a0ea-4c32-bc13-b334748db245') }}
+            </label>
+
+            <div class="flex items-center gap-2 px-4 py-2.5 border border-white/10 rounded-xl h-[44px]">
+                <button type="button"
+                        @click="rating = 0"
+                        class="text-xs font-medium text-rose-500 hover:text-rose-400 mr-2 transition-colors duration-200"
+                        title="Xóa xếp hạng">
+                    <i class="fa-solid fa-circle-xmark text-sm"></i>
+                </button>
+
+                <div class="flex items-center gap-1">
+                    @for ($i = 1; $i <= 5; $i++)
+                        <button type="button"
+                                @click="rating = {{ $i }}"
+                                @mouseenter="hoverRating = {{ $i }}"
+                                @mouseleave="hoverRating = 0"
+                                class="text-xl transition-all duration-150 transform active:scale-95 focus:outline-none">
+
+                            <i class="fa-star"
+                            :class="{
+                                'fa-solid text-rose-400 drop-shadow-[0_0_8px_rgba(251,191,36,0.5)]': hoverRating ? (hoverRating >= {{ $i }}) : (rating >= {{ $i }}),
+                                'fa-regular text-rose-600': hoverRating ? (hoverRating < {{ $i }}) : (rating < {{ $i }})
+                            }">
+                            </i>
+                        </button>
+                    @endfor
+                </div>
+
+                <span class="text-xs font-bold text-rose-400 ml-3 select-none transition-all duration-200">
+                    <template x-if="rating == 0"><span>Chưa xếp hạng</span></template>
+                    <template x-if="rating > 0"><span class="text-rose-400" x-text="rating + ' Sao'"></span></template>
+                </span>
+            </div>
+
+            @error('star_rating')
+                <p class="text-rose-400 text-xs font-medium mt-1 ml-1">⚠️ {{ $message }}</p>
+            @enderror
         </div>
 
         <div class="md:col-span-3" x-data="{ open: false }" @click.away="open = false">

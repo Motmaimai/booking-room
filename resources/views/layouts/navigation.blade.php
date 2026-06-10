@@ -139,18 +139,7 @@
                                                 </div>
 
                                                 {{-- [KHÔNG GIAN MỞ RỘNG] - BRO CÓ THỂ THÊM TIỆN ÍCH/MENU Ở ĐÂY --}}
-                                                <div class="mt-8 pt-6 border-t border-slate-100 space-y-3">
-                                                    <span class="text-[10px] font-black uppercase text-slate-400 tracking-wider block px-3">Tiện ích nhanh</span>
-
-                                                    {{-- Ví dụ: Widget hiển thị nhanh số dư hoặc thông báo ngắn --}}
-                                                    <div class="mx-3 p-3.5 bg-amber-50/60 border border-amber-100 rounded-xl flex items-start gap-3">
-                                                        <i class="fa-solid fa-gift text-amber-500 mt-0.5"></i>
-                                                        <div>
-                                                            <h4 class="text-[11px] font-black text-amber-800 uppercase">Ưu đãi độc quyền</h4>
-                                                            <p class="text-[11px] text-amber-700 font-medium mt-0.5">Bro đang có 2 mã giảm giá chưa sử dụng trong ví!</p>
-                                                        </div>
-                                                    </div>
-                                                </div>
+                                                <livewire:system-notifications />
                                             @else
                                                 {{-- Giao diện khi chưa đăng nhập --}}
                                                 <div class="mt-8 space-y-3 px-2">

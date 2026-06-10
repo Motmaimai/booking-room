@@ -1,4 +1,22 @@
 <x-app-layout>
+    @push('meta_seo')
+        {{-- 1. Tiêu đề hiển thị trên Tab trình duyệt --}}
+        <title>Thiết lập tài khoản | CheckinNao</title>
+
+        {{-- 2. Chỉ thị cho Google TUYỆT ĐỐI KHÔNG index và KHÔNG đi theo link trong trang cấu hình này --}}
+        <meta name="robots" content="noindex, nofollow, noarchive">
+
+        {{-- 3. Cấu hình OpenGraph cơ bản phòng trường hợp link nội bộ này bị chia sẻ (Bot vẫn chặn không xem được) --}}
+        <meta property="og:type" content="website">
+        <meta property="og:title" content="Cài đặt tài khoản cá nhân - CheckinNao">
+        <meta property="og:description" content="Quản lý và cập nhật thông tin cá nhân, bảo mật mật khẩu và thiết lập tài khoản của bạn trên hệ thống CheckinNao.">
+        <meta property="og:image" content="{{ asset('images/default-dashboard-banner.jpg') }}">
+        <meta property="og:url" content="{{ request()->url() }}">
+        <meta property="og:site_name" content="CheckinNao">
+
+        <meta name="twitter:card" content="summary_large_image">
+        <meta name="twitter:title" content="Thiết lập tài khoản | CheckinNao">
+    @endpush
     <!-- Thiết lập background tối đồng bộ với hệ thống kính mờ -->
     <div class="min-h-screen bg-[#070a13] py-12 text-slate-100 relative overflow-hidden">
 

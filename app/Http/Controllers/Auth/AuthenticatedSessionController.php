@@ -41,7 +41,7 @@ class AuthenticatedSessionController extends Controller
         $credentials['status'] = User::STATUS_ACTIVE;
 
         // Ép cứng tham số thứ hai là `true` để BẬT cơ chế "Remember Me" vĩnh viễn cho mọi lượt login
-        if (! Auth::attempt($credentials, true)) {
+        if (!Auth::attempt($credentials, true)) {
             // Nếu sai tài khoản mật khẩu, ném ra lỗi của validation
             throw \Illuminate\Validation\ValidationException::withMessages([
                 'email' => __('auth.failed'),
@@ -52,7 +52,6 @@ class AuthenticatedSessionController extends Controller
 
         // Lấy user vừa đăng nhập
         $user = auth()->user();
-
         // Kiểm tra Role
         if ($user->hasRole('hotel_owner')) {
             return redirect()

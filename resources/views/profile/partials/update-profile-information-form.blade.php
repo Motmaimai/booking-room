@@ -5,15 +5,27 @@
     <header class="mb-8 pb-6 border-b border-white/5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
             <h2 class="text-xl font-black text-white tracking-tight flex items-center gap-2">
-                <span>Hồ Sơ Đường Đua</span> 🗺️
+                @if($user->hasRole('hotel_owner'))
+                    <span>Hồ Sơ Đối Tác</span> 🏨
+                @else
+                    <span>Hồ Sơ Đường Đua</span> 🗺️
+                @endif
             </h2>
             <p class="mt-1 text-xs text-slate-200 font-medium">
-                Cập nhật thông tin cá nhân, định danh radar hành trình của bạn trên bản đồ CheckinNao.
+                @if($user->hasRole('hotel_owner'))
+                    Cập nhật thông tin đại diện, định danh radar quản lý dịch vụ của bạn trên hệ thống CheckinNao.
+                @else
+                    Cập nhật thông tin cá nhân, định danh radar hành trình của bạn trên bản đồ CheckinNao.
+                @endif
             </p>
         </div>
 
         <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400 text-xs font-bold uppercase tracking-wider self-start sm:self-center">
-            🚀 Phượt Thủ Chuyên Nghiệp
+            @if($user->hasRole('hotel_owner'))
+                💼 Đối Tác Khách Sạn
+            @else
+                🚀 Phượt Thủ Chuyên Nghiệp
+            @endif
         </div>
     </header>
 
@@ -29,11 +41,15 @@
 
             <div class="space-y-2">
                 <label class="text-xs font-black text-rose-400 uppercase tracking-wider flex items-center gap-1">
-                    <span>Ảnh Bìa Radar</span> 🖼️
+                    @if($user->hasRole('hotel_owner'))
+                        <span>Ảnh Bìa Doanh Nghiệp</span> 🖼️
+                    @else
+                        <span>Ảnh Bìa Radar</span> 🖼️
+                    @endif
                 </label>
                 <div class="relative group/cover h-32 w-full bg-slate-800 rounded-xl border border-white/10 overflow-hidden">
                     <img id="cover-preview"
-                         src="{{ $user->cover_photo ? Storage::url($user->cover_photo) : '/images/default-cover.jpg' }}"
+                         src="{{ $user->cover_photo ? Storage::url($user->cover_photo) : '/images/default/default-cover-photo.png' }}"
                          class="w-full h-full object-cover opacity-60 group-hover/cover:opacity-40 transition-opacity">
 
                     <label for="cover_photo" class="absolute inset-0 flex items-center justify-center cursor-pointer opacity-0 group-hover/cover:opacity-100 transition-opacity bg-black/40 text-white text-xs font-bold gap-2">
@@ -52,7 +68,7 @@
                 <div class="flex items-center gap-4">
                     <div class="relative group/avatar w-20 h-20 bg-slate-800 rounded-xl border border-white/10 overflow-hidden shrink-0">
                         <img id="avatar-preview"
-                             src="{{ $user->avatar ? Storage::url($user->avatar) : '/images/default-avatar.jpg' }}"
+                             src="{{ $user->avatar ? Storage::url($user->avatar) : '/images/default/default-avatar.png' }}"
                              class="w-full h-full object-cover group-hover/avatar:opacity-60 transition-opacity">
                         <label for="avatar" class="absolute inset-0 flex items-center justify-center cursor-pointer opacity-0 group-hover/avatar:opacity-100 transition-opacity bg-black/40 text-[10px] font-bold text-white text-center">
                             Sửa
@@ -88,7 +104,13 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
 
             <div class="space-y-1.5">
-                <label for="name" class="text-xs font-bold uppercase tracking-wider text-slate-300">Tên Định Danh / Biệt Danh</label>
+                <label for="name" class="text-xs font-bold uppercase tracking-wider text-slate-300">
+                    @if($user->hasRole('hotel_owner'))
+                        Tên Chủ Sở Hữu / Đại Diện
+                    @else
+                        Tên Định Danh / Biệt Danh
+                    @endif
+                </label>
                 <div class="relative">
                     <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-500 text-sm pointer-events-none">👤</span>
                     <input id="name" name="name" type="text" value="{{ old('name', $user->name) }}" required autocomplete="name"
@@ -115,12 +137,18 @@
                            class="block w-full pl-10 pr-4 py-2.5 bg-slate-950/60 border border-white/10 rounded-xl text-sm text-white focus:outline-none focus:ring-2 focus:ring-rose-500/50 focus:border-rose-500 transition-all">
                 </div>
                 <x-input-error class="mt-1 text-xs text-rose-400" :messages="$errors->get('email')" />
-
             </div>
 
             <div class="space-y-1.5 md:col-span-2">
-                <label for="bio" class="text-xs font-bold uppercase tracking-wider text-slate-300">Tiểu sử phượt thủ / Slogan dịch vụ</label>
-                <textarea id="bio" name="bio" rows="3" placeholder="Chia sẻ châm ngôn du lịch của bạn hoặc mô tả ngắn gọn về chuỗi homestay bạn sở hữu..."
+                <label for="bio" class="text-xs font-bold uppercase tracking-wider text-slate-300">
+                    @if($user->hasRole('hotel_owner'))
+                        Slogan Dịch Vụ / Giới Thiệu
+                    @else
+                        Tiểu sử phượt thủ / Châm ngôn
+                    @endif
+                </label>
+                <textarea id="bio" name="bio" rows="3"
+                          placeholder="{{ $user->hasRole('hotel_owner') ? 'Mô tả ngắn gọn về chuỗi khách sạn, homestay hoặc phong cách dịch vụ lưu trú của bạn...' : 'Chia sẻ châm ngôn du lịch của bạn hoặc các cột mốc cung đường bạn đã chinh phục...' }}"
                           class="block w-full px-4 py-2.5 bg-slate-950/60 border border-white/10 rounded-xl text-sm text-white focus:outline-none focus:ring-2 focus:ring-rose-500/50 focus:border-rose-500 transition-all resize-none">{{ old('bio', $user->bio ?? '') }}</textarea>
                 <x-input-error class="mt-1 text-xs text-rose-400" :messages="$errors->get('bio')" />
             </div>
@@ -141,7 +169,12 @@
                    x-transition:leave-end="opacity-0"
                    x-init="setTimeout(() => show = false, 3000)"
                    class="text-xs font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1.5 rounded-xl flex items-center gap-1">
-                    <span>✓</span> Hệ thống đã ghi nhận tọa độ mới!
+                    <span>✓</span>
+                    @if($user->hasRole('hotel_owner'))
+                        Hệ thống đã cập nhật thông tin đối tác!
+                    @else
+                        Hệ thống đã ghi nhận tọa độ mới!
+                    @endif
                 </p>
             @endif
         </div>

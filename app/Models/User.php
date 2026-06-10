@@ -24,8 +24,8 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
      */
     const ROLE_SUPER_ADMIN = 'super_admin';
     const ROLE_ADMIN = 'admin';
-    const ROLE_ROOM_OWNER = 'room_owner'; // Chủ phòng đơn
-    const ROLE_HOTEL_OWNER = 'hotel_owner'; // Chủ nhà nghỉ - khách sạn
+    const ROLE_ROOM_OWNER = 'room_owner';
+    const ROLE_HOTEL_OWNER = 'hotel_owner';
     const ROLE_USER = 'user';
 
     const STATUS_ACTIVE = 'active';
@@ -98,7 +98,24 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         return $this->hasRole(self::ROLE_HOTEL_OWNER);
     }
 
-    // Trong app/Models/User.php
+    public static function getStatuses(): array
+    {
+        return [
+            self::STATUS_ACTIVE  => 'Hoạt động (Active)',
+            self::STATUS_BLOCKED => 'Đang khóa (Blocked)',
+        ];
+    }
+
+    public static function getRoles(): array
+    {
+        return [
+            self::ROLE_SUPER_ADMIN  => 'Super Admin (Hệ thống)',
+            self::ROLE_ADMIN        => 'Quản trị viên (Admin)',
+            self::ROLE_HOTEL_OWNER  => 'Chủ khách sạn (Hotel Owner)',
+            self::ROLE_ROOM_OWNER   => 'Chủ phòng/Homestay (Room Owner)',
+            self::ROLE_USER         => 'Khách hàng (User)',
+        ];
+    }
 
     public function getCoverPhotoUrlAttribute()
     {

@@ -78,6 +78,25 @@ class BookingsTable
                     ->money('VND')
                     ->sortable(),
 
+                TextColumn::make('payment_method')
+                    ->label('Payment Method')
+                    ->badge()
+                    ->colors([
+                        'warning' => 'hotel',    // Màu cam đại diện cho thanh toán tại khách sạn
+                        'success' => 'platform', // Màu xanh lá đại diện cho dòng tiền đã qua cổng hệ thống
+                    ])
+                    ->icons([
+                        'heroicon-m-home' => 'hotel',          // Icon ngôi nhà / khách sạn
+                        'heroicon-m-credit-card' => 'platform', // Icon thẻ tín dụng / cổng online
+                    ])
+                    ->formatStateUsing(fn (string $state): string => match ($state) {
+                        'hotel' => 'Tại khách sạn',
+                        'platform' => 'Qua hệ thống',
+                        default => ucfirst($state),
+                    })
+                    ->sortable()
+                    ->searchable(),
+
                 TextColumn::make('status')
                     ->badge()
                     ->colors([

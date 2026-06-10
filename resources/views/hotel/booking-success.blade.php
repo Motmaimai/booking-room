@@ -1,4 +1,22 @@
 <x-app-layout>
+    @push('meta_seo')
+        {{-- 1. Tiêu đề hiển thị trên Tab trình duyệt --}}
+        <title>Đặt phòng thành công 🎉 | CheckinNao</title>
+
+        {{-- 2. Chỉ thị bảo mật tối đa: KHÔNG index, KHÔNG theo dấu và KHÔNG lưu cache trang kết quả giao dịch --}}
+        <meta name="robots" content="noindex, nofollow, noarchive">
+
+        {{-- 3. Cấu hình OpenGraph cơ bản phòng trường hợp liên kết được chia sẻ nội bộ --}}
+        <meta property="og:type" content="website">
+        <meta property="og:title" content="Đặt phòng thành công tại CheckinNao">
+        <meta property="og:description" content="Yêu cầu đặt phòng của bạn đã được hệ thống ghi nhận thành công. Chuẩn bị sẵn sàng cho chuyến hành trình khám phá tuyệt vời tiếp theo cùng CheckinNao!">
+        <meta property="og:image" content="{{ asset('images/default-dashboard-banner.jpg') }}">
+        <meta property="og:url" content="{{ request()->url() }}">
+        <meta property="og:site_name" content="CheckinNao">
+
+        <meta name="twitter:card" content="summary_large_image">
+        <meta name="twitter:title" content="Đặt phòng thành công 🎉 | CheckinNao">
+    @endpush
     <div class="min-h-[80vh] flex items-center justify-center px-6 py-12">
         <div class="max-w-[600px] w-full bg-white p-12 rounded-[3rem] shadow-2xl shadow-gray-200/50 border border-gray-100 text-center animate-fade-in">
 

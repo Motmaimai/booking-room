@@ -11,18 +11,23 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\CustomerBookingConfirmedMail;
 use App\Mail\HotelNewBookingMail;
+use Livewire\Attributes\Url;
 
 new class extends Component {
     public Hotel $hotel;
     public RoomType $roomType;
 
-    // Dữ liệu đặt phòng
+    // Lấy ngày tự động từ URL query string
+    #[Url]
     public $checkin;
+
+    #[Url]
     public $checkout;
+
     public $adults = 2;
     public $children = 0;
 
-    // Thuộc tính tính toán
+    // Thuộc tính tính toán chi phí
     public $days = 1;
     public $subtotal = 0;
     public $serviceFee = 0;
@@ -34,19 +39,30 @@ new class extends Component {
     public $customer_phone;
     public $note;
 
+    // Quản lý phương thức thanh toán
+    public $payment_method = 'platform';
+
+    // Biến quản lý trạng thái modal QR
+    public $showQrModal = false;
+    public $currentBookingId = null;
+    public $currentBookingCode = null;
+
     public function mount($hotel, $roomType)
     {
         $this->hotel = $hotel;
         $this->roomType = $roomType;
 
-        // Mặc định là ngày mai và ngày kia
-        $this->checkin = Carbon::tomorrow()->format('Y-m-d');
-        $this->checkout = Carbon::tomorrow()->addDay()->format('Y-m-d');
+        if (!$this->checkin || !Carbon::hasFormat($this->checkin, 'Y-m-d')) {
+            $this->checkin = Carbon::tomorrow()->format('Y-m-d');
+        }
+
+        if (!$this->checkout || !Carbon::hasFormat($this->checkout, 'Y-m-d')) {
+            $this->checkout = Carbon::tomorrow()->addDay()->format('Y-m-d');
+        }
 
         $this->calculatePrice();
     }
 
-    // Tự động tính lại khi có bất kỳ dữ liệu nào thay đổi
     public function updated($propertyName)
     {
         $this->calculatePrice();
@@ -54,10 +70,16 @@ new class extends Component {
 
     public function calculatePrice()
     {
-        $start = Carbon::parse($this->checkin);
-        $end = Carbon::parse($this->checkout);
+        try {
+            $start = Carbon::parse($this->checkin);
+            $end = Carbon::parse($this->checkout);
+        } catch (\Exception $e) {
+            $start = Carbon::tomorrow();
+            $end = Carbon::tomorrow()->addDay();
+            $this->checkin = $start->format('Y-m-d');
+            $this->checkout = $end->format('Y-m-d');
+        }
 
-        // Đảm bảo số ngày ít nhất là 1
         $this->days = $start->diffInDays($end) ?: 1;
         if ($end->isBefore($start)) {
             $this->checkout = $start->addDay()->format('Y-m-d');
@@ -66,31 +88,94 @@ new class extends Component {
 
         $baseAmount = $this->roomType->base_price * $this->days;
         $this->subtotal = $baseAmount;
-        $this->serviceFee = $baseAmount * 0.05; // 5% phí dịch vụ
-        $this->tax = $baseAmount * 0.08;        // 8% thuế
+
+        if ($this->payment_method === 'platform') {
+            $this->serviceFee = $baseAmount * 0.05;
+        } else {
+            $this->serviceFee = 0;
+        }
+
+        $this->tax = $baseAmount * 0.08;
         $this->total = $this->subtotal + $this->serviceFee + $this->tax;
+    }
+
+    public function increment($type)
+    {
+        if ($type === 'adults' && $this->adults < $this->roomType->max_adults) {
+            $this->adults++;
+        } elseif ($type === 'children' && $this->children < 4) {
+            $this->children++;
+        }
+        $this->calculatePrice();
+    }
+
+    public function decrement($type)
+    {
+        if ($type === 'adults' && $this->adults > 1) {
+            $this->adults--;
+        } elseif ($type === 'children' && $this->children > 0) {
+            $this->children--;
+        }
+        $this->calculatePrice();
+    }
+
+    // Hàm kiểm tra trạng thái booking tự động (chạy ngầm từ giao diện modal)
+    public function checkPaymentStatus()
+    {
+        if (!$this->currentBookingId) return;
+
+        $booking = Booking::find($this->currentBookingId);
+
+        if ($booking && $booking->status === 'confirmed') {
+            $this->showQrModal = false;
+
+            // Gửi email sau khi đã thanh toán/xác nhận thành công
+            try {
+                Mail::to($booking->customer_email)->send(new CustomerBookingConfirmedMail($booking));
+                if ($this->hotel->email) {
+                    Mail::to($this->hotel->email)->send(new HotelNewBookingMail($booking));
+                }
+            } catch (\Exception $e) {
+                // Bỏ qua lỗi gửi mail để tránh gián đoạn trải nghiệm của khách
+            }
+
+            return redirect()->route('hotel.booking.success', ['id' => $booking->id]);
+        }
     }
 
     public function confirmBooking()
     {
-        // 1. Validate dữ liệu
         $this->validate([
-            'customer_name' => 'required|string|max:255',
+            'customer_name'  => 'required|string|max:255',
             'customer_email' => 'required|email',
             'customer_phone' => 'required|string|max:20',
-            'checkin' => 'required|date|after_or_equal:today',
-            'checkout' => 'required|date|after:checkin',
+            'checkin'        => 'required|date|after_or_equal:today',
+            'checkout'       => 'required|date|after:checkin',
+        ], [
+            'customer_name.required'   => 'Vui lòng nhập họ và tên của bạn.',
+            'customer_name.max'        => 'Họ và tên không được vượt quá 255 ký tự.',
+            'customer_email.required'  => 'Vui lòng nhập địa chỉ email.',
+            'customer_email.email'     => 'Địa chỉ email không đúng định dạng (VD: example@gmail.com).',
+            'customer_phone.required'  => 'Vui lòng nhập số điện thoại liên hệ.',
+            'customer_phone.max'       => 'Số điện thoại không được vượt quá 20 ký tự.',
+            'checkin.required'         => 'Vui lòng chọn ngày nhận phòng (Check-in).',
+            'checkin.date'             => 'Ngày nhận phòng không đúng định dạng ngày tháng.',
+            'checkin.after_or_equal'   => 'Ngày nhận phòng phải từ ngày hôm nay trở đi.',
+            'checkout.required'        => 'Vui lòng chọn ngày trả phòng (Check-out).',
+            'checkout.date'            => 'Ngày trả phòng không đúng định dạng ngày tháng.',
+            'checkout.after'           => 'Ngày trả phòng phải sau ngày nhận phòng ít nhất 1 ngày.',
         ]);
 
         try {
             DB::beginTransaction();
 
-            // 2. Tạo Booking mới dựa trên Model Booking
+            $bookingCode = 'BK-' . strtoupper(Str::random(8));
+
             $booking = Booking::create([
                 'hotel_id' => $this->hotel->id,
                 'room_type_id' => $this->roomType->id,
-                'user_id' => Auth::id(), // null nếu khách vãng lai
-                'booking_code' => 'BK-' . strtoupper(Str::random(8)),
+                'user_id' => Auth::id(),
+                'booking_code' => $bookingCode,
                 'customer_name' => $this->customer_name,
                 'customer_email' => $this->customer_email,
                 'customer_phone' => $this->customer_phone,
@@ -98,29 +183,33 @@ new class extends Component {
                 'check_out_date' => $this->checkout,
                 'adults' => $this->adults,
                 'children' => $this->children,
-                'rooms' => 1, // Mặc định đặt 1 phòng
+                'rooms' => 1,
                 'total_price' => $this->total,
-                'status' => 'pending', // Trạng thái chờ xác nhận/thanh toán
+                'status' => 'pending',
                 'note' => $this->note,
+                'payment_method' => $this->payment_method,
             ]);
 
             DB::commit();
 
-            Mail::to($booking->customer_email)
-                ->send(new CustomerBookingConfirmedMail($booking));
-
-            // Mail 2: Gửi cho khách sạn tương ứng (Giả định Model Hotel có trường email hoặc hotline_email)
-            if ($this->hotel->email) {
-                Mail::to($this->hotel->email)
-                    ->send(new HotelNewBookingMail($booking));
+            // LOGIC QUYẾT ĐỊNH:
+            if ($this->payment_method === 'platform') {
+                // Nếu chọn nền tảng: Bật modal hiển thị mã QR và gán thông tin kiểm tra
+                $this->currentBookingId = $booking->id;
+                $this->currentBookingCode = $bookingCode;
+                $this->showQrModal = true;
+            } else {
+                // Nếu chọn trực tiếp khách sạn: Gửi mail ngay lập trì và đi tiếp tới trang success
+                Mail::to($booking->customer_email)->send(new CustomerBookingConfirmedMail($booking));
+                if ($this->hotel->email) {
+                    Mail::to($this->hotel->email)->send(new HotelNewBookingMail($booking));
+                }
+                return redirect()->route('hotel.booking.success', ['id' => $booking->id]);
             }
-
-            // Chuyển hướng đến trang danh sách đơn hàng hoặc trang thành công
-            return redirect()->route('hotel.booking.success', ['id' => $booking->id]);
 
         } catch (\Exception $e) {
             DB::rollBack();
-            session()->flash('error', __( '8c59f719-e8c3-4815-ad70-2946b157a093' ) . $e->getMessage());
+            session()->flash('error', __('8c59f719-e8c3-4815-ad70-2946b157a093') . $e->getMessage());
         }
     }
 }; ?>
@@ -128,11 +217,21 @@ new class extends Component {
 <div class="flex flex-col lg:flex-row gap-10">
     <div class="lg:w-2/3 space-y-8">
         <div class="flex items-center gap-4">
-            <a href="{{ route('hotel.detail', $hotel->slug) }}" class="p-2 hover:bg-gray-100 rounded-full transition">
-                <i class="fa-solid fa-chevron-left"></i>
+            <a href="{{ route('hotel.detail', $hotel->slug) }}"
+            class="inline-flex items-center justify-center w-11 h-11 bg-white border border-gray-100 rounded-full text-gray-700 hover:text-rose-500 hover:border-rose-100 shadow-sm hover:shadow-md transition-all duration-300 group"
+            title="Quay lại">
+
+                <i class="fa-solid fa-chevron-left text-xs transition-transform duration-300 group-hover:-translate-x-0.5"></i>
             </a>
             <h1 class="text-3xl font-bold text-gray-900">{{ __('9abd8021-1d93-4ebe-ba69-33ee5b0e2b26') }}</h1>
         </div>
+
+        @if (session()->has('error'))
+            <div class="p-4 bg-red-100 text-red-700 rounded-2xl text-sm flex items-center gap-2">
+                <i class="fa-solid fa-circle-exclamation"></i>
+                {{ session('error') }}
+            </div>
+        @endif
 
         <section class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm flex flex-col md:flex-row gap-6">
             <div class="flex flex-col gap-2 shrink-0">
@@ -203,38 +302,82 @@ new class extends Component {
                     <label class="block text-[10px] font-bold uppercase text-gray-400">{{ __('48b26774-875f-491c-a6b5-ee28e09705d3') }}</label>
                     <input type="date" wire:model.live="checkout" class="w-full border-gray-300 rounded-xl mt-1 focus:ring-rose-500">
                 </div>
-                <div>
-                    <label class="block text-[10px] font-bold uppercase text-gray-400">{{ __('6a6bfa5a-af73-439b-9ddb-f9fc90002bbb') }}</label>
-                    <select wire:model.live="adults" class="w-full border-gray-300 rounded-xl mt-1">
-                        @for($i=1; $i<=$roomType->max_adults; $i++)
-                            <option value="{{ $i }}">{{ $i }} {{ __('345bcc67-d3db-49b5-9d8c-789107e5d757') }}</option>
-                        @endfor
-                    </select>
+
+                <div class="flex items-center justify-between p-4 bg-white border border-gray-200 rounded-2xl shadow-sm">
+                    <div class="space-y-0.5">
+                        <label class="block text-xs font-bold uppercase text-gray-400 tracking-wider">
+                            {{ __('6a6bfa5a-af73-439b-9ddb-f9fc90002bbb') }}
+                        </label>
+                        <p class="text-sm font-semibold text-gray-800">
+                            {{ $adults }} {{ __('345bcc67-d3db-49b5-9d8c-789107e5d757') }}
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <button type="button" wire:click="decrement('adults')" @if($adults <= 1) disabled @endif class="w-10 h-10 rounded-full border border-gray-300 flex items-center justify-center text-gray-600 hover:border-rose-500 hover:text-rose-500 active:bg-rose-50 transition-all disabled:opacity-30 disabled:hover:border-gray-300 disabled:hover:text-gray-600">
+                            <i class="fa-solid fa-minus text-xs"></i>
+                        </button>
+                        <span class="text-base font-bold text-gray-900 w-6 text-center select-none">{{ $adults }}</span>
+                        <button type="button" wire:click="increment('adults')" @if($adults >= $roomType->max_adults) disabled @endif class="w-10 h-10 rounded-full border border-gray-300 flex items-center justify-center text-gray-600 hover:border-rose-500 hover:text-rose-500 active:bg-rose-50 transition-all disabled:opacity-30 disabled:hover:border-gray-300 disabled:hover:text-gray-600">
+                            <i class="fa-solid fa-plus text-xs"></i>
+                        </button>
+                    </div>
                 </div>
-                <div>
-                    <label class="block text-[10px] font-bold uppercase text-gray-400">{{ __('829aa7bd-7cb2-4241-84ad-5e602820dd18') }}</label>
-                    <select wire:model.live="children" class="w-full border-gray-300 rounded-xl mt-1">
-                        @for($i=0; $i<=4; $i++)
-                            <option value="{{ $i }}">{{ $i }} {{ __('13c73aeb-a02a-4759-927f-ae75d08e2945') }}</option>
-                        @endfor
-                    </select>
+
+                <div class="flex items-center justify-between p-4 bg-white border border-gray-200 rounded-2xl shadow-sm">
+                    <div class="space-y-0.5">
+                        <label class="block text-xs font-bold uppercase text-gray-400 tracking-wider">
+                            {{ __('829aa7bd-7cb2-4241-84ad-5e602820dd18') }}
+                        </label>
+                        <p class="text-sm font-semibold text-gray-800">
+                            {{ $children }} {{ __('13c73aeb-a02a-4759-927f-ae75d08e2945') }}
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <button type="button" wire:click="decrement('children')" @if($children <= 0) disabled @endif class="w-10 h-10 rounded-full border border-gray-300 flex items-center justify-center text-gray-600 hover:border-rose-500 hover:text-rose-500 active:bg-rose-50 transition-all disabled:opacity-30 disabled:hover:border-gray-300 disabled:hover:text-gray-600">
+                            <i class="fa-solid fa-minus text-xs"></i>
+                        </button>
+                        <span class="text-base font-bold text-gray-900 w-6 text-center select-none">{{ $children }}</span>
+                        <button type="button" wire:click="increment('children')" @if($children >= 4) disabled @endif class="w-10 h-10 rounded-full border border-gray-300 flex items-center justify-center text-gray-600 hover:border-rose-500 hover:text-rose-500 active:bg-rose-50 transition-all disabled:opacity-30 disabled:hover:border-gray-300 disabled:hover:text-gray-600">
+                            <i class="fa-solid fa-plus text-xs"></i>
+                        </button>
+                    </div>
                 </div>
             </div>
         </section>
 
         <section class="border-t pt-8">
-            <h3 class="text-xl font-semibold mb-6">{{ __('1e33a344-ed7f-4a6d-9d19-fbd2768cc707') }}</h3>
-            <div class="grid grid-cols-1 gap-3">
-                <button class="flex items-center justify-between p-5 border-2 border-rose-500 bg-rose-50 rounded-2xl">
-                    <div class="flex items-center gap-4 text-left">
-                        <i class="fa-solid fa-credit-card text-rose-500 text-xl"></i>
+            <h3 class="text-xl font-semibold mb-6">Phương thức thanh toán</h3>
+            <div class="grid grid-cols-1 gap-4">
+
+                <button type="button" wire:click="$set('payment_method', 'platform')"
+                    class="flex flex-col p-5 border-2 rounded-2xl transition-all text-left {{ $payment_method === 'platform' ? 'border-rose-500 bg-rose-50/50' : 'border-gray-200 bg-white hover:border-gray-300' }}">
+                    <div class="flex items-center justify-between w-full mb-2">
+                        <div class="flex items-center gap-4">
+                            <i class="fa-solid fa-shield-halved {{ $payment_method === 'platform' ? 'text-rose-500' : 'text-gray-400' }} text-xl"></i>
+                            <div>
+                                <p class="font-bold text-sm">Thanh toán qua nền tảng Checkin Nào</p>
+                                <p class="text-xs text-rose-500 font-medium">(Phí dịch vụ bảo hộ 5%)</p>
+                            </div>
+                        </div>
+                        <i class="fa-solid {{ $payment_method === 'platform' ? 'fa-circle-check text-rose-500' : 'fa-circle text-gray-200' }} text-lg"></i>
+                    </div>
+                    <div class="text-xs text-gray-600 bg-amber-50 border border-amber-100 p-3 rounded-xl mt-1 leading-relaxed">
+                        <i class="fa-solid fa-circle-info text-amber-500 mr-1"></i> Chúng tôi sẽ ký quỹ số tiền của bạn, khi bạn nhận phòng xác nhận tiền giao dịch hoàn thành, nếu có bất kỳ phản hồi nào, chúng tôi sẽ hoàn tiền khi phản hồi được xác nhận.
+                    </div>
+                </button>
+
+                <button type="button" wire:click="$set('payment_method', 'hotel')"
+                    class="flex items-center justify-between p-5 border-2 rounded-2xl transition-all text-left {{ $payment_method === 'hotel' ? 'border-rose-500 bg-rose-50/50' : 'border-gray-200 bg-white hover:border-gray-300' }}">
+                    <div class="flex items-center gap-4">
+                        <i class="fa-solid fa-hotel {{ $payment_method === 'hotel' ? 'text-rose-500' : 'text-gray-400' }} text-xl"></i>
                         <div>
-                            <p class="font-bold text-sm">{{ __('3e105f11-fd4e-4a59-a58e-e373d86f7690') }}</p>
-                            <p class="text-xs text-gray-500">{{ __('3d141702-2921-4c2c-b3cf-8006024ffe0e') }}</p>
+                            <p class="font-bold text-sm">Thanh toán trực tiếp với khách sạn</p>
+                            <p class="text-xs text-gray-500">Thanh toán bằng tiền mặt hoặc thẻ khi bạn đến nhận phòng trực tiếp tại quầy lễ tân</p>
                         </div>
                     </div>
-                    <i class="fa-solid fa-circle-check text-rose-500"></i>
+                    <i class="fa-solid {{ $payment_method === 'hotel' ? 'fa-circle-check text-rose-500' : 'fa-circle text-gray-200' }} text-lg"></i>
                 </button>
+
             </div>
         </section>
     </div>
@@ -304,4 +447,44 @@ new class extends Component {
             </button>
         </div>
     </div>
+
+    @if($showQrModal)
+        <div class="fixed inset-0 bg-black/60 backdrop-blur-md flex items-center justify-center z-50 p-4"
+             wire:poll.3s="checkPaymentStatus">
+            <div class="bg-white rounded-3xl p-6 md:p-8 max-w-md w-full shadow-2xl border border-gray-100 text-center space-y-6 animate-fade-in">
+
+                <div>
+                    <h3 class="text-xl font-bold text-gray-900">Thanh toán qua Checkin Nào</h3>
+                    <p class="text-xs text-gray-500 mt-1">Mã đơn đặt: <span class="font-mono font-bold text-gray-700">{{ $currentBookingCode }}</span></p>
+                </div>
+
+                <div class="relative bg-gray-50 p-4 rounded-2xl border border-gray-100 inline-block mx-auto shadow-inner">
+                    <img src="https://img.vietqr.io/image/970422-123456789-qr_only.png?amount={{ round($total) }}&addInfo={{ $currentBookingCode }}&accountName=CHECKIN%20NAO"
+                         class="w-56 h-56 mx-auto object-contain rounded-xl" alt="Mã QR Chuyển khoản">
+
+                    <div class="absolute inset-0 bg-white/5 flex items-center justify-center pointer-events-none rounded-xl"></div>
+                </div>
+
+                <div class="bg-gray-50 p-4 rounded-xl text-left border text-xs space-y-2">
+                    <div class="flex justify-between">
+                        <span class="text-gray-500">Số tiền cần chuyển:</span>
+                        <span class="font-bold text-rose-500 text-sm">₫{{ number_format($total, 0, ',', '.') }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-gray-500">Nội dung chuyển khoản:</span>
+                        <span class="font-mono font-bold text-blue-600">{{ $currentBookingCode }}</span>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-center gap-3 text-sm text-amber-600 bg-amber-50 border border-amber-100 py-3 px-4 rounded-xl">
+                    <i class="fa-solid fa-circle-notch fa-spin text-base"></i>
+                    <span class="font-medium animate-pulse">Đang đợi hệ thống xác nhận giao dịch...</span>
+                </div>
+
+                <p class="text-[11px] text-gray-400 italic">
+                    * Vui lòng chuyển đúng số tiền và nội dung. Hệ thống sẽ tự động chuyển hướng ngay sau khi tiền vào quỹ ký thác thành công.
+                </p>
+            </div>
+        </div>
+    @endif
 </div>

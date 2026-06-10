@@ -9,6 +9,10 @@ new class extends Component {
     public $hotel;
     public $selectedImage = null;
 
+    // Các thuộc tính mới xử lý Slider ảnh phòng
+    public $roomImages = [];
+    public $currentImageIndex = 0;
+
     public $checkIn;
     public $checkOut;
     public $guests = 2;
@@ -32,6 +36,46 @@ new class extends Component {
     public function closeLightbox()
     {
         $this->selectedImage = null;
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Xử lý Slider cho các loại phòng (RoomType)
+    |--------------------------------------------------------------------------
+    */
+    public function openRoomSlider($roomTypeId)
+    {
+        $roomType = RoomType::with('images')->find($roomTypeId);
+
+        if ($roomType && $roomType->images->count() > 0) {
+            // Sắp xếp ảnh chính lên đầu, chuyển thành danh sách mảng đường dẫn URL công khai
+            $this->roomImages = $roomType->images->sortByDesc('is_primary')
+                ->map(fn($img) => Storage::url($img->image))
+                ->values()
+                ->toArray();
+
+            $this->currentImageIndex = 0;
+        }
+    }
+
+    public function closeRoomSlider()
+    {
+        $this->roomImages = [];
+        $this->currentImageIndex = 0;
+    }
+
+    public function nextImage()
+    {
+        if (count($this->roomImages) > 0) {
+            $this->currentImageIndex = ($this->currentImageIndex + 1) % count($this->roomImages);
+        }
+    }
+
+    public function prevImage()
+    {
+        if (count($this->roomImages) > 0) {
+            $this->currentImageIndex = ($this->currentImageIndex - 1 + count($this->roomImages)) % count($this->roomImages);
+        }
     }
 
     public function checkAvailability()
@@ -251,11 +295,21 @@ new class extends Component {
                         <div class="grid grid-cols-1 gap-6">
                             @foreach($availableRooms as $room)
                                 <div class="group flex flex-col md:flex-row bg-white border border-gray-100 rounded-[2rem] overflow-hidden hover:shadow-xl transition-all duration-500">
-                                    <div class="md:w-1/3 aspect-[4/3] md:aspect-auto relative overflow-hidden">
+
+                                    {{-- KHỐI ẢNH PHÒNG - CLICK ĐỂ BẬT SLIDER DANH SÁCH ẢNH --}}
+                                    <div class="md:w-1/3 aspect-[4/3] md:aspect-auto relative overflow-hidden cursor-zoom-in"
+                                        wire:click="openRoomSlider('{{ $room->id }}')">
                                         @php $roomImg = $room->images->where('is_primary', true)->first() ?? $room->images->first(); @endphp
                                         <img src="{{ $roomImg ? Storage::url($roomImg->image) : 'https://picsum.photos/seed/'.$room->id.'/400/300' }}"
                                                 class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
+
+                                        {{-- Lớp phủ overlay chỉ báo khi hover vào ảnh phòng --}}
+                                        <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2 text-white font-black text-xs uppercase tracking-widest">
+                                            <i class="fa-solid fa-images text-lg animate-pulse"></i>
+                                            Xem tất cả ảnh ({{ $room->images->count() }})
+                                        </div>
                                     </div>
+
                                     <div class="p-8 flex-1 flex flex-col justify-between">
                                         <div>
                                             <div class="flex justify-between items-start mb-2">
@@ -268,7 +322,6 @@ new class extends Component {
                                                 <span><i class="fa-solid fa-bed mr-1 text-rose-400"></i> {{ $room->beds }} Giường</span>
                                                 <span><i class="fa-solid fa-maximize mr-1 text-rose-400"></i> {{ $room->room_size }} m²</span>
 
-                                                {{-- Hiển thị số lượng phòng còn trống --}}
                                                 <span class="flex items-center px-2 py-1 rounded-md {{ $room->available_count < 3 ? 'bg-rose-50 text-rose-600 animate-pulse' : 'bg-green-50 text-green-600' }}">
                                                     <i class="fa-solid fa-door-open mr-1"></i>
                                                     Còn {{ $room->available_count }} phòng
@@ -316,6 +369,54 @@ new class extends Component {
                     <a href="{{ $selectedImage }}" download class="px-8 py-3 bg-rose-500 hover:bg-rose-600 text-white text-[10px] font-black uppercase tracking-widest rounded-xl transition-all">
                         {{ __('581fd33e-6db7-4400-bd5b-074d3c2bba3c') }}
                     </a>
+                </div>
+            </div>
+        </div>
+    @endif
+
+    {{-- MODAL SLIDER DUYỆT ẢNH RIÊNG CỦA ROOM TYPE --}}
+    @if(count($roomImages) > 0)
+        <div class="fixed inset-0 z-[100] flex items-center justify-center p-4 md:p-10 backdrop-blur-xl bg-black/60 animate-fade-in"
+             wire:click="closeRoomSlider">
+
+            {{-- Nút Đóng --}}
+            <button class="absolute top-6 right-8 text-white/60 hover:text-white text-5xl font-light transition-all cursor-pointer z-[110]"
+                    wire:click="closeRoomSlider">&times;</button>
+
+            <div class="relative max-w-5xl w-full flex flex-col items-center justify-center" wire:click.stop>
+
+                {{-- Vùng hiển thị ảnh lớn kèm nút chuyển hướng --}}
+                <div class="relative w-full flex items-center justify-center group/slider">
+
+                    {{-- Nút Quay lại (Prev) --}}
+                    <button wire:click="prevImage"
+                            class="absolute left-4 z-10 w-12 h-12 rounded-full bg-black/40 hover:bg-black/70 text-white flex items-center justify-center border border-white/10 transition-all opacity-80 group-hover/slider:opacity-100">
+                        <i class="fa-solid fa-chevron-left text-lg"></i>
+                    </button>
+
+                    {{-- Ảnh hiện tại theo chỉ mục --}}
+                    <img src="{{ $roomImages[$currentImageIndex] }}"
+                         class="max-w-full max-h-[75vh] rounded-[2.5rem] shadow-[0_0_60px_rgba(0,0,0,0.6)] object-contain border-4 border-white/10 select-none transition-all duration-300">
+
+                    {{-- Nút Tiếp theo (Next) --}}
+                    <button wire:click="nextImage"
+                            class="absolute right-4 z-10 w-12 h-12 rounded-full bg-black/40 hover:bg-black/70 text-white flex items-center justify-center border border-white/10 transition-all opacity-80 group-hover/slider:opacity-100">
+                        <i class="fa-solid fa-chevron-right text-lg"></i>
+                    </button>
+                </div>
+
+                {{-- Khối thông tin phân trang & Tiện ích dưới gầm ảnh --}}
+                <div class="mt-6 flex items-center justify-between w-full max-w-md bg-gray-900/90 px-6 py-3 rounded-full border border-white/10 text-white text-xs font-bold">
+                    <span class="tracking-widest uppercase text-gray-400 text-[10px]">
+                        Ảnh <span class="text-white font-black">{{ $currentImageIndex + 1 }}</span> / {{ count($roomImages) }}
+                    </span>
+
+                    <div class="flex gap-2">
+                        <a href="{{ $roomImages[$currentImageIndex] }}" download
+                           class="w-8 h-8 rounded-full bg-white/10 hover:bg-rose-500 text-white flex items-center justify-center transition-colors">
+                            <i class="fa-solid fa-download text-[10px]"></i>
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>

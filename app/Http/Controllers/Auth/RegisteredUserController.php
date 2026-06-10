@@ -41,7 +41,6 @@ class RegisteredUserController extends Controller
         // 2. Sử dụng DB Transaction để đảm bảo an toàn dữ liệu
         try {
             $user = DB::transaction(function () use ($request) {
-
                 // Tạo User
                 $user = User::create([
                     'name' => $request->name,

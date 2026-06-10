@@ -9,6 +9,12 @@ class Booking extends Model
 {
     use HasUlids;
 
+    const STATUS_PENDING     = 'pending';
+    const STATUS_CONFIRMED   = 'confirmed';
+    const STATUS_CHECKED_IN  = 'checked_in';
+    const STATUS_CHECKED_OUT = 'checked_out';
+    const STATUS_CANCELLED   = 'cancelled';
+
     protected $keyType = 'string';
 
     public $incrementing = false;
@@ -17,25 +23,19 @@ class Booking extends Model
         'hotel_id',
         'room_type_id',
         'user_id',
-
         'booking_code',
-
         'customer_name',
         'customer_phone',
         'customer_email',
-
         'check_in_date',
         'check_out_date',
-
         'adults',
         'children',
         'rooms',
-
         'total_price',
-
         'status',
-
         'note',
+        'payment_method',
     ];
 
     protected $casts = [
@@ -49,6 +49,22 @@ class Booking extends Model
     | Relationships
     |--------------------------------------------------------------------------
     */
+
+    public static function getStatus(): array
+    {
+        return [
+            self::STATUS_PENDING     => 'Chờ xác nhận',
+            self::STATUS_CONFIRMED   => 'Đã xác nhận',
+            self::STATUS_CHECKED_IN  => 'Đã nhận phòng (Check-in)',
+            self::STATUS_CHECKED_OUT => 'Đã trả phòng (Check-out)',
+            self::STATUS_CANCELLED   => 'Đã hủy đơn',
+        ];
+    }
+
+    public function getStatusTitleAttribute(): string
+    {
+        return self::getStatus()[$this->status] ?? ucfirst($this->status);
+    }
 
     public function hotel()
     {

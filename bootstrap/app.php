@@ -12,7 +12,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
-            'hotel_owner' => \App\Http\Middleware\CheckHotelOwner::class,
+            'role' => \App\Http\Middleware\CheckRole::class,
         ]);
         $middleware->web(append: [
             \App\Http\Middleware\SetLocaleMiddleware::class,

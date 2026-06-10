@@ -1,4 +1,24 @@
 <x-app-layout>
+    @push('meta_seo')
+        {{-- 1. Tiêu đề hiển thị trên Tab trình duyệt (Cá nhân hóa theo tên User) --}}
+        <title>Lịch sử đặt phòng của {{ Auth::user()->name }} | CheckinNao</title>
+
+        {{-- 2. Chỉ thị cho Google tuyệt đối KHÔNG index và KHÔNG đi theo các link trong trang này vì đây là trang cá nhân bí mật --}}
+        <meta name="robots" content="noindex, nofollow">
+
+        {{-- 3. Cấu hình OpenGraph cơ bản phòng trường hợp link dashboard bị lộ hoặc chia sẻ --}}
+        <meta property="og:type" content="website">
+        <meta property="og:title" content="Lịch sử đặt phòng của {{ Auth::user()->name }} - CheckinNao">
+        <meta property="og:description" content="Quản lý lịch sử đặt phòng, theo dõi các kỳ nghỉ và khoảnh khắc du lịch tuyệt vời của bạn tại CheckinNao.">
+        {{-- Sử dụng ảnh đại diện/bìa hoặc ảnh mặc định hệ thống --}}
+        <meta property="og:image" content="{{ data_get(Auth::user(), 'cover_photo') ? asset('storage/' . Auth::user()->cover_photo) : asset('images/default-dashboard-banner.jpg') }}">
+        <meta property="og:url" content="{{ request()->url() }}">
+        <meta property="og:site_name" content="CheckinNao">
+
+        <meta name="twitter:card" content="summary_large_image">
+        <meta name="twitter:title" content="Lịch sử đặt phòng của {{ Auth::user()->name }} | CheckinNao">
+    @endpush
+
     <div class="max-w-[1000px] mx-auto px-6 py-16">
         <div class="mb-12 flex justify-between items-end">
             <div>

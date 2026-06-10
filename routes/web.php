@@ -14,16 +14,16 @@ Route::get('/hotels', [SiteController::class, 'hotels'])->name('hotel.index');
 Route::get('/places', [SiteController::class, 'places'])->name('place.index');
 Route::get('/place/{slug}', [SiteController::class, 'placeDetail'])->name('place.detail');
 
-Route::get('/hotel/{slug}', [HotelController::class, 'detail'])->name('hotel.detail');
-
-Route::middleware(['auth', 'hotel_owner'])->group(function () {
+Route::middleware(['auth', 'role:hotel_owner'])->group(function () {
     Route::get('/hotel/dashboard', [HotelController::class, 'dashboard'])->name('hotel.dashboard');
     Route::get('/hotel/info', [HotelController::class, 'info'])->name('hotel.info');
     Route::get('/hotel/booking-manager', [HotelController::class, 'bookingManager'])->name('hotel.booking.manager');
     Route::put('/hotel/update/{id}', [HotelController::class, 'update'])->name('hotel.update');
 });
 
-Route::middleware('auth')->group(function () {
+Route::get('/hotel/{slug}', [HotelController::class, 'detail'])->name('hotel.detail');
+
+Route::middleware(['auth','role:user'])->group(function () {
     Route::get('/hotel/booking/{id}', [HotelController::class, 'booking'])->name('hotel.booking');
     Route::get('/hotel/booking/success/{id}', [HotelController::class, 'bookingSuccess'])->name('hotel.booking.success');
 

@@ -101,9 +101,41 @@ new class extends Component {
             default => 'bg-gray-50 text-gray-600 border-gray-100',
         };
     }
+
+    public function checkInBooking($id)
+    {
+        $booking = Booking::where('user_id', Auth::id())
+            ->where('status', 'confirmed')
+            ->findOrFail($id);
+
+        // Cập nhật trạng thái thành completed hoặc trạng thái checkin riêng tùy logic hệ thống của anh
+        // Ở đây tôi dùng 'completed' dựa theo bảng màu match có sẵn của anh
+        $booking->update(['status' => 'checked_in']);
+
+        session()->flash('message', 'Chúc mừng anh Nhất đã check-in thành công! 🎉');
+    }
+
+    // Xác nhận Check-out cho khách hàng (Chỉ cho phép khi đang ở trạng thái completed)
+    public function checkOutBooking($id)
+    {
+        $booking = Booking::where('user_id', Auth::id())
+            ->where('status', 'checked_in')
+            ->findOrFail($id);
+
+        // Thêm note hoặc xử lý bổ sung nếu cần
+        $newNote = "Đã Check-out lúc: " . now()->format('H:i d/m/Y') . " | " . ($booking->note ?? '');
+
+        $booking->update([
+            'status' => 'checked_out', // Giữ nguyên trạng thái completed hoặc tùy biến riêng
+            'note' => $newNote
+        ]);
+
+        session()->flash('message', 'Đã xác nhận check-out thành công! Chúc anh một chuyến đi vui vẻ! 🏨');
+    }
+
 }; ?>
 
-<div class="space-y-6">
+<div>
     @if (session()->has('message'))
         <div class="p-4 bg-green-50 border border-green-100 text-green-600 rounded-2xl font-bold mb-4">
             {{ session('message') }}
@@ -131,11 +163,12 @@ new class extends Component {
                             <p class="text-xs font-bold text-gray-400 uppercase tracking-tight">{{ $booking->roomType->name }}</p>
                         </div>
                         <span class="px-4 py-2 rounded-xl border text-[10px] font-black uppercase tracking-widest {{ $this->getStatusColor($booking->status) }}">
-                            {{ $booking->status }}
+                            {{ $booking->status_title }}
                         </span>
                     </div>
 
-                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6 bg-gray-50 p-4 rounded-2xl">
+                    {{-- Cập nhật Grid hiển thị thêm Số lượng người --}}
+                    <div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6 bg-gray-50 p-4 rounded-2xl">
                         <div>
                             <p class="text-[9px] font-black text-gray-400 uppercase tracking-widest mb-1">Check-in</p>
                             <p class="text-xs font-bold text-gray-900">{{ $booking->check_in_date->format('d/m/Y') }}</p>
@@ -149,20 +182,46 @@ new class extends Component {
                             <p class="text-xs font-bold text-gray-900">{{ $booking->rooms }} Phòng</p>
                         </div>
                         <div>
+                            <p class="text-[9px] font-black text-gray-400 uppercase tracking-widest mb-1">Khách đặt</p>
+                            <p class="text-xs font-bold text-gray-900">
+                                {{ $booking->adults }} NL @if($booking->children > 0) - {{ $booking->children }} TE @endif
+                            </p>
+                        </div>
+                        <div class="col-span-2 md:col-span-1">
                             <p class="text-[9px] font-black text-gray-400 uppercase tracking-widest mb-1">Tổng tiền</p>
                             <p class="text-sm font-black text-gray-900">₫{{ number_format($booking->total_price, 0, ',', '.') }}</p>
                         </div>
                     </div>
 
-                    <div class="flex justify-end gap-3">
+                    <div class="flex justify-end gap-3 flex-wrap">
                         <button wire:click="openDetail('{{ $booking->id }}')"
                                 class="px-6 py-3 bg-white border border-gray-100 rounded-xl text-[10px] font-black uppercase tracking-widest text-gray-400 hover:bg-gray-50 transition-all">
                             Chi tiết
                         </button>
+
+                        {{-- Nút Thanh toán --}}
                         @if($booking->status == 'pending')
                             <button wire:click="openPayment('{{ $booking->id }}')"
                                     class="px-6 py-3 bg-rose-500 text-white rounded-xl text-[10px] font-black uppercase tracking-widest shadow-lg shadow-rose-100 hover:bg-rose-600 transition-all">
                                 Thanh toán ngay
+                            </button>
+                        @endif
+
+                        {{-- Nút Xác nhận Check-in cho Khách (Chỉ hiển thị khi đã Confirmed) --}}
+                        @if($booking->status == 'confirmed')
+                            <button wire:click="checkInBooking('{{ $booking->id }}')"
+                                    wire:confirm="Anh Nhất chắc chắn muốn xác nhận Check-in cho phòng này chứ?"
+                                    class="px-6 py-3 bg-blue-600 text-white rounded-xl text-[10px] font-black uppercase tracking-widest shadow-lg shadow-blue-100 hover:bg-blue-700 transition-all">
+                                <i class="fa-solid fa-hotel mr-1"></i> Xác nhận Check-in
+                            </button>
+                        @endif
+
+                        {{-- Nút Xác nhận Check-out cho Khách (Hiển thị khi đang Completed / Check-in) --}}
+                        @if($booking->status == 'checked_in')
+                            <button wire:click="checkOutBooking('{{ $booking->id }}')"
+                                    wire:confirm="Xác nhận hoàn tất thủ tục Check-out trả phòng?"
+                                    class="px-6 py-3 bg-emerald-600 text-white rounded-xl text-[10px] font-black uppercase tracking-widest shadow-lg shadow-emerald-100 hover:bg-emerald-700 transition-all">
+                                <i class="fa-solid fa-door-open mr-1"></i> Xác nhận Check-out
                             </button>
                         @endif
                     </div>
@@ -197,6 +256,10 @@ new class extends Component {
                         <span>{{ $selectedBooking->customer_email }}</span>
                     </div>
                     <div class="flex justify-between border-b border-dashed pb-2">
+                        <span class="text-gray-400 uppercase text-[10px]">Số lượng khách:</span>
+                        <span>{{ $selectedBooking->adults }} Người lớn {{ $selectedBooking->children > 0 ? ', ' . $selectedBooking->children . ' Trẻ em' : '' }}</span>
+                    </div>
+                    <div class="flex justify-between border-b border-dashed pb-2">
                         <span class="text-gray-400 uppercase text-[10px]">Ghi chú:</span>
                         <span class="italic text-gray-500">{{ $selectedBooking->note ?: 'Không có' }}</span>
                     </div>
@@ -223,7 +286,6 @@ new class extends Component {
                     <p class="text-xs text-gray-400 font-bold italic">Chuyển khoản để xác nhận đặt phòng</p>
                 </div>
 
-                {{-- QR Code Placeholder (Dùng VietQR hoặc ảnh tĩnh) --}}
                 <div class="bg-gray-50 rounded-3xl p-6 mb-6 inline-block mx-auto">
                     <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=Thanh+toan+don+hang+{{ $selectedBooking->booking_code }}"
                          class="w-40 h-40 object-contain mix-blend-multiply">
@@ -235,7 +297,6 @@ new class extends Component {
                         <span class="text-sm font-black uppercase">MB BANK (Nhất Bro)</span>
                     </div>
                     <div class="flex flex-col">
-                        <span class="text-[9px] font-black text-gray-400 uppercase">Số tài khoản</span>
                         <span class="text-sm font-black">99999999999</span>
                     </div>
                     <div class="flex flex-col">
@@ -251,6 +312,7 @@ new class extends Component {
         </div>
     @endif
 
+    {{-- MODAL HỦY ĐƠN --}}
     @if($showCancelModal && $selectedBooking)
         <div class="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-gray-900/80 backdrop-blur-md">
             <div class="bg-white rounded-[2.5rem] shadow-2xl w-full max-w-md overflow-hidden border border-gray-100">
