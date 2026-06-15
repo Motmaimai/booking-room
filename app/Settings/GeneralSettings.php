@@ -40,6 +40,12 @@ class GeneralSettings extends Settings
 
     public string $meta_keywords;
 
+    public string $bank_name = '';
+
+    public string $bank_account_name = '';
+
+    public string $bank_account_number = '';
+
     public static function group(): string
     {
         return 'general';

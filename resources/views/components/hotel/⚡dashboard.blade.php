@@ -3,10 +3,48 @@
 use Livewire\Component;
 use App\Models\Hotel;
 use App\Models\Booking;
+use App\Models\Transaction;
+use App\Models\Wallet;
 use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
 
 new class extends Component {
+
+    public $withdrawAmount = 0;
+
+    public function processWithdraw()
+    {
+        $userId = Auth::id();
+        $wallet = Wallet::where('user_id', $userId)->where('type', \App\Models\Wallet::TYPE_HOTEL)->first();
+
+        // 1. Validate
+        $this->validate([
+            'withdrawAmount' => 'required|numeric|min:10000|max:' . $wallet->balance,
+        ], [
+            'withdrawAmount.max' => 'Số tiền rút không được vượt quá số dư khả dụng.',
+            'withdrawAmount.min' => 'Số tiền rút tối thiểu là 10.000đ',
+        ]);
+
+        // 2. Trừ tiền và lưu Transaction
+        DB::transaction(function () use ($wallet) {
+            // Cập nhật ví
+            $wallet->decrement('balance', $this->withdrawAmount);
+
+            // Lưu giao dịch
+            Transaction::create([
+                'wallet_id'      => $wallet->id,
+                'amount'         => -$this->withdrawAmount, // Số âm vì là rút tiền
+                'type'           => Transaction::TYPE_PAYOUT,
+                'status'         => Transaction::STATUS_PENDING,
+                'reference_code' => 'WITHDRAW-' . strtoupper(uniqid()),
+            ]);
+        });
+
+        $this->dispatch('close-withdraw-modal');
+        $this->withdrawAmount = 0;
+        session()->flash('message', 'Yêu cầu rút tiền thành công! ✅');
+    }
 
     public function with(): array
     {
@@ -14,6 +52,10 @@ new class extends Component {
 
         // Lấy thông tin khách sạn của chủ sở hữu
         $hotel = Hotel::where('owner_id', $userId)->with(['roomTypes', 'reviews'])->first();
+
+        $wallet = Wallet::where('user_id', $userId)
+            ->where('type', Wallet::TYPE_HOTEL)
+            ->first() ?? new Wallet(['balance' => 0, 'frozen_balance' => 0]);
 
         if (!$hotel) {
             return ['hotel' => null];
@@ -54,11 +96,15 @@ new class extends Component {
                 'avg_rating' => $hotel->average_rating,
             ],
             'recentBookings' => $bookings->clone()->take(5)->get(),
+            'wallet' => $wallet,
         ];
     }
 }; ?>
 
-<div class="min-h-screen bg-[#fdfdfd] pb-12" x-data="{ showReportModal: false }">
+<div class="min-h-screen bg-[#fdfdfd] pb-12"
+    x-data="{ showReportModal: false, showTransactionModal: false, showWithdrawModal: false  }"
+    x-on:close-withdraw-modal.window="showWithdrawModal = false"
+>
     @if(!$hotel)
         <div class="max-w-7xl mx-auto px-8 pt-20 text-center">
             <div class="inline-flex items-center justify-center w-20 h-20 bg-amber-50 text-amber-500 rounded-3xl mb-6">
@@ -105,9 +151,47 @@ new class extends Component {
                     <a href="{{ route('hotel.info') }}" class="px-6 py-3 bg-white border border-gray-100 text-gray-900 rounded-xl font-bold text-xs uppercase tracking-widest shadow-sm hover:bg-gray-50 transition-all">
                         {{ __('5a9c5b20-ca29-403a-9f72-e9b7bc38d326') }}
                     </a>
+                    <button @click="showTransactionModal = true"
+                            class="px-6 py-3 bg-emerald-600 text-white rounded-xl font-bold text-xs uppercase tracking-widest shadow-lg shadow-emerald-100 hover:bg-emerald-700 transition-all">
+                        Giao dịch
+                    </button>
                     <button @click="showReportModal = true" class="px-6 py-3 bg-gray-900 text-white rounded-xl font-bold text-xs uppercase tracking-widest shadow-xl shadow-gray-200 hover:bg-black transition-all">
                         {{ __('843fa177-e66f-473e-aff0-16a293dc3c55') }}
                     </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
+                <div class="bg-blue-600 p-6 rounded-[2rem] shadow-lg shadow-blue-200">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <p class="text-[10px] font-black text-blue-100 uppercase tracking-widest">Số dư khả dụng</p>
+                            <span class="text-3xl font-black text-white mt-1 block">₫{{ number_format($wallet->balance, 0, ',', '.') }}</span>
+                        </div>
+                        <i class="fa-solid fa-wallet text-2xl text-blue-300"></i>
+                    </div>
+
+                    @if($wallet->balance > 0)
+                        <button @click="showWithdrawModal = true"
+                                class="w-full py-3 bg-white text-blue-600 text-[10px] font-black uppercase tracking-widest rounded-xl hover:bg-blue-50 transition-all shadow-sm">
+                            Rút tiền về tài khoản
+                        </button>
+                    @else
+                        <button disabled
+                                class="w-full py-3 bg-blue-700 text-blue-300 text-[10px] font-black uppercase tracking-widest rounded-xl cursor-not-allowed">
+                            Số dư chưa đủ
+                        </button>
+                    @endif
+                </div>
+
+                <div class="bg-white p-6 rounded-[2rem] border border-gray-100 shadow-sm">
+                    <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-4">Tiền đang ký quỹ (Chờ duyệt)</p>
+                    <div class="flex items-end justify-between">
+                        <span class="text-3xl font-black text-gray-900">₫{{ number_format($wallet->frozen_balance, 0, ',', '.') }}</span>
+                        <div class="w-10 h-10 rounded-2xl bg-rose-50 text-rose-500 flex items-center justify-center">
+                            <i class="fa-solid fa-shield-halved"></i>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -303,6 +387,88 @@ new class extends Component {
                     <livewire:hotel.room-grid-report />
                 </div>
 
+            </div>
+        </div>
+    </div>
+
+
+    <div x-show="showTransactionModal"
+        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/50 backdrop-blur-sm"
+        x-transition>
+
+        <div @click.away="showTransactionModal = false"
+            class="bg-white w-full max-w-7xl rounded-[2.5rem] p-8 shadow-2xl overflow-y-auto max-h-[80vh]">
+
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-black uppercase tracking-tighter">Lịch sử giao dịch khách sạn</h3>
+                <button @click="showTransactionModal = false" class="text-gray-400 hover:text-gray-900">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+
+            {{-- Gọi component lịch sử giao dịch (cần truyền wallet của hotel vào) --}}
+            <livewire:hotel.transaction-history :wallet="$wallet" />
+        </div>
+    </div>
+
+    <div x-show="showWithdrawModal"
+        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/40 backdrop-blur-sm"
+        x-transition:enter="ease-out duration-300"
+        x-transition:enter-start="opacity-0"
+        x-transition:enter-end="opacity-100"
+        x-transition:leave="ease-in duration-200"
+        x-transition:leave-start="opacity-100"
+        x-transition:leave-end="opacity-0">
+
+        <div @click.away="showWithdrawModal = false"
+            class="bg-white w-full max-w-md rounded-[2.5rem] p-8 shadow-2xl transform transition-all"
+            x-transition:enter="ease-out duration-300"
+            x-transition:enter-start="opacity-0 scale-95"
+            x-transition:enter-end="opacity-100 scale-100">
+
+            <div class="flex justify-between items-center mb-8">
+                <div>
+                    <h3 class="text-xl font-black uppercase tracking-tighter text-gray-900">Rút tiền về ví</h3>
+                    <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mt-1">Yêu cầu chi trả doanh thu</p>
+                </div>
+                <button @click="showWithdrawModal = false" class="text-gray-400 hover:text-gray-900 transition-colors">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="space-y-6">
+                <div class="bg-gray-50 p-5 rounded-2xl flex justify-between items-center border border-gray-100">
+                    <span class="text-[10px] font-black uppercase text-gray-400 tracking-widest">Số dư khả dụng</span>
+                    <span class="text-lg font-black text-gray-900">₫{{ number_format($wallet->balance, 0, ',', '.') }}</span>
+                </div>
+
+                <div class="space-y-2">
+                    <label class="text-[10px] font-black uppercase text-gray-400 ml-2 tracking-widest">Số tiền rút (VNĐ)</label>
+                    <div class="relative">
+                        <input type="number"
+                            wire:model="withdrawAmount"
+                            class="w-full px-6 py-4 bg-white border-2 border-gray-100 rounded-2xl font-black text-xl text-gray-900 focus:border-blue-500 focus:ring-0 transition-all placeholder:text-gray-200"
+                            placeholder="0">
+                        <span class="absolute right-6 top-4 text-gray-400 font-bold text-sm">VNĐ</span>
+                    </div>
+                    @error('withdrawAmount')
+                        <p class="text-[10px] text-rose-500 font-bold ml-2 animate-pulse">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div class="flex justify-between px-2 text-[10px] text-gray-400 font-bold">
+                    <span>Phí giao dịch</span>
+                    <span>Miễn phí</span>
+                </div>
+
+                <button wire:click="processWithdraw"
+                        wire:loading.attr="disabled"
+                        class="w-full py-4 bg-gray-900 text-white rounded-2xl font-black uppercase text-xs hover:bg-black transition-all flex items-center justify-center gap-2">
+                    <span wire:loading.remove wire:target="processWithdraw">Xác nhận rút tiền</span>
+                    <span wire:loading wire:target="processWithdraw">
+                        <i class="fa-solid fa-spinner animate-spin"></i> Đang xử lý...
+                    </span>
+                </button>
             </div>
         </div>
     </div>

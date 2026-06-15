@@ -15,7 +15,7 @@
         <meta name="twitter:description" content="Tìm phòng khách sạn giá tốt và khám phá các địa điểm check-in lý tưởng.">
     @endpush
 
-    <div class="py-8 max-w-7xl mx-auto">
+    <div class="px-4 py-8 max-w-7xl mx-auto">
         <!-- TIÊU ĐỀ CHÍNH SÁNG SỦA, TINH TẾ -->
         <div class="mb-6 space-y-2 flex flex-col md:flex-row md:items-end md:justify-between border-b border-slate-200/60 pb-5">
             <div>

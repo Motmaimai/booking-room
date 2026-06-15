@@ -4,6 +4,8 @@ use Livewire\Component;
 use App\Models\Hotel;
 use App\Models\RoomType;
 use App\Models\Booking;
+use App\Models\Wallet;
+use App\Models\Transaction;
 use Carbon\Carbon;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Auth;
@@ -30,8 +32,10 @@ new class extends Component {
     // Thuộc tính tính toán chi phí
     public $days = 1;
     public $subtotal = 0;
-    public $serviceFee = 0;
+    public $amount_tax = 0;
     public $tax = 0;
+    public $serviceFee = 0;
+    public $floor_fee = 0;
     public $total = 0;
 
     public $customer_name;
@@ -49,6 +53,8 @@ new class extends Component {
 
     public function mount($hotel, $roomType)
     {
+        $this->tax = settings()->tax;
+        $this->floor_fee = settings()->floor_fee;
         $this->hotel = $hotel;
         $this->roomType = $roomType;
 
@@ -90,13 +96,14 @@ new class extends Component {
         $this->subtotal = $baseAmount;
 
         if ($this->payment_method === 'platform') {
-            $this->serviceFee = $baseAmount * 0.05;
+            $this->serviceFee = $baseAmount * ($this->floor_fee/100);
+            $this->amount_tax = $baseAmount * ($this->tax / 100);
         } else {
             $this->serviceFee = 0;
+            $this->amount_tax = 0;
         }
 
-        $this->tax = $baseAmount * 0.08;
-        $this->total = $this->subtotal + $this->serviceFee + $this->tax;
+        $this->total = $this->subtotal + $this->serviceFee + $this->amount_tax;
     }
 
     public function increment($type)
@@ -195,9 +202,47 @@ new class extends Component {
             // LOGIC QUYẾT ĐỊNH:
             if ($this->payment_method === 'platform') {
                 // Nếu chọn nền tảng: Bật modal hiển thị mã QR và gán thông tin kiểm tra
+
+                // 1. Lấy ví của khách (User hiện tại)
+                $customerWallet = Wallet::firstOrCreate(
+                    ['user_id' => Auth::id()],
+                    ['balance' => 0, 'frozen_balance' => 0, 'type' => Wallet::TYPE_CUSTOMER]
+                );
+
+                // 2. Lấy ví của chủ khách sạn
+                $hotelWallet = Wallet::firstOrCreate(
+                    ['user_id' => $this->hotel->owner->id],
+                    ['balance' => 0, 'frozen_balance' => 0, 'type' => Wallet::TYPE_HOTEL]
+                );
+                $fee = $this->total * ($this->floor_fee / 100);
+                $netAmount = $this->total - $fee;
+                // 3. Ghi nhận giao dịch cho Khách (Trừ tiền vào frozen_balance)
+                Transaction::create([
+                    'booking_id' => $booking->id,
+                    'wallet_id'  => $customerWallet->id,
+                    'amount'     => $this->total,
+                    'type'       => Transaction::TYPE_DEBIT_FROZEN, // Tiền bị khóa từ ví khách
+                    'status'     => 'pending',
+                ]);
+
+                // 4. Ghi nhận giao dịch cho Khách sạn (Cộng tiền vào frozen_balance)
+                Transaction::create([
+                    'booking_id' => $booking->id,
+                    'wallet_id'  => $hotelWallet->id,
+                    'amount'     => $netAmount, // Lưu ý: Khách sạn chỉ được hưởng netAmount
+                    'fee'        => $fee,       // Lưu phí vào để làm báo cáo
+                    'type'       => Transaction::TYPE_CREDIT_FROZEN,
+                    'status'     => 'pending',
+                ]);
+
+                // 5. Cập nhật số dư ví (dùng increment/decrement)
+                $customerWallet->increment('frozen_balance', $this->total);
+                $hotelWallet->increment('frozen_balance', $netAmount);
+
                 $this->currentBookingId = $booking->id;
                 $this->currentBookingCode = $bookingCode;
                 $this->showQrModal = true;
+
             } else {
                 // Nếu chọn trực tiếp khách sạn: Gửi mail ngay lập trì và đi tiếp tới trang success
                 Mail::to($booking->customer_email)->send(new CustomerBookingConfirmedMail($booking));
@@ -294,15 +339,53 @@ new class extends Component {
             <h3 class="text-xl font-semibold italic">{{ __('732a834a-aee2-498a-ad97-7e51f10d7c24') }}</h3>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                    <label class="block text-[10px] font-bold uppercase text-gray-400">{{ __('a4063f2a-b1e5-44cb-8943-9736a1c099fa') }}</label>
-                    <input type="date" wire:model.live="checkin" class="w-full border-gray-300 rounded-xl mt-1 focus:ring-rose-500">
-                </div>
-                <div>
-                    <label class="block text-[10px] font-bold uppercase text-gray-400">{{ __('48b26774-875f-491c-a6b5-ee28e09705d3') }}</label>
-                    <input type="date" wire:model.live="checkout" class="w-full border-gray-300 rounded-xl mt-1 focus:ring-rose-500">
-                </div>
 
+                <div class="relative md:col-span-2">
+                    <label class="block text-[10px] font-bold uppercase text-gray-400">Chọn khoảng ngày</label>
+                    <input id="date-range-picker"
+                        type="text"
+                        wire:ignore
+                        data-checkin="{{ request('checkin') }}"
+                        data-checkout="{{ request('checkout') }}"
+                        class="w-full border-gray-300 rounded-xl mt-1 focus:ring-rose-500"
+                        placeholder="Chọn ngày check-in đến check-out">
+                </div>
+                @push('scripts')
+                <script>
+                    document.addEventListener('livewire:init', () => {
+                        const el = document.getElementById('date-range-picker');
+
+                        // Lấy dữ liệu từ attribute
+                        const checkin = el.getAttribute('data-checkin');
+                        const checkout = el.getAttribute('data-checkout');
+
+                        const config = {
+                            mode: 'range',
+                            dateFormat: 'Y-m-d',
+                            minDate: 'today',
+                            // Sử dụng arrow function để giữ ngữ cảnh 'this' hoặc truy cập trực tiếp qua scope
+                            onChange: function(selectedDates, dateStr, instance) {
+                                if (selectedDates.length === 2) {
+                                    const formattedStart = flatpickr.formatDate(selectedDates[0], 'Y-m-d');
+                                    const formattedEnd = flatpickr.formatDate(selectedDates[1], 'Y-m-d');
+
+                                    // CÁCH SỬA: Dùng Livewire.dispatch hoặc $wire trực tiếp nếu có thể
+                                    // Nếu dùng Alpine kết hợp Livewire, bạn có thể dùng $wire từ Alpine context
+                                    // Nhưng ở đây ta dùng cách an toàn nhất là:
+                                    @this.set('checkin', formattedStart);
+                                    @this.set('checkout', formattedEnd);
+                                }
+                            }
+                        };
+
+                        if (checkin && checkout) {
+                            config.defaultDate = [checkin, checkout];
+                        }
+
+                        flatpickr(el, config);
+                    });
+                </script>
+                @endpush
                 <div class="flex items-center justify-between p-4 bg-white border border-gray-200 rounded-2xl shadow-sm">
                     <div class="space-y-0.5">
                         <label class="block text-xs font-bold uppercase text-gray-400 tracking-wider">
@@ -356,7 +439,7 @@ new class extends Component {
                             <i class="fa-solid fa-shield-halved {{ $payment_method === 'platform' ? 'text-rose-500' : 'text-gray-400' }} text-xl"></i>
                             <div>
                                 <p class="font-bold text-sm">Thanh toán qua nền tảng Checkin Nào</p>
-                                <p class="text-xs text-rose-500 font-medium">(Phí dịch vụ bảo hộ 5%)</p>
+                                <p class="text-xs text-rose-500 font-medium">(Phí dịch vụ bảo hộ {{ $this->floor_fee }}%)</p>
                             </div>
                         </div>
                         <i class="fa-solid {{ $payment_method === 'platform' ? 'fa-circle-check text-rose-500' : 'fa-circle text-gray-200' }} text-lg"></i>
@@ -401,12 +484,12 @@ new class extends Component {
                     <span>₫{{ number_format($subtotal, 0, ',', '.') }}</span>
                 </div>
                 <div class="flex justify-between text-sm text-gray-600">
-                    <span class="underline">{{ __('6de9497f-3526-41c3-98c1-52a11d216696') }}</span>
+                    <span class="underline">{{ __('6de9497f-3526-41c3-98c1-52a11d216696') }}  ({{ $floor_fee }}%)</span>
                     <span>₫{{ number_format($serviceFee, 0, ',', '.') }}</span>
                 </div>
                 <div class="flex justify-between text-sm text-gray-600">
-                    <span class="underline">{{ __('cf82ef47-9249-410f-8eed-0abada9e4a33') }}</span>
-                    <span>₫{{ number_format($tax, 0, ',', '.') }}</span>
+                    <span class="underline">{{ __('cf82ef47-9249-410f-8eed-0abada9e4a33') }}  ({{ $tax }}%)</span>
+                    <span>₫{{ number_format($amount_tax, 0, ',', '.') }}</span>
                 </div>
             </div>
 
@@ -457,22 +540,56 @@ new class extends Component {
                     <h3 class="text-xl font-bold text-gray-900">Thanh toán qua Checkin Nào</h3>
                     <p class="text-xs text-gray-500 mt-1">Mã đơn đặt: <span class="font-mono font-bold text-gray-700">{{ $currentBookingCode }}</span></p>
                 </div>
-
+                @php
+                    // URL VietQR format: https://img.vietqr.io/image/{BIN}-{ACCOUNT_NUMBER}-qr_only.png
+                    $qrUrl = "https://img.vietqr.io/image/" .
+                            settings()->bank_name . "-" .
+                            settings()->bank_account_number . "-vietqr_logo.png?" .
+                            http_build_query([
+                                'amount'   => round($total),
+                                'addInfo'  => $currentBookingCode,
+                                'accountName' => settings()->bank_account_name,
+                                'template'    => 'compact'
+                            ]);
+                @endphp
                 <div class="relative bg-gray-50 p-4 rounded-2xl border border-gray-100 inline-block mx-auto shadow-inner">
-                    <img src="https://img.vietqr.io/image/970422-123456789-qr_only.png?amount={{ round($total) }}&addInfo={{ $currentBookingCode }}&accountName=CHECKIN%20NAO"
+                    <img src="{{ $qrUrl }}"
                          class="w-56 h-56 mx-auto object-contain rounded-xl" alt="Mã QR Chuyển khoản">
 
                     <div class="absolute inset-0 bg-white/5 flex items-center justify-center pointer-events-none rounded-xl"></div>
                 </div>
 
-                <div class="bg-gray-50 p-4 rounded-xl text-left border text-xs space-y-2">
-                    <div class="flex justify-between">
-                        <span class="text-gray-500">Số tiền cần chuyển:</span>
-                        <span class="font-bold text-rose-500 text-sm">₫{{ number_format($total, 0, ',', '.') }}</span>
+                <div class="bg-gray-50 p-4 rounded-xl text-left border text-xs space-y-3">
+                    <div class="space-y-2">
+                        <div class="flex justify-between">
+                            <span class="text-gray-500">Số tiền cần chuyển:</span>
+                            <span class="font-bold text-rose-500 text-sm">₫{{ number_format($total, 0, ',', '.') }}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-500">Nội dung chuyển khoản:</span>
+                            <span class="font-mono font-bold text-blue-600">{{ $currentBookingCode }}</span>
+                        </div>
                     </div>
-                    <div class="flex justify-between">
-                        <span class="text-gray-500">Nội dung chuyển khoản:</span>
-                        <span class="font-mono font-bold text-blue-600">{{ $currentBookingCode }}</span>
+
+                    <div class="border-t border-gray-200 pt-2"></div>
+
+                    <div class="space-y-1">
+                        <div class="flex justify-between">
+                            <span class="text-gray-500">Ngân hàng:</span>
+                            <span class="font-bold text-gray-800">{{ settings()->bank_name }}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-500">Chủ tài khoản:</span>
+                            <span class="font-bold text-gray-800">{{ settings()->bank_account_name }}</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-500">Số tài khoản:</span>
+                            <span class="font-mono font-bold text-black select-all cursor-pointer"
+                                onclick="navigator.clipboard.writeText('{{ settings()->bank_account_number }}')">
+                                {{ settings()->bank_account_number }}
+                                <i class="heroicon-o-clipboard text-blue-500 ml-1"></i>
+                            </span>
+                        </div>
                     </div>
                 </div>
 

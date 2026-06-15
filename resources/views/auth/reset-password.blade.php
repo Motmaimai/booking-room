@@ -10,7 +10,7 @@
             <div class="absolute inset-0 bg-gradient-to-br from-[#070a13]/90 via-[#070a13]/50 to-transparent z-10"></div>
 
             <!-- Ảnh nền mang tính chất tái tạo, khởi động lại hành trình -->
-            <img src="https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=1200&q=80"
+            <img src="/images/banner-reset-password.jpg"
                  alt="Reset Journey CheckinNao"
                  class="absolute inset-0 w-full h-full object-cover opacity-40 scale-105 animate-[pulse_12s_infinite_alternate]">
 

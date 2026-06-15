@@ -3,8 +3,12 @@
 use Livewire\Component;
 use App\Models\Booking;
 use Illuminate\Support\Facades\Auth;
+use Livewire\WithPagination;
 
 new class extends Component {
+    use WithPagination;
+
+    protected $paginationTheme = 'tailwind';
     // Các biến điều khiển Modal
     public $showDetailModal = false;
     public $showPaymentModal = false;
@@ -18,7 +22,7 @@ new class extends Component {
             'bookings' => Booking::where('user_id', Auth::id())
                 ->with(['hotel', 'roomType.images'])
                 ->latest()
-                ->get(),
+                ->paginate(5),
         ];
     }
 
@@ -168,7 +172,7 @@ new class extends Component {
                     </div>
 
                     {{-- Cập nhật Grid hiển thị thêm Số lượng người --}}
-                    <div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6 bg-gray-50 p-4 rounded-2xl">
+                    <div class="grid grid-cols-2 md:grid-cols-6 gap-4 mb-6 bg-gray-50 p-4 rounded-2xl">
                         <div>
                             <p class="text-[9px] font-black text-gray-400 uppercase tracking-widest mb-1">Check-in</p>
                             <p class="text-xs font-bold text-gray-900">{{ $booking->check_in_date->format('d/m/Y') }}</p>
@@ -187,6 +191,12 @@ new class extends Component {
                                 {{ $booking->adults }} NL @if($booking->children > 0) - {{ $booking->children }} TE @endif
                             </p>
                         </div>
+                        <div>
+                            <p class="text-[9px] font-black text-gray-400 uppercase tracking-widest mb-1">Thanh toán</p>
+                            <p class="text-[10px] font-black text-{{ $booking->payment_method == 'platform' ? 'blue' : 'gray' }}-600 uppercase">
+                                {{ $booking->payment_method == 'platform' ? 'Nền tảng' : 'Trực tiếp' }}
+                            </p>
+                        </div>
                         <div class="col-span-2 md:col-span-1">
                             <p class="text-[9px] font-black text-gray-400 uppercase tracking-widest mb-1">Tổng tiền</p>
                             <p class="text-sm font-black text-gray-900">₫{{ number_format($booking->total_price, 0, ',', '.') }}</p>
@@ -201,10 +211,18 @@ new class extends Component {
 
                         {{-- Nút Thanh toán --}}
                         @if($booking->status == 'pending')
-                            <button wire:click="openPayment('{{ $booking->id }}')"
-                                    class="px-6 py-3 bg-rose-500 text-white rounded-xl text-[10px] font-black uppercase tracking-widest shadow-lg shadow-rose-100 hover:bg-rose-600 transition-all">
-                                Thanh toán ngay
-                            </button>
+                            @if($booking->payment_method == 'platform')
+                                {{-- Nếu là thanh toán nền tảng -> Hiện nút Thanh toán --}}
+                                <button wire:click="openPayment('{{ $booking->id }}')"
+                                        class="px-6 py-3 bg-rose-500 text-white rounded-xl text-[10px] font-black uppercase tracking-widest shadow-lg shadow-rose-100 hover:bg-rose-600 transition-all">
+                                    Thanh toán ngay
+                                </button>
+                            @else
+                                {{-- Nếu là thanh toán tại khách sạn -> Hiện nút xác nhận/thông tin --}}
+                                <div class="px-6 py-3 bg-gray-100 text-gray-600 rounded-xl text-[10px] font-black uppercase tracking-widest cursor-default">
+                                    Thanh toán tại khách sạn
+                                </div>
+                            @endif
                         @endif
 
                         {{-- Nút Xác nhận Check-in cho Khách (Chỉ hiển thị khi đã Confirmed) --}}
@@ -233,7 +251,9 @@ new class extends Component {
             <p class="text-gray-400 font-bold uppercase tracking-widest text-sm">Nhất chưa có lịch sử đặt phòng nào.</p>
         </div>
     @endforelse
-
+    <div class="mt-8">
+        {{ $bookings->links('livewire.pagination.custom-pagination') }}
+    </div>
     {{-- MODAL CHI TIẾT --}}
     @if($showDetailModal && $selectedBooking)
         <div class="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-gray-900/60 backdrop-blur-sm">
@@ -279,29 +299,52 @@ new class extends Component {
 
     {{-- MODAL THANH TOÁN (QR & INFO) --}}
     @if($showPaymentModal && $selectedBooking)
+        @php
+            // Tạo URL VietQR đầy đủ thông tin (Logo + Account + Amount)
+            $qrUrl = "https://img.vietqr.io/image/" .
+                    settings()->bank_name . "-" .
+                    settings()->bank_account_number . "-vietqr_logo.png?" .
+                    http_build_query([
+                        'amount'      => round($selectedBooking->total_price),
+                        'addInfo'     => $selectedBooking->booking_code,
+                        'accountName' => settings()->bank_account_name,
+                        'template'    => 'compact'
+                    ]);
+        @endphp
         <div class="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-gray-900/60 backdrop-blur-sm">
-            <div class="bg-white rounded-[2.5rem] shadow-2xl w-full max-w-sm overflow-hidden border border-gray-100 text-center p-8">
+            <div class="bg-white rounded-[2.5rem] shadow-2xl w-full max-w-[400px] overflow-hidden border border-gray-100 text-center p-8">
                 <div class="mb-6">
                     <h3 class="text-2xl font-black text-gray-900 tracking-tight uppercase mb-2">Thanh toán</h3>
                     <p class="text-xs text-gray-400 font-bold italic">Chuyển khoản để xác nhận đặt phòng</p>
                 </div>
 
-                <div class="bg-gray-50 rounded-3xl p-6 mb-6 inline-block mx-auto">
-                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=Thanh+toan+don+hang+{{ $selectedBooking->booking_code }}"
-                         class="w-40 h-40 object-contain mix-blend-multiply">
+                <div class="bg-gray-50 rounded-3xl p-4 mb-6 inline-block mx-auto">
+                    <img src="{{ $qrUrl }}"
+                        class="w-56 h-56 object-contain rounded-2xl">
                 </div>
 
-                <div class="space-y-3 text-left bg-gray-50 p-6 rounded-2xl mb-6">
+                <div class="space-y-4 text-left bg-gray-50 p-6 rounded-3xl mb-6">
+                    <div class="flex justify-between items-center">
+                        <span class="text-[9px] font-black text-gray-400 uppercase">Số tiền</span>
+                        <span class="font-bold text-rose-500 text-sm">₫{{ number_format($selectedBooking->total_price, 0, ',', '.') }}</span>
+                    </div>
+
+                    <div class="border-t border-gray-200"></div>
+
                     <div class="flex flex-col">
                         <span class="text-[9px] font-black text-gray-400 uppercase">Ngân hàng</span>
-                        <span class="text-sm font-black uppercase">MB BANK (Nhất Bro)</span>
+                        <span class="text-sm font-black uppercase">{{ settings()->bank_name }}</span>
                     </div>
                     <div class="flex flex-col">
-                        <span class="text-sm font-black">99999999999</span>
+                        <span class="text-[9px] font-black text-gray-400 uppercase">Số tài khoản</span>
+                        <span class="text-sm font-black font-mono select-all cursor-pointer text-blue-600"
+                            onclick="navigator.clipboard.writeText('{{ settings()->bank_account_number }}')">
+                            {{ settings()->bank_account_number }}
+                        </span>
                     </div>
                     <div class="flex flex-col">
                         <span class="text-[9px] font-black text-gray-400 uppercase">Nội dung CK</span>
-                        <span class="text-sm font-black text-rose-500 uppercase">{{ $selectedBooking->booking_code }}</span>
+                        <span class="text-sm font-black text-slate-900">{{ $selectedBooking->booking_code }}</span>
                     </div>
                 </div>
 

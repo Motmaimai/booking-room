@@ -180,4 +180,9 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     {
         return $this->last_seen_at && $this->last_seen_at->gt(now()->subMinutes(5));
     }
+
+    public function wallet()
+    {
+        return $this->hasOne(Wallet::class);
+    }
 }

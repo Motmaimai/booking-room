@@ -10,7 +10,7 @@
             <div class="absolute inset-0 bg-gradient-to-br from-[#070a13]/90 via-[#070a13]/50 to-transparent z-10"></div>
 
             <!-- Ảnh nền mang tính chất tìm đường, khám phá -->
-            <img src="https://images.unsplash.com/photo-1501555088652-021faa106b9b?auto=format&fit=crop&w=1200&q=80"
+            <img src="/images/banner-forgot-password.jpg"
                  alt="Lost in Vietnam Travel"
                  class="absolute inset-0 w-full h-full object-cover opacity-40 scale-105 animate-[pulse_12s_infinite_alternate]">
 

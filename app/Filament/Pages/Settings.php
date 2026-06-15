@@ -54,6 +54,10 @@ class Settings extends Page implements HasForms
             'meta_title'       => $settings->meta_title,
             'meta_description' => $settings->meta_description,
             'meta_keywords'    => $settings->meta_keywords,
+
+            'bank_name'                 => $settings->bank_name,
+            'bank_account_name'         => $settings->bank_account_name,
+            'bank_account_number'       => $settings->bank_account_number,
         ]);
     }
 
@@ -181,6 +185,27 @@ class Settings extends Page implements HasForms
                                     ->columnSpan(2),
                             ]),
 
+                        // Trong hàm schema/form của trang Settings
+                        Tab::make('Account')
+                            ->label('Account')
+                            ->schema([
+                                TextInput::make('bank_name')
+                                    ->label('Tên ngân hàng')
+                                    ->placeholder('VD: Vietcombank, Techcombank...')
+                                    ->required(),
+
+                                TextInput::make('bank_account_name')
+                                    ->label('Tên chủ tài khoản')
+                                    ->placeholder('VD: CONG TY TNHH ABC')
+                                    ->required(),
+
+                                TextInput::make('bank_account_number')
+                                    ->label('Số tài khoản')
+                                    ->numeric()
+                                    ->required()
+                                    ->columnSpanFull(),
+                            ]),
+
                     ])
             ])
             ->statePath('data');
@@ -224,6 +249,9 @@ class Settings extends Page implements HasForms
             'meta_title'       => $this->data['meta_title'],
             'meta_description' => $this->data['meta_description'],
             'meta_keywords'    => $this->data['meta_keywords'],
+            'bank_name'                 => $this->data['bank_name'],
+            'bank_account_name'         => $this->data['bank_account_name'],
+            'bank_account_number'       => $this->data['bank_account_number'],
         ];
 
         foreach ($settingsData as $name => $value) {

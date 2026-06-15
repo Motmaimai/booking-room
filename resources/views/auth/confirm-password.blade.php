@@ -10,7 +10,7 @@
             <div class="absolute inset-0 bg-gradient-to-br from-[#070a13]/90 via-[#070a13]/50 to-transparent z-10"></div>
 
             <!-- Ảnh nền mang tính chất bảo mật, không gian số hóa -->
-            <img src="https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&w=1200&q=80"
+            <img src="/images/banner-confirm-password.jpg"
                  alt="Secure Area CheckinNao"
                  class="absolute inset-0 w-full h-full object-cover opacity-30 scale-105 animate-[pulse_12s_infinite_alternate]">
 

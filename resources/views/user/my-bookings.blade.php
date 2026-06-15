@@ -19,7 +19,7 @@
         <meta name="twitter:title" content="Lịch sử đặt phòng của {{ Auth::user()->name }} | CheckinNao">
     @endpush
 
-    <div class="max-w-[1000px] mx-auto px-6 py-16">
+    <div class="max-w-7xl mx-auto px-6 py-16">
         <div class="mb-12 flex justify-between items-end">
             <div>
                 <h1 class="text-4xl font-black text-gray-900 uppercase tracking-tighter leading-tight">
@@ -29,15 +29,25 @@
                     Quản lý và theo dõi các kỳ nghỉ của Nhất
                 </p>
             </div>
-            <div class="flex gap-2">
-                <div class="w-12 h-12 rounded-2xl bg-gray-900 text-white flex items-center justify-center shadow-lg">
-                    <i class="fa-solid fa-clock-rotate-left"></i>
-                </div>
+            <div class="w-12 h-12 rounded-2xl bg-gray-900 text-white flex items-center justify-center shadow-lg">
+                <i class="fa-solid fa-clock-rotate-left"></i>
             </div>
         </div>
 
-        {{-- Gọi Livewire Component --}}
-        <livewire:user.booking-history />
+        {{-- CẤU TRÚC LƯỚI MỚI --}}
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-10">
 
+            {{-- Cột trái: Danh sách đặt phòng (chiếm 2/3 không gian) --}}
+            <div class="lg:col-span-2 space-y-6">
+                <livewire:user.booking-history />
+            </div>
+
+            {{-- Cột phải: Thông tin Ví & Giao dịch (chiếm 1/3 không gian) --}}
+            <div class="lg:col-span-1 space-y-6">
+                <livewire:user.wallet-stats />
+                <livewire:user.transaction-history />
+            </div>
+
+        </div>
     </div>
 </x-app-layout>

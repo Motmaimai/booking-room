@@ -130,6 +130,39 @@ class UserInfolist
                             ->label('Updated')
                             ->since(),
                     ]),
+
+                // SECTION: Thông tin Ví điện tử
+                Section::make('Thông tin Ví (Wallet)')
+                    ->description('Số dư hiện tại và trạng thái tài khoản ví.')
+                    ->columns(3)
+                    ->schema([
+                        // Hiển thị số dư khả dụng
+                        TextEntry::make('wallet.balance')
+                            ->label('Số dư khả dụng')
+                            ->money('VND') // Tự động format tiền tệ
+                            ->color('success')
+                            ->weight(FontWeight::Bold),
+
+                        // Hiển thị số dư đang bị đóng băng (ký quỹ)
+                        TextEntry::make('wallet.frozen_balance')
+                            ->label('Số dư ký quỹ')
+                            ->money('VND')
+                            ->color('warning'),
+
+                        // Hiển thị loại ví
+                        TextEntry::make('wallet.type')
+                            ->label('Loại ví')
+                            ->badge()
+                            ->color(fn (string $state): string => match ($state) {
+                                \App\Models\Wallet::TYPE_ADMIN => 'danger',
+                                \App\Models\Wallet::TYPE_HOTEL => 'info',
+                                default => 'primary',
+                            })
+                            ->formatStateUsing(fn ($state) => strtoupper($state)),
+                    ])
+                    // Chỉ hiển thị section này nếu user thực sự có ví
+                    ->visible(fn ($record) => $record->wallet()->exists()),
+
             ]);
     }
 }

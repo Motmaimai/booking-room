@@ -270,19 +270,38 @@ new class extends Component {
                     </div>
                 @endif
 
-                <div class="border-2 border-gray-100 rounded-2xl mb-6 overflow-hidden focus-within:border-rose-200 transition-colors">
-                    <div class="grid grid-cols-2 border-b-2 border-gray-100">
-                        <div class="p-4 border-r-2 border-gray-100">
-                            <label class="block text-[9px] font-black uppercase tracking-widest text-gray-400 mb-1">{{ __('0d283a44-4ac8-4024-9161-922fa620ae12') }}</label>
-                            <input type="date" wire:model="checkIn" class="w-full text-xs font-bold border-none p-0 focus:ring-0 cursor-pointer">
-                        </div>
-                        <div class="p-4">
-                            <label class="block text-[9px] font-black uppercase tracking-widest text-gray-400 mb-1">{{ __('b2a679bd-bc4e-4a39-b691-ee80818b9c32') }}</label>
-                            <input type="date" wire:model="checkOut" class="w-full text-xs font-bold border-none p-0 focus:ring-0 cursor-pointer">
-                        </div>
+                <div class="border-2 border-gray-100 rounded-2xl mb-6 overflow-hidden focus-within:border-rose-200 transition-colors"
+                    x-data="{
+                        init() {
+                            flatpickr($refs.dateRange, {
+                                mode: 'range',
+                                dateFormat: 'Y-m-d',
+                                minDate: 'today',
+                                onChange: (selectedDates) => {
+                                    if (selectedDates.length === 2) {
+                                        $wire.set('checkIn', flatpickr.formatDate(selectedDates[0], 'Y-m-d'));
+                                        $wire.set('checkOut', flatpickr.formatDate(selectedDates[1], 'Y-m-d'));
+                                    }
+                                }
+                            });
+                        }
+                    }">
+
+                    <div class="border-b-2 border-gray-100 p-4">
+                        <label class="block text-[9px] font-black uppercase tracking-widest text-gray-400 mb-1">
+                            Ngày Check-in - Check-out
+                        </label>
+                        <input x-ref="dateRange"
+                            type="text"
+                            wire:ignore
+                            class="w-full text-xs font-bold border-none p-0 focus:ring-0 cursor-pointer"
+                            placeholder="Chọn khoảng ngày...">
                     </div>
+
                     <div class="p-4">
-                        <label class="block text-[9px] font-black uppercase tracking-widest text-gray-400 mb-1">{{ __('1f7ec6ba-3d3e-47ee-9101-e52c4b6a6595') }}</label>
+                        <label class="block text-[9px] font-black uppercase tracking-widest text-gray-400 mb-1">
+                            {{ __('1f7ec6ba-3d3e-47ee-9101-e52c4b6a6595') }}
+                        </label>
                         <select wire:model="guests" class="w-full text-sm font-bold border-none p-0 focus:ring-0 bg-transparent cursor-pointer uppercase">
                             @for($i=1; $i<=10; $i++)
                                 <option value="{{ $i }}">{{ $i }} {{ __('f7ca9095-ba66-47e4-bdba-24889c71bf17') }}</option>
@@ -290,7 +309,6 @@ new class extends Component {
                         </select>
                     </div>
                 </div>
-
                 <button wire:click="checkAvailability"
                         wire:loading.attr="disabled"
                         class="w-full py-5 bg-[#fb7185] text-white font-black uppercase tracking-widest rounded-2xl hover:bg-rose-600 transition-all shadow-lg shadow-rose-200 active:scale-95 disabled:opacity-50">
@@ -301,7 +319,14 @@ new class extends Component {
                 <p class="text-center text-[10px] text-gray-400 mt-5 font-bold italic">{{ __('98974a40-f378-4f00-8496-a91c63bd5bf2') }}</p>
             </div>
         </div>
-
+        @push('scripts')
+        <script>
+            // Đảm bảo rằng flatpickr đã được load từ app.js của bạn
+            document.addEventListener('livewire:init', () => {
+                // Logic khởi tạo nằm trong x-data của Alpine.js ở trên
+            });
+        </script>
+        @endpush
         <div class="md:col-span-3 space-y-12">
             {{-- DANH SÁCH PHÒNG TRỐNG (Hiển thị sau khi nhấn Check) --}}
             @if($hasSearched)
