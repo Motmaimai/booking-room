@@ -262,7 +262,7 @@ new class extends Component {
 <div class="flex flex-col lg:flex-row gap-10">
     <div class="lg:w-2/3 space-y-8">
         <div class="flex items-center gap-4">
-            <a href="{{ route('hotel.detail', $hotel->slug) }}"
+            <a href="{{ route('hotel.detail', ['slug' => $hotel->slug]) }}"
             class="inline-flex items-center justify-center w-11 h-11 bg-white border border-gray-100 rounded-full text-gray-700 hover:text-rose-500 hover:border-rose-100 shadow-sm hover:shadow-md transition-all duration-300 group"
             title="Quay lại">
 

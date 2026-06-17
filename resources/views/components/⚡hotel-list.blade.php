@@ -140,7 +140,7 @@ new class extends Component
 
                     {{-- Thông tin chữ --}}
                     <div class="flex justify-between items-start pt-1">
-                        <a href="{{ route('hotel.detail', $hotel['slug']) }}" class="font-bold text-[15px] truncate pr-2">{{ $hotel['name'] }}</a>
+                        <a href="{{ route('hotel.detail', ['slug' => $hotel['slug']]) }}" class="font-bold text-[15px] truncate pr-2">{{ $hotel['name'] }}</a>
                         <div class="flex items-center gap-1 text-sm shrink-0">
                             <i class="fa-solid fa-star text-[10px]"></i>
                             <span>{{ $hotel['star_rating'] }}</span> {{-- Giả lập rating --}}

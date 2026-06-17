@@ -121,13 +121,13 @@ new class extends Component
                             ❤️ {{ $item->likes()->count() }}
                         </span>
                     @else
-                        <span class="text-[10px] text-slate-400 italic">Chưa có lượt thích</span>
+                        <span class="text-[10px] text-slate-400 italic">{{ __('216fd25c-2a91-4584-8a88-981fe899eea8') }}</span>
                     @endif
                 </div>
 
                 <button wire:click="toggleComments('{{ $item->id }}')"
                         class="flex items-center gap-1.5 text-[10px] font-bold text-slate-600 hover:text-rose-500 transition-colors">
-                    <span class="text-slate-400">💬</span> {{ $item->comments->count() }} bình luận
+                    <span class="text-slate-400">💬</span> {{ $item->comments->count() }} {{ __('049567c3-f57c-4ae8-8d70-19235e769c3f') }}
                 </button>
             </div>
         </div>
@@ -148,10 +148,10 @@ new class extends Component
                 <span wire:loading.remove wire:target="toggleLike('{{ $item->id }}')" class="flex items-center gap-2">
                     @if($isLiked)
                         <span class="text-base animate-heartbeat">❤️</span>
-                        <span class="font-black text-xs uppercase tracking-widest">Đã thích</span>
+                        <span class="font-black text-xs uppercase tracking-widest">{{ __('c6cdf45a-5263-47c1-b19f-c53a478f914f') }}</span>
                     @else
                         <span class="text-base group-hover:scale-110 transition-transform">👍</span>
-                        <span class="font-bold text-xs uppercase tracking-widest">Thích</span>
+                        <span class="font-bold text-xs uppercase tracking-widest">{{ __('b829389d-f471-473f-a6bb-cf17fa5852c5') }}</span>
                     @endif
                 </span>
             </button>
@@ -175,7 +175,7 @@ new class extends Component
                     : 'bg-slate-100 text-slate-900 hover:bg-white' }}">
 
                 <span>💬</span>
-                <span class="font-black text-xs uppercase tracking-wider">Bình luận</span>
+                <span class="font-black text-xs uppercase tracking-wider">{{ __('18dad48a-1229-4fa3-bd99-7014e9cace69') }}</span>
             </button>
         </div>
 
@@ -186,7 +186,7 @@ new class extends Component
                         wire:model.defer="newCommentContent.{{ $item->id }}"
                         placeholder="Để lại cảm nhận..."
                         class="w-full bg-slate-50 border-none rounded-2xl px-4 py-3 text-sm font-bold text-slate-900 placeholder:text-slate-400 focus:ring-2 focus:ring-rose-500/20 transition-all" />
-                    <button type="submit" class="bg-slate-900 text-white px-6 rounded-2xl text-xs font-black uppercase">Gửi</button>
+                    <button type="submit" class="bg-slate-900 text-white px-6 rounded-2xl text-xs font-black uppercase">{{ __('6b728fc1-fc73-4d86-b78a-891bb75f838f') }}</button>
                 </form>
 
                 <div class="space-y-4">

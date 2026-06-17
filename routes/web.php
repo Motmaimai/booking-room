@@ -8,11 +8,12 @@ use Illuminate\Support\Facades\Route;
 use Coderstm\PageBuilder\Facades\Page;
 use App\Http\Controllers\LanguageController;
 
+Route::get('lang/{locale}', [LanguageController::class, 'switchLang'])->name('change-language');
+
 Route::get('/', [SiteController::class, 'home'])->name('home');
 
 Route::get('/hotels', [SiteController::class, 'hotels'])->name('hotel.index');
 Route::get('/places', [SiteController::class, 'places'])->name('place.index');
-Route::get('/place/{slug}', [SiteController::class, 'placeDetail'])->name('place.detail');
 
 Route::middleware(['auth', 'role:hotel_owner'])->group(function () {
     Route::get('/hotel/dashboard', [HotelController::class, 'dashboard'])->name('hotel.dashboard');
@@ -21,6 +22,7 @@ Route::middleware(['auth', 'role:hotel_owner'])->group(function () {
     Route::put('/hotel/update/{id}', [HotelController::class, 'update'])->name('hotel.update');
 });
 
+Route::get('/place/{slug}', [SiteController::class, 'placeDetail'])->name('place.detail');
 Route::get('/hotel/{slug}', [HotelController::class, 'detail'])->name('hotel.detail');
 
 Route::middleware(['auth','role:user'])->group(function () {
@@ -33,7 +35,6 @@ Route::middleware(['auth','role:user'])->group(function () {
     Route::get('/user/{id}', [UserController::class, 'profile'])->name('user.profile');
 
 });
-
 
 Route::get('/profile/{id}', function ($id) {
     return view('profile.show', compact('id'));
@@ -49,7 +50,5 @@ Route::middleware('auth')->group(function () {
 Route::get('/terms', [SiteController::class, 'terms'])->name('site.terms');
 Route::get('/privacy', [SiteController::class, 'privacy'])->name('site.privacy');
 Route::get('/cookies', [SiteController::class, 'cookies'])->name('site.cookies');
-
-Route::get('lang/{locale}', [LanguageController::class, 'switchLang'])->name('change-language');
 
 require __DIR__.'/auth.php';

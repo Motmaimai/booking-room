@@ -97,7 +97,7 @@ new class extends Component
     <div class="p-5">
         <div class="flex items-start justify-between gap-4 mb-2">
             <h3 class="text-xl font-extrabold text-amber-400 tracking-wide hover:text-amber-300 transition-colors">
-                <a href="{{ route('hotel.detail', $item->slug) }}">{{ $item->name }}</a>
+                <a href="{{ route('hotel.detail', ['slug' => $item->slug]) }}">{{ $item->name }}</a>
             </h3>
 
             <!-- Star Rating -->
@@ -138,7 +138,7 @@ new class extends Component
             <div class="text-xs text-slate-500">
                 {{ __('7ef4ed1c-ddd5-4a5d-b24a-5fed5260310c') }} <span class="text-rose-400 font-extrabold text-sm block md:inline md:ml-1">{{ __('601f45e9-ca87-4f82-bdca-eb45f13199a9') }}</span>
             </div>
-            <a href="{{ route('hotel.detail', $item->slug) }}"
+            <a href="{{ route('hotel.detail', ['slug' => $item->slug]) }}"
                 class="px-5 py-2 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-950 font-black text-xs uppercase tracking-wider rounded-xl shadow-lg shadow-amber-500/10 active:scale-98 transition-all">
                 {{ __('0f3dc1e5-9efc-486a-92e2-0712bd006b9f') }} ⚡
             </a>
