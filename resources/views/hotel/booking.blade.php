@@ -10,7 +10,7 @@
         <meta property="og:type" content="website">
         <meta property="og:title" content="Tiến hành đặt phòng - CheckinNao">
         <meta property="og:description" content="Hoàn tất thông tin đặt phòng nghỉ, thời gian lưu trú và phương thức thanh toán an toàn tại CheckinNao.">
-        <meta property="og:image" content="{{ asset('images/default-dashboard-banner.jpg') }}">
+        <meta property="og:image" content="{{ asset('og-image.png') }}">
         <meta property="og:url" content="{{ request()->url() }}">
         <meta property="og:site_name" content="CheckinNao">
 

@@ -57,7 +57,7 @@ new class extends Component {
                         <i class="fa-solid fa-star {{ $i <= round($stats['average']) ? 'text-rose-500' : 'text-gray-200' }}"></i>
                     @endfor
                 </div>
-                <p class="text-gray-500 text-sm mt-2 font-medium">{{ $stats['total'] }} đánh giá từ khách hàng</p>
+                <p class="text-gray-500 text-sm mt-2 font-medium">{{ $stats['total'] }} {{ __('9c2a90a8-af56-4c79-8f62-dc36d033db0d') }}</p>
             </div>
 
             <div class="space-y-3">

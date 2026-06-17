@@ -100,7 +100,7 @@ new class extends Component
     @empty
         {{-- Trạng thái trống khi không có thông báo nào --}}
         <div class="mx-3 p-4 bg-slate-50 border border-slate-100 rounded-xl text-center">
-            <p class="text-[11px] text-slate-400 font-bold italic">Hiện tại không có thông báo mới nào dành cho Nhất. ✨</p>
+            <p class="text-[11px] text-slate-400 font-bold italic">{{ __('7988f56f-6326-4261-9a5e-6a9c14a49bca') }} ✨</p>
         </div>
     @endforelse
 </div>

@@ -159,18 +159,18 @@ new class extends Component {
             'checkin'        => 'required|date|after_or_equal:today',
             'checkout'       => 'required|date|after:checkin',
         ], [
-            'customer_name.required'   => 'Vui lòng nhập họ và tên của bạn.',
-            'customer_name.max'        => 'Họ và tên không được vượt quá 255 ký tự.',
-            'customer_email.required'  => 'Vui lòng nhập địa chỉ email.',
-            'customer_email.email'     => 'Địa chỉ email không đúng định dạng (VD: example@gmail.com).',
-            'customer_phone.required'  => 'Vui lòng nhập số điện thoại liên hệ.',
-            'customer_phone.max'       => 'Số điện thoại không được vượt quá 20 ký tự.',
-            'checkin.required'         => 'Vui lòng chọn ngày nhận phòng (Check-in).',
-            'checkin.date'             => 'Ngày nhận phòng không đúng định dạng ngày tháng.',
-            'checkin.after_or_equal'   => 'Ngày nhận phòng phải từ ngày hôm nay trở đi.',
-            'checkout.required'        => 'Vui lòng chọn ngày trả phòng (Check-out).',
-            'checkout.date'            => 'Ngày trả phòng không đúng định dạng ngày tháng.',
-            'checkout.after'           => 'Ngày trả phòng phải sau ngày nhận phòng ít nhất 1 ngày.',
+            'customer_name.required'   => __('cc1d502d-16f6-4a76-bd44-f71971d1c4b8'),
+            'customer_name.max'        => __('e2d20683-1d3c-42eb-a486-fb655f84b65e'),
+            'customer_email.required'  => __('d198ea3d-dff2-4850-9168-9ecdfad6a634'),
+            'customer_email.email'     => __('e3bd9cc0-520e-4c4e-a0ac-b4e404e30191'),
+            'customer_phone.required'  => __('00c5d71d-18f5-4384-a509-21318eafa71c'),
+            'customer_phone.max'       => __('c5374433-d3cd-4ef7-83db-f0b70f228549'),
+            'checkin.required'         => __('0f48c2eb-bb00-4e92-baeb-412bb1d25656'),
+            'checkin.date'             => __('44b34f9c-2493-48cf-a5d3-9fe3bf2c1763'),
+            'checkin.after_or_equal'   => __('c4db735c-f29b-4c9a-9eea-b0e082c0547f'),
+            'checkout.required'        => __('366389b9-8730-4757-aaf1-98a8c1f579b4'),
+            'checkout.date'            => __('6f3afdb1-6a53-48fb-99ba-33c81d5d2462'),
+            'checkout.after'           => __('3234bd8f-7137-492c-aa10-b7b47463e8fd'),
         ]);
 
         try {
@@ -341,7 +341,7 @@ new class extends Component {
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
 
                 <div class="relative md:col-span-2">
-                    <label class="block text-[10px] font-bold uppercase text-gray-400">Chọn khoảng ngày</label>
+                    <label class="block text-[10px] font-bold uppercase text-gray-400">{{ __('6a4e3d58-1195-4d3b-a103-e478a743ec80') }}</label>
                     <input id="date-range-picker"
                         type="text"
                         wire:ignore
@@ -429,7 +429,7 @@ new class extends Component {
         </section>
 
         <section class="border-t pt-8">
-            <h3 class="text-xl font-semibold mb-6">Phương thức thanh toán</h3>
+            <h3 class="text-xl font-semibold mb-6">{{ __('d2b4a96e-fd97-45fd-900f-addd6b8f52ba') }}</h3>
             <div class="grid grid-cols-1 gap-4">
 
                 <button type="button" wire:click="$set('payment_method', 'platform')"
@@ -438,14 +438,14 @@ new class extends Component {
                         <div class="flex items-center gap-4">
                             <i class="fa-solid fa-shield-halved {{ $payment_method === 'platform' ? 'text-rose-500' : 'text-gray-400' }} text-xl"></i>
                             <div>
-                                <p class="font-bold text-sm">Thanh toán qua nền tảng Checkin Nào</p>
-                                <p class="text-xs text-rose-500 font-medium">(Phí dịch vụ bảo hộ {{ $this->floor_fee }}%)</p>
+                                <p class="font-bold text-sm">{{ __('55472acc-d35a-4af4-bfa8-a3d75efad330') }}</p>
+                                <p class="text-xs text-rose-500 font-medium">({{ __('3920dd3a-e212-4fcd-b592-cc56f8136bf7') }} {{ $this->floor_fee }}%)</p>
                             </div>
                         </div>
                         <i class="fa-solid {{ $payment_method === 'platform' ? 'fa-circle-check text-rose-500' : 'fa-circle text-gray-200' }} text-lg"></i>
                     </div>
                     <div class="text-xs text-gray-600 bg-amber-50 border border-amber-100 p-3 rounded-xl mt-1 leading-relaxed">
-                        <i class="fa-solid fa-circle-info text-amber-500 mr-1"></i> Chúng tôi sẽ ký quỹ số tiền của bạn, khi bạn nhận phòng xác nhận tiền giao dịch hoàn thành, nếu có bất kỳ phản hồi nào, chúng tôi sẽ hoàn tiền khi phản hồi được xác nhận.
+                        <i class="fa-solid fa-circle-info text-amber-500 mr-1"></i> {{ __('09f07cfe-b2a3-4b12-9787-7ef3a3ad90fd') }}
                     </div>
                 </button>
 
@@ -454,8 +454,8 @@ new class extends Component {
                     <div class="flex items-center gap-4">
                         <i class="fa-solid fa-hotel {{ $payment_method === 'hotel' ? 'text-rose-500' : 'text-gray-400' }} text-xl"></i>
                         <div>
-                            <p class="font-bold text-sm">Thanh toán trực tiếp với khách sạn</p>
-                            <p class="text-xs text-gray-500">Thanh toán bằng tiền mặt hoặc thẻ khi bạn đến nhận phòng trực tiếp tại quầy lễ tân</p>
+                            <p class="font-bold text-sm">{{ __('a47f4093-bc5b-48f5-a6d9-82a5bbfdb387') }}</p>
+                            <p class="text-xs text-gray-500">{{ __('a59af7b2-4e13-4fad-be62-085b95cb674d') }}</p>
                         </div>
                     </div>
                     <i class="fa-solid {{ $payment_method === 'hotel' ? 'fa-circle-check text-rose-500' : 'fa-circle text-gray-200' }} text-lg"></i>
@@ -537,11 +537,10 @@ new class extends Component {
             <div class="bg-white rounded-3xl p-6 md:p-8 max-w-md w-full shadow-2xl border border-gray-100 text-center space-y-6 animate-fade-in">
 
                 <div>
-                    <h3 class="text-xl font-bold text-gray-900">Thanh toán qua Checkin Nào</h3>
+                    <h3 class="text-xl font-bold text-gray-900">{{ __('20149e88-fb24-4af4-b9a9-6841088dd678') }}</h3>
                     <p class="text-xs text-gray-500 mt-1">Mã đơn đặt: <span class="font-mono font-bold text-gray-700">{{ $currentBookingCode }}</span></p>
                 </div>
                 @php
-                    // URL VietQR format: https://img.vietqr.io/image/{BIN}-{ACCOUNT_NUMBER}-qr_only.png
                     $qrUrl = "https://img.vietqr.io/image/" .
                             settings()->bank_name . "-" .
                             settings()->bank_account_number . "-vietqr_logo.png?" .
@@ -562,11 +561,11 @@ new class extends Component {
                 <div class="bg-gray-50 p-4 rounded-xl text-left border text-xs space-y-3">
                     <div class="space-y-2">
                         <div class="flex justify-between">
-                            <span class="text-gray-500">Số tiền cần chuyển:</span>
+                            <span class="text-gray-500">{{ __('0bb3f6c9-f27f-4b5e-94e1-ed7bea9bc935') }}:</span>
                             <span class="font-bold text-rose-500 text-sm">₫{{ number_format($total, 0, ',', '.') }}</span>
                         </div>
                         <div class="flex justify-between">
-                            <span class="text-gray-500">Nội dung chuyển khoản:</span>
+                            <span class="text-gray-500">{{ __('0cfbfbcb-f656-4923-bd32-4766dd6625a4') }}:</span>
                             <span class="font-mono font-bold text-blue-600">{{ $currentBookingCode }}</span>
                         </div>
                     </div>
@@ -575,15 +574,15 @@ new class extends Component {
 
                     <div class="space-y-1">
                         <div class="flex justify-between">
-                            <span class="text-gray-500">Ngân hàng:</span>
+                            <span class="text-gray-500">{{ __('270c530f-6603-4035-b50e-26c1000e8108') }}:</span>
                             <span class="font-bold text-gray-800">{{ settings()->bank_name }}</span>
                         </div>
                         <div class="flex justify-between">
-                            <span class="text-gray-500">Chủ tài khoản:</span>
+                            <span class="text-gray-500">{{ __('fc9dba6a-48c3-4adc-a132-260f7d237f1c') }}:</span>
                             <span class="font-bold text-gray-800">{{ settings()->bank_account_name }}</span>
                         </div>
                         <div class="flex justify-between items-center">
-                            <span class="text-gray-500">Số tài khoản:</span>
+                            <span class="text-gray-500">{{ __('f657fe3b-d5df-4d93-999e-82d6fe8e03b5') }}:</span>
                             <span class="font-mono font-bold text-black select-all cursor-pointer"
                                 onclick="navigator.clipboard.writeText('{{ settings()->bank_account_number }}')">
                                 {{ settings()->bank_account_number }}
@@ -595,11 +594,11 @@ new class extends Component {
 
                 <div class="flex items-center justify-center gap-3 text-sm text-amber-600 bg-amber-50 border border-amber-100 py-3 px-4 rounded-xl">
                     <i class="fa-solid fa-circle-notch fa-spin text-base"></i>
-                    <span class="font-medium animate-pulse">Đang đợi hệ thống xác nhận giao dịch...</span>
+                    <span class="font-medium animate-pulse">{{ __('be5a2690-e03c-4c65-aa72-051d0f88e0e6') }}</span>
                 </div>
 
                 <p class="text-[11px] text-gray-400 italic">
-                    * Vui lòng chuyển đúng số tiền và nội dung. Hệ thống sẽ tự động chuyển hướng ngay sau khi tiền vào quỹ ký thác thành công.
+                    {{ __('4b16ecac-5ac8-49b9-93bc-4af956e4444e') }}
                 </p>
             </div>
         </div>

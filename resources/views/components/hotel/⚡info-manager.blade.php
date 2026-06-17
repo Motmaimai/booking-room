@@ -117,7 +117,7 @@ new class extends Component
                 </div>
 
                 <span class="text-xs font-bold text-rose-400 ml-3 select-none transition-all duration-200">
-                    <template x-if="rating == 0"><span>Chưa xếp hạng</span></template>
+                    <template x-if="rating == 0"><span>{{ __('fbc09b36-df2c-488c-8c7d-cd77f5264859') }}</span></template>
                     <template x-if="rating > 0"><span class="text-rose-400" x-text="rating + ' Sao'"></span></template>
                 </span>
             </div>

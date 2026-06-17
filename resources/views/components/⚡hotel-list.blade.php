@@ -169,7 +169,7 @@ new class extends Component
                     <!-- Nút điều hướng đăng ký đối tác -->
                     <a href="{{ route('register') }}" class="inline-flex items-center gap-2 px-5 py-2.5 bg-rose-500 hover:bg-rose-600 text-white text-sm font-semibold rounded-xl shadow-sm hover:shadow-md transition-all duration-200 group">
                         <i class="fa-solid fa-handshake group-hover:scale-110 transition-transform"></i>
-                        <span>Trở thành đối tác của chúng tôi</span>
+                        <span>{{ __('9003d8ca-095a-45a0-a109-0d0ca3073757') }}</span>
                         <i class="fa-solid fa-arrow-right text-xs opacity-70 group-hover:translate-x-1 transition-transform"></i>
                     </a>
                 </div>

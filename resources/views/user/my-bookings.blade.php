@@ -23,10 +23,10 @@
         <div class="mb-12 flex justify-between items-end">
             <div>
                 <h1 class="text-4xl font-black text-gray-900 uppercase tracking-tighter leading-tight">
-                    Lịch sử đặt phòng
+                    {{ __('3c0e2d78-4e05-415b-8c06-4ef1a8b4762c') }}
                 </h1>
                 <p class="text-gray-400 font-bold italic text-sm mt-2">
-                    Quản lý và theo dõi các kỳ nghỉ của Nhất
+                    {{ __('53bab64b-23f1-4b5f-98bd-d5f405c14b54') }}
                 </p>
             </div>
             <div class="w-12 h-12 rounded-2xl bg-gray-900 text-white flex items-center justify-center shadow-lg">

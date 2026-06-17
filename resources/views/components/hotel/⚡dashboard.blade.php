@@ -428,8 +428,8 @@ new class extends Component {
 
             <div class="flex justify-between items-center mb-8">
                 <div>
-                    <h3 class="text-xl font-black uppercase tracking-tighter text-gray-900">Rút tiền về ví</h3>
-                    <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mt-1">Yêu cầu chi trả doanh thu</p>
+                    <h3 class="text-xl font-black uppercase tracking-tighter text-gray-900">{{ __('a6df68b5-61b9-48e7-ae21-ba904635cfcf') }}</h3>
+                    <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mt-1">{{ __('d5873b0e-bc87-42be-84e0-a2135ad9c538') }}</p>
                 </div>
                 <button @click="showWithdrawModal = false" class="text-gray-400 hover:text-gray-900 transition-colors">
                     <i class="fa-solid fa-xmark text-lg"></i>
@@ -438,12 +438,12 @@ new class extends Component {
 
             <div class="space-y-6">
                 <div class="bg-gray-50 p-5 rounded-2xl flex justify-between items-center border border-gray-100">
-                    <span class="text-[10px] font-black uppercase text-gray-400 tracking-widest">Số dư khả dụng</span>
+                    <span class="text-[10px] font-black uppercase text-gray-400 tracking-widest">{{ __('84224015-8105-4c01-86a5-b1612f617edc') }}</span>
                     <span class="text-lg font-black text-gray-900">₫{{ number_format($wallet->balance, 0, ',', '.') }}</span>
                 </div>
 
                 <div class="space-y-2">
-                    <label class="text-[10px] font-black uppercase text-gray-400 ml-2 tracking-widest">Số tiền rút (VNĐ)</label>
+                    <label class="text-[10px] font-black uppercase text-gray-400 ml-2 tracking-widest">{{ __('cc61e080-2b8e-4f44-97bf-68be3141d1c7') }}</label>
                     <div class="relative">
                         <input type="number"
                             wire:model="withdrawAmount"
@@ -457,16 +457,16 @@ new class extends Component {
                 </div>
 
                 <div class="flex justify-between px-2 text-[10px] text-gray-400 font-bold">
-                    <span>Phí giao dịch</span>
-                    <span>Miễn phí</span>
+                    <span>{{ __('2db74e10-1033-4c04-8e02-2fcfc91ed1d5') }}</span>
+                    <span>{{ __('ddcff02a-17a1-4bdb-b525-79ac8e502ac8') }}</span>
                 </div>
 
                 <button wire:click="processWithdraw"
                         wire:loading.attr="disabled"
                         class="w-full py-4 bg-gray-900 text-white rounded-2xl font-black uppercase text-xs hover:bg-black transition-all flex items-center justify-center gap-2">
-                    <span wire:loading.remove wire:target="processWithdraw">Xác nhận rút tiền</span>
+                    <span wire:loading.remove wire:target="processWithdraw">{{ __('2672954d-0cb7-4de2-92f2-b39a7806b17c') }}</span>
                     <span wire:loading wire:target="processWithdraw">
-                        <i class="fa-solid fa-spinner animate-spin"></i> Đang xử lý...
+                        <i class="fa-solid fa-spinner animate-spin"></i> {{ __('083a3a9e-6f8e-4c54-9797-94776403f10f') }}
                     </span>
                 </button>
             </div>

@@ -48,28 +48,28 @@ new class extends Component
                 </div>
 
                 <div class="mt-4">
-                    <p class="text-[10px] uppercase font-bold text-slate-400 tracking-tighter">Giá cơ bản / Đêm</p>
+                    <p class="text-[10px] uppercase font-bold text-slate-400 tracking-tighter">{{ __('63fde206-3de0-46a2-a5e7-1b07b8ec817f') }}</p>
                     <p class="text-base font-black text-rose-500 mt-0.5">
                         ₫{{ number_format($room->base_price, 0, ',', '.') }}
                     </p>
                     <p class="text-[10px] text-slate-500 mt-1">
-                        Sức chứa: <b>{{ $room->max_adults }}L + {{ $room->max_children }}N</b> | Số lượng: <b>{{ $room->quantity }} phòng</b>
+                        {{ __('9561df87-8edd-40c2-b0be-cb07b82c3d0a') }}: <b>{{ $room->max_adults }}L + {{ $room->max_children }}N</b> | {{ __('1c672f6b-a4da-40b4-bb11-5c0eaa69d9c6') }}: <b>{{ $room->quantity }} {{ __('6af30eae-a103-426c-91af-f220c532685f') }}</b>
                     </p>
                 </div>
             </div>
         @empty
             <div class="col-span-full py-20 flex flex-col items-center justify-center text-slate-400 italic text-xs">
-                <span>📭 Cơ sở lưu trú của bạn chưa khởi tạo hạng phòng nào.</span>
+                <span>📭 {{ __('d9c906da-8d75-426c-b28b-fb0a5338e4d1') }}</span>
             </div>
         @endforelse
     </div>
 
     <div class="mt-6 pt-4 border-t border-slate-100 flex flex-wrap gap-3 justify-end">
         <a href="{{ route('hotel.info') }}" class="px-4 py-2 border border-slate-200 hover:border-slate-300 text-slate-600 text-xs font-bold rounded-xl transition-all">
-            ⚙️ Cài đặt phòng
+            ⚙️ {{ __('7051471a-5d55-4449-ac14-91ba48e22376') }}
         </a>
         <a href="{{ route('hotel.booking.manager') }}" class="px-4 py-2 bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold rounded-xl shadow-sm transition-all">
-            📊 Xem Báo Cáo Chi Tiết
+            📊 {{ __('0d648ee0-145d-446d-a7d5-7364bed610d7') }}
         </a>
     </div>
 </div>

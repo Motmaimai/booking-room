@@ -7,7 +7,7 @@
         <meta property="og:type" content="website">
         <meta property="og:title" content="CheckinNao - Nền Tảng Đặt Phòng & Khám Phá Địa Điểm Check-in Du Lịch">
         <meta property="og:description" content="Tìm phòng khách sạn, homestay ưng ý và bỏ túi hàng trăm tọa độ check-in sống ảo siêu đẹp cùng CheckinNao.">
-        <meta property="og:image" content="{{ asset('images/home-banner.jpg') }}">
+        <meta property="og:image" content="{{ asset('og-image.png') }}">
         <meta property="og:url" content="{{ request()->url() }}">
         <meta property="og:site_name" content="CheckinNao">
         <meta name="twitter:card" content="summary_large_image">
@@ -24,11 +24,11 @@
                         <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
                         <span class="relative inline-flex rounded-full h-2 w-2 bg-rose-500"></span>
                     </span>
-                    Mạng xã hội xu hướng lữ hành Việt Nam
+                    {{ __('5f5de211-d59a-40c9-9f7c-66910aa24dcc') }}
                 </div>
                 <h1 class="text-2xl md:text-4xl font-black tracking-tight uppercase italic text-slate-950 leading-tight md:leading-snug text-center md:text-left">
                     <span class="block">
-                        Ghi dấu <span class="text-transparent bg-clip-text bg-gradient-to-r from-rose-500 to-pink-600">Hành trình Chinh Phục</span>
+                        {{ __('f3bb45ab-f516-42ac-8037-11243f76628d') }} <span class="text-transparent bg-clip-text bg-gradient-to-r from-rose-500 to-pink-600">{{ __('8b3b619d-2f50-4817-a62c-ae1099063416') }}</span>
                     </span>
                 </h1>
             </div>
@@ -60,9 +60,9 @@
                     <p class="text-xs md:text-sm text-emerald-700 font-medium tracking-wide">
                         <span class="font-bold text-emerald-600">
                             <!-- Hàm .toLocaleString() để tự động thêm dấu phẩy hàng nghìn (1,204) -->
-                            <span x-text="onlineCount.toLocaleString('en-US')">1,204</span> phượt thủ
+                            <span x-text="onlineCount.toLocaleString('en-US')">1,204</span> {{ __('629473ed-37eb-4714-bd15-fc0cb6795086') }}
                         </span>
-                        đang online chia sẻ tọa độ
+                        {{ __('2cb91417-b580-44ea-a2fb-fda296a5d8d0') }}
                     </p>
                 </div>
             </div>
@@ -81,10 +81,10 @@
                     <div class="lg:col-span-8 space-y-4">
                         <div class="space-y-1.5 bg-white border border-slate-200/80 rounded-2xl p-4 shadow-sm">
                             <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
-                                <span class="text-rose-500">🏨</span> Trung tâm quản trị và doanh thu chuỗi phòng
+                                <span class="text-rose-500">🏨</span> {{ __('1e00a596-7143-4731-a603-d0c0d58fb8c2') }}
                             </h2>
                             <p class="text-xs text-slate-400 leading-relaxed">
-                                Theo dõi biểu đồ tăng trưởng dòng tiền, kiểm soát tỷ lệ lấp đầy phòng thực tế của cơ sở lưu trú realtime.
+                                {{ __('0b28ca80-3f0d-432b-b540-c4e445adeb00') }}
                             </p>
                         </div>
 
@@ -110,21 +110,21 @@
 
                                 <div class="flex-1 space-y-3">
                                     <a href="{{ route('user.places.create') }}" class="block w-full bg-slate-50 border border-slate-200 hover:border-slate-300 rounded-xl px-3.5 py-2 text-left transition-colors cursor-pointer">
-                                        <span class="text-xs font-medium text-slate-400">Bạn vừa khám phá vùng đất mới nào?...</span>
+                                        <span class="text-xs font-medium text-slate-400">{{ __('ecd0c523-33b8-4076-8922-a85da59c1125') }}</span>
                                     </a>
 
                                     <div class="flex items-center justify-between pt-0.5 flex-wrap gap-2">
                                         <div class="flex items-center gap-3">
                                             <a href="{{ route('user.places.create') }}" class="flex items-center gap-1 text-[11px] font-bold text-slate-500 hover:text-rose-600 transition-colors">
-                                                <span>🖼️</span> Ảnh/Video
+                                                <span>🖼️</span> {{ __('17e4ebad-96df-4b6d-bf3c-d1e95cac4f48') }}
                                             </a>
                                             <a href="{{ route('user.places.create') }}" class="flex items-center gap-1 text-[11px] font-bold text-slate-500 hover:text-rose-600 transition-colors">
-                                                <span>📍</span> Vị trí
+                                                <span>📍</span> {{ __('3d8e099f-4690-483d-bed3-6c7a23fe6b9a') }}
                                             </a>
                                         </div>
 
                                         <a href="{{ route('user.places.create') }}" class="px-3 py-1 bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold rounded-lg shadow-sm transition-all transform active:scale-95">
-                                            Đăng bài 🚀
+                                            {{ __('153c6ec9-ae50-4807-81ed-e1a0ac9d04dc') }} 🚀
                                         </a>
                                     </div>
                                 </div>
@@ -133,7 +133,7 @@
 
                         <div class="w-full bg-white border border-slate-200/80 rounded-2xl p-1 shadow-sm overflow-hidden flex-1 flex flex-col">
                             <div class="p-3 bg-gradient-to-r from-rose-50 to-pink-50 text-rose-700 font-bold text-xs uppercase tracking-wider rounded-t-xl flex items-center gap-1.5 flex-shrink-0">
-                                🔥 Khám phá nhiều nhất
+                                🔥 {{ __('34f70454-82e7-43ea-b724-e4eef44a64b1') }}
                             </div>
                             <div class="p-2 flex-1 overflow-hidden">
                                 <livewire:top-trending-hero />
@@ -146,10 +146,10 @@
 
                         <div class="space-y-1.5 mb-4 bg-white border border-slate-200/80 rounded-2xl p-4 shadow-sm">
                             <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
-                                <span class="text-rose-500">📍</span> Tiến Trình Hoạt Động & Bản Đồ Tương Tác
+                                <span class="text-rose-500">📍</span> {{ __('52d8e211-9f19-49b6-b49d-2556949412cf') }}
                             </h2>
                             <p class="text-xs text-slate-400 leading-relaxed">
-                                Xem tiến trình tích lũy danh hiệu cá nhân và chọn các tỉnh thành trên bản đồ để cập nhật dòng bản tin.
+                                {{ __('e6561793-4143-42a7-953e-fb80f28e749e') }}
                             </p>
                         </div>
 

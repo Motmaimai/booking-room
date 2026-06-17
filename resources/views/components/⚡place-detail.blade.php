@@ -48,9 +48,9 @@ new class extends Component {
             ],
             // 2. Mảng thông báo lỗi (Custom Messages)
             [
-                'commentBody.required' => 'Nội dung bình luận không được để trống.',
-                'commentBody.min'      => 'Nội dung bình luận phải có ít nhất 3 ký tự.',
-                'commentBody.max'      => 'Nội dung bình luận không được vượt quá 1000 ký tự.',
+                'commentBody.required' => __('2fcf992a-4b97-4690-8648-5e88ad667566'),
+                'commentBody.min'      => __('da654a47-8131-4b3a-994b-ec030ef4b1e3'),
+                'commentBody.max'      => __('7957c6b6-12e6-4cc3-929f-dff48cfec174'),
             ]
         );
 
@@ -120,7 +120,7 @@ new class extends Component {
 
                     @if($image->is_primary)
                         <div class="absolute top-4 left-4 bg-rose-500 text-white text-[10px] font-black uppercase px-3 py-1 rounded-full shadow-lg">
-                            Ảnh chính
+                            {{ __('f37c6d22-4a8f-46ad-a6e3-2514ef564893') }}
                         </div>
                     @endif
                 </div>
@@ -139,7 +139,7 @@ new class extends Component {
                         <i class="fa-{{ $place->isLikedBy(Auth::user()) ? 'solid' : 'regular' }} fa-heart text-sm {{ $place->isLikedBy(Auth::user()) ? 'animate-pulse' : 'group-hover:text-rose-500' }}"></i>
                     </span>
                     <span class="text-xs font-bold {{ $place->isLikedBy(Auth::user()) ? 'text-rose-600' : 'text-gray-600' }}">
-                        {{ number_format($place->likes->count()) }} lượt thích
+                        {{ number_format($place->likes->count()) }} {{ __('cae8fe84-1eaa-44a7-9eac-789987bfe2aa') }}
                     </span>
                 </button>
 
@@ -148,14 +148,14 @@ new class extends Component {
                         <i class="fa-regular fa-comment text-sm"></i>
                     </span>
                     <span class="text-xs font-bold text-gray-600">
-                        {{ number_format($place->comments->count()) }} bình luận
+                        {{ number_format($place->comments->count()) }} {{ __('9cbf673b-41e4-4dd3-bce4-e3260543005f') }}
                     </span>
                 </div>
             </div>
 
             <div class="flex items-center gap-2.5">
                 <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider mr-1 hidden sm:inline-block">
-                    Chia sẻ tọa độ:
+                    {{ __('cfefd78a-10e5-45d9-b007-01544396ac2c') }}:
                 </span>
 
                 <a href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode(request()->url()) }}"

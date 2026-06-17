@@ -10,7 +10,7 @@
         <meta property="og:type" content="website">
         <meta property="og:title" content="Cài đặt tài khoản cá nhân - CheckinNao">
         <meta property="og:description" content="Quản lý và cập nhật thông tin cá nhân, bảo mật mật khẩu và thiết lập tài khoản của bạn trên hệ thống CheckinNao.">
-        <meta property="og:image" content="{{ asset('images/default-dashboard-banner.jpg') }}">
+        <meta property="og:image" content="{{ asset('og-image.png') }}">
         <meta property="og:url" content="{{ request()->url() }}">
         <meta property="og:site_name" content="CheckinNao">
 

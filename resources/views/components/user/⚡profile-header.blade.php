@@ -6,8 +6,11 @@ use Livewire\Component;
 use App\Models\User;
 use App\Models\Place;
 use Illuminate\Support\Facades\Auth;
+use App\Traits\HasTravelRank;
 
 new class extends Component {
+    use HasTravelRank;
+
     public $user;
     public $isFollowing = false;
 
@@ -100,58 +103,15 @@ new class extends Component {
 
     private function determineLevel()
     {
-        $count = $this->totalPlacesCount;
+        $data = $this->getLevelData($this->totalPlacesCount);
 
-        if ($count >= 150) {
-            $this->userLevel = floor($count / 10) + 5;
-            $this->levelTitle = 'Mythic 🌟';
-        } elseif ($count >= 80) {
-            $this->userLevel = 15;
-            $this->levelTitle = 'Legend ⚔️';
-        } elseif ($count >= 50) {
-            $this->userLevel = 12;
-            $this->levelTitle = 'Explorer 🧭';
-        } elseif ($count >= 30) {
-            $this->userLevel = 8;
-            $this->levelTitle = 'Adventurer 🗺️';
-        } elseif ($count >= 10) {
-            $this->userLevel = 4;
-            $this->levelTitle = 'Roamer 👟';
-        } elseif ($count > 0) {
-            $this->userLevel = 2;
-            $this->levelTitle = 'Beginner 🪵';
-        } else {
-            $this->userLevel = 1;
-            $this->levelTitle = 'Newbie 🥚';
-        }
-    }
-
-    private function determineLevelTitle($level)
-    {
-        return match($level) {
-            5 => 'Huyền Thoại Xê Dịch',
-            4 => 'Chuyên Gia Phượt',
-            3 => 'Phượt Thủ Cự Phách',
-            2 => 'Bắt Đầu Trải Nghiệm',
-            default => 'Sơ Cấp',
-        };
+        $this->userLevel = $data['level'];
+        $this->levelTitle = $data['title'];
     }
 
     private function determineRank()
     {
-        if ($this->progressPercentage == 100) {
-            $this->rankTitle = __('38d4babe-bb09-4b8b-b5a3-a70c5821f4e3') . ' 👑';
-        } elseif ($this->progressPercentage >= 70) {
-            $this->rankTitle = __('b27a0c3e-ef57-4620-b966-e612c14c1f15') . ' 🌟';
-        } elseif ($this->progressPercentage >= 40) {
-            $this->rankTitle = __('19708d19-4b7a-4d1a-8526-0a1c2b8679f6') . ' 🧭';
-        } elseif ($this->progressPercentage >= 15) {
-            $this->rankTitle = __('5ac34373-cb1f-4bca-a2ea-e8ee8e57ad40') . ' 🏃‍♂️';
-        } elseif ($this->progressPercentage > 0) {
-            $this->rankTitle = __('d649c16f-bdaf-4596-b9fe-be33136141ba') . ' 🎒';
-        } else {
-            $this->rankTitle = __('47ea0418-757c-4e23-8daf-30c45bd91a18') . ' 📍';
-        }
+        $this->rankTitle = $this->getRankTitle($this->progressPercentage);
     }
 
     public function toggleFollow()
@@ -210,9 +170,9 @@ new class extends Component {
                 </div>
 
                 <div class="flex items-center justify-center sm:justify-start gap-4 mt-2.5 text-xs text-gray-500 font-bold">
-                    <span><strong class="text-gray-900 font-black">{{ $visitedCount }}</strong> Tỉnh thành</span>
+                    <span><strong class="text-gray-900 font-black">{{ $visitedCount }}</strong> {{ __('469ca036-6e28-4fc7-bc17-fa3e6e861f97') }}</span>
                     <span class="w-1 h-1 rounded-full bg-gray-300"></span>
-                    <span><strong class="text-gray-900 font-black">{{ $totalPlacesCount }}</strong> Điểm check-in</span>
+                    <span><strong class="text-gray-900 font-black">{{ $totalPlacesCount }}</strong> {{ __('00c0b579-16db-4d15-8fac-5ae030b68a4f') }}</span>
                 </div>
 
                 <p class="text-xs text-gray-500 font-semibold mt-2.5 max-w-xl">
@@ -233,14 +193,11 @@ new class extends Component {
                         </span>
                         <span wire:loading wire:target="toggleFollow" class="animate-spin"><i class="fa-solid fa-spinner"></i></span>
                     </button>
-                    <a href="{{ url('/messages/'.$user->id) }}" class="px-4 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-black uppercase tracking-widest rounded-xl transition-all flex items-center gap-1">
-                        <i class="fa-regular fa-paper-plane"></i> Nhắn tin
-                    </a>
                 </div>
             @else
                 <div class="sm:mb-4 shrink-0 w-full sm:w-auto text-center sm:text-right">
                     <a href="{{ route('user.dashboard') }}" class="px-5 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-black uppercase tracking-widest rounded-xl transition-all inline-block w-full sm:w-auto">
-                        <i class="fa-solid fa-user-gear mr-1"></i> Sửa trang cá nhân
+                        <i class="fa-solid fa-user-gear mr-1"></i> {{ __('c0782ad3-3c87-4e0a-9338-40514875bede') }}
                     </a>
                 </div>
             @endif
@@ -260,7 +217,7 @@ new class extends Component {
                             <p class="text-xs font-black text-gray-800 flex items-baseline gap-0.5">
                                 <span class="text-rose-500 text-[10px]">✓</span>
                                 <span>{{ $categoryStats[$key] ?? 0 }}</span>
-                                <span class="text-[9px] text-gray-400 font-bold lowercase tracking-tighter">nơi</span>
+                                <span class="text-[9px] text-gray-400 font-bold lowercase tracking-tighter">{{ __('6e831464-cf9d-4dac-abf9-97e3910c728e') }}</span>
                             </p>
                         </div>
                     </div>

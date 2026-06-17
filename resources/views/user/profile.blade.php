@@ -37,7 +37,7 @@
                     <div class="flex items-center justify-between border-b border-gray-100 pb-3">
                         <h2 class="text-xs font-black uppercase tracking-widest text-gray-400 flex items-center gap-1.5">
                             <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
-                            Bản đồ hành trình
+                            {{ __('28a08966-410b-4f34-9ae4-1b615d919ec2') }}
                         </h2>
                     </div>
 
@@ -50,7 +50,7 @@
                     <div class="flex items-center justify-between border-b border-gray-100 pb-3">
                         <h2 class="text-xs font-black uppercase tracking-widest text-gray-400 flex items-center gap-1.5">
                             <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
-                            Danh sách điểm đến ({{ $user->places()->count() }})
+                            {{ __('e0c298c2-511f-4616-bd11-0f0353a95c42') }} ({{ $user->places()->count() }})
                         </h2>
                     </div>
 

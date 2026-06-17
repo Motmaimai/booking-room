@@ -10,8 +10,8 @@
         <meta property="og:url" content="{{ request()->url() }}">
         <meta property="og:title" content="Chính Sách Bảo Mật - CheckinNao | An Toàn Dữ Liệu Riêng Tư">
         <meta property="og:description" content="Tìm hiểu cách CheckinNao thu thập, bảo vệ thông tin vị trí và quản lý quyền riêng tư hình ảnh của bạn trên bản đồ số hóa.">
-        <meta property="og:image" content="{{ url('images/home-banner.jpg') }}">
-        <meta property="og:image:secure_url" content="{{ url('images/home-banner.jpg') }}">
+        <meta property="og:image" content="{{ url('og-image.png') }}">
+        <meta property="og:image:secure_url" content="{{ url('og-image.png') }}">
         <meta property="og:image:width" content="1200">
         <meta property="og:image:height" content="630">
         <meta property="og:site_name" content="CheckinNao">
@@ -21,7 +21,7 @@
         <meta name="twitter:url" content="{{ request()->url() }}">
         <meta name="twitter:title" content="Chính Sách Bảo Mật - CheckinNao | An Toàn Dữ Liệu Riêng Tư">
         <meta name="twitter:description" content="Cam kết minh bạch về quyền an toàn vị trí GPS, thư viện hình ảnh và quyền kiểm soát dữ liệu cá nhân của bạn tại CheckinNao.">
-        <meta name="twitter:image" content="{{ url('images/home-banner.jpg') }}">
+        <meta name="twitter:image" content="{{ url('og-image.png') }}">
     @endpush
     <div class="min-h-screen bg-[#f8fafc] text-slate-700 font-sans">
         <!-- Header Banner -->

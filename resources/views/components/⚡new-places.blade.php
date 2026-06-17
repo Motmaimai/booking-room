@@ -125,7 +125,7 @@ new class extends Component {
 
         <div class="lg:col-span-2 space-y-6 order-2 lg:order-1">
             <h2 class="text-2xl font-black uppercase tracking-wider text-rose-500 mb-6 flex items-center gap-2">
-                <span>📰</span> Bảng tin Check-in mới nhất
+                <span>📰</span> {{ __('609adc3e-30e3-461f-bda7-f87acfe6d1d0') }}
             </h2>
 
             @forelse($feedItems as $item)
@@ -186,7 +186,7 @@ new class extends Component {
                 <h3 class="text-sm font-black uppercase tracking-widest text-slate-800 border-b border-slate-100 pb-3 mb-4 flex items-center gap-2">
                     <!-- Icon được bọc trong lớp nền màu Rose nhạt để tạo điểm nhấn nổi bật trên nền sáng -->
                     <span class="flex items-center justify-center w-6 h-6 rounded-lg bg-rose-50 text-xs shadow-sm shadow-rose-500/5">🗺️</span>
-                    <span class="tracking-wide">Khu vực check-in</span>
+                    <span class="tracking-wide">{{ __('9f406c1e-9d22-4bd0-ab7e-391625e5518e') }}</span>
                 </h3>
 
                <div class="relative mb-4 group">

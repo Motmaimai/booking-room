@@ -6,8 +6,10 @@ use Livewire\Component;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Place;
 use Illuminate\Support\Facades\DB;
+use App\Traits\HasTravelRank;
 
 new class extends Component {
+    use HasTravelRank;
 
     public $totalProvinces = 63;
     public $visitedCount = 0;
@@ -71,48 +73,15 @@ new class extends Component {
     // Đánh giá Rank dựa theo % diện tích Tỉnh/Thành đã bao phủ
     private function determineRank()
     {
-        if ($this->progressPercentage == 100) {
-            $this->rankTitle = __('38d4babe-bb09-4b8b-b5a3-a70c5821f4e3') . ' 👑';
-        } elseif ($this->progressPercentage >= 70) {
-            $this->rankTitle = __('b27a0c3e-ef57-4620-b966-e612c14c1f15') . ' 🌟';
-        } elseif ($this->progressPercentage >= 40) {
-            $this->rankTitle = __('19708d19-4b7a-4d1a-8526-0a1c2b8679f6') . ' 🧭';
-        } elseif ($this->progressPercentage >= 15) {
-            $this->rankTitle = __('5ac34373-cb1f-4bca-a2ea-e8ee8e57ad40') . ' 🏃‍♂️';
-        } elseif ($this->progressPercentage > 0) {
-            $this->rankTitle = __('d649c16f-bdaf-4596-b9fe-be33136141ba') . ' 🎒';
-        } else {
-            $this->rankTitle = __('47ea0418-757c-4e23-8daf-30c45bd91a18') . ' 📍';
-        }
+        $this->rankTitle = $this->getRankTitle($this->progressPercentage);
     }
 
     // Đánh giá Cấp độ Level riêng biệt dựa trên độ "cày cuốc" tổng địa điểm
     private function determineLevel()
     {
-        $count = $this->totalPlacesCount;
-
-        if ($count >= 150) {
-            $this->userLevel = floor($count / 10) + 5;
-            $this->levelTitle = 'Mythic 🌟';
-        } elseif ($count >= 80) {
-            $this->userLevel = 15;
-            $this->levelTitle = 'Legend ⚔️';
-        } elseif ($count >= 50) {
-            $this->userLevel = 12;
-            $this->levelTitle = 'Explorer 🧭';
-        } elseif ($count >= 30) {
-            $this->userLevel = 8;
-            $this->levelTitle = 'Adventurer 🗺️';
-        } elseif ($count >= 10) {
-            $this->userLevel = 4;
-            $this->levelTitle = 'Roamer 👟';
-        } elseif ($count > 0) {
-            $this->userLevel = 2;
-            $this->levelTitle = 'Beginner 🪵';
-        } else {
-            $this->userLevel = 1;
-            $this->levelTitle = 'Newbie 🥚';
-        }
+        $data = $this->getLevelData($this->totalPlacesCount);
+        $this->userLevel = $data['level'];
+        $this->levelTitle = $data['title'];
     }
 
     public function with(): array

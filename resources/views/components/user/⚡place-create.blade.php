@@ -24,10 +24,10 @@ new class extends Component
     public $popularCities = [
         'dalat'         => 'Đà Lạt',
         'hanoi'         => 'Hà Nội',
-        'hochiminh'     => 'TP. Hồ Chí Minh',
+        'saigon'     => 'TP. Hồ Chí Minh',
         'danang'        => 'Đà Nẵng',
         'khanhhoa'      => 'Khánh Hòa (Nha Trang)',
-        'phuquoc'       => 'Phú Quốc',
+        'kiengiang'       => 'Phú Quốc',
         'thanhhoa'      => 'Thanh Hóa',
     ];
 
@@ -37,7 +37,6 @@ new class extends Component
             // 1. Mảng quy tắc (Rules)
             [
                 'title'       => 'required|min:5|max:255',
-                'description' => 'required|min:20',
                 'address'     => 'required',
                 'city'        => 'required',
                 'category'    => 'required',
@@ -47,29 +46,27 @@ new class extends Component
             // 2. Mảng thông báo lỗi (Custom Messages)
             [
                 // Tiêu đề
-                'title.required'       => 'Vui lòng nhập tiêu đề.',
-                'title.min'            => 'Tiêu đề phải có ít nhất 5 ký tự.',
-                'title.max'            => 'Tiêu đề không được vượt quá 255 ký tự.',
+                'title.required'       => __('4e77c06e-1d2f-4073-86a5-379a59cbd669'),
+                'title.min'            => __('140893f5-0352-46da-b2a3-0efa43f6a101'),
+                'title.max'            => __('abd38eac-2f11-4be4-8fdf-e3d26fe3b037'),
 
                 // Mô tả
-                'description.required' => 'Vui lòng nhập nội dung mô tả.',
-                'description.min'      => 'Nội dung mô tả phải có ít nhất 20 ký tự.',
+                'description.min'      => __('b5419ebb-a128-4e53-b0f5-8c1de1b8f4b4'),
 
                 // Địa chỉ và Thành phố
-                'address.required'     => 'Vui lòng nhập địa chỉ chi tiết.',
-                'city.required'        => 'Vui lòng chọn hoặc nhập thành phố.',
+                'address.required'     => __('f61c69c7-bdc6-42a4-9967-27dc68bc79de'),
+                'city.required'        => __('0faa7783-ef69-4571-86f2-c1e81041a991'),
 
                 // Danh mục
-                'category.required'    => 'Vui lòng chọn danh mục.',
+                'category.required'    => __('9c68b2ba-ec48-43fa-91fb-ca4c091b8ce7'),
 
                 // Kiểm tra từng file ảnh đơn lẻ trong mảng
-                'images.*.image'       => 'Tệp tải lên phải là định dạng hình ảnh.',
-                'images.*.max'         => 'Mỗi ảnh tải lên không được vượt quá dung lượng 5MB.',
-
+                'images.*.image'       => __('4b776782-42e2-4e39-bc3a-d73934a27ce5'),
+                'images.*.max'         => __('af0b1ad2-cc1a-4633-9dca-ed0c03c2656e'),
                 // Kiểm tra tổng số lượng ảnh được gửi lên
-                'images.required'      => 'Vui lòng tải lên ít nhất 1 hình ảnh.',
-                'images.min'           => 'Bạn phải tải lên ít nhất 1 hình ảnh.',
-                'images.max'           => 'Bạn chỉ được tải lên tối đa 5 hình ảnh.',
+                'images.required'      => __('9949ebe4-7dad-4aa4-97c1-637c9d403f0b'),
+                'images.min'           => __('12a1cfeb-fa08-4570-89df-4b5a08343ce1'),
+                'images.max'           => __('ad75d861-448a-4800-a8df-5e2ff9931919'),
             ]
         );
 
@@ -92,7 +89,7 @@ new class extends Component
             ]);
         }
 
-        session()->flash('message', 'Chia sẻ địa điểm thành công! 🎉');
+        session()->flash('message', __('0622d0b7-6156-4f17-95cc-1f078d6e6b39').' 🎉');
         return redirect()->to('/places');
     }
 
@@ -255,7 +252,7 @@ new class extends Component
                     </div>
 
                     <div class="space-y-1.5">
-                        <label class="text-[11px] font-black text-slate-400 uppercase tracking-wider ml-1">{{ __('15fe66f1-9b3d-44f7-8acb-ddb0e867fe7c') }} <span class="text-rose-500">*</span></label>
+                        <label class="text-[11px] font-black text-slate-400 uppercase tracking-wider ml-1">{{ __('15fe66f1-9b3d-44f7-8acb-ddb0e867fe7c') }}</label>
                         <textarea wire:model="description" rows="6" placeholder="Không gian ở đây có gì đặc sắc? Menu đồ uống, giá cả hoặc góc chụp hình nào thần thánh không bro? Chia sẻ chi tiết cho cộng đồng nhé..."
                             class="w-full px-4 py-3.5 bg-slate-50/60 border border-slate-200/60 rounded-xl focus:outline-none focus:border-rose-400 focus:bg-white transition-all text-xs font-medium text-slate-800 placeholder-slate-400 resize-none leading-relaxed"></textarea>
                         @error('description') <span class="text-rose-500 text-[11px] font-bold block mt-1">⚠️ {{ $message }}</span> @enderror
@@ -279,7 +276,7 @@ new class extends Component
                 {{-- KHỐI 4: PHÂN LOẠI DANH MỤC (Nâng cấp từ Select sang Radio Card dạng thiết kế hiện đại) --}}
 
                 <div class="bg-white border border-slate-100 p-5 rounded-2xl shadow-sm space-y-3">
-                    <label class="text-[11px] font-black text-slate-400 uppercase tracking-wider ml-1">Phân loại <span class="text-rose-500">*</span></label>
+                    <label class="text-[11px] font-black text-slate-400 uppercase tracking-wider ml-1">{{ __('faa44736-54b3-4301-96de-77bd595388aa') }} <span class="text-rose-500">*</span></label>
                     <div class="flex flex-wrap gap-1.5 pt-0.5">
                         @foreach(config('categories.checkin_types') as $key => $item)
                             <button type="button"
@@ -316,7 +313,7 @@ new class extends Component
                             }"
                             @click.away="open = false">
 
-                            <label class="text-[11px] font-black text-slate-400 uppercase tracking-wider ml-1">Thành phố / Tỉnh <span class="text-rose-500">*</span></label>
+                            <label class="text-[11px] font-black text-slate-400 uppercase tracking-wider ml-1">{{ __('965a12c6-03c7-4ae0-9f4c-f1ac5211f359') }} <span class="text-rose-500">*</span></label>
 
                             <div class="relative">
                                 <input type="text"
@@ -348,7 +345,7 @@ new class extends Component
                                         </button>
                                     @empty
                                         <div class="p-3 text-center text-xs text-slate-400 italic">
-                                            🚀 Radar chưa tìm thấy tỉnh thành này
+                                            🚀 {{ __('46cc109d-9422-4e4f-b93d-65ba715c94f4') }}
                                         </div>
                                     @endforelse
                                 </div>
@@ -369,7 +366,7 @@ new class extends Component
 
                         <!-- Địa chỉ chi tiết (Chiếm 7 cột) -->
                         <div class="space-y-1.5 md:col-span-7">
-                            <label class="text-[11px] font-black text-slate-400 uppercase tracking-wider ml-1">Địa chỉ chi tiết</label>
+                            <label class="text-[11px] font-black text-slate-400 uppercase tracking-wider ml-1">{{ __('66fd375d-e4a3-4d88-8d50-ea8aea0e7dca') }}<span class="text-rose-500">*</span></label>
                             <input type="text" wire:model="address" placeholder="Số nhà, tên đường, phường/xã..."
                                 class="w-full px-4 py-3 bg-slate-50/60 border border-slate-200/60 rounded-xl focus:outline-none focus:border-rose-400 focus:bg-white transition-all text-xs font-semibold text-slate-800 placeholder-slate-400">
                             @error('address') <span class="text-rose-500 text-[11px] font-bold block mt-1">⚠️ {{ $message }}</span> @enderror

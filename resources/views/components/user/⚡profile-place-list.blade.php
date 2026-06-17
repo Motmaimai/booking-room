@@ -37,7 +37,7 @@ new class extends Component {
             $place->delete();
 
             // Bắn một thông báo nhẹ nhàng lên trình duyệt nếu cần
-            $this->dispatch('notify', ['type' => 'success', 'message' => 'Đã xóa địa điểm thành công!']);
+            $this->dispatch('notify', ['type' => 'success', 'message' => __('1c64d84f-2f28-4f2d-9859-b47a49a5982e')]);
         }
     }
 
@@ -62,11 +62,11 @@ new class extends Component {
     @if($places->isEmpty())
         <div class="text-center py-16 bg-white rounded-3xl border border-gray-100 shadow-sm px-4">
             <div class="text-4xl mb-3">🎒</div>
-            <h3 class="text-base font-black text-gray-800 uppercase tracking-wide">Chưa có hành trình nào</h3>
-            <p class="text-xs text-gray-400 mt-1 max-w-xs mx-auto">Hành trình vạn dặm chưa được bắt đầu. Hãy đăng địa điểm check-in đầu tiên của bạn để lưu giữ kỷ niệm nhé!</p>
+            <h3 class="text-base font-black text-gray-800 uppercase tracking-wide">{{ __('7a14e286-0ef0-4421-a6f3-a11c0bb54ba7') }}</h3>
+            <p class="text-xs text-gray-400 mt-1 max-w-xs mx-auto">{{ __('f48cc8db-978d-46a9-874a-370062b31060') }}</p>
             @if(Auth::id() === $userId)
                 <a href="{{ route('user.places.create') }}" class="mt-4 inline-flex items-center gap-2 px-4 py-2 bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold uppercase tracking-wider rounded-xl shadow-lg shadow-rose-200 transition-all">
-                    <i class="fa-solid fa-camera"></i> Check-in ngay
+                    <i class="fa-solid fa-camera"></i> {{ __('04218b97-c3c2-4004-805c-466ef2ff183c') }}
                 </a>
             @endif
         </div>
@@ -101,12 +101,12 @@ new class extends Component {
                                 </button>
                                 <div x-show="open" @click.away="open = false" class="absolute right-0 mt-1 w-32 bg-white rounded-xl shadow-xl border border-gray-100 py-1 z-20 text-xs font-semibold" style="display: none;">
                                     <a href="{{ url('/user/places/'.$place->id.'/edit') }}" class="flex items-center gap-2 px-3 py-2 text-gray-700 hover:bg-gray-50">
-                                        <i class="fa-regular fa-pen-to-square text-gray-400"></i> Chỉnh sửa
+                                        <i class="fa-regular fa-pen-to-square text-gray-400"></i> {{ __('9c33677a-c8cb-4aa9-8c61-a58c03d68666') }}
                                     </a>
                                     <button wire:click="deletePlace('{{ $place->id }}')"
                                             wire:confirm="Bro có chắc chắn muốn xóa địa điểm này không? Hành động này không thể hoàn tác!"
                                             class="w-full flex items-center gap-2 px-3 py-2 text-rose-600 hover:bg-rose-50/50 text-left">
-                                        <i class="fa-regular fa-trash-can text-rose-400"></i> Xóa điểm này
+                                        <i class="fa-regular fa-trash-can text-rose-400"></i> {{ __('e5c0a051-93e9-40c7-8b63-82a1b26abbc4') }}
                                     </button>
                                 </div>
                             </div>
@@ -129,7 +129,7 @@ new class extends Component {
 
                             <!-- Mô tả ngắn gọn (Description) -->
                             <p class="text-xs text-gray-500 font-medium line-clamp-2 leading-relaxed">
-                                {{ $place->description ?? 'Địa điểm này chưa có nội dung mô tả chi tiết từ người trải nghiệm...' }}
+                                {{ $place->description ?? __('465fea70-92ae-4814-877c-89c9cb4ef87e') }}
                             </p>
                         </div>
 
@@ -149,7 +149,7 @@ new class extends Component {
 
                             <!-- Lượt xem bài viết -->
                             <span class="flex items-center gap-1 font-semibold text-gray-400">
-                                <i class="fa-regular fa-eye"></i> {{ number_format($place->views ?? 0) }} lượt xem
+                                <i class="fa-regular fa-eye"></i> {{ number_format($place->views ?? 0) }} {{ __('cd8b8c92-25e5-4a58-9e4a-9e4382489824') }}
                             </span>
                         </div>
                     </div>

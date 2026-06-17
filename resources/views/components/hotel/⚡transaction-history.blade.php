@@ -35,18 +35,18 @@ new class extends Component
 ?>
 
 <div class="bg-white rounded-[2.5rem] border border-gray-100 p-8 shadow-sm">
-    <h2 class="text-xl font-black text-gray-900 uppercase tracking-tighter mb-6">Lịch sử giao dịch</h2>
+    <h2 class="text-xl font-black text-gray-900 uppercase tracking-tighter mb-6">{{ __('898027ad-086c-49c2-8c4c-2229cce7bd80') }}</h2>
 
     <div class="overflow-x-auto">
         <table class="w-full text-left">
             <thead>
                 <tr class="text-[9px] font-black text-gray-400 uppercase tracking-widest border-b border-gray-100">
-                    <th class="pb-4">Mã đơn / Loại</th>
-                    <th class="pb-4">Số tiền</th>
-                    <th class="pb-4">Phí</th>
-                    <th class="pb-4">Mã tham chiếu</th>
-                    <th class="pb-4">Trạng thái</th>
-                    <th class="pb-4">Thời gian</th>
+                    <th class="pb-4">{{ __('3b492ecc-1bf6-43d7-a665-d4d3fdf18de0') }}</th>
+                    <th class="pb-4">{{ __('f272d07a-fda5-4079-bdfb-f231de7a20e2') }}</th>
+                    <th class="pb-4">{{ __('2d47bbab-786d-4213-8bb7-a73776cf40ba') }}</th>
+                    <th class="pb-4">{{ __('ed4c670a-65a0-47ca-b150-17b6faf394ec') }}</th>
+                    <th class="pb-4">{{ __('b70d808a-b32d-41fc-bd30-dbcc9b524f80') }}</th>
+                    <th class="pb-4">{{ __('8d50ffe1-9d07-4194-82c9-06ae856211a3') }}</th>
                 </tr>
             </thead>
             <tbody class="text-xs font-bold text-gray-600">
@@ -74,7 +74,7 @@ new class extends Component
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="6" class="py-10 text-center text-gray-400 italic">Chưa có giao dịch nào được ghi nhận.</td>
+                    <td colspan="6" class="py-10 text-center text-gray-400 italic">{{ __('4f7fb2aa-fe3a-414f-9ffd-03f32087d24b') }}</td>
                 </tr>
                 @endforelse
             </tbody>

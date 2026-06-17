@@ -9,14 +9,14 @@
         <meta property="og:type" content="website">
         <meta property="og:title" content="Top Địa Điểm Check-in Du Lịch Cực Hot & Tọa Độ Sống Ảo - CheckinNao">
         <meta property="og:description" content="Bỏ túi ngay hàng trăm tọa độ check-in siêu lung linh và các địa điểm du lịch không thể bỏ qua cùng cộng đồng CheckinNao.">
-        <meta property="og:image" content="{{ asset('images/places-banner.jpg') }}">
+        <meta property="og:image" content="{{ asset('og-image.png') }}">
         <meta property="og:url" content="{{ request()->url() }}">
         <meta property="og:site_name" content="CheckinNao">
 
         <meta name="twitter:card" content="summary_large_image">
         <meta name="twitter:title" content="Top Địa Điểm Check-in Du Lịch Cực Hot & Tọa Độ Sống Ảo - CheckinNao">
         <meta name="twitter:description" content="Khám phá những tọa độ check-in du lịch, sống ảo siêu đẹp đang dẫn đầu xu hướng hiện nay.">
-        <meta name="twitter:image" content="{{ asset('images/places-banner.jpg') }}">
+        <meta name="twitter:image" content="{{ asset('og-image.png') }}">
     @endpush
 
     <livewire:place-list />

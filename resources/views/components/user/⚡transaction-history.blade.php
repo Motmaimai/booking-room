@@ -29,16 +29,16 @@ new class extends Component
 ?>
 
 <div class="bg-white rounded-[2.5rem] border border-gray-100 p-8 shadow-sm">
-    <h2 class="text-xl font-black text-gray-900 uppercase tracking-tighter mb-6">Lịch sử giao dịch</h2>
+    <h2 class="text-xl font-black text-gray-900 uppercase tracking-tighter mb-6">{{ __('6f12192c-d251-44b9-ad6c-e03a63fa70c9') }}</h2>
 
     <div class="overflow-x-auto">
         <table class="w-full text-left">
             <thead>
                 <tr class="text-[9px] font-black text-gray-400 uppercase tracking-widest border-b border-gray-100">
-                    <th class="pb-4">Mã đơn/Loại</th>
-                    <th class="pb-4">Số tiền</th>
-                    <th class="pb-4">Trạng thái</th>
-                    <th class="pb-4">Thời gian</th>
+                    <th class="pb-4">{{ __('c984513f-fa12-4580-9615-c3f71641525b') }}</th>
+                    <th class="pb-4">{{ __('a7642bab-ec0a-4bed-b1fb-54ddd2ad5112') }}</th>
+                    <th class="pb-4">{{ __('27723cbe-a22f-4133-b5a4-11c3540cc574') }}</th>
+                    <th class="pb-4">{{ __('71d95add-7c06-498a-b12f-2d9cbed077a7') }}</th>
                 </tr>
             </thead>
             <tbody class="text-xs font-bold text-gray-600">
@@ -59,7 +59,7 @@ new class extends Component
                     <td class="py-4 text-gray-400">{{ $tx->created_at->format('H:i d/m/Y') }}</td>
                 </tr>
                 @empty
-                <tr><td colspan="4" class="py-4 text-center text-gray-400 italic">Chưa có giao dịch nào.</td></tr>
+                <tr><td colspan="4" class="py-4 text-center text-gray-400 italic">{{ __('9f0fe90e-79b2-4c9d-badf-d7ba1e82c8af') }}</td></tr>
                 @endforelse
             </tbody>
         </table>

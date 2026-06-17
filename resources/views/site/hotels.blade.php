@@ -9,14 +9,14 @@
         <meta property="og:type" content="website">
         <meta property="og:title" content="Đặt Phòng Khách Sạn, Homestay Giá Tốt & Uy Tín Nhất - CheckinNao">
         <meta property="og:description" content="Hàng ngàn lựa chọn khách sạn, homestay view đẹp, giá ưu đãi đang chờ bạn. Đặt phòng nhanh chóng và an toàn cùng CheckinNao ngay!">
-        <meta property="og:image" content="{{ asset('images/hotels-banner.jpg') }}">
+        <meta property="og:image" content="{{ asset('og-image.png') }}">
         <meta property="og:url" content="{{ request()->url() }}">
         <meta property="og:site_name" content="CheckinNao">
 
         <meta name="twitter:card" content="summary_large_image">
         <meta name="twitter:title" content="Đặt Phòng Khách Sạn, Homestay Giá Tốt & Uy Tín Nhất - CheckinNao">
         <meta name="twitter:description" content="Tìm phòng khách sạn, homestay ưng ý với giá tốt nhất cho chuyến đi tiếp theo của bạn.">
-        <meta name="twitter:image" content="{{ asset('images/hotels-banner.jpg') }}">
+        <meta name="twitter:image" content="{{ asset('og-image.png') }}">
     @endpush
     <livewire:hotel-list />
 </x-app-layout>

@@ -12,10 +12,10 @@
 
         <!-- Center: Links (Gom gọn các link quan trọng lại) -->
         <div class="flex flex-wrap justify-center gap-x-6 gap-y-2 text-xs">
-            <a href="{{ route('site.terms') }}" class="hover:text-rose-500 transition-colors">Điều khoản</a>
-            <a href="{{ route('site.privacy') }}" class="hover:text-rose-500 transition-colors">Bảo mật</a>
-            <a href="{{ route('site.cookies') }}" class="hover:text-rose-500 transition-colors">Cookie</a>
-            <a href="mailto:vietnamcong.it@gmail.com" class="hover:text-rose-500 transition-colors">Liên hệ</a>
+            <a href="{{ route('site.terms') }}" class="hover:text-rose-500 transition-colors">{{ __('940d6755-9790-428e-84aa-fdc0545857cf') }}</a>
+            <a href="{{ route('site.privacy') }}" class="hover:text-rose-500 transition-colors">{{ __('7dac06e1-1383-4faa-a61a-8f8083e7f6f7') }}</a>
+            <a href="{{ route('site.cookies') }}" class="hover:text-rose-500 transition-colors">{{ __('4f2dbb7e-57a7-41f9-9687-ab43a1455c2d') }}</a>
+            <a href="mailto:vietnamcong.it@gmail.com" class="hover:text-rose-500 transition-colors">{{ __('c6735b59-b4ba-4317-a390-55796f452cf3') }}</a>
         </div>
 
         <!-- Right: Social Media Icons -->

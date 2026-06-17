@@ -56,7 +56,7 @@
 
         <section id="review-section" class="mt-16 border-t pt-16">
             <div class="max-w-7xl mx-auto px-4">
-                <h2 class="text-3xl font-bold mb-8">Đánh giá từ cộng đồng</h2>
+                <h2 class="text-3xl font-bold mb-8">{{ __('4d2db870-4aae-46fc-b8fa-2ce6c6af4aec') }}</h2>
                 <livewire:hotel-reviews :hotel="$hotel" />
 
                 <div class="mt-20">

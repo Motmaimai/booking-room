@@ -39,13 +39,13 @@ new class extends Component
             ],
             // 2. Mảng thông báo lỗi (Custom Messages)
             [
-                'newName.required' => 'Tên tiện ích không được để trống.',
-                'newName.string'   => 'Tên tiện ích phải là một chuỗi ký tự.',
-                'newName.max'      => 'Tên tiện ích không được vượt quá 255 ký tự.',
-                'newName.unique'   => 'Tên tiện ích này đã tồn tại, vui lòng chọn tên khác.',
+                'newName.required' => __('84690f9a-b7d1-4164-b561-df549aa073ff'),
+                'newName.string'   => __('7b13a68e-15eb-4eb8-a1d7-f0ea2b52887e'),
+                'newName.max'      => __('f22d5d3c-f097-41c4-a5b0-6eac5bfa8d71'),
+                'newName.unique'   => __('17cb1099-e77a-4a36-a4d9-64987dbce7fa'),
 
-                'newIcon.required' => 'Vui lòng chọn hoặc nhập mã icon.',
-                'newIcon.string'   => 'Mã icon phải là một chuỗi ký tự.',
+                'newIcon.required' => __('37a5be8d-c254-4f9b-bc2c-9c9757777152'),
+                'newIcon.string'   => __('e0e3d888-cc17-4f60-afd0-d788d34d375f'),
             ]
         );
 

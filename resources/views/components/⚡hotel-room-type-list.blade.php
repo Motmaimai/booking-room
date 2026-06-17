@@ -67,7 +67,7 @@ new class extends Component {
 
 <div>
     <div class="mt-16 border-t border-gray-100 pt-12">
-        <h2 class="text-2xl font-black mb-8 uppercase tracking-tight">Các loại phòng còn trống</h2>
+        <h2 class="text-2xl font-black mb-8 uppercase tracking-tight">{{ __('830aefaa-e115-415c-976b-d24cd2fa5d66') }}</h2>
 
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             @foreach($roomTypes as $room)
@@ -87,7 +87,7 @@ new class extends Component {
                         {{-- Hiệu ứng lớp phủ báo hiệu xem album khi hover --}}
                         <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2 text-white font-black text-[10px] uppercase tracking-widest">
                             <i class="fa-solid fa-images text-sm"></i>
-                            Xem ảnh phòng ({{ $room->images->count() }})
+                            {{ __('44ad5204-5b77-41ed-b008-6cb80a845373') }} ({{ $room->images->count() }})
                         </div>
 
                         {{-- Badge Giá --}}
@@ -115,19 +115,19 @@ new class extends Component {
                             <div class="grid grid-cols-2 gap-y-3 gap-x-2 mb-4">
                                 <div class="flex items-center text-[11px] font-bold text-gray-500 uppercase tracking-tighter">
                                     <i class="fa-solid fa-user-group w-5 text-rose-400"></i>
-                                    <span>{{ $room->max_adults }} Lớn, {{ $room->max_children }} Trẻ em</span>
+                                    <span>{{ $room->max_adults }} Lớn, {{ $room->max_children }} {{ __('7b993554-4275-4fd3-8b09-182156923c03') }}</span>
                                 </div>
                                 <div class="flex items-center text-[11px] font-bold text-gray-500 uppercase tracking-tighter">
                                     <i class="fa-solid fa-bed w-5 text-rose-400"></i>
-                                    <span>{{ $room->beds }} Giường / {{ $room->bedrooms }} Phòng ngủ</span>
+                                    <span>{{ $room->beds }} Giường / {{ $room->bedrooms }} {{ __('a9da1cb7-abe9-4702-882c-d5289bc23cfe') }}</span>
                                 </div>
                                 <div class="flex items-center text-[11px] font-bold text-gray-500 uppercase tracking-tighter">
                                     <i class="fa-solid fa-bath w-5 text-rose-400"></i>
-                                    <span>{{ $room->bathrooms }} Phòng tắm</span>
+                                    <span>{{ $room->bathrooms }} {{ __('23001977-6810-43aa-beca-1de7a2790041') }}</span>
                                 </div>
                                 <div class="flex items-center text-[11px] font-bold text-gray-500 uppercase tracking-tighter">
                                     <i class="fa-solid fa-box-open w-5 text-rose-400"></i>
-                                    <span>Số lượng : {{ $room->quantity }} phòng</span>
+                                    <span>{{ __('52c74fbd-0ead-477f-ac06-5d898747ec64') }} : {{ $room->quantity }} {{ __('27e22035-e628-4613-bac0-57cba8e695ad') }}</span>
                                 </div>
                             </div>
 
@@ -140,7 +140,7 @@ new class extends Component {
                         {{-- Action Button --}}
                         <a href="{{ route('hotel.booking', $room->id) }}"
                         class="flex items-center justify-center w-full py-4 bg-gray-50 group-hover:bg-rose-500 text-gray-900 group-hover:text-white font-black uppercase tracking-[0.2em] rounded-2xl transition-all duration-300 text-[10px] shadow-sm">
-                            <span>Chọn phòng này</span>
+                            <span>{{ __('0d5627f7-78ed-466c-8887-1c919e5c0fb0') }}</span>
                             <i class="fa-solid fa-arrow-right ml-2 opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all"></i>
                         </a>
                     </div>
@@ -181,7 +181,7 @@ new class extends Component {
                 {{-- Thanh Phân Trang Dưới Slide --}}
                 <div class="mt-6 flex items-center justify-between w-full max-w-md bg-gray-900/90 px-6 py-3 rounded-full border border-white/10 text-white text-xs font-bold">
                     <span class="tracking-widest uppercase text-gray-400 text-[10px]">
-                        Ảnh <span class="text-white font-black">{{ $currentImageIndex + 1 }}</span> / {{ count($roomImages) }}
+                        {{ __('11a1e5d7-e60c-4a57-823d-5f18e49f573a') }} <span class="text-white font-black">{{ $currentImageIndex + 1 }}</span> / {{ count($roomImages) }}
                     </span>
                     <a href="{{ $roomImages[$currentImageIndex] }}" download
                        class="w-8 h-8 rounded-full bg-white/10 hover:bg-rose-500 text-white flex items-center justify-center transition-colors">

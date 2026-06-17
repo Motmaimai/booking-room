@@ -78,18 +78,18 @@ new class extends Component
             // 2. Mảng thông báo lỗi (Custom Messages)
             [
                 // Tên loại phòng
-                'roomTypes.*.name.required'       => 'Tên loại phòng không được để trống.',
-                'roomTypes.*.name.string'         => 'Tên loại phòng phải là một chuỗi ký tự.',
-                'roomTypes.*.name.max'            => 'Tên loại phòng không được vượt quá 255 ký tự.',
+                'roomTypes.*.name.required'       => __('60516ce1-d62c-4768-a98c-5ef660b2b580'),
+                'roomTypes.*.name.string'         => __('3b332949-cc32-449f-9c16-d23d17524a3e'),
+                'roomTypes.*.name.max'            => __('9116a81a-1c33-4957-bec7-da5fb0b0f878'),
 
                 // Giá cơ bản
-                'roomTypes.*.base_price.required' => 'Giá phòng cơ bản không được để trống.',
-                'roomTypes.*.base_price.numeric'  => 'Giá phòng cơ bản phải là một số hợp lệ.',
-                'roomTypes.*.base_price.min'      => 'Giá phòng cơ bản không được nhỏ hơn 0đ.',
+                'roomTypes.*.base_price.required' => __('b03bd6d6-ddf1-4ce8-891c-b2ab6f00f1fe'),
+                'roomTypes.*.base_price.numeric'  => __('6f70482c-3e51-4485-abb4-e457a66f89b7'),
+                'roomTypes.*.base_price.min'      => __('1c124436-d567-4557-be19-47e94b4ecde6'),
 
                 // Hình ảnh mới (Mảng lặp hai tầng)
-                'newImages.*.*.image'             => 'Tệp tải lên phải là định dạng hình ảnh (jpg, jpeg, png, webp...).',
-                'newImages.*.*.max'               => 'Mỗi ảnh tải lên không được vượt quá dung lượng 2MB.',
+                'newImages.*.*.image'             => __('c687a24b-1e52-4db4-9d7f-931d7b222738'),
+                'newImages.*.*.max'               => __('ff1550af-01c2-4480-bca7-e6f3e39b6d43'),
             ]
         );
 

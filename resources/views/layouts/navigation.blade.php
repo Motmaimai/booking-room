@@ -84,7 +84,7 @@
                                         <div class="flex-1 overflow-y-auto py-6 px-4 sm:px-6 scrollbar-none">
                                             {{-- Header của Sidebar: Tiêu đề & Nút Close --}}
                                             <div class="flex items-center justify-between pb-6 border-b border-slate-100">
-                                                <h2 class="text-sm font-black text-slate-800 uppercase tracking-wider" id="slide-over-title">Trung tâm tài khoản</h2>
+                                                <h2 class="text-sm font-black text-slate-800 uppercase tracking-wider" id="slide-over-title">{{ __('4f49e408-5286-45a1-899c-4d6f7cff0f7f') }}</h2>
                                                 <button @click="sidebarOpen = false" class="w-8 h-8 rounded-full bg-slate-50 hover:bg-rose-50 hover:text-rose-500 text-slate-400 flex items-center justify-center transition-colors">
                                                     <i class="fa-solid fa-xmark text-sm"></i>
                                                 </button>
@@ -97,7 +97,7 @@
                                                     <div class="flex items-center gap-4 relative z-10">
                                                         <img src="{{ auth()->user()->avatar_url }}" class="w-12 h-12 rounded-xl object-cover border border-white/10 shadow-md">
                                                         <div class="overflow-hidden">
-                                                            <div class="text-xs font-black uppercase text-rose-400 tracking-widest">Thành viên</div>
+                                                            <div class="text-xs font-black uppercase text-rose-400 tracking-widest">{{ __('46a49e97-b236-423c-8a5f-0b6c6469772a') }}</div>
                                                             <div class="text-sm font-black truncate text-slate-100">{{ Auth::user()->name }}</div>
                                                             <div class="text-[11px] text-slate-400 truncate mt-0.5">{{ Auth::user()->email }}</div>
                                                         </div>
@@ -106,13 +106,13 @@
 
                                                 {{-- NHÓM MENU ĐIỀU HƯỚNG CHÍNH --}}
                                                 <div class="mt-8 space-y-1.5">
-                                                    <span class="text-[10px] font-black uppercase text-slate-400 tracking-wider block px-3 mb-2">Hệ thống</span>
+                                                    <span class="text-[10px] font-black uppercase text-slate-400 tracking-wider block px-3 mb-2">{{ __('4f35678e-15bd-4b6a-88a2-1cf935965e35') }}</span>
 
                                                     <a href="{{ route(Auth::user()->hasRole('hotel_owner') ? 'hotel.dashboard' : 'user.dashboard') }}"
                                                     class="flex items-center justify-between px-4 py-3 text-xs font-bold text-slate-600 hover:text-rose-600 rounded-xl hover:bg-rose-50/50 transition-all duration-200 group">
                                                         <div class="flex items-center gap-3">
                                                             <i class="fa-solid fa-chart-pie text-slate-400 group-hover:text-rose-500 text-sm w-5 text-center"></i>
-                                                            <span>Bảng điều khiển</span>
+                                                            <span>{{ __('4524adcc-452f-4540-b8a8-b8e10e8208bb') }}</span>
                                                         </div>
                                                         <i class="fa-solid fa-chevron-right text-[10px] text-slate-300 group-hover:translate-x-0.5 transition-transform"></i>
                                                     </a>
@@ -122,7 +122,7 @@
                                                     class="flex items-center justify-between px-4 py-3 text-xs font-bold text-slate-600 hover:text-rose-600 rounded-xl hover:bg-rose-50/50 transition-all duration-200 group">
                                                         <div class="flex items-center gap-3">
                                                             <i class="fa-solid fa-suitcase-rolling text-slate-400 group-hover:text-rose-500 text-sm w-5 text-center"></i>
-                                                            <span>Chuyến đi của tôi</span>
+                                                            <span>{{ __('682d8e2e-6d41-45d4-97b8-4efd9f3b2458') }}</span>
                                                         </div>
                                                         <i class="fa-solid fa-chevron-right text-[10px] text-slate-300 group-hover:translate-x-0.5 transition-transform"></i>
                                                     </a>
@@ -132,7 +132,7 @@
                                                     class="flex items-center justify-between px-4 py-3 text-xs font-bold text-slate-600 hover:text-rose-600 rounded-xl hover:bg-rose-50/50 transition-all duration-200 group">
                                                         <div class="flex items-center gap-3">
                                                             <i class="fa-solid fa-circle-user text-slate-400 group-hover:text-rose-500 text-sm w-5 text-center"></i>
-                                                            <span>Hồ sơ cá nhân</span>
+                                                            <span>{{ __('e40283f3-cd60-4d32-927b-710fc3046492') }}</span>
                                                         </div>
                                                         <i class="fa-solid fa-chevron-right text-[10px] text-slate-300 group-hover:translate-x-0.5 transition-transform"></i>
                                                     </a>
@@ -147,10 +147,14 @@
                                                         <div class="w-10 h-10 bg-white text-slate-400 rounded-full flex items-center justify-center mx-auto mb-2 shadow-sm">
                                                             <i class="fa-solid fa-passport text-base"></i>
                                                         </div>
-                                                        <p class="text-xs text-slate-500 font-medium px-4">Đăng nhập để lưu giữ khoảnh khắc du lịch và nhận ưu đãi đặt phòng tốt nhất!</p>
+                                                        <p class="text-xs text-slate-500 font-medium px-4">{{ __('4f241107-d0ca-44dd-8987-ffb269639247') }}</p>
                                                     </div>
-                                                    <a href="{{ route('login') }}" class="flex justify-center items-center py-3 bg-slate-900 hover:bg-slate-950 text-white rounded-xl font-black text-xs uppercase tracking-wider transition-colors shadow-md">Đăng nhập</a>
-                                                    <a href="{{ route('register') }}" class="flex justify-center items-center py-3 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl font-bold text-xs uppercase tracking-wider transition-colors">Đăng ký thành viên</a>
+                                                    <a href="{{ route('login') }}" class="flex justify-center items-center py-3 bg-slate-900 hover:bg-slate-950 text-white rounded-xl font-black text-xs uppercase tracking-wider transition-colors shadow-md">
+                                                        {{ __('503e15b0-e293-4079-b82c-49990b3ca255') }}
+                                                    </a>
+                                                    <a href="{{ route('register') }}" class="flex justify-center items-center py-3 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl font-bold text-xs uppercase tracking-wider transition-colors">
+                                                        {{ __('0c549285-8430-4a63-ab96-0c6be136e938') }}
+                                                    </a>
                                                 </div>
                                             @endauth
 
@@ -164,7 +168,7 @@
                                                     <button type="submit" onclick="event.preventDefault(); this.closest('form').submit();"
                                                             class="w-full flex items-center justify-center gap-2 py-3 px-4 bg-white border border-slate-200 hover:bg-rose-50 text-rose-600 rounded-xl font-black text-xs uppercase tracking-wider transition-all duration-200 shadow-sm hover:border-rose-100">
                                                         <i class="fa-solid fa-arrow-right-from-bracket"></i>
-                                                        <span>Đăng xuất tài khoản</span>
+                                                        <span>{{ __('32a25118-6576-4744-bbb4-a5169b8c88eb') }}</span>
                                                     </button>
                                                 </form>
                                             </div>
@@ -202,10 +206,10 @@
 
         <div class="px-2 space-y-1">
             <x-responsive-nav-link :href="route('place.index')" class="flex items-center gap-3 py-3">
-                <i class="fa-solid fa-map-location-dot w-5"></i> Địa điểm vui chơi
+                <i class="fa-solid fa-map-location-dot w-5"></i> {{ __('cfd5cc57-e98d-47f7-b2ba-bc280f93ecec') }}
             </x-responsive-nav-link>
             <x-responsive-nav-link :href="route('hotel.index')" class="flex items-center gap-3 py-3">
-                <i class="fa-solid fa-hotel w-5"></i> Nhà nghỉ - Khách sạn
+                <i class="fa-solid fa-hotel w-5"></i> {{ __('2eabda72-0bb7-40c0-91b8-ccd12b28bef7') }}
             </x-responsive-nav-link>
         </div>
 
@@ -217,20 +221,20 @@
                     <div class="text-sm text-gray-500">{{ Auth::user()->email }}</div>
                 </div>
                 <div class="space-y-1">
-                    <x-responsive-nav-link :href="route(Auth::user()->hasRole('hotel_owner') ? 'hotel.dashboard' : 'user.dashboard')">Bảng điều khiển</x-responsive-nav-link>
-                    <x-responsive-nav-link :href="route('profile.edit')">Hồ sơ cá nhân</x-responsive-nav-link>
+                    <x-responsive-nav-link :href="route(Auth::user()->hasRole('hotel_owner') ? 'hotel.dashboard' : 'user.dashboard')">{{ __('bf804072-8e8b-488a-9ccf-0cdf0d5a75b0') }}</x-responsive-nav-link>
+                    <x-responsive-nav-link :href="route('profile.edit')">{{ __('9cf52ffd-b23b-4484-bdce-473737935c07') }}</x-responsive-nav-link>
                     @if (Auth::user()->hasRole('user'))
-                    <x-responsive-nav-link :href="route('user.my-bookings')">Booking</x-responsive-nav-link>
+                    <x-responsive-nav-link :href="route('user.my-bookings')">{{ __('e5bd938f-d1e0-4fb9-933a-7ee7d1ff0b01') }}</x-responsive-nav-link>
                     @endif
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
-                        <x-responsive-nav-link :href="route('logout')" onclick="event.preventDefault(); this.closest('form').submit();" class="text-red-600">Đăng xuất</x-responsive-nav-link>
+                        <x-responsive-nav-link :href="route('logout')" onclick="event.preventDefault(); this.closest('form').submit();" class="text-red-600">{{ __('7f5fe694-2d6a-4215-a92e-1f895c013b32') }}</x-responsive-nav-link>
                     </form>
                 </div>
             @else
                 <div class="grid grid-cols-2 gap-2 px-4">
-                    <a href="{{ route('login') }}" class="flex justify-center items-center py-2 bg-gray-100 rounded-xl font-bold text-gray-700">Đăng nhập</a>
-                    <a href="{{ route('register') }}" class="flex justify-center items-center py-2 bg-rose-500 rounded-xl font-bold text-white">Đăng ký</a>
+                    <a href="{{ route('login') }}" class="flex justify-center items-center py-2 bg-gray-100 rounded-xl font-bold text-gray-700">{{ __('bbc3a135-a41d-4b8c-b875-5194b680c558') }}</a>
+                    <a href="{{ route('register') }}" class="flex justify-center items-center py-2 bg-rose-500 rounded-xl font-bold text-white">{{ __('2f6513bc-7c92-4eb3-ad4b-6ef9fce4e940') }}</a>
                 </div>
             @endauth
         </div>

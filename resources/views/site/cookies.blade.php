@@ -10,8 +10,8 @@
         <meta property="og:url" content="{{ request()->url() }}">
         <meta property="og:title" content="Chính Sách Cookie - CheckinNao | Tối Ưu Trải Nghiệm Duyệt Web">
         <meta property="og:description" content="CheckinNao sử dụng cookie nhằm giữ trạng thái đăng nhập an toàn và lưu trữ các tùy chọn tọa độ sống ảo yêu thích của bạn một cách mượt mà.">
-        <meta property="og:image" content="{{ url('images/home-banner.jpg') }}">
-        <meta property="og:image:secure_url" content="{{ url('images/home-banner.jpg') }}">
+        <meta property="og:image" content="{{ url('og-image.png') }}">
+        <meta property="og:image:secure_url" content="{{ url('og-image.png') }}">
         <meta property="og:image:width" content="1200">
         <meta property="og:image:height" content="630">
         <meta property="og:site_name" content="CheckinNao">
@@ -21,7 +21,7 @@
         <meta name="twitter:url" content="{{ request()->url() }}">
         <meta name="twitter:title" content="Chính Sách Cookie - CheckinNao | Tối Ưu Trải Nghiệm Duyệt Web">
         <meta name="twitter:description" content="Tìm hiểu cơ chế hoạt động của hệ thống cookie giúp bảo vệ biểu mẫu chống tấn công độc hại và tối ưu hiệu năng tại CheckinNao.">
-        <meta name="twitter:image" content="{{ url('images/home-banner.jpg') }}">
+        <meta name="twitter:image" content="{{ url('og-image.png') }}">
     @endpush
     <div class="min-h-screen bg-[#f8fafc] text-slate-700 font-sans">
         <!-- Header Banner -->

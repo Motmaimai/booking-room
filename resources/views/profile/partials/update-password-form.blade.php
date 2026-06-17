@@ -5,15 +5,15 @@
     <header class="mb-8 pb-6 border-b border-white/5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
             <h2 class="text-xl font-black text-white tracking-tight flex items-center gap-2">
-                <span>Khóa Bảo Mật Radar</span> 🔐
+                <span>{{ __('61731f98-dc98-4fe3-bc11-3433b8cf2d83') }}</span> 🔐
             </h2>
             <p class="mt-1 text-xs text-slate-400 font-medium">
-                Đảm bảo tài khoản hành trình của bạn sử dụng mật mã mạnh để giữ an toàn trên mọi tuyến đường.
+                {{ __('31102353-3a64-4a56-ae0d-6c34e3953437') }}
             </p>
         </div>
 
         <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400 text-xs font-bold uppercase tracking-wider self-start sm:self-center">
-            🛡️ Mã hóa cấp cao
+            🛡️ {{ __('8f439de9-1dd3-4de9-833b-25a3d70d1594') }}
         </div>
     </header>
 
@@ -24,7 +24,7 @@
         <div class="grid grid-cols-1 gap-5">
 
             <div class="space-y-1.5">
-                <label for="update_password_current_password" class="text-xs font-bold uppercase tracking-wider text-slate-300">Mật khẩu hiện tại</label>
+                <label for="update_password_current_password" class="text-xs font-bold uppercase tracking-wider text-slate-300">{{ __('9dcacce3-cb21-4558-a283-013f14603be7') }}</label>
                 <div class="relative">
                     <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-500 text-sm pointer-events-none">🔑</span>
                     <input id="update_password_current_password" name="current_password" type="password" autocomplete="current-password"
@@ -37,7 +37,7 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
 
                 <div class="space-y-1.5">
-                    <label for="update_password_password" class="text-xs font-bold uppercase tracking-wider text-slate-300">Mật khẩu mới</label>
+                    <label for="update_password_password" class="text-xs font-bold uppercase tracking-wider text-slate-300">{{ __("fe2050f0-b0d6-471b-9617-fe5b8b8a955c") }}</label>
                     <div class="relative">
                         <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-500 text-sm pointer-events-none">✨</span>
                         <input id="update_password_password" name="password" type="password" autocomplete="new-password"
@@ -48,7 +48,7 @@
                 </div>
 
                 <div class="space-y-1.5">
-                    <label for="update_password_password_confirmation" class="text-xs font-bold uppercase tracking-wider text-slate-300">Xác nhận mật khẩu</label>
+                    <label for="update_password_password_confirmation" class="text-xs font-bold uppercase tracking-wider text-slate-300">{{ __('50180e2f-953e-496d-9d59-b3be917354a9') }}</label>
                     <div class="relative">
                         <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-500 text-sm pointer-events-none">🔄</span>
                         <input id="update_password_password_confirmation" name="password_confirmation" type="password" autocomplete="new-password"
@@ -65,7 +65,7 @@
         <div class="flex items-center gap-4 pt-4 border-t border-white/5">
             <button type="submit" class="relative group/btn overflow-hidden bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 text-white font-bold py-2.5 px-6 rounded-xl text-xs transition-all duration-300 shadow-lg shadow-rose-500/20 active:scale-[0.98] uppercase tracking-wider">
                 <span class="relative z-10 flex items-center gap-2">
-                    Cập Nhật Mật Mã 🚀
+                    {{ __("9a110f41-4895-4753-96f7-f2bcd626a72b") }} 🚀
                 </span>
             </button>
 
@@ -77,7 +77,7 @@
                    x-transition:leave-end="opacity-0"
                    x-init="setTimeout(() => show = false, 3000)"
                    class="text-xs font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1.5 rounded-xl flex items-center gap-1">
-                    <span>✓</span> Khóa bảo mật mới đã được kích hoạt thành công!
+                    <span>✓</span> {{ __('0f05e6c9-cc35-432f-97ad-b4b96e6716b7') }}
                 </p>
             @endif
         </div>

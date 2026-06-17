@@ -208,9 +208,9 @@ new class extends Component
     <div class="flex flex-col md:flex-row justify-between items-start md:items-center pb-6 border-b border-slate-100 gap-4 mb-6">
         <div>
             <h3 class="text-lg font-black text-slate-900 flex items-center gap-2">
-                <span>📊</span> Lịch Phân Bổ & Công Suất Phòng Chi Tiết
+                <span>📊</span> {{ __('b9a65ffb-8f4a-454c-9b1d-67d9f1a31100') }}
             </h3>
-            <p class="text-xs text-slate-400 mt-0.5">Hệ thống timeline phân tách dòng chuẩn PMS, tự động dàn trải dải ngày của khách đặt phòng.</p>
+            <p class="text-xs text-slate-400 mt-0.5">{{ __('e76d8cd8-faf1-4e2b-9dcf-386c59a8f4ec') }}</p>
         </div>
 
         <div class="flex items-center gap-3 bg-slate-50 border border-slate-200 p-1.5 rounded-xl">
@@ -218,7 +218,7 @@ new class extends Component
                 <i class="fa-solid fa-chevron-left text-xs"></i>
             </button>
             <span class="text-xs font-black uppercase tracking-wider text-slate-700 px-3 min-w-[120px] text-center">
-                Tháng {{ str_pad($selectedMonth, 2, '0', STR_PAD_LEFT) }} / {{ $selectedYear }}
+                {{ __('c235abc5-161d-44da-8c85-674a0c57242b') }} {{ str_pad($selectedMonth, 2, '0', STR_PAD_LEFT) }} / {{ $selectedYear }}
             </span>
             <button wire:click="changeMonth(1)" class="w-8 h-8 rounded-lg bg-white shadow-sm border border-slate-200 flex items-center justify-center text-slate-600 hover:text-rose-500 transition-colors">
                 <i class="fa-solid fa-chevron-right text-xs"></i>
@@ -228,30 +228,30 @@ new class extends Component
 
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
         <div class="bg-rose-50/50 border border-rose-100 rounded-xl p-4 flex flex-col justify-between">
-            <span class="text-[10px] uppercase font-bold text-rose-500 tracking-wider">Hiệu suất lấp đầy</span>
+            <span class="text-[10px] uppercase font-bold text-rose-500 tracking-wider">{{ __('681c68a4-bbdc-4f40-ad59-4380af7492b0') }}</span>
             <div class="flex items-baseline gap-1 mt-2">
                 <span class="text-2xl font-black text-rose-600">{{ $averageOccupancy }}%</span>
-                <span class="text-[10px] text-rose-400 font-medium">diện tích lịch</span>
+                <span class="text-[10px] text-rose-400 font-medium">{{ __('ac39c174-0971-4eac-b714-2c159b2361d4') }}</span>
             </div>
         </div>
         <div class="bg-emerald-50/40 border border-emerald-100 rounded-xl p-4 flex flex-col justify-between">
-            <span class="text-[10px] uppercase font-bold text-emerald-600 tracking-wider">Tổng quỹ phòng vận hành</span>
+            <span class="text-[10px] uppercase font-bold text-emerald-600 tracking-wider">{{ __('784c29ab-b853-4eb7-8547-19252d762880') }}</span>
             <div class="flex items-baseline gap-1 mt-2">
                 <span class="text-2xl font-black text-emerald-700">{{ str_pad($totalRoomsCount, 2, '0', STR_PAD_LEFT) }}</span>
-                <span class="text-[10px] text-emerald-500 font-medium">phòng hoạt động</span>
+                <span class="text-[10px] text-emerald-500 font-medium">{{ __('2c8bbae2-0125-44f2-b7f9-453faf538872') }}</span>
             </div>
         </div>
         <div class="bg-slate-50 border border-slate-100 rounded-xl p-4 flex flex-col justify-between">
-            <span class="text-[10px] uppercase font-bold text-slate-500 tracking-wider">Chú thích bộ lọc trạng thái</span>
+            <span class="text-[10px] uppercase font-bold text-slate-500 tracking-wider">{{ __('d0d29536-b7d0-4c94-90ab-55209b8aa15f') }}</span>
             <div class="flex gap-3 items-center mt-3">
                 <div class="flex items-center gap-1.5 text-[10px] font-bold text-slate-600">
-                    <span class="w-3 h-3 rounded bg-blue-500 block"></span> Đã Xác Nhận
+                    <span class="w-3 h-3 rounded bg-blue-500 block"></span> {{ __('2cdf4939-3f4c-4292-802f-e0c22fd5585f') }}
                 </div>
                 <div class="flex items-center gap-1.5 text-[10px] font-bold text-slate-600">
-                    <span class="w-3 h-3 rounded bg-emerald-500 block"></span> Đã Check-in
+                    <span class="w-3 h-3 rounded bg-emerald-500 block"></span> {{ __('6bc5dd6d-70ab-43e0-96e2-e51dab5541f8') }}
                 </div>
                 <div class="flex items-center gap-1.5 text-[10px] font-bold text-slate-600">
-                    <span class="w-3 h-3 rounded bg-slate-50 border border-dashed border-slate-200 block"></span> Trống
+                    <span class="w-3 h-3 rounded bg-slate-50 border border-dashed border-slate-200 block"></span> {{ __('b4d9cab9-1de8-4da8-91b4-4db1453b63e6') }}
                 </div>
             </div>
         </div>
@@ -304,12 +304,12 @@ new class extends Component
 
                                             <div class="absolute left-1/2 -translate-x-1/2 bottom-full mb-2 hidden group-hover:block w-56 bg-slate-900 text-white rounded-xl p-3 text-xs leading-relaxed shadow-2xl z-[999] pointer-events-none text-left">
                                                 <p class="font-black text-rose-400 flex items-center justify-between">
-                                                    <span>🎫 Mã: {{ $dayInfo['booking_code'] }}</span>
+                                                    <span>🎫 {{ __('1160394b-e782-4d73-b2cc-ba146236d4d6') }}: {{ $dayInfo['booking_code'] }}</span>
                                                 </p>
                                                 <div class="h-px bg-white/10 my-1.5"></div>
-                                                <p class="font-bold text-slate-200">Khách hàng: <span class="text-white font-black">{{ $dayInfo['customer'] }}</span></p>
-                                                <p class="text-slate-300 mt-0.5">SĐT: {{ $dayInfo['phone'] ?? 'Không có' }}</p>
-                                                <p class="text-[11px] text-amber-300 font-bold mt-1">🗓️ Lịch: {{ $dayInfo['period'] }} ({{ $dayInfo['nights'] }} đêm)</p>
+                                                <p class="font-bold text-slate-200">{{ __('b3a7e652-b57c-44db-8cd0-c342ccc61c9c') }}: <span class="text-white font-black">{{ $dayInfo['customer'] }}</span></p>
+                                                <p class="text-slate-300 mt-0.5">{{ __('052dbd37-1b40-4789-8036-26c0ae03328e') }}: {{ $dayInfo['phone'] ?? 'Không có' }}</p>
+                                                <p class="text-[11px] text-amber-300 font-bold mt-1">🗓️ {{ __('3509b32e-4812-415b-9916-b5eaf09c5a7a') }}: {{ $dayInfo['period'] }} ({{ $dayInfo['nights'] }} đêm)</p>
                                             </div>
                                         </div>
                                     @else

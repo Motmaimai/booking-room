@@ -60,44 +60,44 @@ new class extends Component {
             // Mảng thông báo lỗi (Custom Messages)
             [
                 // Điểm đánh giá chung
-                'rating.required'      => 'Vui lòng chọn số sao đánh giá tổng thể.',
-                'rating.integer'       => 'Điểm đánh giá phải là số nguyên.',
-                'rating.min'           => 'Điểm đánh giá thấp nhất là 1 sao.',
-                'rating.max'           => 'Điểm đánh giá cao nhất là 5 sao.',
+                'rating.required'      => __('21ac9075-6600-4a55-b767-adb3596c5a55'),
+                'rating.integer'       => __('252b4c88-1cac-4f01-8733-0c3fc5a7b2aa'),
+                'rating.min'           => __('001fd614-2ae7-41db-b065-3ec2961d12ba'),
+                'rating.max'           => __('42cb04c7-6217-422c-a563-22345d5ad809'),
 
                 // Bình luận
-                'comment.required'     => 'Vui lòng nhập nội dung bình luận.',
-                'comment.string'       => 'Nội dung bình luận phải là một chuỗi ký tự.',
-                'comment.min'          => 'Nội dung bình luận phải có ít nhất 10 ký tự.',
-                'comment.max'          => 'Nội dung bình luận không được vượt quá 1000 ký tự.',
+                'comment.required'     => __('6c7e7b51-5057-4223-9876-6cd8c40a53a5'),
+                'comment.string'       => __('bc74efa9-4aaa-4535-8ebc-0dd5ae483eef'),
+                'comment.min'          => __('65589244-482c-47a5-a2a7-ef6ca1613f15'),
+                'comment.max'          => __('83a07702-9b5d-4a1a-886f-7e569de588dc'),
 
                 // Độ sạch sẽ
-                'cleanliness.required' => 'Vui lòng đánh giá mức độ sạch sẽ.',
-                'cleanliness.integer'  => 'Điểm sạch sẽ phải là số nguyên.',
-                'cleanliness.min'      => 'Điểm sạch sẽ thấp nhất là 1 sao.',
-                'cleanliness.max'      => 'Điểm sạch sẽ cao nhất là 5 sao.',
+                'cleanliness.required' => __('76a33421-5bb9-4eb0-aedd-8620c47ac05e'),
+                'cleanliness.integer'  => __('35c13f0f-01db-4553-8162-3e74ea5f78e3'),
+                'cleanliness.min'      => __('6d96051a-737b-408c-9ffb-e1ad1853c214'),
+                'cleanliness.max'      => __('5504e536-72ea-4af6-bd7b-dd8a488a5704'),
 
                 // Dịch vụ
-                'service.required'     => 'Vui lòng đánh giá chất lượng dịch vụ.',
-                'service.integer'      => 'Điểm dịch vụ phải là số nguyên.',
-                'service.min'          => 'Điểm dịch vụ thấp nhất là 1 sao.',
-                'service.max'          => 'Điểm dịch vụ cao nhất là 5 sao.',
+                'service.required'     => __('2581ad30-9597-459d-875b-9b6763871700'),
+                'service.integer'      => __('48d41851-445f-4886-9171-4bc0aa4daad4'),
+                'service.min'          => __('39415cbe-d51e-4fe0-9f8b-7dfbaa5551c7'),
+                'service.max'          => __('b507fb71-e2d8-4d54-a9d3-6592c9904d1d'),
 
                 // Vị trí
-                'location.required'    => 'Vui lòng đánh giá vị trí.',
-                'location.integer'     => 'Điểm vị trí phải là số nguyên.',
-                'location.min'         => 'Điểm vị trí thấp nhất là 1 sao.',
-                'location.max'         => 'Điểm vị trí cao nhất là 5 sao.',
+                'location.required'    => __('a8ec8768-ce92-467b-88e2-dfe8ed1a3827'),
+                'location.integer'     => __('7744323c-8efb-431d-aa2d-9500a4ce0f43'),
+                'location.min'         => __('b0bf6773-2c72-40f9-ab90-d0f94fee44bb'),
+                'location.max'         => __('d0512f9d-8a6d-4a88-bf3b-e55142976793'),
 
                 // Giá trị nhận lại (Giá cả)
-                'value.required'       => 'Vui lòng đánh giá mức độ đáng tiền.',
-                'value.integer'        => 'Điểm đáng tiền phải là số nguyên.',
-                'value.min'            => 'Điểm đáng tiền thấp nhất là 1 sao.',
-                'value.max'            => 'Điểm đáng tiền cao nhất là 5 sao.',
+                'value.required'       => __('0ab609a5-91e5-49e7-b374-bf754751f774'),
+                'value.integer'        => __('90dda983-f7cb-4698-8190-61555cf802fa'),
+                'value.min'            => __('e5aae94d-7844-44c1-9ca0-3b58871544a3'),
+                'value.max'            => __('bc6bbfad-fca0-439a-944b-7462da529641'),
 
                 // Hình ảnh (Mảng photos.*)
-                'photos.*.image'       => 'Tệp tải lên phải là định dạng hình ảnh (jpg, jpeg, png, webp...).',
-                'photos.*.max'         => 'Mỗi ảnh tải lên không được vượt quá dung lượng 2MB.',
+                'photos.*.image'       => __('7664f429-9a04-405e-a6f7-2adadec24ca8'),
+                'photos.*.max'         => __('3bf714b6-2508-48d6-965a-2ef4c9ad8d81'),
             ]
         );
 

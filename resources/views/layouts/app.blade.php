@@ -81,7 +81,7 @@
                 <div class="flex-1">
                     <p class="text-xs font-black uppercase tracking-wider opacity-60 mb-0.5"
                     :class="{ 'text-rose-400': type === 'error', 'text-emerald-400': type === 'success' }">
-                        Hệ thống
+                        {{ __('f807ada9-fbf2-4503-9076-607105ee82a1') }}
                     </p>
                     <p class="text-sm font-semibold leading-snug" x-text="message"></p>
                 </div>
@@ -94,4 +94,13 @@
             @include('layouts.footer')
         </div>
     </body>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-SK7WQX4SER"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+
+        gtag('config', 'G-SK7WQX4SER');
+    </script>
 </html>

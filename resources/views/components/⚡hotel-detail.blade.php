@@ -89,17 +89,17 @@ new class extends Component {
             ],
             // 2. Mảng thông báo lỗi (Custom Messages)
             [
-                'checkIn.required'       => 'Vui lòng chọn ngày nhận phòng (Check-in).',
-                'checkIn.date'           => 'Ngày nhận phòng không đúng định dạng ngày tháng.',
-                'checkIn.after_or_equal' => 'Ngày nhận phòng phải từ ngày hôm nay trở đi.',
+                'checkIn.required'       => __('b33a9094-161e-416e-953d-b67475239441'),
+                'checkIn.date'           => __('650886c8-411e-41ab-a87e-246c0db44f7c'),
+                'checkIn.after_or_equal' => __('0ee1e2b8-aafc-4e99-a8de-ce551183da25'),
 
-                'checkOut.required'      => 'Vui lòng chọn ngày trả phòng (Check-out).',
-                'checkOut.date'          => 'Ngày trả phòng không đúng định dạng ngày tháng.',
-                'checkOut.after'         => 'Ngày trả phòng phải sau ngày nhận phòng.',
+                'checkOut.required'      => __('1e286bca-ee28-4f68-b89e-86721fbc358c'),
+                'checkOut.date'          => __('951d8b66-3a82-4b07-810f-27080c4a65a8'),
+                'checkOut.after'         => __('52f8b128-2f26-420e-8798-18cdd524c3d8'),
 
-                'guests.required'        => 'Vui lòng nhập số lượng khách.',
-                'guests.integer'         => 'Số lượng khách phải là một số nguyên.',
-                'guests.min'             => 'Số lượng khách tối thiểu phải từ 1 người.',
+                'guests.required'        => __('9ef5ac31-c05a-401a-8d29-1390144da19d'),
+                'guests.integer'         => __('02ba2bed-b28f-4481-947f-3a660711d065'),
+                'guests.min'             => __('4424cbfe-f076-40f2-aa3e-43fb33713f42'),
             ]
         );
 
@@ -134,9 +134,9 @@ new class extends Component {
 
         // Bắn một thông báo nhỏ cho Nhất biết
         if($this->availableRooms->count() > 0) {
-            session()->flash('check_status', 'Tìm thấy ' . $this->availableRooms->count() . ' loại phòng còn trống! 🎉');
+            session()->flash('check_status', __('68c9dfcb-c1f2-4d8d-8d52-ccfdce055f34').' ' . $this->availableRooms->count() . ' '.__('efa8c8b2-0108-4343-bee6-b7580f506e1b').' 🎉');
         } else {
-            session()->flash('check_status', 'Rất tiếc, hiện tại không còn phòng phù hợp. 😢');
+            session()->flash('check_status', __('7add5423-f38e-4749-be8e-696a11febab5').' 😢');
         }
     }
 
@@ -289,7 +289,7 @@ new class extends Component {
 
                     <div class="border-b-2 border-gray-100 p-4">
                         <label class="block text-[9px] font-black uppercase tracking-widest text-gray-400 mb-1">
-                            Ngày Check-in - Check-out
+                            {{ __('936f3b0b-3361-46c1-a0aa-55ecbf3a1335') }}
                         </label>
                         <input x-ref="dateRange"
                             type="text"
@@ -366,7 +366,7 @@ new class extends Component {
 
                                                 <span class="flex items-center px-2 py-1 rounded-md {{ $room->available_count < 3 ? 'bg-rose-50 text-rose-600 animate-pulse' : 'bg-green-50 text-green-600' }}">
                                                     <i class="fa-solid fa-door-open mr-1"></i>
-                                                    Còn {{ $room->available_count }} phòng
+                                                    Còn {{ $room->available_count }} {{ __('25cb0fe5-e045-4bbf-aea6-2209fa423950') }}
                                                 </span>
                                             </div>
 

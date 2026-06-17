@@ -92,4 +92,17 @@ class Booking extends Model
         return $this->check_in_date
             ->diffInDays($this->check_out_date);
     }
+
+    public function getVietQrUrlAttribute()
+    {
+        return "https://img.vietqr.io/image/" .
+            settings()->bank_name . "-" .
+            settings()->bank_account_number . "-vietqr_logo.png?" .
+            http_build_query([
+                'amount'      => round($this->total_price),
+                'addInfo'     => $this->booking_code,
+                'accountName' => settings()->bank_account_name,
+                'template'    => 'compact'
+            ]);
+    }
 }

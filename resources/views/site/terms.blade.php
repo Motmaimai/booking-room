@@ -10,8 +10,8 @@
         <meta property="og:url" content="{{ request()->url() }}">
         <meta property="og:title" content="CheckinNao - Nền Tảng Đặt Phòng & Khám Phá Địa Điểm Check-in Du Lịch">
         <meta property="og:description" content="Tìm phòng khách sạn, homestay ưng ý và bỏ túi hàng trăm tọa độ check-in sống ảo siêu đẹp cùng CheckinNao.">
-        <meta property="og:image" content="{{ url('images/home-banner.jpg') }}">
-        <meta property="og:image:secure_url" content="{{ url('images/home-banner.jpg') }}">
+        <meta property="og:image" content="{{ url('og-image.png') }}">
+        <meta property="og:image:secure_url" content="{{ url('og-image.png') }}">
         <meta property="og:image:width" content="1200">
         <meta property="og:image:height" content="630">
         <meta property="og:site_name" content="CheckinNao">
@@ -21,7 +21,7 @@
         <meta name="twitter:url" content="{{ request()->url() }}">
         <meta name="twitter:title" content="CheckinNao - Nền Tảng Đặt Phòng & Khám Phá Địa Điểm Check-in Du Lịch">
         <meta name="twitter:description" content="Tìm phòng khách sạn giá tốt và khám phá các địa điểm check-in hot nhất ngay hôm nay.">
-        <meta name="twitter:image" content="{{ url('images/home-banner.jpg') }}">
+        <meta name="twitter:image" content="{{ url('og-image.png') }}">
     @endpush
     <div class="min-h-screen bg-[#f8fafc] text-slate-700 font-sans">
         <!-- Header Banner -->

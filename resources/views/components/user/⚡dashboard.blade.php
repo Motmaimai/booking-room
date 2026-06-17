@@ -6,9 +6,10 @@ use App\Models\Place;
 use App\Models\PlaceLike;
 use App\Models\PlaceComment;
 use Illuminate\Support\Facades\Auth;
+use App\Traits\HasTravelRank;
 
 new class extends Component {
-    use WithFileUploads; // <-- SỬ DỤNG TRAIT ĐỂ UPLOAD FILE
+    use WithFileUploads, HasTravelRank;
 
     // Khai báo các thuộc tính wire:model tạm thời
     public $avatar;
@@ -66,47 +67,15 @@ new class extends Component {
 
     private function determineRank()
     {
-        if ($this->progressPercentage == 100) {
-            $this->rankTitle = __('38d4babe-bb09-4b8b-b5a3-a70c5821f4e3') . ' 👑';
-        } elseif ($this->progressPercentage >= 70) {
-            $this->rankTitle = __('b27a0c3e-ef57-4620-b966-e612c14c1f15') . ' 🌟';
-        } elseif ($this->progressPercentage >= 40) {
-            $this->rankTitle = __('19708d19-4b7a-4d1a-8526-0a1c2b8679f6') . ' 🧭';
-        } elseif ($this->progressPercentage >= 15) {
-            $this->rankTitle = __('5ac34373-cb1f-4bca-a2ea-e8ee8e57ad40') . ' 🏃‍♂️';
-        } elseif ($this->progressPercentage > 0) {
-            $this->rankTitle = __('d649c16f-bdaf-4596-b9fe-be33136141ba') . ' 🎒';
-        } else {
-            $this->rankTitle = __('47ea0418-757c-4e23-8daf-30c45bd91a18') . ' 📍';
-        }
+        $this->rankTitle = $this->getRankTitle($this->progressPercentage);
     }
     // Đánh giá Cấp độ Level riêng biệt dựa trên độ "cày cuốc" tổng địa điểm
     private function determineLevel()
     {
-        $count = $this->totalPlacesCount;
+        $data = $this->getLevelData($this->totalPlacesCount);
 
-        if ($count >= 150) {
-            $this->userLevel = floor($count / 10) + 5;
-            $this->levelTitle = 'Mythic 🌟';
-        } elseif ($count >= 80) {
-            $this->userLevel = 15;
-            $this->levelTitle = 'Legend ⚔️';
-        } elseif ($count >= 50) {
-            $this->userLevel = 12;
-            $this->levelTitle = 'Explorer 🧭';
-        } elseif ($count >= 30) {
-            $this->userLevel = 8;
-            $this->levelTitle = 'Adventurer 🗺️';
-        } elseif ($count >= 10) {
-            $this->userLevel = 4;
-            $this->levelTitle = 'Roamer 👟';
-        } elseif ($count > 0) {
-            $this->userLevel = 2;
-            $this->levelTitle = 'Beginner 🪵';
-        } else {
-            $this->userLevel = 1;
-            $this->levelTitle = 'Newbie 🥚';
-        }
+        $this->userLevel = $data['level'];
+        $this->levelTitle = $data['title'];
     }
     // Tự động chạy khi người dùng chọn Ảnh đại diện mới
     public function updatedAvatar()
@@ -118,9 +87,9 @@ new class extends Component {
             ],
             // 2. Mảng thông báo lỗi (Custom Messages)
             [
-                'avatar.image' => 'Tệp tải lên phải là định dạng hình ảnh.',
-                'avatar.max'   => 'Ảnh đại diện không được vượt quá dung lượng 2MB.',
-                'avatar.mimes' => 'Ảnh đại diện chỉ chấp nhận các định dạng: jpeg, png, jpg, webp.',
+                'avatar.image' => __('3d79c74e-0cc7-445e-8ff7-0c235acf4330'),
+                'avatar.max'   => __('2367acaf-87a1-40dd-9e81-06b3e1c6598d'),
+                'avatar.mimes' => __('66db6f67-8892-408c-bd98-4e4dc13c4122'),
             ]
         );
 
@@ -133,7 +102,7 @@ new class extends Component {
             'avatar' => $path
         ]);
 
-        session()->flash('success_profile', 'Cập nhật ảnh đại diện thành công! ✨');
+        session()->flash('success_profile', __('7d1182ad-f1b1-4972-9faa-8f4c5751f51a').' ✨');
     }
 
     // Tự động chạy khi người dùng chọn Ảnh bìa mới
@@ -146,9 +115,9 @@ new class extends Component {
             ],
             // 2. Mảng thông báo lỗi (Custom Messages)
             [
-                'coverPhoto.image' => 'Tệp tải lên phải là định dạng hình ảnh.',
-                'coverPhoto.max'   => 'Ảnh bìa không được vượt quá dung lượng 5MB.',
-                'coverPhoto.mimes' => 'Ảnh bìa chỉ chấp nhận các định dạng: jpeg, png, jpg, webp.',
+                'coverPhoto.image' => __('7a36ce5f-6903-4bdb-be3c-11051f7613f0'),
+                'coverPhoto.max'   => __('7fa4c957-36fd-4d13-a81f-acd0dae7712f'),
+                'coverPhoto.mimes' => __('9dfbe237-1102-4e87-a6d7-cb154d61349a'),
             ]
         );
 
@@ -161,7 +130,7 @@ new class extends Component {
             'cover_photo' => $path // Khớp với biến $user->conver_photo ở tầng view hiện tại của bro
         ]);
 
-        session()->flash('success_profile', 'Cập nhật ảnh bìa thành công! 📸');
+        session()->flash('success_profile', __('17dd8cd1-22e8-40a9-8932-1c244d4255cf').' 📸');
     }
 
     public function with(): array
@@ -341,7 +310,7 @@ new class extends Component {
                             <span class="text-[9px] font-black uppercase tracking-[0.2em] text-slate-400">{{ __('a8abf430-4cd6-41b3-97df-310b0a6349bf') }}</span>
                         </div>
                         <p class="text-xs font-medium leading-relaxed text-slate-300">
-                            Bro có biết các bài viết có từ <span class="text-white font-black italic">3 ảnh trở lên</span> và <span class="text-amber-400 font-bold">mô tả vị trí đắc địa</span> thường nhận được nhiều lượt tương tác tim hơn gấp đôi không? Thử ngay nhé!
+                            {{ __('5c882006-dcb3-40fd-becd-7d5439237c01') }} <span class="text-white font-black italic">{{ __('af750c14-a940-4fa7-b7ba-83af5cae9d64') }}</span> {{ __('86bc2c61-1898-4ad1-b7c8-2ff40444fb7d') }} <span class="text-amber-400 font-bold">{{ __('e8148477-4be9-4886-895f-327a701a58ae') }}</span> {{ __(('2035fd31-289d-44a9-a901-ff0027f481d8')) }}
                         </p>
                     </div>
                 </div>
