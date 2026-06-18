@@ -53,6 +53,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         'platform_version', // Thêm vào đây để lưu phiên bản hệ điều hành
         'device_model', // Thêm vào đây để lưu model thiết bị (nếu là mobile)
         'cover_photo',
+        'locale'
     ];
 
     /**

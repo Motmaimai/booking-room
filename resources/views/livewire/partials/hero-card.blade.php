@@ -6,6 +6,6 @@
             🔥 TOP {{ $item['rank'] }} (❤️ {{ $item['likes_count'] }})
         </span>
         <h4 class="text-xs font-bold text-white truncate drop-shadow">{{ $item['title'] }}</h4>
-        <p class="text-[10px] text-slate-300 truncate"><i class="fa-solid fa-location-dot text-rose-500 mr-0.5"></i> {{ $item['city'] }}</p>
+        <p class="text-[10px] text-slate-300 truncate"><i class="fa-solid fa-location-dot text-rose-500 mr-0.5"></i> {{ __(config('locations.vne_provinces.' . $item['city'], $item['city'])) }}</p>
     </div>
 </a>

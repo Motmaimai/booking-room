@@ -102,7 +102,7 @@ new class extends Component {
             'avatar' => $path
         ]);
 
-        session()->flash('success_profile', __('7d1182ad-f1b1-4972-9faa-8f4c5751f51a').' ✨');
+        $this->dispatch('notify', message: __('7d1182ad-f1b1-4972-9faa-8f4c5751f51a').' ✨', type: 'info');
     }
 
     // Tự động chạy khi người dùng chọn Ảnh bìa mới
@@ -130,7 +130,7 @@ new class extends Component {
             'cover_photo' => $path // Khớp với biến $user->conver_photo ở tầng view hiện tại của bro
         ]);
 
-        session()->flash('success_profile', __('17dd8cd1-22e8-40a9-8932-1c244d4255cf').' 📸');
+        $this->dispatch('notify', message: __('17dd8cd1-22e8-40a9-8932-1c244d4255cf').' 📸', type: 'info');
     }
 
     public function with(): array

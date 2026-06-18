@@ -35,7 +35,7 @@ new class extends Component {
         hoveredCity: ''
      }">
     <div class="h-8 text-center text-slate-300 font-medium text-sm mb-4 italic">
-        <span x-text="hoveredCity ? '🏍️ Xách balo lên và đi ' + hoveredCity + ' thôi bro!' : '🗺️ Nơi nào trên dải đất chữ S sẽ in dấu chân bạn tiếp theo?'"></span>
+        <span x-text="hoveredCity ? `🏍️ {{ __('05945fcc-1b97-4182-93f1-df80237fcc93') }} ${hoveredCity} {{ __('bdda30b3-8482-48bd-8338-21b386311b0e') }}` : `🗺️ {{ __('eb46d10a-8793-4098-a50b-bc30c82b9626') }}`"></span>
     </div>
 
     <div class="flex h-full justify-center items-center overflow-hidden rounded-xl p-4">

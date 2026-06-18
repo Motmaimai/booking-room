@@ -134,9 +134,9 @@ new class extends Component {
 
         // Bắn một thông báo nhỏ cho Nhất biết
         if($this->availableRooms->count() > 0) {
-            session()->flash('check_status', __('68c9dfcb-c1f2-4d8d-8d52-ccfdce055f34').' ' . $this->availableRooms->count() . ' '.__('efa8c8b2-0108-4343-bee6-b7580f506e1b').' 🎉');
+            $this->dispatch('notify', message: __('68c9dfcb-c1f2-4d8d-8d52-ccfdce055f34').' ' . $this->availableRooms->count() . ' '.__('efa8c8b2-0108-4343-bee6-b7580f506e1b').' 🎉', type: 'success');
         } else {
-            session()->flash('check_status', __('7add5423-f38e-4749-be8e-696a11febab5').' 😢');
+            $this->dispatch('notify', message: __('7add5423-f38e-4749-be8e-696a11febab5').' 😢', type: 'success');
         }
     }
 
@@ -295,18 +295,59 @@ new class extends Component {
                             type="text"
                             wire:ignore
                             class="w-full text-xs font-bold border-none p-0 focus:ring-0 cursor-pointer"
-                            placeholder="Chọn khoảng ngày...">
+                            placeholder="{{ __('5a1e1ba2-3218-4dbb-944a-b7d7e66cb730') }}">
                     </div>
 
-                    <div class="p-4">
-                        <label class="block text-[9px] font-black uppercase tracking-widest text-gray-400 mb-1">
+                    <div class="p-4 "
+                        x-data="{
+                            open: false,
+                            selected: @entangle('guests') || 2
+                        }"
+                        @click.away="open = false">
+
+                        <label class="block text-[9px] font-black uppercase tracking-widest text-gray-400 mb-1 pointer-events-none">
                             {{ __('1f7ec6ba-3d3e-47ee-9101-e52c4b6a6595') }}
                         </label>
-                        <select wire:model="guests" class="w-full text-sm font-bold border-none p-0 focus:ring-0 bg-transparent cursor-pointer uppercase">
-                            @for($i=1; $i<=10; $i++)
-                                <option value="{{ $i }}">{{ $i }} {{ __('f7ca9095-ba66-47e4-bdba-24889c71bf17') }}</option>
-                            @endfor
-                        </select>
+
+                        <button type="button"
+                                @click="open = !open"
+                                class="w-full flex items-center justify-between text-sm font-black text-slate-800 bg-transparent uppercase tracking-wider text-left outline-none transition-all duration-200">
+                            <span x-text="selected + ' {{ __('f7ca9095-ba66-47e4-bdba-24889c71bf17') }}'"></span>
+                            <i class="fa-solid fa-chevron-down text-[10px] text-gray-400 transition-transform duration-300"
+                            :class="open ? 'rotate-180 text-rose-500' : ''"></i>
+                        </button>
+
+                        <div x-show="open"
+                            x-transition:enter="transition ease-out duration-150 transform"
+                            x-transition:enter-start="opacity-0 scale-95 -translate-y-2"
+                            x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                            x-transition:leave="transition ease-in duration-100 transform"
+                            x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+                            x-transition:leave-end="opacity-0 scale-95 -translate-y-2"
+                            class="absolute z-30 left-3 right-3 mt-3 max-h-60 overflow-y-auto bg-white/95 backdrop-blur-xl border border-slate-100 rounded-2xl shadow-2xl p-1.5 custom-scrollbar"
+                            style="display: none; box-shadow: 0 20px 40px -15px rgba(0,0,0,0.08);">
+
+                            <div class="grid grid-cols-1 gap-0.5">
+                                @for($i=1; $i<=10; $i++)
+                                    <button type="button"
+                                            @click="selected = {{ $i }}; open = false;"
+                                            class="w-full flex items-center justify-between px-3.5 py-2.5 text-xs font-bold uppercase tracking-wider rounded-xl transition-all text-left"
+                                            :class="selected == {{ $i }}
+                                                ? 'bg-rose-500 text-white shadow-md shadow-rose-500/20 font-black'
+                                                : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'">
+
+                                        <span class="flex items-center gap-2">
+                                            <i class="fa-regular fa-user text-[10px]" :class="selected == {{ $i }} ? 'text-white' : 'text-slate-400'"></i>
+                                            <span>{{ $i }} {{ __('f7ca9095-ba66-47e4-bdba-24889c71bf17') }}</span>
+                                        </span>
+
+                                        <template x-if="selected == {{ $i }}">
+                                            <i class="fa-solid fa-check text-[10px]"></i>
+                                        </template>
+                                    </button>
+                                @endfor
+                            </div>
+                        </div>
                     </div>
                 </div>
                 <button wire:click="checkAvailability"
@@ -348,7 +389,7 @@ new class extends Component {
                                         {{-- Lớp phủ overlay chỉ báo khi hover vào ảnh phòng --}}
                                         <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2 text-white font-black text-xs uppercase tracking-widest">
                                             <i class="fa-solid fa-images text-lg animate-pulse"></i>
-                                            Xem tất cả ảnh ({{ $room->images->count() }})
+                                            {{ __('6001170d-1b14-47aa-baa3-86b20a59649d') }} ({{ $room->images->count() }})
                                         </div>
                                     </div>
 
@@ -356,17 +397,17 @@ new class extends Component {
                                         <div>
                                             <div class="flex justify-between items-start mb-2">
                                                 <h3 class="text-xl font-black uppercase tracking-tighter">{{ $room->name }}</h3>
-                                                <span class="text-rose-500 font-black text-lg">₫{{ number_format($room->base_price, 0, ',', '.') }}<span class="text-xs text-gray-400 font-bold tracking-widest">/đêm</span></span>
+                                                <span class="text-rose-500 font-black text-lg">₫{{ number_format($room->base_price, 0, ',', '.') }}<span class="text-xs text-gray-400 font-bold tracking-widest">{{ __('8f0c02c2-6c93-4483-b5ee-95f2c777114d') }}</span></span>
                                             </div>
 
                                             <div class="flex gap-4 text-[10px] font-black uppercase text-gray-400 tracking-widest mb-4 items-center">
-                                                <span><i class="fa-solid fa-user-group mr-1 text-rose-400"></i> {{ $room->max_adults }} Người</span>
-                                                <span><i class="fa-solid fa-bed mr-1 text-rose-400"></i> {{ $room->beds }} Giường</span>
+                                                <span><i class="fa-solid fa-user-group mr-1 text-rose-400"></i> {{ $room->max_adults }} {{ __('425c98a9-79f0-4814-b8af-808a9ec51a17') }}</span>
+                                                <span><i class="fa-solid fa-bed mr-1 text-rose-400"></i> {{ $room->beds }} {{ __('fb0a3ca2-6691-42a4-bbb1-b31ff06acc88') }}</span>
                                                 <span><i class="fa-solid fa-maximize mr-1 text-rose-400"></i> {{ $room->room_size }} m²</span>
 
                                                 <span class="flex items-center px-2 py-1 rounded-md {{ $room->available_count < 3 ? 'bg-rose-50 text-rose-600 animate-pulse' : 'bg-green-50 text-green-600' }}">
                                                     <i class="fa-solid fa-door-open mr-1"></i>
-                                                    Còn {{ $room->available_count }} {{ __('25cb0fe5-e045-4bbf-aea6-2209fa423950') }}
+                                                    {{ __('a8c58b05-7dd7-40d5-9a80-ba9258dc9dd8') }} {{ $room->available_count }} {{ __('25cb0fe5-e045-4bbf-aea6-2209fa423950') }}
                                                 </span>
                                             </div>
 

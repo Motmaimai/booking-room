@@ -254,7 +254,7 @@ new class extends Component {
 
         } catch (\Exception $e) {
             DB::rollBack();
-            session()->flash('error', __('8c59f719-e8c3-4815-ad70-2946b157a093') . $e->getMessage());
+            $this->dispatch('notify', message: __('8c59f719-e8c3-4815-ad70-2946b157a093') . $e->getMessage(), type: 'error');
         }
     }
 }; ?>

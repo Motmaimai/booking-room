@@ -82,7 +82,7 @@ new class extends Component
     </div>
 
     {{-- Phân trang --}}
-    @if($transactions instanceof \Illuminate\Pagination\LengthAwarePaginator)
+    @if($transactions->hasPages())
         <div class="mt-6">
             {{ $transactions->links('livewire.pagination.custom-pagination') }}
         </div>

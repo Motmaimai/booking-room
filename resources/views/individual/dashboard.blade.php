@@ -19,7 +19,7 @@
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div class="md:col-span-2">
                                 <label class="block text-sm font-medium text-gray-700 mb-2">Tiêu đề bài đăng</label>
-                                <input type="text" placeholder="Ví dụ: Căn hộ Studio view sông Sài Gòn"
+                                <input type="text" placeholder="{{ __('67efa91c-78a9-4e5e-ac83-d2c7cdcd7708') }}"
                                     class="w-full border-gray-300 rounded-lg focus:ring-rose-500 focus:border-rose-500 p-3">
                             </div>
 

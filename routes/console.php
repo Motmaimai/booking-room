@@ -10,3 +10,4 @@ Artisan::command('inspire', function () {
 
 // Chạy lệnh quét booking hằng ngày vào lúc 8h00 sáng
 Schedule::command('booking:send-alerts')->dailyAt('08:00');
+Schedule::command('checkinnao:send-inactivity-reminders')->weeklyOn(0, '08:00');

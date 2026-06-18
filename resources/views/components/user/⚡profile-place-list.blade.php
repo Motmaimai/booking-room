@@ -7,15 +7,14 @@ use Livewire\WithPagination;
 use App\Models\User;
 use App\Models\Place;
 use Illuminate\Support\Facades\Auth;
+use App\Models\PlaceImage;
 
 new class extends Component {
 
     use WithPagination;
 
     public $userId;
-
-    // Đổi theme phân trang của Livewire sang Tailwind cho đồng bộ UI
-    protected $paginationTheme = 'tailwind';
+    protected $listeners = ['placeUpdated' => '$refresh'];
 
     public function mount(User $user)
     {
@@ -89,7 +88,7 @@ new class extends Component {
                         <!-- Badge Tỉnh thành (City) ở góc trên -->
                         @if($place->city)
                             <span class="absolute top-3 left-3 px-2.5 py-1 bg-black/60 backdrop-blur-md text-white text-[10px] font-black uppercase tracking-widest rounded-lg">
-                                📍 {{ config('locations.vne_provinces.' . $place->city, $place->city) }}
+                                📍 {{ __(config('locations.vne_provinces.' . $place->city, $place->city)) }}
                             </span>
                         @endif
 
@@ -100,9 +99,11 @@ new class extends Component {
                                     <i class="fa-solid fa-ellipsis-vertical text-xs"></i>
                                 </button>
                                 <div x-show="open" @click.away="open = false" class="absolute right-0 mt-1 w-32 bg-white rounded-xl shadow-xl border border-gray-100 py-1 z-20 text-xs font-semibold" style="display: none;">
-                                    <a href="{{ url('/user/places/'.$place->id.'/edit') }}" class="flex items-center gap-2 px-3 py-2 text-gray-700 hover:bg-gray-50">
+                                    <button
+                                        wire:click="$dispatch('openEditModal', { id: '{{ $place->id }}' })"
+                                        class="flex items-center gap-2 px-3 py-2 text-gray-700 hover:bg-gray-50">
                                         <i class="fa-regular fa-pen-to-square text-gray-400"></i> {{ __('9c33677a-c8cb-4aa9-8c61-a58c03d68666') }}
-                                    </a>
+                                    </button>
                                     <button wire:click="deletePlace('{{ $place->id }}')"
                                             wire:confirm="Bro có chắc chắn muốn xóa địa điểm này không? Hành động này không thể hoàn tác!"
                                             class="w-full flex items-center gap-2 px-3 py-2 text-rose-600 hover:bg-rose-50/50 text-left">
@@ -119,7 +120,7 @@ new class extends Component {
                             <!-- Danh mục (Category) kèm Icon tượng trưng -->
                             <span class="text-[10px] font-black uppercase tracking-widest text-rose-500 bg-rose-50 px-2 py-0.5 rounded-md inline-block">
                                 {{ config('categories.checkin_types.' . $place->category . '.icon', config('categories.checkin_types.checkin.icon')) }}
-                                {{ config('categories.checkin_types.' . $place->category . '.label', config('categories.checkin_types.checkin.label')) }}
+                                {{ __(config('categories.checkin_types.' . $place->category . '.label', config('categories.checkin_types.checkin.label'))) }}
                             </span>
 
                             <!-- Tiêu đề click dẫn link sang trang chi tiết bài viết -->
@@ -157,10 +158,14 @@ new class extends Component {
                 </div>
             @endforeach
         </div>
-
+        @if($places->hasPages())
         <!-- 4. Thanh phân trang mượt mà từ Livewire -->
         <div class="mt-8">
-            {{ $places->links() }}
+            {{ $places->links('livewire.pagination.custom-pagination') }}
         </div>
+        @endif
     @endif
+
+    {{-- MODAL CHỈNH SỬA (STYLE WHITE) --}}
+    <livewire:common.place-edit-modal />
 </div>

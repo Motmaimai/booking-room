@@ -97,7 +97,7 @@
                                    name="password"
                                    required
                                    autocomplete="new-password"
-                                   placeholder="Tối thiểu 8 ký tự"
+                                   placeholder="{{ __('104cb306-e97b-40e4-93d9-0c28d5b0e94c') }}"
                                    class="block w-full pl-10 pr-4 py-2.5 bg-slate-950/60 border border-white/10 rounded-xl text-sm text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-[#7b79ff]/50 focus:border-[#7b79ff] transition-all">
                         </div>
                         <x-input-error :messages="$errors->get('password')" class="mt-1 text-xs text-rose-400" />
@@ -113,7 +113,7 @@
                                    name="password_confirmation"
                                    required
                                    autocomplete="new-password"
-                                   placeholder="Nhập lại mật khẩu mới"
+                                   placeholder="{{ __('4743b2d5-be51-4763-8c61-5b28918c2fe9') }}"
                                    class="block w-full pl-10 pr-4 py-2.5 bg-slate-950/60 border border-white/10 rounded-xl text-sm text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-[#7b79ff]/50 focus:border-[#7b79ff] transition-all">
                         </div>
                         <x-input-error :messages="$errors->get('password_confirmation')" class="mt-1 text-xs text-rose-400" />

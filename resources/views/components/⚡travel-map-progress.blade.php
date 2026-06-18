@@ -156,7 +156,9 @@ new class extends Component {
                                         {{ $type['icon'] ?? '📍' }}
                                     </div>
                                     <div class="space-y-0.5">
-                                        <p class="text-[10px] font-bold text-slate-300 uppercase tracking-wide">{{ $type['label'] }}</p>
+                                        <p class="text-[10px] font-bold text-slate-300 uppercase tracking-wide">
+                                            {{ __($type['label']) }}
+                                        </p>
                                         <p class="text-sm font-extrabold text-white">
                                             ✓ {{ $categoryStats[$key] ?? 0 }} <span class="text-[10px] text-slate-400 font-normal">nơi</span>
                                         </p>
@@ -202,7 +204,7 @@ new class extends Component {
                                     @if(isset($allProvinces[$code]))
                                         <span class="bg-slate-900/90 text-rose-300 px-2.5 py-1 rounded-xl border border-slate-800/80 text-[11px] font-medium inline-flex items-center gap-1 transition-all hover:border-rose-500/30">
                                             <span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse"></span>
-                                            {{ $allProvinces[$code] }}
+                                            {{ __($allProvinces[$code]) }}
                                         </span>
                                     @endif
                                 @endforeach

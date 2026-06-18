@@ -110,7 +110,7 @@ new class extends Component
 
         <!-- Địa chỉ & Đánh giá -->
         <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-400 mb-3 font-medium">
-            <span class="flex items-center gap-1">📍 {{ $item->address }}, {{ config('locations.vne_provinces.' . $item->city, $item->city) }}</span>
+            <span class="flex items-center gap-1">📍 {{ $item->address }}, {{ __(config('locations.vne_provinces.' . $item->city, $item->city)) }}</span>
             @if($item->average_rating > 0)
                 <span class="text-amber-400 flex items-center gap-0.5">
                     ✨ {{ $item->average_rating }}/5 ({{ $item->reviews->count() }} {{ __('37c8d25b-a45e-419d-8c36-a47e0d5122c5') }})

@@ -70,7 +70,7 @@ new class extends Component
                 <div class="flex items-center gap-4 border-b-2 border-rose-500 pb-2">
                     <i class="fa-solid fa-magnifying-glass text-gray-400"></i>
                     <input type="text"
-                            placeholder="Bạn muốn đi đâu?"
+                            placeholder="{{ __('8b2c9f56-f22a-4ac0-810e-942b4906c0a3') }}"
                             class="w-full border-none focus:ring-0 text-lg font-medium"
                             wire:model.live.debounce.300ms="search"
                             x-init="$watch('openSearch', value => value && $nextTick(() => $el.focus()))"
@@ -89,7 +89,7 @@ new class extends Component
                                 <div class="bg-gray-100 p-2 rounded-lg group-hover:bg-rose-100 transition-colors">
                                     <i class="fa-solid fa-location-dot text-gray-500 group-hover:text-rose-500"></i>
                                 </div>
-                                <span class="text-gray-700 font-semibold">{{ $name }}</span>
+                                <span class="text-gray-700 font-semibold">{{ __($name) }}</span>
                             </button>
                         @empty
                             <div class="p-8 text-center text-gray-500">

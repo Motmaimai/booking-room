@@ -57,7 +57,7 @@ new class extends Component {
         $booking->update(['status' => 'cancelled']);
 
         $this->showDetailModal = false;
-        session()->flash('message', __('4afb4542-8e81-4218-b782-636c920af558').' 🗑️');
+        $this->dispatch('notify', message: __('4afb4542-8e81-4218-b782-636c920af558').' 🗑️', type: 'info');
     }
 
     // Mở modal xác nhận hủy
@@ -92,7 +92,7 @@ new class extends Component {
         ]);
 
         $this->closeModal();
-        session()->flash('message', __('05a646a5-b564-410e-93f7-3e5e716ba40c').' 🗑️');
+        $this->dispatch('notify', message: __('05a646a5-b564-410e-93f7-3e5e716ba40c').' 🗑️', type: 'info');
     }
 
     public function closeModal()
@@ -124,7 +124,7 @@ new class extends Component {
         // Ở đây tôi dùng 'completed' dựa theo bảng màu match có sẵn của anh
         $booking->update(['status' => 'checked_in']);
 
-        session()->flash('message', __('044eb02e-3e4d-4d2f-b3d7-c2e5499e9124').' 🎉');
+        $this->dispatch('notify', message: __('044eb02e-3e4d-4d2f-b3d7-c2e5499e9124').' 🎉', type: 'info');
         $this->closeModal();
     }
 
@@ -143,7 +143,7 @@ new class extends Component {
             'note' => $newNote
         ]);
 
-        session()->flash('message', __('cb73354b-1255-45b5-a94a-f0d63592ca3f').' 🏨');
+        $this->dispatch('notify', message: __('cb73354b-1255-45b5-a94a-f0d63592ca3f').' 🏨', type: 'info');
     }
 
 }; ?>
@@ -259,9 +259,11 @@ new class extends Component {
             <p class="text-gray-400 font-bold uppercase tracking-widest text-sm">{{ Auth()->user()->name }} {{ __('641f827e-7289-46fc-8343-8a6fc361dbe9') }}</p>
         </div>
     @endforelse
+    @if($bookings->hasPages())
     <div class="mt-8">
         {{ $bookings->links('livewire.pagination.custom-pagination') }}
     </div>
+    @endif
     {{-- MODAL CHI TIẾT --}}
     @if($showDetailModal && $selectedBooking)
         <div class="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-gray-900/60 backdrop-blur-sm">
@@ -366,7 +368,7 @@ new class extends Component {
                     <div class="text-left space-y-2 mb-8">
                         <label class="text-[10px] font-black uppercase tracking-widest text-gray-400 ml-2">{{ __('7b6281c9-11f9-41ed-beac-b50361db08f4') }}</label>
                         <textarea wire:model="cancelReason"
-                                  placeholder="Ví dụ: Thay đổi kế hoạch đột xuất..."
+                                  placeholder="{{ __('fb3a27b4-0f7d-41cc-b279-4c82b6c9e269') }}"
                                   class="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl text-sm font-bold focus:ring-2 focus:ring-rose-500/20 transition-all resize-none h-32"></textarea>
                         @error('cancelReason') <span class="text-[10px] text-rose-500 font-bold ml-2">{{ $message }}</span> @enderror
                     </div>

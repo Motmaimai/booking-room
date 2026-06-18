@@ -27,7 +27,7 @@ new class extends Component
 
             if (isset($provinces[$provinceKey])) {
                 $this->searchCity = $provinceKey;
-                $this->searchCityLabel = $provinces[$provinceKey];
+                $this->searchCityLabel = __($provinces[$provinceKey]);
             }
         }
     }
@@ -103,9 +103,9 @@ new class extends Component
 
                 <input type="text"
                     wire:model.live.debounce.200ms="searchCityLabel"
-                    @focus="open = true; if($wire.searchCityLabel === 'Tất cả thành phố') { $wire.set('searchCityLabel', ''); }"
+                    @focus="open = true; if($wire.searchCityLabel === __('ae528168-40d4-4695-a29e-5bddd265ec18')) { $wire.set('searchCityLabel', ''); }"
                     @input="open = true"
-                    @blur="setTimeout(() => { if(!$wire.searchCityLabel) { $wire.set('searchCityLabel', 'Tất cả thành phố'); $wire.set('searchCity', ''); } }, 200)"
+                    @blur="setTimeout(() => { if(!$wire.searchCityLabel) { $wire.set('searchCityLabel', __('ae528168-40d4-4695-a29e-5bddd265ec18')); $wire.set('searchCity', ''); } }, 200)"
                     @keydown.escape="open = false"
                     placeholder="{{ __('0d8603dd-8eb8-4e37-8f0d-c3981bccf3db') }}"
                     class="w-full pl-11 pr-10 py-4 bg-gray-50 border border-gray-100 rounded-2xl focus:ring-2 focus:ring-rose-500/20 focus:bg-white text-sm font-bold text-gray-900 transition-all outline-none">
@@ -124,7 +124,7 @@ new class extends Component
                     style="display: none;">
 
                     <button type="button"
-                            @mousedown="open = false; $wire.set('searchCity', ''); $wire.set('searchCityLabel', 'Tất cả thành phố');"
+                            @mousedown="open = false; $wire.set('searchCity', ''); $wire.set('searchCityLabel', __('ae528168-40d4-4695-a29e-5bddd265ec18'));"
                             class="w-full flex items-center gap-3 px-4 py-3 hover:bg-gray-50 text-gray-500 rounded-xl transition-all font-semibold text-xs uppercase tracking-wider mb-1">
                         <i class="fa-solid fa-globe text-gray-400"></i>
                         <span>{{ __('ff9dcee0-0f9a-4e40-8ecd-59042e4f3a03') }}</span>
@@ -133,7 +133,7 @@ new class extends Component
                     @php
                         $keyword = $searchCityLabel ?? '';
 
-                        $filteredProvinces = ($keyword === 'Tất cả thành phố' || empty($keyword))
+                        $filteredProvinces = ($keyword === __('ae528168-40d4-4695-a29e-5bddd265ec18') || empty($keyword))
                             ? $allProvinces
                             : array_filter($allProvinces, function($name) use ($keyword) {
                                 return str_contains(mb_strtolower($name), mb_strtolower($keyword));
@@ -142,10 +142,10 @@ new class extends Component
 
                     @forelse($filteredProvinces as $key => $name)
                         <button type="button"
-                                @mousedown="open = false; $wire.set('searchCity', '{{ $key }}'); $wire.set('searchCityLabel', '{{ $name }}');"
+                                @mousedown="open = false; $wire.set('searchCity', '{{ $key }}'); $wire.set('searchCityLabel', '{{ __($name) }}');"
                                 class="w-full flex items-center gap-3 px-4 py-3 hover:bg-rose-50 text-gray-700 rounded-xl transition-all group text-left">
                             <i class="fa-solid fa-location-dot text-gray-400 group-hover:text-rose-500 transition-colors"></i>
-                            <span class="font-medium text-sm">{{ $name }}</span>
+                            <span class="font-medium text-sm">{{ __($name) }}</span>
                         </button>
                     @empty
                         <div class="p-4 text-center text-xs text-gray-400 italic">
@@ -159,7 +159,7 @@ new class extends Component
             <div class="relative flex-[2]">
                 <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
                 <input type="text" wire:model.live.debounce.300ms="search"
-                    placeholder="Tìm tên địa điểm..."
+                    placeholder="{{ __('01b3bc82-ba2a-4198-afce-77af0a963e02') }}"
                     class="w-full pl-11 pr-4 py-4 bg-gray-50 border border-rose-300 rounded-2xl focus:ring-2 focus:ring-rose-500/20 focus:bg-white text-sm font-medium transition-all">
             </div>
         </div>
@@ -188,7 +188,7 @@ new class extends Component
 
                 {{-- Hiển thị Emoji từ config hoặc Icon tùy ý --}}
                 <span>{{ $info['icon'] }}</span>
-                {{ $info['label'] }}
+                {{ __($info['label']) }}
             </button>
         @endforeach
     </div>
@@ -212,7 +212,7 @@ new class extends Component
                             {{ $place->title }}
                         </a>
                         <p class="text-[11px] font-medium text-gray-300 mt-1 flex items-center gap-1">
-                            <i class="fa-solid fa-location-dot text-[10px]"></i> {{ config('locations.vne_provinces.' . $place->city, $place->city) }}
+                            <i class="fa-solid fa-location-dot text-[10px]"></i> {{ __(config('locations.vne_provinces.' . $place->city, $place->city)) }}
                         </p>
                     </div>
 

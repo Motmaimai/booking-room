@@ -90,7 +90,7 @@ new class extends Component {
             <h1 class="text-4xl font-black text-gray-900 leading-tight uppercase tracking-tighter">{{ $place->title }}</h1>
             <div class="flex items-center gap-2 text-rose-500 font-bold text-sm">
                 <i class="fa-solid fa-location-dot"></i>
-                <span>{{ $place->address }}, {{ config('locations.vne_provinces.' . $place->city, $place->city) }}</span>
+                <span>{{ $place->address }}, {{ __(config('locations.vne_provinces.' . $place->city, $place->city)) }}</span>
             </div>
             <div class="bg-gray-50 p-6 rounded-[2rem] text-gray-600 leading-relaxed text-sm italic"
                 style="white-space: pre-line;">
@@ -188,7 +188,7 @@ new class extends Component {
                 <div class="flex gap-4 mb-10">
                     <img src="{{ auth()->user()->avatar_url }}" class="w-12 h-12 rounded-2xl object-cover shrink-0 shadow-sm">
                     <div class="flex-1 relative">
-                        <textarea wire:model="commentBody" placeholder="Viết cảm nghĩ của bạn..."
+                        <textarea wire:model="commentBody" placeholder="{{ __('d275e0c4-01b5-4fd2-8fe4-54928f8f4681') }}"
                             class="w-full border-none rounded-2xl bg-white p-4 text-sm focus:ring-2 focus:ring-rose-500/20 min-h-[100px] resize-none"></textarea>
                         <button wire:click="sendComment" class="absolute bottom-3 right-3 bg-black text-white px-6 py-2 rounded-xl text-xs font-black uppercase tracking-widest hover:bg-rose-500 transition-colors">
                             {{ __('ed35ec33-e6d6-4499-ab51-0eeae2388ee9') }}

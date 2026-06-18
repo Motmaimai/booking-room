@@ -195,7 +195,7 @@ new class extends Component {
 
                     <input type="text"
                         x-model="searchQuery"
-                        placeholder="Tìm nhanh tỉnh thành..."
+                        placeholder="{{ __('771e9ec1-3361-468f-a0a8-194de88761e3') }}"
                         class="w-full bg-slate-50/80 border border-slate-200 focus:border-rose-400 focus:ring-4 focus:ring-rose-500/10 text-slate-700 placeholder-slate-400 rounded-xl pl-10 pr-9 py-2.5 text-xs outline-none transition-all shadow-sm group-hover:bg-white">
 
                     <!-- Nút Xóa: Làm lại màu sáng, dễ nhìn hơn trên nền trắng -->
@@ -213,7 +213,7 @@ new class extends Component {
                             ? 'bg-gradient-to-r from-rose-500 to-pink-600 text-white shadow-md shadow-rose-500/20'
                             : 'text-slate-300 hover:bg-slate-800/40 hover:text-white' }}">
                     <span class="flex items-center gap-2 whitespace-nowrap">
-                        <span class="text-sm">🌏</span> Tất cả
+                        <span class="text-sm">🌏</span> {{ __('9384fdf4-5ae4-4455-85b0-e02b4f9c3ad6') }}
                     </span>
                     @if(is_null($selectedProvince))
                         <span class="text-[10px] bg-white/20 px-1.5 py-0.5 rounded-md">✓</span>
@@ -234,7 +234,7 @@ new class extends Component {
 
                             <span class="truncate flex items-center gap-2">
                                 <span class="opacity-60 group-hover:opacity-100 transition-opacity {{ $selectedProvince === $key ? 'opacity-100' : '' }}">📍</span>
-                                <span class="tracking-wide">{{ $name }}</span>
+                                <span class="tracking-wide">{{ __($name) }}</span>
                             </span>
 
                             @if($selectedProvince === $key)

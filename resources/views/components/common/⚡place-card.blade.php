@@ -92,9 +92,9 @@ new class extends Component
         <div class="absolute bottom-0 left-0 p-8 w-full">
             <div class="flex items-center gap-2 mb-2 text-white/90">
                 <span class="bg-rose-500 text-[10px] font-black uppercase px-2 py-1 rounded-lg">
-                    {{ config('categories.checkin_types.' . $item->category . '.label', 'Check-in') }}
+                    {{ __(config('categories.checkin_types.' . $item->category . '.label', 'Check-in')) }}
                 </span>
-                <span class="text-xs font-bold tracking-widest uppercase">📍 {{ config('locations.vne_provinces.' . $item->city, $item->city) }}</span>
+                <span class="text-xs font-bold tracking-widest uppercase">📍 {{ __(config('locations.vne_provinces.' . $item->city, $item->city)) }}</span>
             </div>
             <h3 class="text-2xl font-black text-white leading-tight mb-2">{{ $item->title }}</h3>
             <p class="text-white/70 text-sm line-clamp-2">{{ $item->description }}</p>
@@ -184,7 +184,7 @@ new class extends Component
                 <form wire:submit.prevent="addComment('{{ $item->id }}')" class="flex gap-2">
                     <input type="text"
                         wire:model.defer="newCommentContent.{{ $item->id }}"
-                        placeholder="Để lại cảm nhận..."
+                        placeholder="{{ __('44f01566-10c2-4391-8e32-9460560ac3e2') }}"
                         class="w-full bg-slate-50 border-none rounded-2xl px-4 py-3 text-sm font-bold text-slate-900 placeholder:text-slate-400 focus:ring-2 focus:ring-rose-500/20 transition-all" />
                     <button type="submit" class="bg-slate-900 text-white px-6 rounded-2xl text-xs font-black uppercase">{{ __('6b728fc1-fc73-4d86-b78a-891bb75f838f') }}</button>
                 </form>

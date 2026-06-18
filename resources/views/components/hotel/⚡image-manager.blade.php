@@ -45,7 +45,7 @@ new class extends Component
 
         $this->newImages = []; // Xóa hàng đợi sau khi upload thành công
         $this->hotel->load('images'); // Làm mới danh sách ảnh
-        session()->flash('success', __('c08d627f-f592-4b65-af48-c38d10d8fae7'));
+        $this->dispatch('notify', message: __('c08d627f-f592-4b65-af48-c38d10d8fae7'), type: 'success');
     }
 
     public function setPrimary($imageId)

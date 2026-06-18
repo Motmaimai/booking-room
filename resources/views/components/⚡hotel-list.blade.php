@@ -84,7 +84,7 @@ new class extends Component
                     <div class="flex justify-between items-center mb-2">
                         <span class="text-[11px] font-black uppercase tracking-wider text-gray-400">{{ __('76b9979d-5d3e-4003-a609-0150de18ccd9') }}</span>
                         <span class="text-xs font-bold text-black">
-                            {{ $maxPrice >= 10000000 ? 'Tất cả' : '< ' . number_format($maxPrice/1000, 0) . 'k' }}
+                            {{ $maxPrice >= 10000000 ? __('bb1e073b-11b4-4d70-ae86-bb25dca0341b') : '< ' . number_format($maxPrice/1000, 0) . 'k' }}
                         </span>
                     </div>
                     <input type="range"

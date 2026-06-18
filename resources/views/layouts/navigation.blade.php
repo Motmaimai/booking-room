@@ -10,7 +10,7 @@
                     </div>
 
                     <div class="flex flex-col leading-none">
-                        <span class="text-[10px] lg:text-xs uppercase tracking-[0.1em] lg:tracking-[0.2em] text-slate-500">Du lịch</span>
+                        <span class="text-[10px] lg:text-xs uppercase tracking-[0.1em] lg:tracking-[0.2em] text-slate-500">{{ __('7866f2bb-c4c0-4e9f-97e2-0a4ec4426739') }}</span>
                         <div class="flex items-center text-lg lg:text-2xl tracking-tighter">
                             <span class="text-slate-800">CheckIn</span>
                             <span class="ml-1 rounded-lg bg-rose-500 px-1.5 py-0.5 text-white shadow-sm transition-colors group-hover:bg-slate-900">Nào!</span>

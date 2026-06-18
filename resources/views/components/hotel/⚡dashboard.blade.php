@@ -43,7 +43,7 @@ new class extends Component {
 
         $this->dispatch('close-withdraw-modal');
         $this->withdrawAmount = 0;
-        session()->flash('message', 'Yêu cầu rút tiền thành công! ✅');
+        $this->dispatch('notify', message: 'Yêu cầu rút tiền thành công! ✅', type: 'info');
     }
 
     public function with(): array

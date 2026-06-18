@@ -38,7 +38,7 @@ new class extends Component
 
         if ($booking) {
             $booking->update(['status' => 'confirmed']);
-            session()->flash('success', __('533e105d-0aa1-4fc1-9512-70aacf9c36e9') . " #{$booking->booking_code}!");
+            $this->dispatch('notify', message: __('533e105d-0aa1-4fc1-9512-70aacf9c36e9') . " #{$booking->booking_code}!", type: 'success');
         }
     }
 }

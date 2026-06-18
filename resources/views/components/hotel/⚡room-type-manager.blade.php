@@ -117,7 +117,7 @@ new class extends Component
 
         $this->newImages = []; // Reset mảng upload
         $this->loadRoomTypes();
-        session()->flash('success', __('adc4477e-73c9-49aa-b193-b1411c68c6c2'));
+        $this->dispatch('notify',  __('adc4477e-73c9-49aa-b193-b1411c68c6c2'), type: 'success');
     }
 
     public function setPrimaryImage($roomIndex, $imageId)
@@ -139,7 +139,7 @@ new class extends Component
         });
 
         $this->loadRoomTypes();
-        session()->flash('success', __('f1bfb598-b647-4ae4-b66b-e87d6542ae3e'));
+        $this->dispatch('notify', message: __('f1bfb598-b647-4ae4-b66b-e87d6542ae3e'), type: 'success');
     }
 };
 ?>

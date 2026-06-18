@@ -64,9 +64,9 @@ new class extends Component
             </tbody>
         </table>
     </div>
-    @if($transactions instanceof \Illuminate\Pagination\LengthAwarePaginator)
+    @if($transactions->hasPages())
         <div class="mt-6">
-            {{ $transactions->links() }}
+            {{ $transactions->links('livewire.pagination.custom-pagination') }}
         </div>
     @endif
 </div>

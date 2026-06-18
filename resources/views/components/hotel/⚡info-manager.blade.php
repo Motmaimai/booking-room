@@ -51,7 +51,7 @@ new class extends Component
 
         $this->hotel->update($validated);
 
-        session()->flash('success', __('ba8688e5-f8de-4e01-8ec3-7ec8ce48812b'));
+        $this->dispatch('notify', message: __('ba8688e5-f8de-4e01-8ec3-7ec8ce48812b'), type: 'success');
     }
 };
 ?>
@@ -77,7 +77,7 @@ new class extends Component
         <div class="md:col-span-2">
             <label class="block text-xs font-bold text-gray-500 uppercase mb-2 tracking-wider">{{ __('444d7508-e43e-48ac-954b-dc2d4381ef98') }}</label>
             <input type="text" wire:model="name"
-                   placeholder="Ví dụ: Luxury Diamond Hotel & Spa"
+                   placeholder="{{ __('149decbd-88b1-4aa3-b959-1a5aea1dd45c') }}"
                    class="w-full border-gray-300 rounded-xl p-3 focus:ring-rose-500 focus:border-rose-500 transition-all">
             @error('name') <span class="text-red-500 text-[10px] mt-1">{{ $message }}</span> @enderror
         </div>
@@ -157,7 +157,7 @@ new class extends Component
                                 wire:click="$set('city', '{{ $name }}')" {{-- Hoặc gán bằng $key tùy thuộc vào logic lưu DB của anh --}}
                                 class="w-full flex items-center gap-3 px-4 py-3 hover:bg-rose-50 text-gray-700 rounded-xl transition-all group text-left">
                             <i class="fa-solid fa-location-dot text-gray-400 group-hover:text-rose-500 transition-colors"></i>
-                            <span class="font-medium text-sm">{{ $name }}</span>
+                            <span class="font-medium text-sm">{{ __($name) }}</span>
                         </button>
                     @empty
                         <div class="p-4 text-center text-sm text-gray-400 italic">
@@ -171,7 +171,7 @@ new class extends Component
         <div class="md:col-span-3">
             <label class="block text-xs font-bold text-gray-500 uppercase mb-2 tracking-wider">{{ __('1e2977fb-e1ad-46ff-b799-d9653f12b737') }}</label>
             <input type="text" wire:model="address"
-                   placeholder="Số đường, phường/xã, quận/huyện..."
+                   placeholder="{{ __('89ce52d4-9a78-4a1c-95a2-b1eb9fc3269b') }}"
                    class="w-full border-gray-300 rounded-xl p-3 focus:ring-rose-500 focus:border-rose-500 transition-all">
             @error('address') <span class="text-red-500 text-[10px] mt-1">{{ $message }}</span> @enderror
         </div>

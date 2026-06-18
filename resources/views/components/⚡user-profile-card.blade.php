@@ -152,7 +152,9 @@ new class extends Component {
                                 {{ $type['icon'] ?? '📍' }}
                             </div>
                             <div class="space-y-0.5">
-                                <p class="text-[10px] font-bold text-slate-300 uppercase tracking-wide">{{ $type['label'] }}</p>
+                                <p class="text-[10px] font-bold text-slate-300 uppercase tracking-wide">
+                                    {{ __($type['label']) }}
+                                </p>
                                 <p class="text-sm font-extrabold text-white">
                                     ✓ {{ $categoryStats[$key] ?? 0 }} <span class="text-[10px] text-slate-400 font-normal">{{ __('0c1430d8-a806-4ba8-a783-663d131d430a') }}</span>
                                 </p>

@@ -61,7 +61,7 @@ new class extends Component
         $this->newName = '';
         $this->isAdding = false;
 
-        session()->flash('success', 'Đã thêm tiện ích mới!');
+        $this->dispatch('notify', message: 'Đã thêm tiện ích mới!', type: 'success');
     }
 
     public function save()
@@ -74,9 +74,9 @@ new class extends Component
                     'checkout_time' => $this->checkout_time,
                 ]);
             });
-            session()->flash('success', __('7f084678-bda6-42df-ae09-b702a856b335'));
+            $this->dispatch('notify', message: __('7f084678-bda6-42df-ae09-b702a856b335'), type: 'success');
         } catch (\Exception $e) {
-            session()->flash('error', 'Lỗi: ' . $e->getMessage());
+            $this->dispatch('notify', message: 'Lỗi: ' . $e->getMessage(), type: 'error');
         }
     }
 
@@ -117,11 +117,11 @@ new class extends Component
                     <div class="col-span-2 p-3 border-2 border-dashed border-rose-200 rounded-xl bg-rose-50/30 mb-2">
                         <div class="flex gap-2">
                             <div class="flex-1">
-                                <input type="text" wire:model="newName" placeholder="Tên tiện ích..."
+                                <input type="text" wire:model="newName" placeholder="{{ __('b2e73914-554a-49fe-b4a9-2988aef1ab60') }}"
                                        class="w-full text-xs border-gray-300 rounded-lg focus:ring-rose-500 focus:border-rose-500">
                             </div>
                             <div class="w-24">
-                                <input type="text" wire:model="newIcon" placeholder="Icon class"
+                                <input type="text" wire:model="newIcon" placeholder="{{ __('9d313292-071e-423b-91e8-5918044b17dd') }}"
                                        class="w-full text-xs border-gray-300 rounded-lg">
                             </div>
                             <button type="button" wire:click="createAmenity" class="bg-rose-500 text-white px-3 rounded-lg hover:bg-rose-600">

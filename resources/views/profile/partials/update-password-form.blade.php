@@ -41,7 +41,7 @@
                     <div class="relative">
                         <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-500 text-sm pointer-events-none">✨</span>
                         <input id="update_password_password" name="password" type="password" autocomplete="new-password"
-                               placeholder="Tối thiểu 8 ký tự"
+                               placeholder="{{ __('af933b2d-8871-4a46-9fc0-8dd29fe53a80') }}"
                                class="block w-full pl-10 pr-4 py-2.5 bg-slate-950/60 border border-white/10 rounded-xl text-sm text-white focus:outline-none focus:ring-2 focus:ring-rose-500/50 focus:border-rose-500 transition-all tracking-widest">
                     </div>
                     <x-input-error :messages="$errors->updatePassword->get('password')" class="mt-1 text-xs text-rose-400" />
@@ -52,7 +52,7 @@
                     <div class="relative">
                         <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-500 text-sm pointer-events-none">🔄</span>
                         <input id="update_password_password_confirmation" name="password_confirmation" type="password" autocomplete="new-password"
-                               placeholder="Nhập lại mật khẩu mới"
+                               placeholder="{{ __('76bb56b8-dd87-4f9d-9215-bf461ff0db6f') }}"
                                class="block w-full pl-10 pr-4 py-2.5 bg-slate-950/60 border border-white/10 rounded-xl text-sm text-white focus:outline-none focus:ring-2 focus:ring-rose-500/50 focus:border-rose-500 transition-all tracking-widest">
                     </div>
                     <x-input-error :messages="$errors->updatePassword->get('password_confirmation')" class="mt-1 text-xs text-rose-400" />

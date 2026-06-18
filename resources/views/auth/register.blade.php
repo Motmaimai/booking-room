@@ -108,8 +108,9 @@
                         <!-- TÊN -->
                         <div class="space-y-1.5">
                             <label for="name" class="text-[11px] font-bold uppercase tracking-wider text-slate-300"
-                                   x-text="role === 'hotel_owner' ? 'Họ và tên chủ sở hữu' : 'Họ và tên'"></label>
-                            <input id="name" type="text" name="name" value="{{ old('name') }}" required autofocus placeholder="Nguyễn Văn A"
+                                x-text="role === 'hotel_owner' ? @js(__('e117d965-6812-4e88-821e-407d8845c2d0')) : @js(__('375ed601-7241-4e25-8ab1-15f28684c91f'))">
+                            </label>
+                            <input id="name" type="text" name="name" value="{{ old('name') }}" required autofocus placeholder="{{ __('171c2d16-696b-4a3f-8c0e-694d1cae16b6') }}"
                                    class="block w-full px-4 py-2.5 bg-slate-950/60 border border-white/10 rounded-xl text-xs text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-[#7b79ff]/50 focus:border-[#7b79ff] transition-all">
                             @error('name')
                                 <p class="text-[11px] text-rose-400 mt-1">{{ $message }}</p>
@@ -141,7 +142,7 @@
                         <!-- Tên khách sạn -->
                         <div class="space-y-1.5">
                             <label for="hotel_name" class="text-[10px] font-bold text-slate-300 uppercase">{{ __('5de01782-82f2-41f2-bbd1-025aefd225d1') }}</label>
-                            <input id="hotel_name" type="text" name="hotel_name" value="{{ old('hotel_name') }}" placeholder="Ví dụ: Diamond Hotel & Spa"
+                            <input id="hotel_name" type="text" name="hotel_name" value="{{ old('hotel_name') }}" placeholder="{{ __('e67a462d-d7f8-40eb-b3da-61ee21c951bb') }}"
                                 :required="role === 'hotel_owner'"
                                 class="block w-full px-4 py-2.5 bg-slate-900/60 border border-white/10 rounded-xl text-xs text-white placeholder-slate-600 focus:border-[#7b79ff] focus:ring-0">
                             @error('hotel_name')

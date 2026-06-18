@@ -89,7 +89,7 @@ new class extends Component
             ]);
         }
 
-        session()->flash('message', __('0622d0b7-6156-4f17-95cc-1f078d6e6b39').' 🎉');
+        $this->dispatch('notify', message: __('0622d0b7-6156-4f17-95cc-1f078d6e6b39').' 🎉', type: 'info');
         return redirect()->to('/places');
     }
 
@@ -246,14 +246,14 @@ new class extends Component
                 <div class="bg-white border border-slate-100 p-6 rounded-2xl shadow-sm space-y-5">
                     <div class="space-y-1.5">
                         <label class="text-[11px] font-black text-slate-400 uppercase tracking-wider ml-1">{{ __('3682c943-d267-46b0-a6fc-2a98b3f86cd8') }} <span class="text-rose-500">*</span></label>
-                        <input type="text" wire:model="title" placeholder="Ví dụ: Cà phê Thung Lũng Đèn ngắm mây cực chill..."
+                        <input type="text" wire:model="title" placeholder="{{ __('e011ce35-1ca2-4de0-b12f-785a1e24645e') }}"
                             class="w-full px-4 py-3.5 bg-slate-50/60 border border-slate-200/60 rounded-xl focus:outline-none focus:border-rose-400 focus:bg-white transition-all text-xs font-bold text-slate-800 placeholder-slate-400">
                         @error('title') <span class="text-rose-500 text-[11px] font-bold block mt-1">⚠️ {{ $message }}</span> @enderror
                     </div>
 
                     <div class="space-y-1.5">
                         <label class="text-[11px] font-black text-slate-400 uppercase tracking-wider ml-1">{{ __('15fe66f1-9b3d-44f7-8acb-ddb0e867fe7c') }}</label>
-                        <textarea wire:model="description" rows="6" placeholder="Không gian ở đây có gì đặc sắc? Menu đồ uống, giá cả hoặc góc chụp hình nào thần thánh không bro? Chia sẻ chi tiết cho cộng đồng nhé..."
+                        <textarea wire:model="description" rows="6" placeholder="{{ __('73fd34d1-ae00-4fd5-b51b-cf83da6a3a0e') }}"
                             class="w-full px-4 py-3.5 bg-slate-50/60 border border-slate-200/60 rounded-xl focus:outline-none focus:border-rose-400 focus:bg-white transition-all text-xs font-medium text-slate-800 placeholder-slate-400 resize-none leading-relaxed"></textarea>
                         @error('description') <span class="text-rose-500 text-[11px] font-bold block mt-1">⚠️ {{ $message }}</span> @enderror
                     </div>
@@ -287,7 +287,7 @@ new class extends Component
                                     : 'bg-slate-50/60 text-slate-600 border-slate-200/60 hover:bg-slate-100 hover:text-slate-900'
                                 }}">
                                 <span>{{ $item['icon'] }}</span>
-                                <span>{{ $item['label'] }}</span>
+                                <span>{{ __($item['label']) }}</span>
                             </button>
                         @endforeach
                     </div>
@@ -322,7 +322,7 @@ new class extends Component
                                     @focus="open = true"
                                     @input="open = true"
                                     @keydown.escape="open = false"
-                                    placeholder="Tìm kiếm Đà Lạt, Hà Nội..."
+                                    placeholder="{{ __('18c52649-1840-48cc-87d7-86dab0177bb9') }}"
                                     class="w-full px-4 py-3 bg-slate-50/60 border border-slate-200/60 rounded-xl focus:outline-none focus:border-rose-400 focus:bg-white text-xs font-semibold text-slate-800 placeholder-slate-400 transition-all">
 
                                 <div x-show="open" x-transition
@@ -341,7 +341,7 @@ new class extends Component
                                                 @mousedown="selectItem('{{ $key }}', '{{ $name }}')"
                                                 class="w-full flex items-center gap-2 px-3 py-2 hover:bg-rose-50 hover:text-rose-600 rounded-lg transition-all text-left">
                                             <i class="fa-solid fa-location-dot text-slate-400 text-[10px]"></i>
-                                            <span class="font-bold text-xs">{{ $name }}</span>
+                                            <span class="font-bold text-xs">{{ __($name) }}</span>
                                         </button>
                                     @empty
                                         <div class="p-3 text-center text-xs text-slate-400 italic">
@@ -367,7 +367,7 @@ new class extends Component
                         <!-- Địa chỉ chi tiết (Chiếm 7 cột) -->
                         <div class="space-y-1.5 md:col-span-7">
                             <label class="text-[11px] font-black text-slate-400 uppercase tracking-wider ml-1">{{ __('66fd375d-e4a3-4d88-8d50-ea8aea0e7dca') }}<span class="text-rose-500">*</span></label>
-                            <input type="text" wire:model="address" placeholder="Số nhà, tên đường, phường/xã..."
+                            <input type="text" wire:model="address" placeholder="{{ __('7b10f84f-23c4-47bd-b32b-c46fbe29a7a0') }}"
                                 class="w-full px-4 py-3 bg-slate-50/60 border border-slate-200/60 rounded-xl focus:outline-none focus:border-rose-400 focus:bg-white transition-all text-xs font-semibold text-slate-800 placeholder-slate-400">
                             @error('address') <span class="text-rose-500 text-[11px] font-bold block mt-1">⚠️ {{ $message }}</span> @enderror
                         </div>

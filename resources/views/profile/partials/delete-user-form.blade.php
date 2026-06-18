@@ -50,7 +50,7 @@
                 <input id="password"
                         name="password"
                         type="password"
-                        placeholder="Nhập mật khẩu hiện tại để hủy"
+                        placeholder="{{ __('e86bb257-e3e6-4ade-bf81-4920a425136b') }}"
                         class="block w-full md:w-3/4 pl-10 pr-4 py-2.5 bg-slate-950/60 border border-white/10 rounded-xl text-sm text-white focus:outline-none focus:ring-2 focus:ring-rose-500/50 focus:border-rose-500 transition-all tracking-widest">
             </div>
             <x-input-error :messages="$errors->userDeletion->get('password')" class="mt-1 text-xs text-rose-400" />

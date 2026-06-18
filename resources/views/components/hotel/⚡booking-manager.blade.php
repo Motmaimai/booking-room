@@ -110,7 +110,7 @@ new class extends Component {
     {
         $allowedStatus = ['pending', 'confirmed', 'checked_in', 'checked_out', 'cancelled'];
         if (!in_array($newStatus, $allowedStatus)) {
-            session()->flash('error', __('bc2a40da-b58a-43d3-9d17-f464aa21eca1'));
+            $this->dispatch('notify', message: __('bc2a40da-b58a-43d3-9d17-f464aa21eca1'), type: 'error');
             return;
         }
         $booking = Booking::whereHas('hotel', function($q) {
@@ -118,8 +118,7 @@ new class extends Component {
         })->findOrFail($bookingId);
 
         $booking->update(['status' => $newStatus]);
-
-        session()->flash('message', __('184c04c7-bcde-493b-a288-dff73074aa45') . " {$booking->booking_code} " . __('910f6d71-796b-432f-a905-71523b83296e') . " " . strtoupper($newStatus));
+        $this->dispatch('notify', message: __('184c04c7-bcde-493b-a288-dff73074aa45') . " {$booking->booking_code} " . __('910f6d71-796b-432f-a905-71523b83296e') . " " . strtoupper($newStatus), type: 'info');
     }
 
     public function updatingSearch() { $this->resetPage(); }
@@ -152,7 +151,7 @@ new class extends Component {
                             <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-5.197-5.197m0 0A7.5 7.5 0 1 0 5.196 5.196a7.5 7.5 0 0 0 10.603 10.603Z" />
                         </svg>
                     </span>
-                    <input type="text" wire:model.live="search" placeholder="Tìm tên, mã code..."
+                    <input type="text" wire:model.live="search" placeholder="{{ __('a4499095-7212-487b-94ef-5b2b1fcf0964') }}"
                         class="w-full pl-12 pr-6 py-3 bg-white border border-slate-200/80 rounded-2xl text-sm font-semibold focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10 outline-none shadow-sm transition-all duration-300 placeholder-slate-400">
                 </div>
 
@@ -389,7 +388,7 @@ new class extends Component {
 
             @if($bookings->hasPages())
                 <div class="p-8 border-t border-gray-50 bg-gray-50/30">
-                    {{ $bookings->links() }}
+                    {{ $bookings->links('livewire.pagination.custom-pagination') }}
                 </div>
             @endif
         </div>

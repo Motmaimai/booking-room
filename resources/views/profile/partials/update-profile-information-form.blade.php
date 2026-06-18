@@ -123,7 +123,7 @@
                 <label for="phone" class="text-xs font-bold uppercase tracking-wider text-slate-300">{{ __('7cd5fb63-3d33-403c-9301-a7df5c308409') }}</label>
                 <div class="relative">
                     <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-500 text-sm pointer-events-none">📞</span>
-                    <input id="phone" name="phone" type="text" value="{{ old('phone', $user->phone) }}" placeholder="Nhập số điện thoại chủ nhà/phượt thủ"
+                    <input id="phone" name="phone" type="text" value="{{ old('phone', $user->phone) }}" placeholder="{{ __('46bc8a8b-9e6a-4bf5-b05c-79ea9732b839') }}"
                            class="block w-full pl-10 pr-4 py-2.5 bg-slate-950/60 border border-white/10 rounded-xl text-sm text-white focus:outline-none focus:ring-2 focus:ring-rose-500/50 focus:border-rose-500 transition-all">
                 </div>
                 <x-input-error class="mt-1 text-xs text-rose-400" :messages="$errors->get('phone')" />
@@ -148,7 +148,7 @@
                     @endif
                 </label>
                 <textarea id="bio" name="bio" rows="3"
-                          placeholder="{{ $user->hasRole('hotel_owner') ? 'Mô tả ngắn gọn về chuỗi khách sạn, homestay hoặc phong cách dịch vụ lưu trú của bạn...' : 'Chia sẻ châm ngôn du lịch của bạn hoặc các cột mốc cung đường bạn đã chinh phục...' }}"
+                          placeholder="{{ $user->hasRole('hotel_owner') ? __('b8a47cd5-cc6d-4912-b50c-3607d31e04e4') : __('a5492070-4fa2-48c2-ae83-6743cb00f3d2') }}"
                           class="block w-full px-4 py-2.5 bg-slate-950/60 border border-white/10 rounded-xl text-sm text-white focus:outline-none focus:ring-2 focus:ring-rose-500/50 focus:border-rose-500 transition-all resize-none">{{ old('bio', $user->bio ?? '') }}</textarea>
                 <x-input-error class="mt-1 text-xs text-rose-400" :messages="$errors->get('bio')" />
             </div>

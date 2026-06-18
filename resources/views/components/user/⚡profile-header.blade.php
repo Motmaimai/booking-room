@@ -212,7 +212,7 @@ new class extends Component {
                         </div>
                         <div class="space-y-0.5 min-w-0">
                             <p class="text-[9px] font-black text-gray-400 uppercase tracking-wider truncate" title="{{ $type['label'] }}">
-                                {{ $type['label'] }}
+                                {{ __($type['label']) }}
                             </p>
                             <p class="text-xs font-black text-gray-800 flex items-baseline gap-0.5">
                                 <span class="text-rose-500 text-[10px]">✓</span>

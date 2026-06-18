@@ -9,10 +9,10 @@
         @endphp
 
         <title>{{ $place->title }} - Kinh Nghiệm Check-in {{ $place->city }} | CheckinNao</title>
-        <meta name="description" content="Khám phá ngay {{ $place->title }} tại {{ config('locations.vne_provinces.' . $place->city, $place->city) }}. {{ $seoDescription }} Xem vị trí, hình ảnh và review chi tiết từ cộng đồng CheckinNao.">
-        <meta name="keywords" content="{{ $place->title }}, checkin {{ config('locations.vne_provinces.' . $place->city, $place->city) }}, địa điểm sống ảo {{ config('locations.vne_provinces.' . $place->city, $place->city) }}, tọa độ du lịch, kinh nghiệm checkinnao">
+        <meta name="description" content="Khám phá ngay {{ $place->title }} tại {{ __(config('locations.vne_provinces.' . $place->city, $place->city)) }}. {{ $seoDescription }} Xem vị trí, hình ảnh và review chi tiết từ cộng đồng CheckinNao.">
+        <meta name="keywords" content="{{ $place->title }}, checkin {{ __(config('locations.vne_provinces.' . $place->city, $place->city)) }}, địa điểm sống ảo {{ __(config('locations.vne_provinces.' . $place->city, $place->city)) }}, tọa độ du lịch, kinh nghiệm checkinnao">
 
-        <meta property="og:type" content="article"> <meta property="og:title" content="{{ $place->title }} - Toạ độ check-in cực hot tại {{ config('locations.vne_provinces.' . $place->city, $place->city) }}">
+        <meta property="og:type" content="article"> <meta property="og:title" content="{{ $place->title }} - Toạ độ check-in cực hot tại {{ __(config('locations.vne_provinces.' . $place->city, $place->city)) }}">
         <meta property="og:description" content="{{ $seoDescription }}">
         <meta property="og:image" content="{{ $seoImage }}">
         <meta property="og:url" content="{{ request()->url() }}">

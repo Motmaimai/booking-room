@@ -42,7 +42,7 @@ new class extends Component {
     {
         // 1. Kiểm tra đăng nhập
         if (!Auth::check()) {
-            return session()->flash('error', __('528e79cf-a237-44b3-a3df-ab19a9dfe80b'));
+            $this->dispatch('notify', message: __('528e79cf-a237-44b3-a3df-ab19a9dfe80b'), type: 'error');
         }
 
         // 2. Validate dữ liệu
@@ -134,11 +134,11 @@ new class extends Component {
 
             // 5. Reset form và thông báo
             $this->reset(['comment', 'photos', 'rating', 'cleanliness', 'service', 'location', 'value']);
-            session()->flash('success', __('d24a8a6d-43b6-49db-bfce-4864f4ea80db'));
+            $this->dispatch('notify', message: __('d24a8a6d-43b6-49db-bfce-4864f4ea80db'), type: 'success');
 
         } catch (\Exception $e) {
             DB::rollBack();
-            session()->flash('error', __('336dd40f-d0f4-46e3-942a-27376fb4a7a9') . ' ' . $e->getMessage());
+            $this->dispatch('notify', message: __('336dd40f-d0f4-46e3-942a-27376fb4a7a9') . ' ' . $e->getMessage(), type: 'error');
         }
     }
 }; ?>
@@ -200,7 +200,7 @@ new class extends Component {
                     <label class="block text-sm font-bold text-gray-700 mb-2 font-bold italic">{{ __('ab267e55-cc4a-4191-93db-2ec7e38a9fe5') }}</label>
                     <textarea wire:model="comment" rows="4"
                         class="w-full border-gray-200 rounded-2xl focus:ring-rose-500 focus:border-rose-500 placeholder:text-gray-300 transition-all"
-                        placeholder="Phòng ốc như thế nào? Nhân viên có nhiệt tình không?..."></textarea>
+                        placeholder="{{ __('dbf0d5f9-ccde-4754-9914-ebc29cd67514') }}"></textarea>
                     @error('comment') <span class="text-rose-500 text-xs mt-1">{{ $message }}</span> @enderror
                 </div>
 
