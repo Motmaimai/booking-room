@@ -53,13 +53,6 @@ new class extends Component {
                 <p class="text-gray-500 text-sm font-bold mt-1">Quản lý danh sách check-in của bạn</p>
             </div>
         </div>
-
-        @if (session()->has('message'))
-            <div class="mb-8 p-4 bg-rose-50 border border-rose-100 text-[#fb7185] rounded-2xl font-bold">
-                {{ session('message') }}
-            </div>
-        @endif
-
         {{-- Bento Grid List --}}
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-8">
             @forelse($places as $place)

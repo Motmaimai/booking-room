@@ -80,13 +80,13 @@ new class extends Component {
     {{-- Header & Gallery --}}
     <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
         <div class="space-y-4">
-            <div class="flex items-center gap-3 mb-4">
+            <a href="{{ route('user.profile', ['id' => $place->user->id]) }}" class="flex items-center gap-3 mb-4">
                 <img src="{{ $place->user->avatar_url }}" class="w-10 h-10 rounded-full object-cover border-2 border-rose-100">
                 <div>
                     <p class="text-xs font-black uppercase tracking-widest text-gray-400">{{ __('d2cea948-ea93-4840-b181-6b955d3d2884') }}</p>
                     <p class="text-sm font-bold">{{ $place->user->name }}</p>
                 </div>
-            </div>
+            </a>
             <h1 class="text-4xl font-black text-gray-900 leading-tight uppercase tracking-tighter">{{ $place->title }}</h1>
             <div class="flex items-center gap-2 text-rose-500 font-bold text-sm">
                 <i class="fa-solid fa-location-dot"></i>

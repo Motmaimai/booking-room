@@ -104,9 +104,9 @@ new class extends Component {
         );
 
         $this->availableRooms = RoomType::where('hotel_id', $this->hotel->id)
+            ->with(['images', 'amenities'])
             ->where('is_active', true)
             ->where('max_adults', '>=', $this->guests)
-            ->with(['images'])
             ->get()
             ->map(function ($roomType) {
                 // Đếm số phòng đã đặt
@@ -145,8 +145,14 @@ new class extends Component {
 <div class="max-w-[1200px] mx-auto px-6 py-8">
     {{-- Header Section --}}
     <div class="mb-6">
-        <h1 class="text-4xl font-black text-gray-900 uppercase tracking-tighter leading-tight">
-            {{ $hotel->name }}
+        <h1 class="text-4xl font-black text-gray-900 uppercase tracking-tighter leading-tight flex items-center gap-2">
+            <span>{{ $hotel->name }}</span>
+
+            @if($hotel->owner->is_verified)
+                <span class="flex items-center" title="Thành viên uy tín">
+                    <i class="fa-solid fa-circle-check text-rose-500 text-2xl"></i>
+                </span>
+            @endif
         </h1>
         <div class="flex items-center gap-4 mt-3 text-sm font-bold">
             <div class="flex items-center gap-1 text-[#fb7185]">
@@ -264,12 +270,6 @@ new class extends Component {
                     </div>
                 </div>
 
-                @if (session()->has('check_status'))
-                    <div class="mb-6 p-4 bg-rose-50 text-rose-500 text-[11px] font-black uppercase rounded-2xl animate-bounce text-center">
-                        {{ session('check_status') }}
-                    </div>
-                @endif
-
                 <div class="border-2 border-gray-100 rounded-2xl mb-6 overflow-hidden focus-within:border-rose-200 transition-colors"
                     x-data="{
                         init() {
@@ -360,14 +360,6 @@ new class extends Component {
                 <p class="text-center text-[10px] text-gray-400 mt-5 font-bold italic">{{ __('98974a40-f378-4f00-8496-a91c63bd5bf2') }}</p>
             </div>
         </div>
-        @push('scripts')
-        <script>
-            // Đảm bảo rằng flatpickr đã được load từ app.js của bạn
-            document.addEventListener('livewire:init', () => {
-                // Logic khởi tạo nằm trong x-data của Alpine.js ở trên
-            });
-        </script>
-        @endpush
         <div class="md:col-span-3 space-y-12">
             {{-- DANH SÁCH PHÒNG TRỐNG (Hiển thị sau khi nhấn Check) --}}
             @if($hasSearched)
@@ -397,12 +389,13 @@ new class extends Component {
                                         <div>
                                             <div class="flex justify-between items-start mb-2">
                                                 <h3 class="text-xl font-black uppercase tracking-tighter">{{ $room->name }}</h3>
-                                                <span class="text-rose-500 font-black text-lg">₫{{ number_format($room->base_price, 0, ',', '.') }}<span class="text-xs text-gray-400 font-bold tracking-widest">{{ __('8f0c02c2-6c93-4483-b5ee-95f2c777114d') }}</span></span>
+                                                <span class="text-rose-500 font-black text-lg">₫{{ number_format($room->base_price, 0, ',', '.') }} <span class="text-xs text-gray-400 font-bold tracking-widest">{{ __('8f0c02c2-6c93-4483-b5ee-95f2c777114d') }}</span></span>
                                             </div>
 
                                             <div class="flex gap-4 text-[10px] font-black uppercase text-gray-400 tracking-widest mb-4 items-center">
                                                 <span><i class="fa-solid fa-user-group mr-1 text-rose-400"></i> {{ $room->max_adults }} {{ __('425c98a9-79f0-4814-b8af-808a9ec51a17') }}</span>
                                                 <span><i class="fa-solid fa-bed mr-1 text-rose-400"></i> {{ $room->beds }} {{ __('fb0a3ca2-6691-42a4-bbb1-b31ff06acc88') }}</span>
+                                                <span><i class="fa-solid fa-bath w-5 text-rose-400"></i> {{ $room->bathrooms }} {{ __('23001977-6810-43aa-beca-1de7a2790041') }}</span>
                                                 <span><i class="fa-solid fa-maximize mr-1 text-rose-400"></i> {{ $room->room_size }} m²</span>
 
                                                 <span class="flex items-center px-2 py-1 rounded-md {{ $room->available_count < 3 ? 'bg-rose-50 text-rose-600 animate-pulse' : 'bg-green-50 text-green-600' }}">
@@ -411,7 +404,31 @@ new class extends Component {
                                                 </span>
                                             </div>
 
+                                            {{-- HIỂN THỊ TIỆN ÍCH PHÒNG --}}
+                                            @if($room->amenities->isNotEmpty())
+                                                <label class="block text-[9px] font-bold text-gray-400 uppercase tracking-widest mb-2">
+                                                    {{ __('3e2126d2-f85b-46d7-997b-41333c51bb6c') }}
+                                                </label>
+                                                <div class="flex flex-wrap gap-2 mb-6">
+                                                    @foreach($room->amenities->take(6) as $amenity)
+                                                        <div class="flex items-center gap-1.5 bg-gray-50 border border-gray-100 px-2 py-1 rounded-lg">
+                                                            <i class="{{ $amenity->icon }} text-rose-400 text-[10px]"></i>
+                                                            <span class="text-[9px] font-bold text-gray-600 uppercase tracking-wider">
+                                                                {{ $amenity->name }}
+                                                            </span>
+                                                        </div>
+                                                    @endforeach
+
+                                                    {{-- Hiển thị số lượng tiện ích còn lại nếu quá 6 --}}
+                                                    @if($room->amenities->count() > 6)
+                                                        <div class="flex items-center px-2 py-1 text-[9px] font-bold text-gray-400">
+                                                            +{{ $room->amenities->count() - 6 }} {{ __('tiện ích khác') }}
+                                                        </div>
+                                                    @endif
+                                                </div>
+                                            @endif
                                             <p class="text-gray-500 text-sm line-clamp-2 italic mb-6">{{ $room->description }}</p>
+
                                         </div>
 
                                         <a href="{{ route('hotel.booking', ['id' => $room->id, 'checkin' => $checkIn, 'checkout' => $checkOut]) }}"

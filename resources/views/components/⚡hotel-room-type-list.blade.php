@@ -66,7 +66,7 @@ new class extends Component {
 ?>
 
 <div>
-    <div class="mt-16 border-t border-gray-100 pt-12">
+    <div class="border-t border-gray-100 pt-12">
         <h2 class="text-2xl font-black mb-8 uppercase tracking-tight">{{ __('830aefaa-e115-415c-976b-d24cd2fa5d66') }}</h2>
 
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -93,7 +93,7 @@ new class extends Component {
                         {{-- Badge Giá --}}
                         <div class="absolute top-4 right-4 bg-white/95 backdrop-blur-sm px-3 py-1.5 rounded-xl shadow-sm border border-gray-100">
                             <span class="text-rose-500 font-black text-sm">₫{{ number_format($room->base_price, 0, ',', '.') }}</span>
-                            <span class="text-[9px] text-gray-400 font-bold uppercase tracking-tighter">/đêm</span>
+                            <span class="text-[9px] text-gray-400 font-bold uppercase tracking-tighter">ngày/đêm</span>
                         </div>
 
                         {{-- Badge Diện tích --}}
@@ -131,10 +131,31 @@ new class extends Component {
                                 </div>
                             </div>
 
+                            @if($room->amenities->isNotEmpty())
+                                <div class="mb-6">
+                                    <label class="block text-[9px] font-bold text-gray-400 uppercase tracking-widest mb-2">
+                                        {{ __('3e2126d2-f85b-46d7-997b-41333c51bb6c') }}
+                                    </label>
+                                    <div class="flex flex-wrap gap-2">
+                                        @foreach($room->amenities->take(6) as $amenity)
+                                            <span class="flex items-center gap-1.5 px-2 py-1 bg-gray-50 border border-gray-100 rounded-lg text-[9px] font-bold text-gray-600 uppercase">
+                                                <i class="{{ $amenity->icon }} text-rose-400"></i>
+                                                {{ $amenity->name }}
+                                            </span>
+                                        @endforeach
+
+                                        @if($room->amenities->count() > 6)
+                                            <span class="px-2 py-1 text-[9px] font-bold text-gray-400">+{{ $room->amenities->count() - 6 }}</span>
+                                        @endif
+                                    </div>
+                                </div>
+                            @endif
+
                             {{-- Description --}}
                             <p class="text-gray-500 text-xs italic line-clamp-2 mb-6 leading-relaxed">
                                 {{ $room->description }}
                             </p>
+
                         </div>
 
                         {{-- Action Button --}}
@@ -144,6 +165,7 @@ new class extends Component {
                             <i class="fa-solid fa-arrow-right ml-2 opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all"></i>
                         </a>
                     </div>
+
                 </div>
             @endforeach
         </div>

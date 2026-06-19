@@ -3,6 +3,7 @@
 use Livewire\Component;
 use App\Models\Hotel;
 use App\Models\RoomType;
+use App\Models\Amenity;
 use App\Models\RoomTypeImage;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -18,6 +19,11 @@ new class extends Component
     // Mảng tạm để chứa các file ảnh mới upload trước khi lưu
     public $newImages = [];
 
+    // Thêm các property
+    public $addingToRoom = null; // Lưu index của phòng đang thêm tiện ích
+    public $newAmenityName = '';
+    public $newAmenityIcon = 'fa-solid fa-star';
+
     public function mount(Hotel $hotel)
     {
         $this->hotel = $hotel;
@@ -27,7 +33,10 @@ new class extends Component
     public function loadRoomTypes()
     {
         // Load RoomTypes kèm theo quan hệ images
-        $this->roomTypes = $this->hotel->roomTypes()->with('images')->get()->toArray();
+        $this->roomTypes = $this->hotel->roomTypes()
+        ->with(['images', 'amenities'])
+        ->get()
+        ->toArray();
         // Khởi tạo mảng upload trống cho từng room type
         foreach($this->roomTypes as $index => $room) {
             $this->newImages[$index] = [];
@@ -101,6 +110,13 @@ new class extends Component
 
             if (isset($data['id'])) {
                 $roomType->update($data);
+
+                if (isset($data['amenities'])) {
+                    $amenityIds = collect($data['amenities'])->pluck('id')->toArray();
+                    $roomType->amenities()->sync($amenityIds);
+                } else {
+                    $roomType->amenities()->sync([]); // Nếu bỏ chọn hết
+                }
             }
 
             // 2. Xử lý upload ảnh mới nếu có
@@ -117,7 +133,7 @@ new class extends Component
 
         $this->newImages = []; // Reset mảng upload
         $this->loadRoomTypes();
-        $this->dispatch('notify',  __('adc4477e-73c9-49aa-b193-b1411c68c6c2'), type: 'success');
+        $this->dispatch('notify', message: __('adc4477e-73c9-49aa-b193-b1411c68c6c2'), type: 'success');
     }
 
     public function setPrimaryImage($roomIndex, $imageId)
@@ -141,6 +157,43 @@ new class extends Component
         $this->loadRoomTypes();
         $this->dispatch('notify', message: __('f1bfb598-b647-4ae4-b66b-e87d6542ae3e'), type: 'success');
     }
+
+    // Hàm lưu tiện ích mới vào DB và gán cho phòng
+    public function saveNewAmenityToRoom($index)
+    {
+        $this->validate(['newAmenityName' => 'required']);
+
+        // 1. Tạo mới tiện ích
+        $amenity = Amenity::create([
+            'name' => $this->newAmenityName,
+            'icon' => $this->newAmenityIcon
+        ]);
+
+        // 2. Gán dưới dạng mảng (đúng cấu trúc mà Blade đang render)
+        $this->roomTypes[$index]['amenities'][] = [
+            'id'   => $amenity->id,
+            'name' => $amenity->name,
+            'icon' => $amenity->icon,
+        ];
+
+        // 3. Reset form
+        $this->addingToRoom = null;
+        $this->newAmenityName = '';
+    }
+
+    // Hàm xóa tiện ích khỏi phòng
+    public function removeAmenityFromRoom($roomIndex, $amenityId)
+    {
+        // Lọc bỏ phần tử có id khớp với $amenityId
+        $this->roomTypes[$roomIndex]['amenities'] = array_filter(
+            $this->roomTypes[$roomIndex]['amenities'],
+            fn($item) => $item['id'] !== $amenityId
+        );
+
+        // Đảm bảo lại index (để tránh lỗi khi render vòng lặp)
+        $this->roomTypes[$roomIndex]['amenities'] = array_values($this->roomTypes[$roomIndex]['amenities']);
+    }
+
 };
 ?>
 
@@ -151,13 +204,6 @@ new class extends Component
             <i class="fa-solid fa-plus"></i> {{ __('67c4b7c6-2bea-421e-b2ea-d81a1b75520c') }}
         </button>
     </div>
-
-    @if (session()->has('success'))
-        <div class="mb-4 p-3 bg-green-100 text-green-700 rounded-lg text-sm">
-            {{ session('success') }}
-        </div>
-    @endif
-
     <div class="space-y-8">
         @foreach($roomTypes as $index => $room)
             <div class="border border-gray-200 rounded-xl p-6 bg-gray-50 relative transition-all" wire:key="room-type-{{ $index }}">
@@ -253,6 +299,62 @@ new class extends Component
                         <label class="block text-[9px] font-bold text-gray-400 uppercase">{{ __('051ec4c9-0bef-4477-b6f9-d4117eff02a5') }}</label>
                         <input type="number" wire:model="roomTypes.{{ $index }}.room_size" class="w-full border-gray-300 rounded-lg mt-1 text-xs">
                     </div>
+                </div>
+
+                <div class="grid grid-cols-1 gap-4 mt-6 pt-4 border-t border-gray-200">
+                    <div>
+                        <label class="block text-[10px] font-bold uppercase text-gray-500">
+                            {{ __('Mô tả phòng') }}
+                        </label>
+                        <textarea wire:model="roomTypes.{{ $index }}.description"
+                                rows="3"
+                                class="w-full border-gray-300 rounded-lg mt-1 text-sm"
+                                placeholder="{{ __('Nhập mô tả chi tiết về phòng...') }}"></textarea>
+                    </div>
+                </div>
+
+                <div class="mt-4 p-4 bg-gray-50 rounded-xl border border-gray-100">
+                    <label class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-3 block">
+                        {{ __('c0773661-3ee1-4ce2-a10e-c4aba35cfc02') }}
+                    </label>
+
+                    <div class="flex flex-wrap gap-2 mb-3">
+                        @foreach($room['amenities'] ?? [] as $amenity)
+                            <span class="px-2 py-1 bg-white border border-rose-200 text-rose-600 rounded-lg text-[10px] font-bold flex items-center gap-1">
+                                <i class="{{ $amenity['icon'] }}"></i> {{ $amenity['name'] }}
+
+                                <button type="button"
+                                        wire:click="removeAmenityFromRoom({{ $index }}, '{{ $amenity['id'] }}')">
+                                    <i class="fa-solid fa-times ml-1 hover:text-red-500"></i>
+                                </button>
+                            </span>
+                        @endforeach
+                    </div>
+
+                    <button type="button"
+                            wire:click="$set('addingToRoom', {{ $index }})"
+                            class="text-[10px] font-bold text-rose-500 hover:text-rose-600 uppercase">
+                        <i class="fa-solid fa-plus"></i> {{ __('48e7b671-357f-43dc-b401-efc3f8ce1d47') }}
+                    </button>
+
+                    @if($addingToRoom === $index)
+                        <div class="mt-3 p-3 bg-white border border-rose-200 rounded-xl shadow-sm">
+                            <div class="flex gap-2 mb-3">
+                                <input type="text" wire:model="newAmenityName" placeholder="Tên tiện ích..."
+                                    class="flex-1 text-xs border-gray-200 rounded-lg">
+                                <button type="button" wire:click="saveNewAmenityToRoom({{ $index }})"
+                                        class="bg-rose-500 text-white px-3 rounded-lg text-xs">{{ __('6c8fe6b1-cac6-4786-b0ed-8500d7092238') }}</button>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                @foreach(config('amenities.room_amenities') as $class => $label)
+                                    <button type="button" wire:click="$set('newAmenityIcon', '{{ $class }}')"
+                                            class="w-8 h-8 rounded-lg border {{ $newAmenityIcon === $class ? 'bg-rose-500 text-white' : 'bg-white' }}">
+                                        <i class="{{ $class }}"></i>
+                                    </button>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
                 </div>
 
                 <button type="button" wire:click="removeRoomType({{ $index }})"

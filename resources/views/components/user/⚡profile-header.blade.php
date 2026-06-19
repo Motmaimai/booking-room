@@ -29,9 +29,6 @@ new class extends Component {
 
         // Logic kiểm tra xem người dùng hiện tại (Auth) có đang theo dõi người này không
         // Giả định bro có thiết lập quan hệ followers() trong Model User
-        // if (Auth::check() && Auth::id() !== $this->user->id) {
-        //     $this->isFollowing = Auth::user()->isFollowing($this->user);
-        // }
 
         // 2. Chạy tính toán các chỉ số Gamification cho User này
         $this->rankTitle = __('d6acefed-2a8c-4d5d-8d53-9383c85afecf') . ' 📍';
@@ -154,10 +151,12 @@ new class extends Component {
             <div class="flex-1 sm:mb-2">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-center sm:justify-start gap-2 flex-wrap">
                     <h1 class="text-3xl font-black text-gray-900 tracking-tighter uppercase flex items-center justify-center sm:justify-start gap-1.5">
-                        <span>{{ $user->name }}</span>
-                        @if($user->is_verified)
-                            <i class="fa-solid fa-circle-check text-rose-500 text-lg shadow-sm" title="Thành viên uy tín"></i>
-                        @endif
+                        <span class="bg-white/70 backdrop-blur-sm px-3 py-1 rounded-lg">
+                            {{ $user->name }}
+                            @if($user->is_verified)
+                                <i class="fa-solid fa-circle-check text-rose-500 text-lg shadow-sm" title="Thành viên uy tín"></i>
+                            @endif
+                        </span>
                     </h1>
 
                     <span class="px-3 py-1 rounded-full bg-rose-50 text-rose-600 border border-rose-100 text-[10px] font-black uppercase tracking-wider w-max mx-auto sm:mx-0 shadow-sm">
@@ -196,7 +195,7 @@ new class extends Component {
                 </div>
             @else
                 <div class="sm:mb-4 shrink-0 w-full sm:w-auto text-center sm:text-right">
-                    <a href="{{ route('user.dashboard') }}" class="px-5 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-black uppercase tracking-widest rounded-xl transition-all inline-block w-full sm:w-auto">
+                    <a href="{{ route('profile.edit') }}" class="px-5 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-black uppercase tracking-widest rounded-xl transition-all inline-block w-full sm:w-auto">
                         <i class="fa-solid fa-user-gear mr-1"></i> {{ __('c0782ad3-3c87-4e0a-9338-40514875bede') }}
                     </a>
                 </div>

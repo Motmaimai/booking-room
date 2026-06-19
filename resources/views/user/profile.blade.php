@@ -24,7 +24,7 @@
         <meta name="twitter:card" content="summary_large_image">
         <meta name="twitter:title" content="Hồ Sơ Hành Trình Của {{ $user->name }} | CheckinNao">
         <meta name="twitter:description" content="Khám phá ngay bộ sưu tập điểm đến và tiến trình chinh phục bản đồ Việt Nam của {{ $user->name }}.">
-        <meta name="twitter:image" content="{{ $user->cover_photo ? Storage::url($user->cover_photo) : ($user->avatar ? Storage::url($user->avatar) : asset('images/default-profile-share.jpg')) }}">
+        <meta name="twitter:image" content="{{ $user->cover_photo ? Storage::url($user->cover_photo) : ($user->avatar ? $user->avatar_url : asset('images/default-profile-share.jpg')) }}">
     @endpush
     <div class="min-h-screen bg-slate-50/50 pb-16">
 

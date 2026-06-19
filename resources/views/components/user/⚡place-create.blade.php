@@ -302,7 +302,7 @@ new class extends Component
                         <div class="space-y-1.5 md:col-span-5"
                             x-data="{
                                 open: false,
-                                searchLabel: '{{ $initialName }}',
+                                searchLabel: '{{ __($initialName) }}',
 
                                 selectItem(key, name) {
                                     this.searchLabel = name;
@@ -338,7 +338,7 @@ new class extends Component
 
                                     @forelse($filteredProvinces as $key => $name)
                                         <button type="button"
-                                                @mousedown="selectItem('{{ $key }}', '{{ $name }}')"
+                                                @mousedown="selectItem('{{ $key }}', '{{ __($name) }}')"
                                                 class="w-full flex items-center gap-2 px-3 py-2 hover:bg-rose-50 hover:text-rose-600 rounded-lg transition-all text-left">
                                             <i class="fa-solid fa-location-dot text-slate-400 text-[10px]"></i>
                                             <span class="font-bold text-xs">{{ __($name) }}</span>
@@ -353,7 +353,7 @@ new class extends Component
                                 <div class="flex flex-wrap gap-1 mt-2">
                                     @foreach($popularCities as $key => $name)
                                         <button type="button"
-                                                @click="selectItem('{{ $key }}', '{{ $name }}')"
+                                                @click="selectItem('{{ $key }}', '{{ __($name) }}')"
                                                 class="text-[10px] font-bold px-2 py-1 rounded-md transition-colors"
                                                 :class="searchLabel === '{{ $name }}' ? 'bg-rose-500 text-white' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'">
                                             {{ $name }}

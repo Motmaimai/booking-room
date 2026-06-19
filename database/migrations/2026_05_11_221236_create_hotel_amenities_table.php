@@ -9,7 +9,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('hotel_amenities', function (Blueprint $table) {
-            $table->id(); // Hoặc dùng ULID tùy sở thích, nhưng bảng trung gian thường dùng ID tự tăng là đủ
+            $table->id();
 
             // Khóa ngoại liên kết tới bảng hotels
             $table->foreignUlid('hotel_id')

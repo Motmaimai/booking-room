@@ -19,6 +19,8 @@ new class extends Component
     public $newName = '';
     public $newIcon = 'fa-solid fa-star';
 
+    public $deleteId = null;
+
     public function mount(Hotel $hotel)
     {
         $this->hotel = $hotel;
@@ -80,6 +82,22 @@ new class extends Component
         }
     }
 
+    public function deleteAmenity()
+    {
+        if ($this->deleteId) {
+            $amenity = Amenity::find($this->deleteId);
+            if ($amenity) {
+                // Xóa sạch quan hệ trong bảng trung gian hotel_amenities trước khi xóa tiện ích
+                $amenity->hotels()->detach();
+                $amenity->delete();
+
+                $this->selectedAmenities = array_diff($this->selectedAmenities, [$this->deleteId]);
+                $this->dispatch('notify', message: 'Đã xóa tiện ích!', type: 'success');
+            }
+            $this->deleteId = null;
+        }
+    }
+
     public function with()
     {
         return [
@@ -93,14 +111,6 @@ new class extends Component
     <div class="flex justify-between items-center mb-6">
         <h2 class="text-xl font-semibold text-gray-800">{{ __('7fa3029e-8917-48f3-add0-5663803ab5ce') }}</h2>
     </div>
-
-    @if (session()->has('success'))
-        <div class="mb-4 p-3 bg-green-100 text-green-700 rounded-lg text-sm flex items-center gap-2">
-            <i class="fa-solid fa-circle-check"></i>
-            {{ session('success') }}
-        </div>
-    @endif
-
     <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
         <div>
             <div class="flex justify-between items-center mb-4">
@@ -114,29 +124,50 @@ new class extends Component
 
             <div class="grid grid-cols-2 gap-3 mb-4 max-h-[400px] overflow-y-auto pr-2 custom-scrollbar">
                 @if($isAdding)
-                    <div class="col-span-2 p-3 border-2 border-dashed border-rose-200 rounded-xl bg-rose-50/30 mb-2">
-                        <div class="flex gap-2">
-                            <div class="flex-1">
-                                <input type="text" wire:model="newName" placeholder="{{ __('b2e73914-554a-49fe-b4a9-2988aef1ab60') }}"
-                                       class="w-full text-xs border-gray-300 rounded-lg focus:ring-rose-500 focus:border-rose-500">
+                    <div class="col-span-2 p-4 border-2 border-dashed border-rose-200 rounded-2xl bg-rose-50/30 mb-2">
+                        <div class="flex flex-col gap-3">
+                            <div class="flex gap-2">
+                                <input type="text" wire:model="newName"
+                                    placeholder="{{ __('b2e73914-554a-49fe-b4a9-2988aef1ab60') }}"
+                                    class="flex-1 text-xs border-gray-300 rounded-lg focus:ring-rose-500 focus:border-rose-500">
+
+                                <button type="button" wire:click="createAmenity"
+                                        class="bg-rose-500 text-white px-4 rounded-lg hover:bg-rose-600 transition-colors">
+                                    <i class="fa-solid fa-check text-xs"></i>
+                                </button>
+                                <button type="button" wire:click="$set('isAdding', false)"
+                                        class="text-gray-400 hover:text-gray-600 px-2 transition-colors">
+                                    <i class="fa-solid fa-times"></i>
+                                </button>
                             </div>
-                            <div class="w-24">
-                                <input type="text" wire:model="newIcon" placeholder="{{ __('9d313292-071e-423b-91e8-5918044b17dd') }}"
-                                       class="w-full text-xs border-gray-300 rounded-lg">
+
+                            <div>
+                                <label class="text-[9px] font-bold text-gray-400 uppercase tracking-widest mb-1.5 block">{{ __('a64f2802-05cb-43df-a930-86493c7c4184') }}:</label>
+                                <div class="flex flex-wrap gap-4">
+                                    @foreach(config('amenities.hotel_amenities') as $class => $label)
+                                        <button type="button"
+                                                wire:click="$set('newIcon', '{{ $class }}')"
+                                                class="flex flex-col items-center gap-1.5 group">
+
+                                            <div class="w-10 h-10 flex items-center justify-center rounded-xl border-2 transition-all duration-200
+                                                {{ $newIcon === $class ? 'bg-rose-500 text-white border-rose-500 shadow-lg shadow-rose-200' : 'bg-white text-gray-400 border-gray-200 hover:border-rose-300 hover:text-rose-400' }}">
+                                                <i class="{{ $class }} text-sm"></i>
+                                            </div>
+
+                                            <span class="text-[10px] font-bold uppercase tracking-wider {{ $newIcon === $class ? 'text-rose-600' : 'text-gray-400' }}">
+                                                {{ __($label) }}
+                                            </span>
+                                        </button>
+                                    @endforeach
+                                </div>
                             </div>
-                            <button type="button" wire:click="createAmenity" class="bg-rose-500 text-white px-3 rounded-lg hover:bg-rose-600">
-                                <i class="fa-solid fa-check text-xs"></i>
-                            </button>
-                            <button type="button" wire:click="$set('isAdding', false)" class="text-gray-400 px-1">
-                                <i class="fa-solid fa-times"></i>
-                            </button>
                         </div>
-                        @error('newName') <p class="text-[10px] text-red-500 mt-1">{{ $message }}</p> @enderror
+                        @error('newName') <p class="text-[10px] text-red-500 mt-2">{{ $message }}</p> @enderror
                     </div>
                 @endif
 
                 @foreach($allAmenities as $amenity)
-                    <label class="flex items-center gap-3 p-3 border border-gray-100 rounded-xl cursor-pointer hover:bg-rose-50 transition-all group {{ in_array($amenity->id, $selectedAmenities) ? 'bg-rose-50 border-rose-100' : 'bg-white' }}">
+                    <label class="flex items-center justify-between p-3 border rounded-xl hover:bg-rose-50 transition-all group {{ in_array($amenity->id, $selectedAmenities) ? 'bg-rose-50 border-rose-100' : 'bg-white' }}">
                         <input type="checkbox"
                                wire:model="selectedAmenities"
                                value="{{ $amenity->id }}"
@@ -145,6 +176,12 @@ new class extends Component
                             <i class="{{ $amenity->icon }} {{ in_array($amenity->id, $selectedAmenities) ? 'text-rose-500' : 'text-gray-400' }} w-4 text-center"></i>
                             {{ $amenity->name }}
                         </span>
+
+                        <button type="button"
+                                @click="$dispatch('open-delete-modal', { id: '{{ $amenity->id }}' })"
+                                class="opacity-0 group-hover:opacity-100 p-1.5 text-gray-400 hover:text-red-500 transition-all">
+                            <i class="fa-solid fa-trash-can text-[10px]"></i>
+                        </button>
                     </label>
                 @endforeach
             </div>
@@ -187,5 +224,26 @@ new class extends Component
                 </button>
             </div>
         </div>
+
+        <div x-data="{ show: false, amenityId: null }"
+            @open-delete-modal.window="show = true; amenityId = $event.detail.id"
+            x-show="show"
+            class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50"
+            style="display: none;">
+
+            <div @click.away="show = false" class="bg-white rounded-2xl p-6 w-full max-w-sm shadow-2xl">
+                <h3 class="text-lg font-bold text-gray-900 mb-2">Xác nhận xóa?</h3>
+                <p class="text-sm text-gray-500 mb-6">Bạn có chắc chắn muốn xóa tiện ích này? Hành động này không thể hoàn tác.</p>
+
+                <div class="flex gap-3">
+                    <button @click="show = false" class="flex-1 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-sm font-bold">Hủy</button>
+                    <button @click="$wire.set('deleteId', amenityId); $wire.deleteAmenity(); show = false"
+                            class="flex-1 py-2 rounded-lg bg-rose-500 hover:bg-rose-600 text-white text-sm font-bold">
+                        Xóa ngay
+                    </button>
+                </div>
+            </div>
+        </div>
+
     </div>
 </div>

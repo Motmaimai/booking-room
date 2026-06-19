@@ -149,12 +149,6 @@ new class extends Component {
 }; ?>
 
 <div>
-    @if (session()->has('message'))
-        <div class="p-4 bg-green-50 border border-green-100 text-green-600 rounded-2xl font-bold mb-4">
-            {{ session('message') }}
-        </div>
-    @endif
-
     @forelse($bookings as $booking)
         <div class="group bg-white border border-gray-100 rounded-[2.5rem] p-6 hover:shadow-2xl hover:shadow-gray-200/50 transition-all duration-500">
             <div class="flex flex-col md:flex-row gap-8 items-center">

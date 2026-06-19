@@ -39,4 +39,8 @@ class RoomType extends Model
         return $this->hasMany(Booking::class);
     }
 
+    public function amenities()
+    {
+        return $this->belongsToMany(Amenity::class, 'amenity_room_type');
+    }
 }

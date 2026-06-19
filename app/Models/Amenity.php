@@ -9,9 +9,19 @@ class Amenity extends Model
 {
     use HasUlids;
 
-     protected $fillable = [
+    protected $fillable = [
         'name',
         'icon'
     ];
+
+    public function hotels()
+    {
+        return $this->belongsToMany(Hotel::class, 'hotel_amenities');
+    }
+
+    public function roomTypes()
+    {
+        return $this->belongsToMany(RoomType::class, 'amenity_room_type');
+    }
 
 }

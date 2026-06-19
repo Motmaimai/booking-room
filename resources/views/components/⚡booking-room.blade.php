@@ -271,13 +271,6 @@ new class extends Component {
             <h1 class="text-3xl font-bold text-gray-900">{{ __('9abd8021-1d93-4ebe-ba69-33ee5b0e2b26') }}</h1>
         </div>
 
-        @if (session()->has('error'))
-            <div class="p-4 bg-red-100 text-red-700 rounded-2xl text-sm flex items-center gap-2">
-                <i class="fa-solid fa-circle-exclamation"></i>
-                {{ session('error') }}
-            </div>
-        @endif
-
         <section class="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm flex flex-col md:flex-row gap-6">
             <div class="flex flex-col gap-2 shrink-0">
                 <div class="w-full md:w-64 h-44 rounded-xl overflow-hidden shadow-sm">

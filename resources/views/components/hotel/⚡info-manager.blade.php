@@ -63,16 +63,6 @@ new class extends Component
             <i class="fa-solid fa-spinner fa-spin"></i> {{ __('c5e6f8e3-50ca-4276-a44e-715f269e9dee') }}
         </div>
     </div>
-
-    @if (session()->has('success'))
-        <div class="mb-6 p-4 bg-green-50 border-l-4 border-green-500 text-green-700 text-sm">
-            <div class="flex items-center gap-2">
-                <i class="fa-solid fa-circle-check"></i>
-                {{ session('success') }}
-            </div>
-        </div>
-    @endif
-
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div class="md:col-span-2">
             <label class="block text-xs font-bold text-gray-500 uppercase mb-2 tracking-wider">{{ __('444d7508-e43e-48ac-954b-dc2d4381ef98') }}</label>

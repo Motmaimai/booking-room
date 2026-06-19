@@ -278,13 +278,6 @@ new class extends Component {
                 </div>
             </div>
         </div>
-
-        @if (session()->has('message'))
-            <div class="mb-6 p-4 bg-emerald-50 border border-emerald-100 text-emerald-600 rounded-2xl font-bold text-sm">
-                <i class="fa-solid fa-circle-check mr-2"></i> {{ session('message') }}
-            </div>
-        @endif
-
         {{-- Table Card --}}
         <div class="bg-white rounded-[2.5rem] border border-gray-100 shadow-sm overflow-hidden">
             <div class="overflow-x-auto">

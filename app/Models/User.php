@@ -53,7 +53,8 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         'platform_version', // Thêm vào đây để lưu phiên bản hệ điều hành
         'device_model', // Thêm vào đây để lưu model thiết bị (nếu là mobile)
         'cover_photo',
-        'locale'
+        'locale',
+        'is_verified'
     ];
 
     /**
@@ -77,6 +78,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'last_seen_at' => 'datetime', // Thêm dòng này vào đây bro nhé
+            'is_verified' => 'boolean',
         ];
     }
 

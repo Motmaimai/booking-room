@@ -232,12 +232,6 @@ new class extends Component {
     <div class="max-w-7xl mx-auto px-4 md:px-8 mt-4">
         @error('avatar') <div class="bg-rose-50 text-rose-600 text-xs font-bold px-4 py-2.5 rounded-xl border border-rose-100">⚠️ {{ $message }}</div> @enderror
         @error('coverPhoto') <div class="bg-rose-50 text-rose-600 text-xs font-bold px-4 py-2.5 rounded-xl border border-rose-100 mt-2">⚠️ {{ $message }}</div> @enderror
-
-        @if (session()->has('success_profile'))
-            <div class="bg-emerald-50 text-emerald-600 text-xs font-bold px-4 py-2.5 rounded-xl border border-emerald-100 mb-6">
-                🎉 {{ session('success_profile') }}
-            </div>
-        @endif
     </div>
 
     {{-- KHỐI NỘI DUNG CHÍNH --}}

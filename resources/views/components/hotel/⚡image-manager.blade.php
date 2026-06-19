@@ -96,14 +96,6 @@ new class extends Component
         <h2 class="text-xl font-semibold text-gray-800">{{ __('1bcc1378-0659-4f69-bf0c-a85d7a0928ab') }}</h2>
         <p class="text-xs text-gray-400 font-medium uppercase tracking-widest">{{ __('88fd06a9-9af3-4610-ad9c-2cffcd596935') }}</p>
     </div>
-
-    @if (session()->has('success'))
-        <div class="mb-4 p-3 bg-green-100 text-green-700 rounded-lg text-sm flex items-center gap-2">
-            <i class="fa-solid fa-circle-check"></i>
-            {{ session('success') }}
-        </div>
-    @endif
-
     <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
         <!-- Ô chọn file ảnh -->
         <label class="relative aspect-square border-2 border-dashed border-gray-300 rounded-2xl flex flex-col items-center justify-center cursor-pointer hover:border-rose-500 hover:bg-rose-50 transition-all group">

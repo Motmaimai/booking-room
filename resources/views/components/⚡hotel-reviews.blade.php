@@ -144,29 +144,6 @@ new class extends Component {
 }; ?>
 
 <div class="max-w-4xl mx-auto py-12 px-4">
-    @if (session()->has('success'))
-        <div x-data="{ show: true }"
-             x-show="show"
-             x-init="setTimeout(() => show = false, 5000)"
-             class="mb-6 flex items-center p-4 text-green-800 bg-green-50 rounded-2xl border border-green-100 shadow-sm transition-all animate-bounce-in">
-            <i class="fa-solid fa-circle-check text-xl mr-3"></i>
-            <div class="text-sm font-bold">
-                {{ session('success') }}
-            </div>
-            <button @click="show = false" class="ml-auto text-green-500 hover:text-green-700">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
-        </div>
-    @endif
-
-    @if (session()->has('error'))
-        <div class="mb-6 flex items-center p-4 text-red-800 bg-red-50 rounded-2xl border border-red-100 shadow-sm">
-            <i class="fa-solid fa-circle-exclamation text-xl mr-3"></i>
-            <div class="text-sm font-bold">
-                {{ session('error') }}
-            </div>
-        </div>
-    @endif
     <div class="bg-white rounded-3xl border border-gray-100 shadow-xl overflow-hidden">
         <div class="p-8">
             <h2 class="text-2xl font-black text-gray-900 mb-2">{{ __('6ecd3b73-322c-4d3d-b6fc-06b482973a29') }}</h2>

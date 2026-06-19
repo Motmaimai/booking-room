@@ -7,6 +7,7 @@ use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Table;
 use App\Models\User;
 
@@ -107,6 +108,16 @@ class UsersTable
                     ->badge()
                     ->separator(',')
                     ->label('Roles'),
+                ToggleColumn::make('is_verified')
+                    ->label('Đã xác thực')
+                    ->sortable(),
+
+                // Thêm cột locale (dạng văn bản bình thường)
+                TextColumn::make('locale')
+                    ->label('Ngôn ngữ')
+                    ->sortable()
+                    ->searchable()
+                    ->toggleable(isToggledHiddenByDefault: true),
 
                 TextColumn::make('email_verified_at')
                     ->dateTime()

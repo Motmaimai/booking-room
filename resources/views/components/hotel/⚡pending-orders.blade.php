@@ -51,12 +51,6 @@ new class extends Component
     </div>
 
     <div class="p-3 flex-1 overflow-y-auto space-y-3 max-h-[320px] scrollbar-hide">
-        @if(session()->has('success'))
-            <div class="p-2 text-[11px] bg-green-50 text-green-700 border border-green-100 rounded-lg">
-                {{ session('success') }}
-            </div>
-        @endif
-
         @forelse($pendingBookings as $booking)
             <div class="p-2.5 border border-slate-100 rounded-xl bg-slate-50/50 hover:bg-white hover:border-amber-200 transition-all text-xs space-y-1.5">
                 <div class="flex justify-between items-center">
