@@ -304,12 +304,12 @@ new class extends Component
                 <div class="grid grid-cols-1 gap-4 mt-6 pt-4 border-t border-gray-200">
                     <div>
                         <label class="block text-[10px] font-bold uppercase text-gray-500">
-                            {{ __('Mô tả phòng') }}
+                            {{ __('92c75a94-d772-4eb8-8e17-7e9f14569082') }}
                         </label>
                         <textarea wire:model="roomTypes.{{ $index }}.description"
                                 rows="3"
                                 class="w-full border-gray-300 rounded-lg mt-1 text-sm"
-                                placeholder="{{ __('Nhập mô tả chi tiết về phòng...') }}"></textarea>
+                                placeholder="{{ __('160c8c7a-3240-430f-bf98-8c9c36f550b8') }}"></textarea>
                     </div>
                 </div>
 
