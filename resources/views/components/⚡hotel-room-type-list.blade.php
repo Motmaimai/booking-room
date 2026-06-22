@@ -93,7 +93,7 @@ new class extends Component {
                         {{-- Badge Giá --}}
                         <div class="absolute top-4 right-4 bg-white/95 backdrop-blur-sm px-3 py-1.5 rounded-xl shadow-sm border border-gray-100">
                             <span class="text-rose-500 font-black text-sm">₫{{ number_format($room->base_price, 0, ',', '.') }}</span>
-                            <span class="text-[9px] text-gray-400 font-bold uppercase tracking-tighter">ngày/đêm</span>
+                            <span class="text-[9px] text-gray-400 font-bold uppercase tracking-tighter">{{ __('e1dda48e-426a-4b22-b890-c63a704c3be0') }}</span>
                         </div>
 
                         {{-- Badge Diện tích --}}
@@ -115,11 +115,11 @@ new class extends Component {
                             <div class="grid grid-cols-2 gap-y-3 gap-x-2 mb-4">
                                 <div class="flex items-center text-[11px] font-bold text-gray-500 uppercase tracking-tighter">
                                     <i class="fa-solid fa-user-group w-5 text-rose-400"></i>
-                                    <span>{{ $room->max_adults }} Lớn, {{ $room->max_children }} {{ __('7b993554-4275-4fd3-8b09-182156923c03') }}</span>
+                                    <span>{{ $room->max_adults }} {{ __('2b1e807f-28bb-4b7f-81fa-ca112da077e0') }}, {{ $room->max_children }} {{ __('7b993554-4275-4fd3-8b09-182156923c03') }}</span>
                                 </div>
                                 <div class="flex items-center text-[11px] font-bold text-gray-500 uppercase tracking-tighter">
                                     <i class="fa-solid fa-bed w-5 text-rose-400"></i>
-                                    <span>{{ $room->beds }} Giường / {{ $room->bedrooms }} {{ __('a9da1cb7-abe9-4702-882c-d5289bc23cfe') }}</span>
+                                    <span>{{ $room->beds }} {{ __('41a17d85-473f-492c-826f-4d76fcebf495') }} / {{ $room->bedrooms }} {{ __('a9da1cb7-abe9-4702-882c-d5289bc23cfe') }}</span>
                                 </div>
                                 <div class="flex items-center text-[11px] font-bold text-gray-500 uppercase tracking-tighter">
                                     <i class="fa-solid fa-bath w-5 text-rose-400"></i>
@@ -157,13 +157,23 @@ new class extends Component {
                             </p>
 
                         </div>
-
-                        {{-- Action Button --}}
-                        <a href="{{ route('hotel.booking', $room->id) }}"
-                        class="flex items-center justify-center w-full py-4 bg-gray-50 group-hover:bg-rose-500 text-gray-900 group-hover:text-white font-black uppercase tracking-[0.2em] rounded-2xl transition-all duration-300 text-[10px] shadow-sm">
-                            <span>{{ __('0d5627f7-78ed-466c-8887-1c919e5c0fb0') }}</span>
-                            <i class="fa-solid fa-arrow-right ml-2 opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all"></i>
-                        </a>
+                        @if(auth()->check() && auth()->user()->hasRole('user'))
+                            <a href="{{ route('hotel.booking', ['id' => $room->id, 'checkin' => $checkIn, 'checkout' => $checkOut]) }}"
+                            class="flex items-center justify-center w-full py-4 bg-gray-900 text-white text-center text-xs font-black uppercase tracking-[0.2em] rounded-xl hover:bg-rose-500 transition-colors shadow-lg shadow-gray-200">
+                                {{ __('0d5627f7-78ed-466c-8887-1c919e5c0fb0') }}
+                                <i class="fa-solid fa-arrow-right ml-2 opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all"></i>
+                            </a>
+                        @elseif(auth()->check() && auth()->user()->hasRole('hotel_owner'))
+                            <button disabled
+                                    class="flex items-center justify-center w-full py-4 bg-gray-100 text-gray-400 cursor-not-allowed text-xs font-black uppercase tracking-[0.2em] rounded-xl">
+                                {{ __('5b9ccee4-6d8e-4806-9b72-d7ad8bc1b063') }}
+                            </button>
+                        @else
+                            <a href="{{ route('login') }}"
+                            class="flex items-center justify-center w-full py-4 bg-gray-900 text-white text-xs font-black uppercase rounded-xl">
+                                {{ __('b9865408-7e60-40c6-b05d-27278f44a76b') }}
+                            </a>
+                        @endif
                     </div>
 
                 </div>

@@ -11,10 +11,23 @@ new class extends Component
     public $minPrice = 0;
     public $maxPrice = 10000000;
 
+    public $selectedCity = '';
+    public $searchCity = '';
+    public $showCityDropdown = false;
+
+    public function selectCity($key) {
+        $this->selectedCity = $key;
+        $this->showCityDropdown = false;
+    }
+
     public function with()
     {
         $query = Hotel::with(['images', 'roomTypes', 'primaryImage'])
             ->where('is_active', true);
+
+        if (!empty($this->selectedCity)) {
+            $query->where('city', $this->selectedCity);
+        }
 
         if ($this->minPrice > 0 || $this->maxPrice < 10000000) {
             $query->whereHas('roomTypes', function($q) {
@@ -49,11 +62,15 @@ new class extends Component
                     'id' => $hotel->id,
                     'name' => $hotel->name,
                     'slug' => $hotel->slug,
+                    'city' => $hotel->city,
                     'address' => $hotel->address,
                     'star_rating' => $hotel->star_rating,
                     'image_url' => $primaryImage ? Storage::url($primaryImage) : 'https://picsum.photos/600/600',
                     'price' => $minPrice,
                 ];
+            }),
+            'filteredProvinces' => array_filter(config('locations.vne_provinces', []), function($name) {
+                return empty($this->searchCity) || str_contains(mb_strtolower(__($name)), mb_strtolower($this->searchCity));
             }),
         ];
     }
@@ -80,6 +97,8 @@ new class extends Component
             </div>
 
             <div class="flex items-center gap-6">
+
+
                 <div class="hidden md:flex flex-col min-w-[200px]">
                     <div class="flex justify-between items-center mb-2">
                         <span class="text-[11px] font-black uppercase tracking-wider text-gray-400">{{ __('76b9979d-5d3e-4003-a609-0150de18ccd9') }}</span>
@@ -91,6 +110,46 @@ new class extends Component
                         wire:model.live.debounce.400ms="maxPrice"
                         min="500000" max="10000000" step="500000"
                         class="w-full h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-black hover:accent-gray-800">
+                </div>
+
+                <div class="relative" x-data="{ open: @entangle('showCityDropdown') }">
+                    <button @click="open = !open"
+                        class="flex items-center gap-2 px-4 py-2.5 border rounded-xl transition-all text-sm font-medium
+                        {{ $selectedCity ? 'border-black bg-black text-white' : 'border-gray-200 hover:border-black' }}">
+                        <i class="fa-solid fa-location-dot"></i>
+                        <span>{{ $selectedCity ? __(config('locations.vne_provinces.'.$selectedCity)) : 'Chọn thành phố' }}</span>
+                        <i class="fa-solid fa-chevron-down text-[10px] ml-1"></i>
+                    </button>
+
+                    <div x-show="open"
+                        @click.outside="open = false"
+                        class="absolute top-full mt-2 left-0 w-72 bg-white border border-gray-100 rounded-2xl shadow-2xl z-50 p-3"
+                        style="display: none;">
+
+                        <div class="relative mb-2">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-gray-400 text-xs"></i>
+                            <input type="text"
+                                wire:model.live.debounce.300ms="searchCity"
+                                placeholder="Tìm thành phố..."
+                                class="w-full pl-9 pr-3 py-2 text-sm border border-gray-200 rounded-xl focus:ring-1 focus:ring-black outline-none">
+                        </div>
+
+                        <div class="max-h-60 overflow-y-auto custom-scrollbar">
+                            <button wire:click="$set('selectedCity', ''); $set('showCityDropdown', false)"
+                                class="w-full text-left px-3 py-2 rounded-lg text-sm hover:bg-gray-50 {{ empty($selectedCity) ? 'bg-rose-50 text-rose-600 font-bold' : '' }}">
+                                {{ __('0384ac87-6f28-42b8-a969-a7150315d2ff') }}
+                            </button>
+
+                            @forelse($filteredProvinces as $key => $label)
+                                <button wire:click="$set('selectedCity', '{{ $key }}'); $set('showCityDropdown', false)"
+                                    class="w-full text-left px-3 py-2 rounded-lg text-sm hover:bg-gray-50 {{ $selectedCity == $key ? 'bg-rose-50 text-rose-600 font-bold' : '' }}">
+                                    {{ __($label) }}
+                                </button>
+                            @empty
+                                <div class="px-3 py-2 text-xs text-gray-400 italic">{{ __('942dc024-7933-49f7-a9ea-c740b1b54ea6') }}</div>
+                            @endforelse
+                        </div>
+                    </div>
                 </div>
 
                 <div class="h-8 w-[1px] bg-gray-200"></div>
@@ -119,16 +178,10 @@ new class extends Component
             @foreach($hotels as $hotel)
                 <div class="flex flex-col gap-2 group cursor-pointer">
                     {{-- Khu vực hình ảnh --}}
-                    <div class="relative aspect-square overflow-hidden rounded-xl bg-gray-100">
+                    <a href="{{ route('hotel.detail', ['slug' => $hotel['slug']]) }}" class="relative aspect-square overflow-hidden rounded-xl bg-gray-100">
                         <img src="{{ $hotel['image_url'] }}"
                             class="object-cover w-full h-full group-hover:scale-105 transition-transform duration-300"
                             alt="{{ $hotel['name'] }}">
-
-                        {{-- Nút yêu thích --}}
-                        <button class="absolute top-3 right-3 text-white/90 drop-shadow-md hover:scale-110 transition z-10"
-                                onclick="event.preventDefault(); /* Logic yêu thích ở đây */">
-                            <i class="fa-regular fa-heart text-xl"></i>
-                        </button>
 
                         {{-- Badge giảm giá hoặc Star rating nếu cần --}}
                         @if($hotel['star_rating'] > 0)
@@ -136,7 +189,7 @@ new class extends Component
                                 {{ $hotel['star_rating'] }} SAO
                             </div>
                         @endif
-                    </div>
+                    </a>
 
                     {{-- Thông tin chữ --}}
                     <div class="flex justify-between items-start pt-1">
@@ -146,9 +199,24 @@ new class extends Component
                             <span>{{ $hotel['star_rating'] }}</span> {{-- Giả lập rating --}}
                         </div>
                     </div>
+                    <div class="flex flex-col gap-1">
+                        <!-- City -->
+                        <div class="flex items-center gap-1.5 text-rose-600 font-medium">
+                            <svg class="w-4 h-4 text-rose-500" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z" />
+                            </svg>
+                            <span class="text-sm truncate">{{ __(config('locations.vne_provinces.' . $hotel['city'], $hotel['city'])) }}</span>
+                        </div>
 
-                    <p class="text-gray-500 text-[14px] leading-4 truncate">{{ $hotel['address'] }}</p>
-                    <p class="text-gray-400 text-[13px] leading-4">{{ __('bee3d187-dce1-431f-adbd-8a502877ebc6') }}</p>
+                        <!-- Address -->
+                        <div class="flex items-start gap-1.5 text-gray-400">
+                            <svg class="w-4 h-4 mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </svg>
+                            <span class="text-[13px] leading-snug">{{ $hotel['address'] }}</span>
+                        </div>
+                    </div>
 
                     <p class="mt-1 text-[15px]">
                         @if($hotel['price'] > 0)

@@ -4,13 +4,13 @@ use Livewire\Component;
 use App\Models\Hotel;
 use App\Models\Amenity;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 new class extends Component
 {
     public Hotel $hotel;
 
     // Dữ liệu form chính
-    public $selectedAmenities = [];
     public $checkin_time;
     public $checkout_time;
 
@@ -25,8 +25,6 @@ new class extends Component
     {
         $this->hotel = $hotel;
         // Lấy danh sách ID các tiện ích hiện tại của khách sạn
-        $this->selectedAmenities = $this->hotel->amenities()->pluck('amenities.id')->toArray();
-
         $this->checkin_time = $this->hotel->checkin_time ?? '14:00';
         $this->checkout_time = $this->hotel->checkout_time ?? '12:00';
     }
@@ -36,7 +34,7 @@ new class extends Component
         $this->validate(
             // 1. Mảng quy tắc (Rules)
             [
-                'newName' => 'required|string|max:255|unique:amenities,name',
+                'newName' => 'required|string|max:255',
                 'newIcon' => 'required|string',
             ],
             // 2. Mảng thông báo lỗi (Custom Messages)
@@ -44,12 +42,19 @@ new class extends Component
                 'newName.required' => __('84690f9a-b7d1-4164-b561-df549aa073ff'),
                 'newName.string'   => __('7b13a68e-15eb-4eb8-a1d7-f0ea2b52887e'),
                 'newName.max'      => __('f22d5d3c-f097-41c4-a5b0-6eac5bfa8d71'),
-                'newName.unique'   => __('17cb1099-e77a-4a36-a4d9-64987dbce7fa'),
 
                 'newIcon.required' => __('37a5be8d-c254-4f9b-bc2c-9c9757777152'),
                 'newIcon.string'   => __('e0e3d888-cc17-4f60-afd0-d788d34d375f'),
             ]
         );
+
+        $exists = $this->hotel->amenities()->where('name', $this->newName)->exists();
+
+        if ($exists) {
+            // Trả về lỗi nếu đã tồn tại
+            $this->addError('newName', __('17cb1099-e77a-4a36-a4d9-64987dbce7fa'));
+            return;
+        }
 
         $amenity = Amenity::create([
             'name' => $this->newName,
@@ -57,8 +62,7 @@ new class extends Component
         ]);
 
         // Thêm vào danh sách đã chọn ngay lập tức
-        $this->selectedAmenities[] = $amenity->id;
-
+        $this->hotel->amenities()->attach($amenity->id);
         // Reset trạng thái nhập
         $this->newName = '';
         $this->isAdding = false;
@@ -70,7 +74,6 @@ new class extends Component
     {
         try {
             DB::transaction(function () {
-                $this->hotel->amenities()->sync($this->selectedAmenities);
                 $this->hotel->update([
                     'checkin_time' => $this->checkin_time,
                     'checkout_time' => $this->checkout_time,
@@ -91,7 +94,6 @@ new class extends Component
                 $amenity->hotels()->detach();
                 $amenity->delete();
 
-                $this->selectedAmenities = array_diff($this->selectedAmenities, [$this->deleteId]);
                 $this->dispatch('notify', message: 'Đã xóa tiện ích!', type: 'success');
             }
             $this->deleteId = null;
@@ -101,7 +103,7 @@ new class extends Component
     public function with()
     {
         return [
-            'allAmenities' => Amenity::orderBy('created_at', 'desc')->get(),
+            'allAmenities' => $this->hotel->amenities()->orderBy('created_at', 'desc')->get(),
         ];
     }
 };
@@ -167,13 +169,9 @@ new class extends Component
                 @endif
 
                 @foreach($allAmenities as $amenity)
-                    <label class="flex items-center justify-between p-3 border rounded-xl hover:bg-rose-50 transition-all group {{ in_array($amenity->id, $selectedAmenities) ? 'bg-rose-50 border-rose-100' : 'bg-white' }}">
-                        <input type="checkbox"
-                               wire:model="selectedAmenities"
-                               value="{{ $amenity->id }}"
-                               class="rounded text-rose-500 focus:ring-rose-500 border-gray-300 w-4 h-4">
-                        <span class="flex items-center gap-2 text-sm {{ in_array($amenity->id, $selectedAmenities) ? 'text-rose-700 font-medium' : 'text-gray-600' }}">
-                            <i class="{{ $amenity->icon }} {{ in_array($amenity->id, $selectedAmenities) ? 'text-rose-500' : 'text-gray-400' }} w-4 text-center"></i>
+                    <label class="flex items-center justify-between p-3 border rounded-xl hover:bg-rose-50 transition-all group bg-rose-50 border-rose-100">
+                        <span class="flex items-center gap-2 text-sm text-rose-700 font-medium">
+                            <i class="{{ $amenity->icon }} text-rose-500 w-4 text-center"></i>
                             {{ $amenity->name }}
                         </span>
 

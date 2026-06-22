@@ -5,9 +5,12 @@ use App\Models\Place;
 use App\Models\PlaceLike;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Http\Request;
+use Livewire\WithPagination;
 
 new class extends Component
 {
+    use WithPagination;
+
     public $search = '';
     public $searchCityLabel = '';
     public $searchCity = '';
@@ -54,7 +57,7 @@ new class extends Component
         }
 
         return [
-            'places' => $query->latest()->get()
+            'places' => $query->latest()->paginate(50)
         ];
     }
 
@@ -248,5 +251,12 @@ new class extends Component
                 <p class="text-gray-400 font-medium">{{ __('b192811d-1da9-4460-951d-974385a2db7c') }}</p>
             </div>
         @endforelse
+
     </div>
+
+    @if($places->hasPages())
+        <div class="p-8 border-t border-gray-50 bg-gray-50/30 flex justify-center">
+            {{ $places->links('livewire.pagination.custom-pagination') }}
+        </div>
+    @endif
 </div>

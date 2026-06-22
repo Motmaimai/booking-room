@@ -132,6 +132,8 @@ new class extends Component {
 
             DB::commit();
 
+            $this->dispatch('review-added');
+
             // 5. Reset form và thông báo
             $this->reset(['comment', 'photos', 'rating', 'cleanliness', 'service', 'location', 'value']);
             $this->dispatch('notify', message: __('d24a8a6d-43b6-49db-bfce-4864f4ea80db'), type: 'success');
@@ -162,10 +164,10 @@ new class extends Component {
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    @foreach(['Sạch sẽ' => 'cleanliness', 'Dịch vụ' => 'service', 'Vị trí' => 'location', 'Giá cả' => 'value'] as $label => $model)
+                    @foreach(config('review_criteria.criteria') as $model => $label)
                     <div class="space-y-2">
                         <div class="flex justify-between text-xs font-bold uppercase text-gray-500">
-                            <span>{{ $label }}</span>
+                            <span>{{ __($label) }}</span>
                             <span class="text-rose-500">{{ ${$model} }}/5</span>
                         </div>
                         <input type="range" min="1" max="5" wire:model.live="{{ $model }}" class="w-full h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-rose-500">

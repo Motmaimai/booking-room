@@ -313,7 +313,7 @@ new class extends Component
                     </div>
                 </div>
 
-                <div class="mt-4 p-4 bg-gray-50 rounded-xl border border-gray-100">
+                <div class="mt-4 p-4 bg-gray-50 rounded-xl border border-gray-300">
                     <label class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-3 block">
                         {{ __('c0773661-3ee1-4ce2-a10e-c4aba35cfc02') }}
                     </label>
