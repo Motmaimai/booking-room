@@ -6,6 +6,7 @@ use App\Models\Hotel;
 use Livewire\WithPagination;
 use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
+use App\Services\BookingPaymentService;
 
 new class extends Component {
     use WithPagination;
@@ -113,11 +114,72 @@ new class extends Component {
             $this->dispatch('notify', message: __('bc2a40da-b58a-43d3-9d17-f464aa21eca1'), type: 'error');
             return;
         }
+
         $booking = Booking::whereHas('hotel', function($q) {
             $q->where('owner_id', Auth::id());
         })->findOrFail($bookingId);
 
         $booking->update(['status' => $newStatus]);
+        if($newStatus === 'checked_out'){
+            app(BookingPaymentService::class)
+            ->releaseEscrow($booking);
+        }
+        $this->dispatch('notify', message: __('184c04c7-bcde-493b-a288-dff73074aa45') . " {$booking->booking_code} " . __('910f6d71-796b-432f-a905-71523b83296e') . " " . strtoupper($newStatus), type: 'info');
+    }
+
+    public function updateStatus($bookingId, $newStatus)
+    {
+        $allowedStatus = [
+            Booking::STATUS_PENDING,
+            Booking::STATUS_CONFIRMED,
+            Booking::STATUS_CHECKED_IN,
+            Booking::STATUS_CHECKED_OUT,
+            Booking::STATUS_CANCELLED,
+        ];
+
+        if (!in_array($newStatus, $allowedStatus)) {
+            $this->dispatch('notify', message: __('bc2a40da-b58a-43d3-9d17-f464aa21eca1'), type: 'error');
+            return;
+        }
+
+        $booking = Booking::whereHas('hotel', function ($q) {
+            $q->where('owner_id', Auth::id());
+        })->findOrFail($bookingId);
+
+        DB::transaction(function () use ($booking, $newStatus) {
+
+            $updateData = [
+                'status' => $newStatus,
+            ];
+
+            // set timestamps theo status
+            if ($newStatus === Booking::STATUS_CHECKED_IN) {
+                $updateData['checked_in_at'] = now();
+            }
+
+            if ($newStatus === Booking::STATUS_CHECKED_OUT) {
+                $updateData['checked_out_at'] = now();
+            }
+
+            $booking->update($updateData);
+
+            /**
+             * CHỈ RELEASE 1 LẦN
+             */
+            if (
+                $newStatus === Booking::STATUS_CHECKED_OUT &&
+                is_null($booking->escrow_released_at)
+            ) {
+
+                app(BookingPaymentService::class)
+                    ->releaseEscrow($booking);
+
+                $booking->update([
+                    'escrow_released_at' => now()
+                ]);
+            }
+        });
+
         $this->dispatch('notify', message: __('184c04c7-bcde-493b-a288-dff73074aa45') . " {$booking->booking_code} " . __('910f6d71-796b-432f-a905-71523b83296e') . " " . strtoupper($newStatus), type: 'info');
     }
 
@@ -379,7 +441,7 @@ new class extends Component {
                 </table>
             </div>
 
-            @if($bookings->hasPages())
+            @if($bookings->isNotEmpty())
                 <div class="p-8 border-t border-gray-50 bg-gray-50/30">
                     {{ $bookings->links('livewire.pagination.custom-pagination') }}
                 </div>

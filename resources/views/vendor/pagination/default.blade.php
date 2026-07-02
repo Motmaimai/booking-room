@@ -1,4 +1,4 @@
-@if ($paginator->hasPages())
+@if ($paginator->isNotEmpty())
     <nav>
         <ul class="pagination">
             {{-- Previous Page Link --}}

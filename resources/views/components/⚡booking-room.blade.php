@@ -7,6 +7,7 @@ use App\Models\Booking;
 use App\Models\Wallet;
 use App\Models\Transaction;
 use Carbon\Carbon;
+use Carbon\CarbonPeriod;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -14,6 +15,7 @@ use Illuminate\Support\Facades\Mail;
 use App\Mail\CustomerBookingConfirmedMail;
 use App\Mail\HotelNewBookingMail;
 use Livewire\Attributes\Url;
+use App\Services\BookingPaymentService;
 
 new class extends Component {
     public Hotel $hotel;
@@ -76,6 +78,7 @@ new class extends Component {
 
     public function calculatePrice()
     {
+        // 1. Validate ngày tháng (giữ nguyên logic của bạn)
         try {
             $start = Carbon::parse($this->checkin);
             $end = Carbon::parse($this->checkout);
@@ -86,18 +89,34 @@ new class extends Component {
             $this->checkout = $end->format('Y-m-d');
         }
 
-        $this->days = $start->diffInDays($end) ?: 1;
         if ($end->isBefore($start)) {
-            $this->checkout = $start->addDay()->format('Y-m-d');
-            $this->days = 1;
+            $end = $start->copy()->addDay();
+            $this->checkout = $end->format('Y-m-d');
         }
 
-        $baseAmount = $this->roomType->base_price * $this->days;
-        $this->subtotal = $baseAmount;
+        $this->days = $start->diffInDays($end);
 
+        // 2. TÍNH SUB-TOTAL DỰA TRÊN TỪNG NGÀY TRONG TUẦN
+        $subtotal = 0;
+        // Load sẵn giá của loại phòng này vào một collection để tránh truy vấn trong vòng lặp
+        $pricesInWeek = $this->roomType->prices;
+
+        $period = CarbonPeriod::create($start, $end->copy()->subDay());
+
+        foreach ($period as $date) {
+            $dayOfWeek = $date->dayOfWeek; // 0 (CN) - 6 (T7)
+
+            // Tìm giá cụ thể cho ngày đó, nếu không có thì lấy base_price
+            $priceRecord = $pricesInWeek->firstWhere('day_of_week', $dayOfWeek);
+            $subtotal += $priceRecord ? $priceRecord->price : $this->roomType->base_price;
+        }
+
+        $this->subtotal = $subtotal;
+
+        // 3. Tính toán phí dịch vụ và thuế dựa trên subtotal mới
         if ($this->payment_method === 'platform') {
-            $this->serviceFee = $baseAmount * ($this->floor_fee/100);
-            $this->amount_tax = $baseAmount * ($this->tax / 100);
+            $this->serviceFee = $this->subtotal * ($this->floor_fee / 100);
+            $this->amount_tax = $this->subtotal * ($this->tax / 100);
         } else {
             $this->serviceFee = 0;
             $this->amount_tax = 0;
@@ -177,22 +196,38 @@ new class extends Component {
             DB::beginTransaction();
 
             $bookingCode = 'BK-' . strtoupper(Str::random(8));
+            $hotelAmount =
+                $this->subtotal +
+                $this->amount_tax;
 
             $booking = Booking::create([
                 'hotel_id' => $this->hotel->id,
                 'room_type_id' => $this->roomType->id,
                 'user_id' => Auth::id(),
+
                 'booking_code' => $bookingCode,
+
                 'customer_name' => $this->customer_name,
                 'customer_email' => $this->customer_email,
                 'customer_phone' => $this->customer_phone,
+
                 'check_in_date' => $this->checkin,
                 'check_out_date' => $this->checkout,
+
                 'adults' => $this->adults,
                 'children' => $this->children,
                 'rooms' => 1,
+
+                // Snapshot tài chính
+                'subtotal' => $this->subtotal,
+                'tax_amount' => $this->amount_tax,
+                'platform_fee' => $this->serviceFee,
+                'hotel_amount' => $hotelAmount,
+
                 'total_price' => $this->total,
-                'status' => 'pending',
+
+                'status' => Booking::STATUS_PENDING,
+
                 'note' => $this->note,
                 'payment_method' => $this->payment_method,
             ]);
@@ -201,43 +236,13 @@ new class extends Component {
 
             // LOGIC QUYẾT ĐỊNH:
             if ($this->payment_method === 'platform') {
-                // Nếu chọn nền tảng: Bật modal hiển thị mã QR và gán thông tin kiểm tra
-
-                // 1. Lấy ví của khách (User hiện tại)
-                $customerWallet = Wallet::firstOrCreate(
-                    ['user_id' => Auth::id()],
-                    ['balance' => 0, 'frozen_balance' => 0, 'type' => Wallet::TYPE_CUSTOMER]
+                app(BookingPaymentService::class)
+                ->lockEscrow(
+                    booking: $booking,
+                    subtotal: $this->subtotal,
+                    taxAmount: $this->amount_tax,
+                    platformFee: $this->serviceFee
                 );
-
-                // 2. Lấy ví của chủ khách sạn
-                $hotelWallet = Wallet::firstOrCreate(
-                    ['user_id' => $this->hotel->owner->id],
-                    ['balance' => 0, 'frozen_balance' => 0, 'type' => Wallet::TYPE_HOTEL]
-                );
-                $fee = $this->total * ($this->floor_fee / 100);
-                $netAmount = $this->total - $fee;
-                // 3. Ghi nhận giao dịch cho Khách (Trừ tiền vào frozen_balance)
-                Transaction::create([
-                    'booking_id' => $booking->id,
-                    'wallet_id'  => $customerWallet->id,
-                    'amount'     => $this->total,
-                    'type'       => Transaction::TYPE_DEBIT_FROZEN, // Tiền bị khóa từ ví khách
-                    'status'     => 'pending',
-                ]);
-
-                // 4. Ghi nhận giao dịch cho Khách sạn (Cộng tiền vào frozen_balance)
-                Transaction::create([
-                    'booking_id' => $booking->id,
-                    'wallet_id'  => $hotelWallet->id,
-                    'amount'     => $netAmount, // Lưu ý: Khách sạn chỉ được hưởng netAmount
-                    'fee'        => $fee,       // Lưu phí vào để làm báo cáo
-                    'type'       => Transaction::TYPE_CREDIT_FROZEN,
-                    'status'     => 'pending',
-                ]);
-
-                // 5. Cập nhật số dư ví (dùng increment/decrement)
-                $customerWallet->increment('frozen_balance', $this->total);
-                $hotelWallet->increment('frozen_balance', $netAmount);
 
                 $this->currentBookingId = $booking->id;
                 $this->currentBookingCode = $bookingCode;
@@ -314,6 +319,42 @@ new class extends Component {
                             <i class="fa-solid fa-maximize text-gray-400"></i>
                             {{ $roomType->room_size }} {{ __('25555509-6252-45ed-b980-9739d62b81ad') }}
                         </span>
+                    </div>
+
+                    <div class="flex-1 flex flex-col justify-between">
+                        <div class="mt-6">
+                            <label class="text-[9px] font-bold text-gray-400 uppercase tracking-widest mb-2 block">
+                                {{ __('c0374d75-6b23-482b-9920-aa21d166e555') }}
+                            </label>
+                            <div class="flex gap-1.5">
+                                @foreach(['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'] as $dIndex => $dayLabel)
+                                    @php
+                                        $priceRecord = $roomType->prices->firstWhere('day_of_week', $dIndex);
+                                        $dayPrice = $priceRecord ? $priceRecord->price : $roomType->base_price;
+                                        $isWeekend = ($dIndex === 0 || $dIndex === 6);
+                                    @endphp
+                                    <div class="flex-1 text-[9px] text-center border rounded-lg p-1 {{ $isWeekend ? 'bg-rose-50 border-rose-200' : 'bg-gray-50 border-gray-100' }}">
+                                        <span class="block font-bold {{ $isWeekend ? 'text-rose-600' : 'text-gray-500' }}">{{ $dayLabel }}</span>
+                                        <span class="block font-bold text-gray-800">{{ number_format($dayPrice/1000, 0) }}k</span>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+
+                        @if($roomType->amenities->isNotEmpty())
+                            <div class="mt-6">
+                                <label class="text-[9px] font-bold text-gray-400 uppercase tracking-widest mb-2 block">
+                                    {{ __('cdf46d12-4811-45a6-863f-65cbd2889dd3') }}
+                                </label>
+                                <div class="flex flex-wrap gap-2">
+                                    @foreach($roomType->amenities->take(8) as $amenity)
+                                        <span class="text-[10px] bg-white border border-gray-200 text-gray-600 px-2 py-1 rounded-md flex items-center gap-1">
+                                            <i class="{{ $amenity->icon }}"></i> {{ $amenity->name }}
+                                        </span>
+                                    @endforeach
+                                </div>
+                            </div>
+                        @endif
                     </div>
                 </div>
 
@@ -472,9 +513,27 @@ new class extends Component {
 
             <div class="space-y-4">
                 <h3 class="text-lg font-bold">{{ __('87e65ba3-5713-46b1-8b53-1c04f4f1ed79') }}</h3>
-                <div class="flex justify-between text-sm text-gray-600">
-                    <span class="underline">₫{{ number_format($roomType->base_price, 0, ',', '.') }} x {{ $days }} đêm</span>
-                    <span>₫{{ number_format($subtotal, 0, ',', '.') }}</span>
+
+                <div class="bg-gray-50 rounded-xl p-4 border border-gray-100">
+                    <div class="space-y-2 max-h-40 overflow-y-auto">
+                        @php
+                            $period = CarbonPeriod::create($checkin, Carbon::parse($checkout)->subDay());
+                        @endphp
+                        @foreach($period as $date)
+                            <div class="flex justify-between text-xs text-gray-600">
+                                <span>{{ $date->format('d/m') }} ({{ $date->translatedFormat('D') }})</span>
+                                @php
+                                    $dayPrice = $roomType->prices->firstWhere('day_of_week', $date->dayOfWeek)?->price ?? $roomType->base_price;
+                                @endphp
+                                <span class="font-medium">₫{{ number_format($dayPrice, 0, ',', '.') }}</span>
+                            </div>
+                        @endforeach
+                    </div>
+
+                    <div class="flex justify-between pt-3 mt-3 border-t border-gray-200 font-bold text-gray-800">
+                        <span>{{ __('7df75b1d-ebe0-4b22-a8d9-5384c7e13e4a') }} ({{ $days }} {{ __('b63634bd-9bc9-4e84-a771-7bbbc5783d2d') }})</span>
+                        <span>₫{{ number_format($subtotal, 0, ',', '.') }}</span>
+                    </div>
                 </div>
                 <div class="flex justify-between text-sm text-gray-600">
                     <span class="underline">{{ __('6de9497f-3526-41c3-98c1-52a11d216696') }}  ({{ $floor_fee }}%)</span>

@@ -104,7 +104,7 @@ new class extends Component {
                 </div>
             @endforelse
         </div>
-        @if($places->hasPages())
+        @if($places->isNotEmpty())
         <div class="mt-12">
             {{ $places->links('livewire.pagination.custom-pagination') }}
         </div>

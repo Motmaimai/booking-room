@@ -43,4 +43,9 @@ class RoomType extends Model
     {
         return $this->belongsToMany(Amenity::class, 'amenity_room_type');
     }
+
+    public function prices()
+    {
+        return $this->hasMany(RoomTypePrice::class);
+    }
 }

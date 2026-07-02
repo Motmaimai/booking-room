@@ -5,6 +5,7 @@ use App\Models\Hotel;
 use App\Models\RoomType;
 use App\Models\Amenity;
 use App\Models\RoomTypeImage;
+use App\Models\RoomTypePrice;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Livewire\WithFileUploads;
@@ -34,12 +35,21 @@ new class extends Component
     {
         // Load RoomTypes kèm theo quan hệ images
         $this->roomTypes = $this->hotel->roomTypes()
-        ->with(['images', 'amenities'])
+        ->with(['images', 'amenities', 'prices'])
         ->get()
         ->toArray();
         // Khởi tạo mảng upload trống cho từng room type
         foreach($this->roomTypes as $index => $room) {
             $this->newImages[$index] = [];
+            // Tạo cấu trúc giá mặc định nếu chưa có
+            $prices = [];
+            $basePrice = $room['base_price'];
+            for ($i = 0; $i <= 6; $i++) {
+                $existingPrice = collect($room['prices'])->firstWhere('day_of_week', $i);
+                $prices[$i] = $existingPrice && (int) $existingPrice['price'] != 0 ? $existingPrice['price'] : $basePrice;
+            }
+            $this->roomTypes[$index]['prices'] = $prices;
+
         }
     }
 
@@ -127,6 +137,15 @@ new class extends Component
                         'image' => $path,
                         'sort_order' => $roomType->images()->count()
                     ]);
+                }
+            }
+
+            if (isset($data['prices'])) {
+                foreach ($data['prices'] as $day => $price) {
+                    $roomType->prices()->updateOrCreate(
+                        ['day_of_week' => $day],
+                        ['price' => $price]
+                    );
                 }
             }
         }
@@ -355,6 +374,23 @@ new class extends Component
                             </div>
                         </div>
                     @endif
+                </div>
+
+                <div class="mt-4 p-4 bg-gray-50 rounded-xl border border-gray-300">
+                    <label class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-3 block">
+                        {{ __('07d27112-8b3c-4f0b-93f8-2fb97c87ea0a') }}
+                    </label>
+
+                    <div class="grid grid-cols-7 gap-2">
+                        @foreach(['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'] as $dayIndex => $dayName)
+                            <div class="text-center">
+                                <span class="text-[9px] font-bold text-gray-500">{{ $dayName }}</span>
+                                <input type="number"
+                                    wire:model="roomTypes.{{ $index }}.prices.{{ $dayIndex }}"
+                                    class="w-full mt-1 text-center text-xs border-gray-300 rounded-lg p-2">
+                            </div>
+                        @endforeach
+                    </div>
                 </div>
 
                 <button type="button" wire:click="removeRoomType({{ $index }})"

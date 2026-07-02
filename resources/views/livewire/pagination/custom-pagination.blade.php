@@ -1,4 +1,4 @@
-@if ($paginator->hasPages())
+@if ($paginator->isNotEmpty())
     <nav class="flex items-center justify-center gap-2 mt-8">
         {{-- Previous Page --}}
         @if ($paginator->onFirstPage())

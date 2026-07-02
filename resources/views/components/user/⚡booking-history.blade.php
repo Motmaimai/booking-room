@@ -248,15 +248,16 @@ new class extends Component {
                 </div>
             </div>
         </div>
+
     @empty
         <div class="py-20 text-center bg-gray-50 rounded-[3rem] border-2 border-dashed border-gray-200">
             <p class="text-gray-400 font-bold uppercase tracking-widest text-sm">{{ Auth()->user()->name }} {{ __('641f827e-7289-46fc-8343-8a6fc361dbe9') }}</p>
         </div>
     @endforelse
-    @if($bookings->hasPages())
-    <div class="mt-8">
-        {{ $bookings->links('livewire.pagination.custom-pagination') }}
-    </div>
+    @if($bookings->isNotEmpty())
+        <div class="mt-8">
+            {{ $bookings->links('livewire.pagination.custom-pagination') }}
+        </div>
     @endif
     {{-- MODAL CHI TIẾT --}}
     @if($showDetailModal && $selectedBooking)

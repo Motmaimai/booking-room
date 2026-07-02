@@ -41,48 +41,80 @@ new class extends Component
         <table class="w-full text-left">
             <thead>
                 <tr class="text-[9px] font-black text-gray-400 uppercase tracking-widest border-b border-gray-100">
-                    <th class="pb-4">{{ __('3b492ecc-1bf6-43d7-a665-d4d3fdf18de0') }}</th>
-                    <th class="pb-4">{{ __('f272d07a-fda5-4079-bdfb-f231de7a20e2') }}</th>
-                    <th class="pb-4">{{ __('2d47bbab-786d-4213-8bb7-a73776cf40ba') }}</th>
-                    <th class="pb-4">{{ __('ed4c670a-65a0-47ca-b150-17b6faf394ec') }}</th>
-                    <th class="pb-4">{{ __('b70d808a-b32d-41fc-bd30-dbcc9b524f80') }}</th>
-                    <th class="pb-4">{{ __('8d50ffe1-9d07-4194-82c9-06ae856211a3') }}</th>
+                    <th class="pb-4">{{ __('8b9c667b-ef5e-48f1-9af9-f74eeaef4bba') }}</th>
+                    <th class="pb-4">{{ __('4b56270a-eccd-4934-9637-91c9f5339dc6') }}</th>
+                    <th class="pb-4">{{ __('0b173379-db68-48ef-b5fb-76142b5c3b3a') }}</th>
+                    <th class="pb-4">{{ __('34680e06-3bb9-4a96-9235-69c883a6bfa6') }}</th>
+                    <th class="pb-4">{{ __('aba908a4-bb65-4b06-a573-9a0025753f16') }}</th>
+                    <th class="pb-4">{{ __('36104447-17f8-4e4d-a8b8-0c84d537fc24') }}</th>
                 </tr>
             </thead>
+
             <tbody class="text-xs font-bold text-gray-600">
                 @forelse($transactions as $tx)
                 <tr class="border-b border-gray-50 last:border-0 hover:bg-gray-50 transition-colors">
+
+                    {{-- BOOKING --}}
                     <td class="py-4">
-                        <p class="text-gray-900">#{{ $tx->booking->booking_code ?? '---' }}</p>
-                        <p class="text-[9px] text-gray-400 uppercase">{{ str_replace('_', ' ', $tx->type) }}</p>
+                        <p class="text-gray-900">
+                            #{{ $tx->booking->booking_code ?? '---' }}
+                        </p>
+                        <p class="text-[9px] text-gray-400 uppercase">
+                            {{ str_replace('_', ' ', $tx->type) }}
+                        </p>
                     </td>
-                    <td class="py-4 {{ $tx->amount > 0 ? 'text-rose-500' : 'text-gray-900' }}">
-                        {{ $tx->amount > 0 ? '+' : '' }}{{ number_format($tx->amount, 0, ',', '.') }}đ
+
+                    {{-- GROSS AMOUNT --}}
+                    <td class="py-4 text-gray-900">
+                        {{ number_format($tx->gross_amount ?? 0, 0, ',', '.') }}đ
                     </td>
-                    <td class="py-4 text-gray-500">
-                        {{ $tx->fee > 0 ? number_format($tx->fee, 0, ',', '.') . 'đ' : '-' }}
+
+                    {{-- FEE + TAX --}}
+                    <td class="py-4 text-rose-500">
+                        @php
+                            $fee = ($tx->fee_amount ?? 0) + ($tx->tax_amount ?? 0);
+                        @endphp
+
+                        {{ $fee > 0 ? '-' . number_format($fee, 0, ',', '.') . 'đ' : '-' }}
                     </td>
-                    <td class="py-4 font-mono text-gray-400 text-[10px]">
-                        {{ $tx->reference_code ?? '---' }}
+
+                    {{-- NET AMOUNT --}}
+                    <td class="py-4 font-semibold text-emerald-600">
+                        {{ number_format($tx->net_amount ?? 0, 0, ',', '.') }}đ
                     </td>
+
+                    {{-- STATUS --}}
                     <td class="py-4">
-                        <span class="px-2 py-1 rounded-lg bg-gray-100 uppercase text-[9px] text-gray-600">
+                        <span class="px-2 py-1 rounded-lg text-[9px] uppercase
+                            {{ $tx->status === 'success'
+                                ? 'bg-emerald-100 text-emerald-600'
+                                : ($tx->status === 'pending'
+                                    ? 'bg-yellow-100 text-yellow-600'
+                                    : 'bg-gray-100 text-gray-600') }}">
                             {{ $tx->status }}
                         </span>
                     </td>
-                    <td class="py-4 text-gray-400">{{ $tx->created_at->format('H:i d/m/Y') }}</td>
+
+                    {{-- TIME --}}
+                    <td class="py-4 text-gray-400">
+                        {{ $tx->created_at->format('H:i d/m/Y') }}
+                    </td>
+
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="6" class="py-10 text-center text-gray-400 italic">{{ __('4f7fb2aa-fe3a-414f-9ffd-03f32087d24b') }}</td>
+                    <td colspan="6" class="py-10 text-center text-gray-400 italic">
+                        {{ __('No transactions') }}
+                    </td>
                 </tr>
                 @endforelse
             </tbody>
         </table>
     </div>
 
+
     {{-- Phân trang --}}
-    @if($transactions->hasPages())
+    @if($transactions->isNotEmpty())
         <div class="mt-6">
             {{ $transactions->links('livewire.pagination.custom-pagination') }}
         </div>

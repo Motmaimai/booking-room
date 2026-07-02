@@ -158,7 +158,7 @@ new class extends Component {
                 </div>
             @endforeach
         </div>
-        @if($places->hasPages())
+        @if($places->isNotEmpty())
         <!-- 4. Thanh phân trang mượt mà từ Livewire -->
         <div class="mt-8">
             {{ $places->links('livewire.pagination.custom-pagination') }}

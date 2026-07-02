@@ -64,7 +64,7 @@ new class extends Component
             </tbody>
         </table>
     </div>
-    @if($transactions->hasPages())
+    @if($transactions->isNotEmpty())
         <div class="mt-6">
             {{ $transactions->links('livewire.pagination.custom-pagination') }}
         </div>

@@ -254,7 +254,7 @@ new class extends Component
 
     </div>
 
-    @if($places->hasPages())
+    @if($places->isNotEmpty())
         <div class="p-8 border-t border-gray-50 bg-gray-50/30 flex justify-center">
             {{ $places->links('livewire.pagination.custom-pagination') }}
         </div>

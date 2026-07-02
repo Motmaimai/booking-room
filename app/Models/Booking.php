@@ -36,6 +36,14 @@ class Booking extends Model
         'status',
         'note',
         'payment_method',
+        'subtotal',
+        'tax_amount',
+        'platform_fee',
+        'hotel_amount',
+        'paid_at',
+        'checked_in_at',
+        'checked_out_at',
+        'escrow_released_at'
     ];
 
     protected $casts = [

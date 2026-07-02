@@ -66,10 +66,31 @@ new class extends Component
                     {{ __('a8c58b05-7dd7-40d5-9a80-ba9258dc9dd8') }} {{ $room->available_count }} {{ __('25cb0fe5-e045-4bbf-aea6-2209fa423950') }}
                 </span>
             </div>
+            <div class="flex gap-1.5 mt-2">
+                @foreach(['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'] as $dIndex => $dayLabel)
+                    @php
+                        $price = $room->prices->firstWhere('day_of_week', $dIndex);
+                        // Kiểm tra xem có phải là cuối tuần không (CN = 0, T7 = 6)
+                        $isWeekend = ($dIndex === 0 || $dIndex === 6);
+                    @endphp
 
+                    <div class="flex-1 text-[9px] text-center border rounded-lg p-1 transition-colors
+                        {{ $isWeekend
+                            ? 'border-rose-300 bg-rose-100'
+                            : ($price ? 'border-gray-200 bg-white' : 'border-gray-100 bg-gray-50')
+                        }}">
+                        <span class="block font-bold {{ $isWeekend ? 'text-rose-700' : 'text-gray-400' }}">
+                            {{ $dayLabel }}
+                        </span>
+                        <span class="block font-bold {{ $isWeekend ? 'text-rose-600' : 'text-gray-600' }}">
+                            {{ $price ? number_format($price->price/1000, 0) : number_format($room->base_price/1000, 0) }}k
+                        </span>
+                    </div>
+                @endforeach
+            </div>
             {{-- HIỂN THỊ TIỆN ÍCH PHÒNG --}}
             @if($room->amenities->isNotEmpty())
-                <label class="block text-[9px] font-bold text-gray-400 uppercase tracking-widest mb-2">
+                <label class="block text-[9px] font-bold text-gray-400 uppercase tracking-widest mt-2">
                     {{ __('3e2126d2-f85b-46d7-997b-41333c51bb6c') }}
                 </label>
                 <div class="flex flex-wrap gap-2 mb-6">

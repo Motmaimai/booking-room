@@ -24,11 +24,22 @@ class Transaction extends Model
     protected $fillable = [
         'booking_id',
         'wallet_id',
-        'amount',
-        'fee',
         'type',
         'status',
-        'reference_code'
+        'reference_code',
+        'gross_amount',
+        'fee_amount',
+        'net_amount',
+        'commission_rate',
+        'commission_amount',
+        'vat_rate',
+        'vat_amount',
+        'direction',
+        'currency',
+        'payment_method',
+        'external_transaction_id',
+        'parent_transaction_id',
+        'metadata',
     ];
 
     /**

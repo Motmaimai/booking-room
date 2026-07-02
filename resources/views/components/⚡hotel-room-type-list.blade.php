@@ -158,7 +158,7 @@ new class extends Component {
 
                         </div>
                         @if(auth()->check() && auth()->user()->hasRole('user'))
-                            <a href="{{ route('hotel.booking', ['id' => $room->id, 'checkin' => $checkIn, 'checkout' => $checkOut]) }}"
+                            <a href="{{ route('hotel.booking', ['id' => $room->id]) }}"
                             class="flex items-center justify-center w-full py-4 bg-gray-900 text-white text-center text-xs font-black uppercase tracking-[0.2em] rounded-xl hover:bg-rose-500 transition-colors shadow-lg shadow-gray-200">
                                 {{ __('0d5627f7-78ed-466c-8887-1c919e5c0fb0') }}
                                 <i class="fa-solid fa-arrow-right ml-2 opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all"></i>
