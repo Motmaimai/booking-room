@@ -37,13 +37,9 @@ new class extends Component {
         $this->calculateProgress();
     }
 
-     public function calculateProgress()
+    public function calculateProgress()
     {
-        if (!Auth::check()) {
-            return;
-        }
-
-        $user = Auth::user();
+        $user = $this->user;
 
         // ------------------------------------------------------------------
         // TRUY VẤN TỐI ƯU: Lấy tất cả dữ liệu thô của User trong 1 câu SQL duy nhất

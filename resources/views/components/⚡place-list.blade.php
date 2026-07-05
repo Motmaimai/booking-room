@@ -202,8 +202,10 @@ new class extends Component
             <div class="group cursor-pointer">
                 {{-- Hình ảnh --}}
                 <div class="relative aspect-[3/4] overflow-hidden rounded-[2rem] bg-gray-100 shadow-sm transition-all group-hover:shadow-xl">
-                    <img src="{{ $place->primaryImage ? Storage::url($place->primaryImage->image) : 'https://picsum.photos/600/800' }}"
-                        class="object-cover w-full h-full group-hover:scale-110 transition-transform duration-500">
+                    <a href="{{ route('place.detail', ['slug' => $place->slug]) }}" class="absolute inset-0 z-0">
+                        <img src="{{ $place->primaryImage ? Storage::url($place->primaryImage->image) : 'https://picsum.photos/600/800' }}"
+                            class="object-cover w-full h-full group-hover:scale-110 transition-transform duration-500">
+                    </a>
 
                     {{-- Overlay thông tin nhanh --}}
                     <div class="absolute inset-x-0 bottom-0 p-6 bg-gradient-to-t from-black/80 via-black/20 to-transparent text-white">
