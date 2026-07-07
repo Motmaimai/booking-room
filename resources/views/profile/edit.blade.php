@@ -18,7 +18,7 @@
         <meta name="twitter:title" content="Thiết lập tài khoản | CheckinNao">
     @endpush
     <!-- Thiết lập background tối đồng bộ với hệ thống kính mờ -->
-    <div class="min-h-screen bg-[#070a13] py-12 text-slate-100 relative overflow-hidden">
+    <div class="min-h-screen bg-[#f7f7f7] py-12 text-slate-100 relative overflow-hidden">
 
         <!-- Các dải đèn Neon định hình không gian mạng xã hội viễn tưởng -->
         <div class="absolute top-20 left-10 w-96 h-96 bg-rose-500/5 rounded-full blur-3xl pointer-events-none"></div>

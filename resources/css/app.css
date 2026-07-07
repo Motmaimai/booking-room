@@ -6,31 +6,73 @@
 @tailwind components;
 @tailwind utilities;
 
-/* 3. Các đoạn CSS tùy chỉnh của bạn để ở dưới cùng */
-/* Đổi màu các ngày được chọn (range) sang màu rose */
-.flatpickr-day.selected,
-.flatpickr-day.startRange,
-.flatpickr-day.endRange,
-.flatpickr-day.selected.inRange,
-.flatpickr-day.startRange.inRange,
-.flatpickr-day.endRange.inRange {
-    background: #e11d48 !important; /* Tailwind rose-600 */
-    border-color: #e11d48 !important;
+/* Tùy chỉnh Calendar Container */
+.flatpickr-calendar {
+    border-radius: 1.5rem !important; /* Bo góc mềm mại hơn */
+    box-shadow: 0 20px 40px -15px rgba(0,0,0,0.1) !important;
+    border: 1px solid #f3f4f6 !important;
+    padding: 10px !important;
+    background: #ffffff !important;
 }
 
-/* Đổi màu khoảng giữa (inRange) sang màu rose nhạt */
-.flatpickr-day.inRange {
-    background: #ffe4e6 !important; /* Tailwind rose-100 */
-    color: #e11d48 !important;
+/* Khu vực Month & Year */
+.flatpickr-month {
+    height: 60px !important;
+    padding-top: 10px !important;
 }
 
-/* Đổi màu ngày hôm nay (nếu cần) */
+/* Ẩn kiểu select thô, thay bằng style tùy chỉnh */
+.flatpickr-monthDropdown-months,
+.flatpickr-current-year {
+    font-size: 14px !important;
+    font-weight: 800 !important;
+    color: #1f2937 !important; /* Gray-800 */
+    background: #f9fafb !important; /* Gray-50 */
+    border: 1px solid #e5e7eb !important;
+    border-radius: 0.75rem !important;
+    padding: 6px 12px !important;
+    cursor: pointer !important;
+    transition: all 0.2s ease !important;
+}
+
+.flatpickr-monthDropdown-months:hover,
+.flatpickr-current-year:hover {
+    background: #f3f4f6 !important;
+    border-color: #fb7185 !important; /* Rose-400 */
+}
+
+/* Loại bỏ mũi tên xấu của input năm */
+.flatpickr-current-year input[type="number"] {
+    -moz-appearance: textfield;
+}
+.flatpickr-current-year input[type="number"]::-webkit-inner-spin-button,
+.flatpickr-current-year input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+/* Căn chỉnh vị trí các nút chuyển tháng */
+.flatpickr-prev-month, .flatpickr-next-month {
+    top: 15px !important;
+    fill: #374151 !important;
+}
+
+/* Ngày được chọn */
+.flatpickr-day.selected {
+    background: #fb7185 !important; /* Rose-400 của bạn */
+    border-color: #fb7185 !important;
+    border-radius: 0.75rem !important;
+    font-weight: 800 !important;
+}
+
+/* Ngày hôm nay */
 .flatpickr-day.today {
-    border-color: #e11d48 !important;
+    border-color: #fb7185 !important;
+    color: #fb7185 !important;
 }
 
-/* Đổi màu hover */
+/* Hover ngày */
 .flatpickr-day:hover {
-    background: #f43f5e !important; /* Tailwind rose-500 */
-    color: white !important;
+    background: #fff1f2 !important; /* Rose-50 */
+    border-radius: 0.75rem !important;
 }

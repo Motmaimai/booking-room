@@ -183,13 +183,16 @@ new class extends Component
             {{ __('000fdc2d-b1a1-4135-8027-0b025b7433db') }}
         </button>
 
-        {{-- Lặp qua danh mục từ config/categories.php --}}
         @foreach(config('categories.checkin_types') as $id => $info)
             <button wire:click="setCategory('{{ $id }}')"
+                wire:loading.attr="disabled"
+                wire:target="setCategory"
                 class="flex items-center gap-2 px-5 py-2.5 rounded-xl border transition-all shrink-0 font-bold text-xs uppercase tracking-wider
                 {{ $category === $id ? 'bg-black text-white border-black' : 'bg-white text-gray-500 border-gray-100 hover:border-gray-300' }}">
 
-                {{-- Hiển thị Emoji từ config hoặc Icon tùy ý --}}
+                <!-- Icon loading khi đang tải danh mục -->
+                <i wire:loading wire:target="setCategory('{{ $id }}')" class="fa-solid fa-spinner fa-spin mr-1"></i>
+
                 <span>{{ $info['icon'] }}</span>
                 {{ __($info['label']) }}
             </button>
@@ -197,63 +200,73 @@ new class extends Component
     </div>
 
     {{-- Grid danh sách --}}
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-x-6 gap-y-10">
-        @forelse($places as $place)
-            <div class="group cursor-pointer">
-                {{-- Hình ảnh --}}
-                <div class="relative aspect-[3/4] overflow-hidden rounded-[2rem] bg-gray-100 shadow-sm transition-all group-hover:shadow-xl">
-                    <a href="{{ route('place.detail', ['slug' => $place->slug]) }}" class="absolute inset-0 z-0">
-                        <img src="{{ $place->primaryImage ? Storage::url($place->primaryImage->image) : 'https://picsum.photos/600/800' }}"
-                            class="object-cover w-full h-full group-hover:scale-110 transition-transform duration-500">
-                    </a>
-
-                    {{-- Overlay thông tin nhanh --}}
-                    <div class="absolute inset-x-0 bottom-0 p-6 bg-gradient-to-t from-black/80 via-black/20 to-transparent text-white">
-                        <a href="{{ route('user.profile', $place->user->id) }}" class="flex items-center gap-2 mb-2">
-                            <img src="{{ $place->user->avatar_url }}" class="w-6 h-6 rounded-full border border-white/50">
-                            <span class="text-[10px] font-bold uppercase tracking-widest">{{ $place->user->name }}</span>
-                        </a>
-                        <a href="{{ route('place.detail', ['slug' => $place->slug]) }}" class="font-black text-lg leading-tight line-clamp-2 uppercase tracking-tight hover:text-rose-200 transition-colors">
-                            {{ $place->title }}
-                        </a>
-                        <p class="text-[11px] font-medium text-gray-300 mt-1 flex items-center gap-1">
-                            <i class="fa-solid fa-location-dot text-[10px]"></i> {{ __(config('locations.vne_provinces.' . $place->city, $place->city)) }}
-                        </p>
-                    </div>
-
-                    {{-- Nút Like nhanh đã cập nhật --}}
-                    <button
-                        wire:click.stop="toggleLike('{{ $place->id }}')"
-                        class="absolute top-4 right-4 w-10 h-10 backdrop-blur-md rounded-full flex items-center justify-center transition-all z-20 shadow-sm
-                        {{ $place->isLikedBy(auth()->user()) ? 'bg-rose-500 text-white' : 'bg-white/20 text-white hover:bg-white/40' }}">
-                        <i class="fa-solid fa-heart text-sm {{ $place->isLikedBy(auth()->user()) ? 'animate-heartbeat' : '' }}"></i>
-                    </button>
-                </div>
-
-                {{-- Thống kê tương tác dưới ảnh --}}
-                <div class="flex items-center gap-4 mt-4 px-2">
-                    <div class="flex items-center gap-1.5 text-gray-400 text-xs font-bold">
-                        <i class="fa-solid fa-fire {{ $place->isLikedBy(auth()->user()) ? 'text-rose-500' : 'text-gray-300' }}"></i>
-                        <span class="{{ $place->isLikedBy(auth()->user()) ? 'text-gray-900' : '' }}">{{ $place->likes->count() }}</span>
-                    </div>
-                    <div class="flex items-center gap-1.5 text-gray-400 text-xs font-bold">
-                        <i class="fa-solid fa-comment text-gray-300"></i>
-                        <span>{{ $place->comments->count() }}</span>
-                    </div>
-                    <div class="ml-auto">
-                        <span class="text-[10px] font-black text-gray-300 uppercase tracking-widest">{{ $place->created_at->diffForHumans() }}</span>
-                    </div>
-                </div>
+    <div class="relative">
+        <div wire:loading.delay.short wire:target="setCategory, searchCity, search"
+            class="absolute inset-0 z-50 flex items-center justify-center bg-white/70 backdrop-blur-sm rounded-[2rem]">
+            <div class="flex flex-col items-center gap-3">
+                <i class="fa-solid fa-spinner fa-spin text-rose-500 text-3xl"></i>
+                <span class="text-xs font-black text-rose-500 uppercase tracking-widest">Đang tải dữ liệu...</span>
             </div>
-        @empty
-            <div class="col-span-full py-20 text-center">
-                <div class="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <i class="fa-solid fa-map-pin text-3xl text-gray-200"></i>
-                </div>
-                <p class="text-gray-400 font-medium">{{ __('b192811d-1da9-4460-951d-974385a2db7c') }}</p>
-            </div>
-        @endforelse
+        </div>
 
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-x-6 gap-y-10">
+            @forelse($places as $place)
+                <div class="group cursor-pointer">
+                    {{-- Hình ảnh --}}
+                    <div class="relative aspect-[3/4] overflow-hidden rounded-[2rem] bg-gray-100 shadow-sm transition-all group-hover:shadow-xl">
+                        <a href="{{ route('place.detail', ['slug' => $place->slug]) }}" class="absolute inset-0 z-0">
+                            <img src="{{ $place->primaryImage ? Storage::url($place->primaryImage->image) : 'https://picsum.photos/600/800' }}"
+                                class="object-cover w-full h-full group-hover:scale-110 transition-transform duration-500">
+                        </a>
+
+                        {{-- Overlay thông tin nhanh --}}
+                        <div class="absolute inset-x-0 bottom-0 p-6 bg-gradient-to-t from-black/80 via-black/20 to-transparent text-white">
+                            <a href="{{ route('user.profile', $place->user->id) }}" class="flex items-center gap-2 mb-2">
+                                <img src="{{ $place->user->avatar_url }}" class="w-6 h-6 rounded-full border border-white/50">
+                                <span class="text-[10px] font-bold uppercase tracking-widest">{{ $place->user->name }}</span>
+                            </a>
+                            <a href="{{ route('place.detail', ['slug' => $place->slug]) }}" class="font-black text-lg leading-tight line-clamp-2 uppercase tracking-tight hover:text-rose-200 transition-colors">
+                                {{ $place->title }}
+                            </a>
+                            <p class="text-[11px] font-medium text-gray-300 mt-1 flex items-center gap-1">
+                                <i class="fa-solid fa-location-dot text-[10px]"></i> {{ __(config('locations.vne_provinces.' . $place->city, $place->city)) }}
+                            </p>
+                        </div>
+
+                        {{-- Nút Like nhanh đã cập nhật --}}
+                        <button
+                            wire:click.stop="toggleLike('{{ $place->id }}')"
+                            class="absolute top-4 right-4 w-10 h-10 backdrop-blur-md rounded-full flex items-center justify-center transition-all z-20 shadow-sm
+                            {{ $place->isLikedBy(auth()->user()) ? 'bg-rose-500 text-white' : 'bg-white/20 text-white hover:bg-white/40' }}">
+                            <i class="fa-solid fa-heart text-sm {{ $place->isLikedBy(auth()->user()) ? 'animate-heartbeat' : '' }}"></i>
+                        </button>
+                    </div>
+
+                    {{-- Thống kê tương tác dưới ảnh --}}
+                    <div class="flex items-center gap-4 mt-4 px-2">
+                        <div class="flex items-center gap-1.5 text-gray-400 text-xs font-bold">
+                            <i class="fa-solid fa-fire {{ $place->isLikedBy(auth()->user()) ? 'text-rose-500' : 'text-gray-300' }}"></i>
+                            <span class="{{ $place->isLikedBy(auth()->user()) ? 'text-gray-900' : '' }}">{{ $place->likes->count() }}</span>
+                        </div>
+                        <div class="flex items-center gap-1.5 text-gray-400 text-xs font-bold">
+                            <i class="fa-solid fa-comment text-gray-300"></i>
+                            <span>{{ $place->comments->count() }}</span>
+                        </div>
+                        <div class="ml-auto">
+                            <span class="text-[10px] font-black text-gray-300 uppercase tracking-widest">{{ $place->created_at->diffForHumans() }}</span>
+                        </div>
+                    </div>
+                </div>
+            @empty
+                <div class="col-span-full py-20 text-center">
+                    <div class="w-20 h-20 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fa-solid fa-map-pin text-3xl text-gray-200"></i>
+                    </div>
+                    <p class="text-gray-400 font-medium">{{ __('b192811d-1da9-4460-951d-974385a2db7c') }}</p>
+                </div>
+            @endforelse
+
+        </div>
     </div>
 
     @if($places->isNotEmpty())

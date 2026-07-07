@@ -1,13 +1,13 @@
-<section class="relative overflow-hidden bg-[#111827]/40 backdrop-blur-2xl border border-white/10 rounded-[32px] p-6 md:p-8 shadow-2xl">
+<section class="relative overflow-hidden bg-white backdrop-blur-2xl border border-white/10 rounded-[32px] p-6 md:p-8 shadow-2xl">
 
     <div class="absolute -right-24 -bottom-24 w-64 h-64 bg-rose-500/10 rounded-full blur-3xl pointer-events-none"></div>
 
     <header class="mb-8 pb-6 border-b border-white/5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <h2 class="text-xl font-black text-white tracking-tight flex items-center gap-2">
+            <h2 class="text-xl font-black text-gray-800 tracking-tight flex items-center gap-2">
                 <span>{{ __('61731f98-dc98-4fe3-bc11-3433b8cf2d83') }}</span> 🔐
             </h2>
-            <p class="mt-1 text-xs text-slate-400 font-medium">
+            <p class="mt-1 text-xs text-gray-500 font-medium">
                 {{ __('31102353-3a64-4a56-ae0d-6c34e3953437') }}
             </p>
         </div>
@@ -24,12 +24,12 @@
         <div class="grid grid-cols-1 gap-5">
 
             <div class="space-y-1.5">
-                <label for="update_password_current_password" class="text-xs font-bold uppercase tracking-wider text-slate-300">{{ __('9dcacce3-cb21-4558-a283-013f14603be7') }}</label>
+                <label for="update_password_current_password" class="text-xs font-bold uppercase tracking-wider text-gray-500">{{ __('9dcacce3-cb21-4558-a283-013f14603be7') }}</label>
                 <div class="relative">
                     <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-500 text-sm pointer-events-none">🔑</span>
                     <input id="update_password_current_password" name="current_password" type="password" autocomplete="current-password"
                            placeholder="••••••••"
-                           class="block w-full pl-10 pr-4 py-2.5 bg-slate-950/60 border border-white/10 rounded-xl text-sm text-white focus:outline-none focus:ring-2 focus:ring-rose-500/50 focus:border-rose-500 transition-all tracking-widest">
+                           class="block w-full pl-10 pr-4 py-2.5 border-gray-300 rounded-xl text-sm text-white focus:outline-none focus:ring-2 focus:ring-rose-500/50 focus:border-rose-500 transition-all tracking-widest">
                 </div>
                 <x-input-error :messages="$errors->updatePassword->get('current_password')" class="mt-1 text-xs text-rose-400" />
             </div>
@@ -37,23 +37,23 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
 
                 <div class="space-y-1.5">
-                    <label for="update_password_password" class="text-xs font-bold uppercase tracking-wider text-slate-300">{{ __("fe2050f0-b0d6-471b-9617-fe5b8b8a955c") }}</label>
+                    <label for="update_password_password" class="text-xs font-bold uppercase tracking-wider text-gray-500">{{ __("fe2050f0-b0d6-471b-9617-fe5b8b8a955c") }}</label>
                     <div class="relative">
                         <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-500 text-sm pointer-events-none">✨</span>
                         <input id="update_password_password" name="password" type="password" autocomplete="new-password"
                                placeholder="{{ __('af933b2d-8871-4a46-9fc0-8dd29fe53a80') }}"
-                               class="block w-full pl-10 pr-4 py-2.5 bg-slate-950/60 border border-white/10 rounded-xl text-sm text-white focus:outline-none focus:ring-2 focus:ring-rose-500/50 focus:border-rose-500 transition-all tracking-widest">
+                               class="block w-full pl-10 pr-4 py-2.5 border-gray-300 rounded-xl text-sm text-white focus:outline-none focus:ring-2 focus:ring-rose-500/50 focus:border-rose-500 transition-all tracking-widest">
                     </div>
                     <x-input-error :messages="$errors->updatePassword->get('password')" class="mt-1 text-xs text-rose-400" />
                 </div>
 
                 <div class="space-y-1.5">
-                    <label for="update_password_password_confirmation" class="text-xs font-bold uppercase tracking-wider text-slate-300">{{ __('50180e2f-953e-496d-9d59-b3be917354a9') }}</label>
+                    <label for="update_password_password_confirmation" class="text-xs font-bold uppercase tracking-wider text-gray-500">{{ __('50180e2f-953e-496d-9d59-b3be917354a9') }}</label>
                     <div class="relative">
                         <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-500 text-sm pointer-events-none">🔄</span>
                         <input id="update_password_password_confirmation" name="password_confirmation" type="password" autocomplete="new-password"
                                placeholder="{{ __('76bb56b8-dd87-4f9d-9215-bf461ff0db6f') }}"
-                               class="block w-full pl-10 pr-4 py-2.5 bg-slate-950/60 border border-white/10 rounded-xl text-sm text-white focus:outline-none focus:ring-2 focus:ring-rose-500/50 focus:border-rose-500 transition-all tracking-widest">
+                               class="block w-full pl-10 pr-4 py-2.5 border-gray-300 rounded-xl text-sm text-white focus:outline-none focus:ring-2 focus:ring-rose-500/50 focus:border-rose-500 transition-all tracking-widest">
                     </div>
                     <x-input-error :messages="$errors->updatePassword->get('password_confirmation')" class="mt-1 text-xs text-rose-400" />
                 </div>

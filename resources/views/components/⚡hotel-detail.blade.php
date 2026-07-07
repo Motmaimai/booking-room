@@ -23,7 +23,7 @@ new class extends Component {
     public function mount(Hotel $hotel)
     {
         // Load các quan hệ cần thiết để hiển thị
-        $this->hotel = $hotel->load(['images', 'amenities', 'roomTypes.images']);
+        $this->hotel = $hotel->load(['images', 'amenities', 'roomTypes.images', 'owner']);
 
         $this->checkIn = now()->format('Y-m-d');
         $this->checkOut = now()->addDay()->format('Y-m-d');
@@ -139,16 +139,18 @@ new class extends Component {
 <div class="max-w-[1200px] mx-auto px-6 py-8">
     {{-- Header Section --}}
     <div class="mb-6">
+        {{-- Tên khách sạn và Check-mark --}}
         <h1 class="text-4xl font-black text-gray-900 uppercase tracking-tighter leading-tight flex items-center gap-2">
             <span>{{ $hotel->name }}</span>
-
             @if($hotel->owner->is_verified)
                 <span class="flex items-center" title="Thành viên uy tín">
                     <i class="fa-solid fa-circle-check text-rose-500 text-2xl"></i>
                 </span>
             @endif
         </h1>
-        <div class="flex items-center gap-4 mt-3 text-sm font-bold">
+
+        {{-- Nhóm thông tin Đánh giá & Địa chỉ (Ưu tiên) --}}
+        <div class="flex items-center gap-4 mt-3 text-sm font-bold flex-wrap">
             <div class="flex items-center gap-1 text-[#fb7185]">
                 @for($i = 0; $i < $hotel->star_rating; $i++)
                     <i class="fa-solid fa-star text-[10px]"></i>
@@ -157,8 +159,27 @@ new class extends Component {
             </div>
             <span class="text-gray-400 font-medium">•</span>
             <span class="underline text-gray-500 decoration-rose-300 decoration-2 underline-offset-4 cursor-pointer hover:text-rose-500 transition-colors">
-                {{ $hotel->address }}
+                {{ $hotel->address }}, {{ $hotel->district }}, {{ __(config('locations.vne_provinces.' . $hotel->city, $hotel->city)) }}
             </span>
+        </div>
+
+        {{-- Nhóm thông tin chủ sở hữu (Phụ - Style kín đáo hơn) --}}
+        <div class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-[13px] bg-white shadow-2xl shadow-gray-200 p-3 rounded-xl border border-gray-100">
+            <div class="flex items-center gap-2 text-gray-600">
+                <span class="font-bold text-gray-900">{{ __('Chủ sở hữu') }}:</span>
+                <span class="text-gray-700">{{ $hotel->owner->name }}</span>
+            </div>
+
+            <div class="flex items-center gap-4 text-gray-500">
+                <a href="mailto:{{ $hotel->owner->email }}" class="flex items-center gap-1.5 hover:text-rose-500 transition-colors">
+                    <i class="fa-regular fa-envelope"></i>
+                    <span>{{ $hotel->owner->email }}</span>
+                </a>
+                <a href="tel:{{ $hotel->owner->phone }}" class="flex items-center gap-1.5 hover:text-rose-500 transition-colors">
+                    <i class="fa-solid fa-phone-flip"></i>
+                    <span>{{ $hotel->owner->phone }}</span>
+                </a>
+            </div>
         </div>
     </div>
 

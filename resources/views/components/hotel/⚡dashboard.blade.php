@@ -16,11 +16,11 @@ new class extends Component {
     public function processWithdraw()
     {
         $userId = Auth::id();
-        $wallet = Wallet::where('user_id', $userId)->where('type', \App\Models\Wallet::TYPE_HOTEL)->first();
+        $wallet = Wallet::where('user_id', $userId)->where('type', Wallet::TYPE_HOTEL)->first();
 
         // 1. Validate
         $this->validate([
-            'withdrawAmount' => 'required|numeric|min:10000|max:' . $wallet->balance,
+            'withdrawAmount' => 'required|numeric|min:10000|max:' . ($wallet->balance ?? 0),
         ], [
             'withdrawAmount.max' => 'Số tiền rút không được vượt quá số dư khả dụng.',
             'withdrawAmount.min' => 'Số tiền rút tối thiểu là 10.000đ',
@@ -28,16 +28,19 @@ new class extends Component {
 
         // 2. Trừ tiền và lưu Transaction
         DB::transaction(function () use ($wallet) {
-            // Cập nhật ví
+            // Cập nhật ví (trừ số dư khả dụng)
             $wallet->decrement('balance', $this->withdrawAmount);
 
-            // Lưu giao dịch
+            // Lưu giao dịch với cấu trúc model mới
             Transaction::create([
                 'wallet_id'      => $wallet->id,
-                'amount'         => -$this->withdrawAmount, // Số âm vì là rút tiền
                 'type'           => Transaction::TYPE_PAYOUT,
                 'status'         => Transaction::STATUS_PENDING,
                 'reference_code' => 'WITHDRAW-' . strtoupper(uniqid()),
+                // Sử dụng các trường dữ liệu mới từ model
+                'net_amount'     => $this->withdrawAmount, // Số tiền thực tế rút
+                'direction'      => 'out',                 // Định hướng tiền ra
+                'currency'       => 'VND',
             ]);
         });
 
@@ -307,7 +310,7 @@ new class extends Component {
                             <div>
                                 <p class="text-[9px] font-black text-gray-500 uppercase tracking-[0.2em] mb-1">{{ __('c16e76e8-5113-41a5-9d86-82848f4ff323') }}</p>
                                 <p class="text-sm font-bold leading-relaxed text-gray-200">
-                                    {{ $hotel->address }}, {{ $hotel->district }}, {{ $hotel->city }}
+                                    {{ $hotel->address }}, {{ $hotel->district }}, {{ __(config('locations.vne_provinces.' . $hotel->city, $hotel->city)) }}
                                 </p>
                             </div>
                             <div class="grid grid-cols-2 gap-4">

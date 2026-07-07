@@ -1,13 +1,13 @@
-<section class="relative overflow-hidden bg-[#111827]/40 backdrop-blur-2xl border border-white/10 rounded-[32px] p-6 md:p-8 shadow-2xl">
+<section class="relative overflow-hidden bg-white backdrop-blur-2xl border border-white/10 rounded-[32px] p-6 md:p-8 shadow-2xl">
 
     <div class="absolute -right-24 -bottom-24 w-64 h-64 bg-rose-600/10 rounded-full blur-3xl pointer-events-none"></div>
 
     <header class="mb-8 pb-6 border-b border-white/5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <h2 class="text-xl font-black text-white tracking-tight flex items-center gap-2">
+            <h2 class="text-xl font-black text-gray-800 tracking-tight flex items-center gap-2">
                 <span>{{ __('27d7d462-21a5-46b9-ba85-fefa84e415ca') }}</span> 🚨
             </h2>
-            <p class="mt-1 text-xs text-slate-400 font-medium">
+            <p class="mt-1 text-xs text-gray-500 font-medium">
                 {{ __('913e0a43-449c-48f7-b65c-8a6780a8d949') }}
             </p>
         </div>

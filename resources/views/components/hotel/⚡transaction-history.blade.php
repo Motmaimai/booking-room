@@ -41,6 +41,7 @@ new class extends Component
         <table class="w-full text-left">
             <thead>
                 <tr class="text-[9px] font-black text-gray-400 uppercase tracking-widest border-b border-gray-100">
+                    <th class="pb-4">ID</th>
                     <th class="pb-4">{{ __('8b9c667b-ef5e-48f1-9af9-f74eeaef4bba') }}</th>
                     <th class="pb-4">{{ __('4b56270a-eccd-4934-9637-91c9f5339dc6') }}</th>
                     <th class="pb-4">{{ __('0b173379-db68-48ef-b5fb-76142b5c3b3a') }}</th>
@@ -53,6 +54,10 @@ new class extends Component
             <tbody class="text-xs font-bold text-gray-600">
                 @forelse($transactions as $tx)
                 <tr class="border-b border-gray-50 last:border-0 hover:bg-gray-50 transition-colors">
+                    {{-- ID --}}
+                    <td class="py-4 text-gray-400 font-mono text-[10px]">
+                        {{ substr($tx->id, 0, 8) }}...
+                    </td>
 
                     {{-- BOOKING --}}
                     <td class="py-4">

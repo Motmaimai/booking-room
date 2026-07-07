@@ -107,25 +107,6 @@ new class extends Component {
     }
 
     // Chỉ cập nhật trạng thái
-    public function updateStatus($bookingId, $newStatus)
-    {
-        $allowedStatus = ['pending', 'confirmed', 'checked_in', 'checked_out', 'cancelled'];
-        if (!in_array($newStatus, $allowedStatus)) {
-            $this->dispatch('notify', message: __('bc2a40da-b58a-43d3-9d17-f464aa21eca1'), type: 'error');
-            return;
-        }
-
-        $booking = Booking::whereHas('hotel', function($q) {
-            $q->where('owner_id', Auth::id());
-        })->findOrFail($bookingId);
-
-        $booking->update(['status' => $newStatus]);
-        if($newStatus === 'checked_out'){
-            app(BookingPaymentService::class)
-            ->releaseEscrow($booking);
-        }
-        $this->dispatch('notify', message: __('184c04c7-bcde-493b-a288-dff73074aa45') . " {$booking->booking_code} " . __('910f6d71-796b-432f-a905-71523b83296e') . " " . strtoupper($newStatus), type: 'info');
-    }
 
     public function updateStatus($bookingId, $newStatus)
     {
@@ -380,7 +361,7 @@ new class extends Component {
                                 </td>
                                 <td class="px-8 py-6">
                                     <p class="text-sm font-black text-rose-500">{{ __('c4e6aca5-9959-4850-8f93-0905ff329d7a') }} {{ number_format($booking->total_price, 0) }}</p>
-                                    <p class="text-[9px] font-bold text-gray-400 uppercase tracking-widest mt-1">{{ $booking->booking_code }}</p>
+                                    <p class="text-[9px] font-bold text-gray-400 uppercase tracking-widest mt-1">Code : {{ $booking->booking_code }}</p>
                                 </td>
                                 <td class="px-8 py-6">
                                     <span class="px-3 py-1 text-[9px] font-black uppercase rounded-full

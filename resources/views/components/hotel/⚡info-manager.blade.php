@@ -12,6 +12,7 @@ new class extends Component
     public string $name = '';
     public int $star_rating = 0;
     public string $city = '';
+    public string $district = '';
     public string $address = '';
     public string $phone = '';
     public string $description = '';
@@ -33,6 +34,7 @@ new class extends Component
         $this->name = $hotel->name ?? '';
         $this->star_rating = $hotel->star_rating ?? 0;
         $this->city = $hotel->city ?? '';
+        $this->district = $hotel->district ?? '';
 
         $allProvinces = config('locations.vne_provinces', []);
 
@@ -54,6 +56,7 @@ new class extends Component
             'name' => 'required|string|max:255',
             'star_rating' => 'nullable|integer|min:0|max:5',
             'city' => 'required|string|max:255',
+            'district' => 'required|string|max:255',
             'address' => 'required|string|max:255',
             'phone' => 'nullable|string|max:20',
             'description' => 'nullable|string',
@@ -174,6 +177,13 @@ new class extends Component
                 </div>
             </div>
 
+            <div>
+                <label class="text-xs font-black text-gray-400 uppercase tracking-[0.2em] ml-1">Quận / Huyện</label>
+                <input type="text" wire:model="district"
+                    placeholder="Nhập quận/huyện..."
+                    class="w-full border-gray-300 rounded-xl p-3 focus:ring-rose-500 focus:border-rose-500 transition-all mt-2">
+                @error('district') <span class="text-red-500 text-[10px] mt-1">{{ $message }}</span> @enderror
+            </div>
         </div>
 
         <div class="md:col-span-3">
@@ -207,4 +217,5 @@ new class extends Component
             {{ __('59cc3c2a-21f6-4921-84da-2a96360ee74d') }}
         </button>
     </div>
+
 </div>
