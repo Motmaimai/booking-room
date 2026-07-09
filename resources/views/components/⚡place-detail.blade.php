@@ -96,6 +96,26 @@ new class extends Component {
                 style="white-space: pre-line;">
                 {{ $place->description }}
             </div>
+            @if($place->lat && $place->lng)
+                <div class="mt-6">
+                    <label class="flex items-center gap-2 text-[10px] font-black text-rose-500 uppercase tracking-widest mb-3">
+                        <span class="flex items-center justify-center w-5 h-5 rounded-full bg-rose-100 text-rose-500">
+                            <i class="fa-solid fa-map-location-dot text-[10px]"></i>
+                        </span>
+                        {{ __('Vị trí trên bản đồ') }}
+                    </label>
+                    <div class="overflow-hidden rounded-2xl border border-slate-100 shadow-sm">
+                        <iframe
+                            width="100%"
+                            height="300"
+                            frameborder="0"
+                            style="border:0"
+                            src="https://www.openstreetmap.org/export/embed.html?bbox={{ $place->lng-0.01 }}%2C{{ $place->lat-0.01 }}%2C{{ $place->lng+0.01 }}%2C{{ $place->lat+0.01 }}&amp;layer=mapnik&amp;marker={{ $place->lat }}%2C{{ $place->lng }}"
+                            allowfullscreen>
+                        </iframe>
+                    </div>
+                </div>
+            @endif
         </div>
 
         {{-- Hình ảnh --}}

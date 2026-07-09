@@ -6,15 +6,18 @@ use Livewire\WithFileUploads;
 use App\Models\Place;
 use App\Models\PlaceImage;
 use Livewire\Attributes\On;
+use App\Traits\GeocodingTrait;
 
 new class extends Component
 {
-    use WithFileUploads;
+    use WithFileUploads, GeocodingTrait;
 
     public $showModal = false;
     public $placeId;
 
     // Các trường dữ liệu form
+    public $lat;
+    public $lng;
     public $title = '';
     public $city = '';
     public $address = '';
@@ -46,12 +49,14 @@ new class extends Component
         $this->address = $place->address;
         $this->description = $place->description;
         $this->category = $place->category;
+        $this->lat = $place->lat;
+        $this->lng = $place->lng;
 
         // Nạp danh sách ảnh đã có
         $this->existingImages = PlaceImage::where('place_id', $id)->get()->toArray();
 
         $allProvinces = config('locations.vne_provinces', []);
-        $this->searchCity = $allProvinces[$this->city] ?? '';
+        $this->searchCity = __($allProvinces[$this->city]) ?? '';
 
         $this->newImages = []; // Reset ảnh mới
         $this->showModal = true;
@@ -117,7 +122,7 @@ new class extends Component
 ?>
 
 <div>
-        @if($showModal)
+    @if($showModal)
         <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/60 backdrop-blur-sm">
             <div class="bg-white rounded-[2.5rem] shadow-2xl w-full max-w-7xl overflow-hidden relative border border-gray-100">
 
@@ -182,9 +187,42 @@ new class extends Component
                             @error('newImages.*') <span class="text-rose-500 text-[10px] font-bold">{{ $message }}</span> @enderror
                         </div>
 
-                        <div class="space-y-2">
-                            <label class="text-[11px] font-black text-gray-400 uppercase tracking-[0.2em] ml-1">Địa chỉ chi tiết<span class="text-rose-500">*</span></label>
-                            <textarea wire:model="address" rows="3" class="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl text-gray-900 focus:ring-2 focus:ring-rose-500/20 outline-none transition-all font-bold resize-none leading-relaxed"></textarea>
+                        <div x-data="{
+                            lat: @entangle('lat'),
+                            lng: @entangle('lng'),
+                            getLocation() {
+                                if (navigator.geolocation) {
+                                    navigator.geolocation.getCurrentPosition((position) => {
+                                        $wire.call('getAddressFromCoordinates', position.coords.latitude, position.coords.longitude);
+                                    });
+                                }
+                            }
+                        }">
+                            <div class="relative">
+                                <label class="text-[11px] font-black text-slate-400 uppercase tracking-wider ml-1 mb-1 block">Địa chỉ</label>
+
+                                <div class="flex items-center gap-2">
+                                    <input type="text"
+                                        wire:model.live.debounce.1000ms="address"
+                                        x-on:blur="$wire.searchAddress($el.value)"
+                                        class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl">
+
+                                    <button type="button" @click="getLocation()"
+                                        class="flex items-center justify-center w-12 h-12 text-slate-400 hover:text-rose-500 bg-slate-50 border border-slate-200 rounded-xl transition-all shrink-0">
+                                        <i class="fa-solid fa-location-crosshairs"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="mt-4 overflow-hidden rounded-2xl border border-slate-200" x-show="lat && lng" x-cloak>
+                                <div class="h-64 w-full">
+                                    <iframe
+                                        width="100%" height="100%" frameborder="0" style="border:0"
+                                        :src="'https://www.openstreetmap.org/export/embed.html?bbox=' + (parseFloat(lng)-0.01) + ',' + (parseFloat(lat)-0.01) + ',' + (parseFloat(lng)+0.01) + ',' + (parseFloat(lat)+0.01) + '&layer=mapnik&marker=' + lat + ',' + lng"
+                                        allowfullscreen>
+                                    </iframe>
+                                </div>
+                            </div>
                         </div>
 
                         <div class="space-y-2">
@@ -232,7 +270,7 @@ new class extends Component
                         <div class="space-y-2"
                             x-data="{
                                 open: false,
-                                searchLabel: '{{ $initialName }}', // Quản lý chữ hiển thị trên Input
+                                searchLabel:  @entangle('searchCity'),
 
                                 selectItem(key, name) {
                                     this.searchLabel = name; // Điền tên tiếng Việt vào input
@@ -272,7 +310,7 @@ new class extends Component
 
                                     @forelse($filteredProvinces as $key => $name)
                                         <button type="button"
-                                                @mousedown="selectItem('{{ $key }}', '{{ $name }}')"
+                                                @mousedown="selectItem('{{ $key }}', '{{ __($name) }}')"
                                                 class="w-full flex items-center gap-3 px-4 py-3 hover:bg-rose-50 text-gray-700 rounded-xl transition-all group text-left">
                                             <i class="fa-solid fa-location-dot text-gray-400 group-hover:text-rose-500 transition-colors"></i>
                                             <span class="font-medium text-sm">{{ __($name) }}</span>

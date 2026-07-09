@@ -3,9 +3,13 @@
 use Livewire\Component;
 use App\Models\Hotel;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Http;
+use App\Traits\GeocodingTrait;
 
 new class extends Component
 {
+    use GeocodingTrait;
+
     public Hotel $hotel;
 
     // Các thuộc tính binding trực tiếp cho form
@@ -75,6 +79,7 @@ new class extends Component
 
         $this->dispatch('notify', message: __('ba8688e5-f8de-4e01-8ec3-7ec8ce48812b'), type: 'success');
     }
+
 };
 ?>
 
@@ -139,7 +144,18 @@ new class extends Component
             @enderror
         </div>
 
-        <div class="md:col-span-3" x-data="{ open: false }" @click.away="open = false">
+        <div class="md:col-span-3"
+            x-data="{
+                getLocation() {
+                    if (navigator.geolocation) {
+                        navigator.geolocation.getCurrentPosition((position) => {
+                            $wire.call('getAddressFromCoordinates', position.coords.latitude, position.coords.longitude);
+                        });
+                    } else {
+                        alert('Trình duyệt không hỗ trợ truy cập vị trí.');
+                    }
+                }
+            }">
             <label class="text-xs font-black text-gray-400 uppercase tracking-[0.2em] ml-1">{{ __('dbeb59dd-cc29-44c9-86b5-0eaa8a11a13c') }}</label>
 
             <div class="relative" x-data="{ open: false }">
@@ -184,14 +200,19 @@ new class extends Component
                     class="w-full border-gray-300 rounded-xl p-3 focus:ring-rose-500 focus:border-rose-500 transition-all mt-2">
                 @error('district') <span class="text-red-500 text-[10px] mt-1">{{ $message }}</span> @enderror
             </div>
-        </div>
 
-        <div class="md:col-span-3">
-            <label class="block text-xs font-bold text-gray-500 uppercase mb-2 tracking-wider">{{ __('1e2977fb-e1ad-46ff-b799-d9653f12b737') }}</label>
-            <input type="text" wire:model="address"
-                   placeholder="{{ __('89ce52d4-9a78-4a1c-95a2-b1eb9fc3269b') }}"
-                   class="w-full border-gray-300 rounded-xl p-3 focus:ring-rose-500 focus:border-rose-500 transition-all">
-            @error('address') <span class="text-red-500 text-[10px] mt-1">{{ $message }}</span> @enderror
+            <div class="mt-4">
+                <label class="block text-xs font-bold text-gray-500 uppercase mb-2 tracking-wider">{{ __('1e2977fb-e1ad-46ff-b799-d9653f12b737') }}</label>
+                <div class="relative">
+                    <input type="text" wire:model="address" placeholder="{{ __('89ce52d4-9a78-4a1c-95a2-b1eb9fc3269b') }}"
+                        class="w-full border-gray-300 rounded-xl p-3 focus:ring-rose-500 focus:border-rose-500 transition-all">
+                    <button type="button" @click="getLocation()" class="absolute right-3 top-3 text-gray-400 hover:text-rose-500">
+                        <i class="fa-solid fa-location-crosshairs"></i>
+                    </button>
+                </div>
+                @error('address') <span class="text-red-500 text-[10px] mt-1">{{ $message }}</span> @enderror
+            </div>
+
         </div>
 
         <div class="md:col-span-1">

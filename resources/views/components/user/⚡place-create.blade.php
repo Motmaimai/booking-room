@@ -5,11 +5,15 @@ use Livewire\WithFileUploads;
 use App\Models\Place;
 use App\Models\PlaceImage;
 use Illuminate\Support\Facades\Auth;
-use Stevebauman\Location\Facades\Location;
+use Illuminate\Support\Facades\Http;
+use App\Traits\GeocodingTrait;
 
 new class extends Component
 {
-    use WithFileUploads;
+    use WithFileUploads, GeocodingTrait;
+
+    public $lat;
+    public $lng;
 
     // Form fields
     public $title = '';
@@ -78,6 +82,8 @@ new class extends Component
             'city' => $this->city,
             'category' => $this->category,
             'is_published' => true,
+            'lat' => $this->lat,
+            'lng' => $this->lng,
         ]);
 
         foreach ($this->images as $index => $image) {
@@ -115,23 +121,19 @@ new class extends Component
 
     public function with(): array
     {
-        $userLocation = Location::get(request()->ip());
-        $userProvinceKey = null;
-
-        if ($userLocation && $userLocation->regionName) {
-            $slugWithDash = \Str::slug($userLocation->regionName);
-            $userProvinceKey = str_replace('-', '', $slugWithDash);
-        }
-        // 1. Lấy toàn bộ danh sách tỉnh thành từ config
+        // Chỉ cần lấy danh sách tỉnh thành
         $allProvinces = config('locations.vne_provinces', []);
-
-        // 2. Xác định tên hiển thị ban đầu dựa vào mã $city đang có (Phục vụ trang Edit bài viết)
-        $initialName = $allProvinces[$userProvinceKey] ?? '';
 
         return [
             'allProvinces' => $allProvinces,
-            'initialName' => $initialName
+            'initialName' => '' // Để rỗng, chúng ta sẽ để JS tự điền
         ];
+    }
+
+    // Thêm hàm này vào trong class của bạn
+    public function setCategory($value)
+    {
+        $this->category = $value;
     }
 
 };
@@ -280,13 +282,25 @@ new class extends Component
                     <div class="flex flex-wrap gap-1.5 pt-0.5">
                         @foreach(config('categories.checkin_types') as $key => $item)
                             <button type="button"
-                                wire:click="$set('category', '{{ $key }}')"
+                                {{-- Gọi đến hàm mới tạo --}}
+                                wire:click="setCategory('{{ $key }}')"
+                                {{-- Disabled nút khi hàm setCategory đang chạy --}}
+                                wire:loading.attr="disabled"
+                                wire:target="setCategory"
                                 class="px-3 py-2 rounded-xl text-[11px] font-bold border transition-all transform active:scale-95 flex items-center gap-1
                                 {{ $category === $key
                                     ? 'bg-rose-500 text-white border-rose-500 shadow-sm shadow-rose-500/20'
                                     : 'bg-slate-50/60 text-slate-600 border-slate-200/60 hover:bg-slate-100 hover:text-slate-900'
                                 }}">
-                                <span>{{ $item['icon'] }}</span>
+
+                                {{-- Icon thay đổi trạng thái khi đang xử lý --}}
+                                <span wire:loading.remove wire:target="setCategory('{{ $key }}')">
+                                    {{ $item['icon'] }}
+                                </span>
+                                <span wire:loading wire:target="setCategory('{{ $key }}')">
+                                    <i class="fa-solid fa-circle-notch animate-spin"></i>
+                                </span>
+
                                 <span>{{ __($item['label']) }}</span>
                             </button>
                         @endforeach
@@ -299,19 +313,30 @@ new class extends Component
                     {{-- Tỉnh thành phố --}}
                     <div class="space-y-1.5 md:col-span-7">
                         <!-- Thành phố / Tỉnh (Chiếm 5 cột) -->
-                        <div class="space-y-1.5 md:col-span-5"
-                            x-data="{
-                                open: false,
-                                searchLabel: '{{ __($initialName) }}',
+                        <div class="bg-white border border-slate-100 p-5 rounded-2xl shadow-sm space-y-4"
+                                x-data="{
+                                    open: false,
+                                    searchLabel: @entangle('searchCity'),
 
-                                selectItem(key, name) {
-                                    this.searchLabel = name;
-                                    this.open = false;
-                                    $wire.set('city', key);
-                                    $wire.set('searchCity', name);
-                                }
-                            }"
-                            @click.away="open = false">
+                                    // Hàm lấy vị trí GPS
+                                    getLocation() {
+                                        if (navigator.geolocation) {
+                                            navigator.geolocation.getCurrentPosition((position) => {
+                                                $wire.call('getAddressFromCoordinates', position.coords.latitude, position.coords.longitude);
+                                            });
+                                        }
+                                    },
+
+                                    // Hàm chọn tỉnh thành
+                                    selectItem(key, name) {
+                                        this.searchLabel = name;
+                                        this.open = false;
+                                        $wire.set('city', key);
+                                        $wire.set('searchCity', name);
+                                    }
+                                }"
+                                x-init="if(!$wire.searchCity) getLocation()" {{-- Chỉ tự động lấy vị trí nếu chưa có giá trị --}}
+                            >
 
                             <label class="text-[11px] font-black text-slate-400 uppercase tracking-wider ml-1">{{ __('965a12c6-03c7-4ae0-9f4c-f1ac5211f359') }} <span class="text-rose-500">*</span></label>
 
@@ -365,12 +390,60 @@ new class extends Component
                         </div>
 
                         <!-- Địa chỉ chi tiết (Chiếm 7 cột) -->
-                        <div class="space-y-1.5 md:col-span-7">
-                            <label class="text-[11px] font-black text-slate-400 uppercase tracking-wider ml-1">{{ __('66fd375d-e4a3-4d88-8d50-ea8aea0e7dca') }}<span class="text-rose-500">*</span></label>
-                            <input type="text" wire:model="address" placeholder="{{ __('7b10f84f-23c4-47bd-b32b-c46fbe29a7a0') }}"
-                                class="w-full px-4 py-3 bg-slate-50/60 border border-slate-200/60 rounded-xl focus:outline-none focus:border-rose-400 focus:bg-white transition-all text-xs font-semibold text-slate-800 placeholder-slate-400">
+
+                        <div class="space-y-1.5 md:col-span-7" x-data="{
+                                lat: @entangle('lat'),
+                                lng: @entangle('lng'),
+                                getLocation() {
+                                    if (navigator.geolocation) {
+                                        navigator.geolocation.getCurrentPosition((position) => {
+                                            // Gọi tới một hàm trong Livewire để xử lý tọa độ
+                                            $wire.call('getAddressFromCoordinates', position.coords.latitude, position.coords.longitude);
+                                        }, (error) => {
+                                            alert('Không thể lấy vị trí. Vui lòng cấp quyền truy cập vị trí.');
+                                        });
+                                    } else {
+                                        alert('Trình duyệt của bạn không hỗ trợ Geolocation.');
+                                    }
+                                }
+                            }">
+                            <label class="text-[11px] font-black text-slate-400 uppercase tracking-wider ml-1">
+                                {{ __('66fd375d-e4a3-4d88-8d50-ea8aea0e7dca') }}
+                                <span class="text-rose-500">*</span>
+                            </label>
+
+                            <div class="relative">
+                                <input type="text"
+                                    wire:model.live.debounce.1000ms="address"
+                                    x-on:blur="$wire.searchAddress($el.value)"
+                                    x-on:keydown.enter.prevent="$wire.searchAddress($el.value)"
+
+                                    placeholder="{{ __('7b10f84f-23c4-47bd-b32b-c46fbe29a7a0') }}"
+                                    class="w-full px-4 py-3 bg-slate-50/60 border border-slate-200/60 rounded-xl focus:outline-none focus:border-rose-400 focus:bg-white transition-all text-xs font-semibold text-slate-800 placeholder-slate-400 pr-10">
+
+                                <button type="button" @click="getLocation()"
+                                        class="absolute right-3 top-3 text-slate-400 hover:text-rose-500 transition-colors">
+                                    <i class="fa-solid fa-location-crosshairs"></i>
+                                </button>
+                            </div>
                             @error('address') <span class="text-rose-500 text-[11px] font-bold block mt-1">⚠️ {{ $message }}</span> @enderror
+
+                            <div class="mt-4 overflow-hidden rounded-2xl border border-slate-200"
+                                x-show="lat && lng"
+                                x-cloak>
+                                <div class="h-64 w-full">
+                                    <iframe
+                                        width="100%"
+                                        height="100%"
+                                        frameborder="0"
+                                        style="border:0"
+                                        :src="'https://www.openstreetmap.org/export/embed.html?bbox=' + (parseFloat(lng)-0.01) + ',' + (parseFloat(lat)-0.01) + ',' + (parseFloat(lng)+0.01) + ',' + (parseFloat(lat)+0.01) + '&layer=mapnik&marker=' + lat + ',' + lng"
+                                        allowfullscreen>
+                                    </iframe>
+                                </div>
+                            </div>
                         </div>
+
                     </div>
 
                 </div>

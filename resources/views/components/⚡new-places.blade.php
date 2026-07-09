@@ -5,7 +5,7 @@ use App\Models\Place;
 use App\Models\Hotel;
 use App\Models\PlaceComment;
 use Illuminate\Support\Facades\Auth;
-use Stevebauman\Location\Facades\Location;
+use Illuminate\Support\Facades\Http;
 
 new class extends Component {
     // Quản lý danh sách & phân trang
@@ -68,22 +68,6 @@ new class extends Component {
         if ($this->selectedProvince) {
             $placesQuery->where('city', $this->selectedProvince)->inRandomOrder($seed);
             $hotelsQuery->where('city', $this->selectedProvince)->inRandomOrder($seed);
-        } else {
-            $userLocation = Location::get(request()->ip());
-            $userProvinceKey = null;
-
-            if ($userLocation && $userLocation->regionName) {
-                $slugWithDash = \Str::slug($userLocation->regionName);
-                $userProvinceKey = str_replace('-', '', $slugWithDash);
-            }
-
-            if ($userProvinceKey && array_key_exists($userProvinceKey, config('locations.vne_provinces', []))) {
-                $placesQuery->orderByRaw("CASE WHEN city = '{$userProvinceKey}' THEN 1 ELSE 0 END DESC");
-                $hotelsQuery->orderByRaw("CASE WHEN city = '{$userProvinceKey}' THEN 1 ELSE 0 END DESC");
-            }
-
-            $placesQuery->inRandomOrder($seed);
-            $hotelsQuery->inRandomOrder($seed);
         }
 
         // Thực hiện lấy danh sách dữ liệu gốc
@@ -118,6 +102,35 @@ new class extends Component {
             'provinces' => $provinces
         ];
     }
+
+    public function getCityFromCoordinates($lat, $lng)
+    {
+        $response = Http::get("https://nominatim.openstreetmap.org/reverse", [
+            'lat' => $lat,
+            'lon' => $lng,
+            'format' => 'json',
+            'accept-language' => 'vi'
+        ]);
+
+        $data = $response->json();
+
+        if (isset($data['address'])) {
+            $rawProvinceName = $data['address']['state'] ?? $data['address']['city'] ?? $data['address']['province'] ?? '';
+
+            $allProvinces = config('locations.vne_provinces', []);
+
+            foreach ($allProvinces as $key => $transKey) {
+                $provinceLabel = __($transKey);
+                // So khớp "mềm" để tìm key tỉnh (ví dụ: 'ninhbinh')
+                if (mb_stripos(mb_strtolower($rawProvinceName), mb_strtolower(str_replace(['Tỉnh ', 'Thành phố '], '', $provinceLabel))) !== false) {
+                    $this->selectedProvince = $key;
+                    $this->checkHasMore(); // Cập nhật lại danh sách sau khi set tỉnh
+                    break;
+                }
+            }
+        }
+    }
+
 }; ?>
 
 <div class="max-w-7xl mx-auto px-4 py-12 font-sans text-slate-100 min-h-screen">
@@ -320,4 +333,16 @@ new class extends Component {
             background: rgba(244, 63, 94, 0.4);
         }
     </style>
+    @push('scripts')
+    <script>
+        document.addEventListener('livewire:navigated', () => {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition((position) => {
+                    // Gọi tới Livewire để set tỉnh dựa trên GPS
+                    @this.call('getCityFromCoordinates', position.coords.latitude, position.coords.longitude);
+                });
+            }
+        });
+    </script>
+    @endpush
 </div>
