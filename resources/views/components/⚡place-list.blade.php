@@ -16,6 +16,7 @@ new class extends Component
     public $searchCity = '';
     public $category = '';
     public $province = '';
+    public $userCurrentProvince = null;
 
     public function mount(Request $request)
     {
@@ -41,6 +42,8 @@ new class extends Component
         $query = Place::with(['user', 'images', 'likes', 'comments'])
             ->where('is_published', true);
 
+        $priorityProvince = session('user_province') ?? $this->userCurrentProvince;
+
         // Lọc theo tìm kiếm (Tên hoặc Thành phố)
         if ($this->search || $this->searchCity) {
 
@@ -51,10 +54,16 @@ new class extends Component
 
         }
 
+        if ($priorityProvince) {
+            $query->orderByRaw("CASE WHEN city = ? THEN 0 ELSE 1 END", [$priorityProvince]);
+        }
+
         // Lọc theo danh mục
         if ($this->category) {
             $query->where('category', $this->category);
         }
+
+        $query->latest();
 
         return [
             'places' => $query->latest()->paginate(50)
@@ -84,6 +93,37 @@ new class extends Component
     public function setCategory($cat)
     {
         $this->category = ($this->category === $cat) ? '' : $cat;
+    }
+
+    // Thêm method này vào trong `new class` của ⚡place-list.blade.php
+    public function getCityFromCoordinates($lat, $lng)
+    {
+        $response = Http::withHeaders([
+            'User-Agent' => 'CheckinNao/1.0'
+        ])->get("https://nominatim.openstreetmap.org/reverse", [
+            'lat' => $lat,
+            'lon' => $lng,
+            'format' => 'json',
+            'accept-language' => 'vi'
+        ]);
+
+        $data = $response->json();
+
+        if (isset($data['address'])) {
+            $rawProvinceName = $data['address']['state'] ?? $data['address']['city'] ?? $data['address']['province'] ?? '';
+            $allProvinces = config('locations.vne_provinces', []);
+
+            foreach ($allProvinces as $key => $transKey) {
+                $provinceLabel = __($transKey);
+                // So khớp để tìm key tỉnh
+                if (mb_stripos(mb_strtolower($rawProvinceName), mb_strtolower(str_replace(['Tỉnh ', 'Thành phố '], '', $provinceLabel))) !== false) {
+                    $this->userCurrentProvince = $key;
+                    session(['user_province' => $key]);
+                    // Không cần reset trang vì Livewire sẽ tự render lại khi properties thay đổi
+                    break;
+                }
+            }
+        }
     }
 };
 ?>
@@ -223,11 +263,21 @@ new class extends Component
                         <div class="absolute inset-x-0 bottom-0 p-6 bg-gradient-to-t from-black/80 via-black/20 to-transparent text-white">
                             <a href="{{ route('user.profile', $place->user->id) }}" class="flex items-center gap-2 mb-2">
                                 <img src="{{ $place->user->avatar_url }}" class="w-6 h-6 rounded-full border border-white/50">
-                                <span class="text-[10px] font-bold uppercase tracking-widest">{{ $place->user->name }}</span>
+
+                                <div class="flex items-center gap-1">
+                                    <span class="text-[10px] font-bold uppercase tracking-widest">{{ $place->user->name }}</span>
+
+                                    {{-- Kiểm tra tích xanh --}}
+                                    @if($place->user->is_verified)
+                                        <i class="fa-solid fa-circle-check text-rose-500 text-[10px]" title="Đã xác thực"></i>
+                                    @endif
+                                </div>
                             </a>
+
                             <a href="{{ route('place.detail', ['slug' => $place->slug]) }}" class="font-black text-lg leading-tight line-clamp-2 uppercase tracking-tight hover:text-rose-200 transition-colors">
                                 {{ $place->title }}
                             </a>
+
                             <p class="text-[11px] font-medium text-gray-300 mt-1 flex items-center gap-1">
                                 <i class="fa-solid fa-location-dot text-[10px]"></i> {{ __(config('locations.vne_provinces.' . $place->city, $place->city)) }}
                             </p>
@@ -274,4 +324,18 @@ new class extends Component
             {{ $places->links('livewire.pagination.custom-pagination') }}
         </div>
     @endif
+    @push('scripts')
+    <script>
+        document.addEventListener('livewire:navigated', () => {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition((position) => {
+                    // Gọi tới method trong class của place-list để set tỉnh
+                    @this.call('getCityFromCoordinates', position.coords.latitude, position.coords.longitude);
+                }, (error) => {
+                    console.log("Người dùng từ chối chia sẻ vị trí hoặc có lỗi xảy ra");
+                });
+            }
+        });
+    </script>
+    @endpush
 </div>

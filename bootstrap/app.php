@@ -15,6 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'role' => \App\Http\Middleware\CheckRole::class,
         ]);
         $middleware->web(append: [
+            \App\Http\Middleware\SetUserLocationMiddleware::class,
             \App\Http\Middleware\SetLocaleMiddleware::class,
             \App\Http\Middleware\UpdateUserLastSeen::class,
         ]);

@@ -109,7 +109,16 @@ new class extends Component
                     <div class="absolute -bottom-1 -right-1 w-3 h-3 bg-emerald-400 border-2 border-slate-50 rounded-full"></div>
                 </div>
                 <div>
-                    <p class="text-sm font-black text-slate-900 group-hover:text-rose-500 transition-colors">{{ $item->user->name }}</p>
+                    <div class="flex items-center gap-1">
+                        <p class="text-sm font-black text-slate-900 group-hover:text-rose-500 transition-colors">
+                            {{ $item->user->name }}
+                        </p>
+
+                        {{-- Kiểm tra trường is_verified --}}
+                        @if($item->user->is_verified)
+                            <i class="fa-solid fa-circle-check text-rose-500 text-xs" title="Đã xác thực"></i>
+                        @endif
+                    </div>
                     <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wide">{{ $item->created_at->diffForHumans() }}</p>
                 </div>
             </a>

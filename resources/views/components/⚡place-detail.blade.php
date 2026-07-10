@@ -114,6 +114,12 @@ new class extends Component {
                             allowfullscreen>
                         </iframe>
                     </div>
+                    <a href="https://www.google.com/maps/search/?api=1&query={{ $place->lat }},{{ $place->lng }}"
+                    target="_blank"
+                    class="flex justify-center items-center gap-2 w-full py-3 mt-4 text-[10px] font-black text-blue-600 uppercase tracking-widest bg-blue-50 rounded-2xl hover:bg-blue-100 transition-all">
+                        <i class="fa-solid fa-map-location-dot"></i>
+                        {{ __('Chỉ đường bằng Google Maps') }}
+                    </a>
                 </div>
             @endif
         </div>
