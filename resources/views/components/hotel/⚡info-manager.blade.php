@@ -20,6 +20,8 @@ new class extends Component
     public string $address = '';
     public string $phone = '';
     public string $description = '';
+    public string $lat = '';
+    public string $lng = '';
 
     public string $cityName = '';
 
@@ -64,6 +66,8 @@ new class extends Component
             'address' => 'required|string|max:255',
             'phone' => 'nullable|string|max:20',
             'description' => 'nullable|string',
+            'lat' => 'nullable|numeric',
+            'lng' => 'nullable|numeric',
         ], [
             'name.required' => __('5272f78e-0250-4082-9d87-5032ead509bb'),
             'city.required' => __('10a558e7-b58d-4c8a-a34b-c3e4c76a2798'),
@@ -75,11 +79,19 @@ new class extends Component
             $validated['slug'] = Str::slug($this->name) . '-' . Str::random(5);
         }
 
+        $validated['lat'] = $this->lat;
+        $validated['lng'] = $this->lng;
+
         $this->hotel->update($validated);
 
         $this->dispatch('notify', message: __('ba8688e5-f8de-4e01-8ec3-7ec8ce48812b'), type: 'success');
     }
 
+    public function setCoordinates($lat, $lng)
+    {
+        $this->lat = $lat;
+        $this->lng = $lng;
+    }
 };
 ?>
 
@@ -149,7 +161,13 @@ new class extends Component
                 getLocation() {
                     if (navigator.geolocation) {
                         navigator.geolocation.getCurrentPosition((position) => {
-                            $wire.call('getAddressFromCoordinates', position.coords.latitude, position.coords.longitude);
+                            const lat = position.coords.latitude;
+                            const lng = position.coords.longitude;
+
+                            $wire.set('lat', lat);
+                            $wire.set('lng', lng);
+
+                            $wire.call('getAddressFromCoordinates', lat, lng);
                         });
                     } else {
                         alert('Trình duyệt không hỗ trợ truy cập vị trí.');
@@ -209,6 +227,20 @@ new class extends Component
                     <button type="button" @click="getLocation()" class="absolute right-3 top-3 text-gray-400 hover:text-rose-500">
                         <i class="fa-solid fa-location-crosshairs"></i>
                     </button>
+                </div>
+                <div class="mt-4 overflow-hidden rounded-2xl border border-slate-200"
+                    x-show="lat && lng"
+                    x-cloak>
+                    <div class="h-64 w-full">
+                        <iframe
+                            width="100%"
+                            height="100%"
+                            frameborder="0"
+                            style="border:0"
+                            :src="'https://www.openstreetmap.org/export/embed.html?bbox=' + (parseFloat(lng)-0.01) + ',' + (parseFloat(lat)-0.01) + ',' + (parseFloat(lng)+0.01) + ',' + (parseFloat(lat)+0.01) + '&layer=mapnik&marker=' + lat + ',' + lng"
+                            allowfullscreen>
+                        </iframe>
+                    </div>
                 </div>
                 @error('address') <span class="text-red-500 text-[10px] mt-1">{{ $message }}</span> @enderror
             </div>

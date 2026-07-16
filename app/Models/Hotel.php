@@ -21,12 +21,12 @@ class Hotel extends Model
         'city',
         'district',
         'address',
-        'latitude',
-        'longitude',
         'star_rating',
         'checkin_time',
         'checkout_time',
-        'is_active'
+        'is_active',
+        'lat',
+        'lng'
     ];
 
     public function owner()

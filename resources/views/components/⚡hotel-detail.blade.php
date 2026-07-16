@@ -261,6 +261,31 @@ new class extends Component {
                     </div>
                 </div>
             </div>
+
+            <!-- Đặt sau block Quy định chung -->
+            @if($hotel->lat && $hotel->lng)
+                <div class="mt-8 overflow-hidden rounded-[2rem] border border-gray-100 shadow-xl bg-white">
+                    {{-- Header: Tiêu đề + Nút mở Google Maps --}}
+                    <div class="flex justify-between items-center px-6 pt-6">
+                        <h2 class="text-xl font-black uppercase tracking-tight text-gray-900">Vị trí trên bản đồ</h2>
+                        <a href="https://www.google.com/maps/search/?api=1&query={{ $hotel->lat }},{{ $hotel->lng }}"
+                        target="_blank"
+                        class="flex items-center gap-2 px-4 py-2 bg-gray-50 hover:bg-rose-500 text-gray-600 hover:text-white rounded-xl text-[10px] font-black uppercase tracking-widest transition-all shadow-sm">
+                            <i class="fa-solid fa-location-arrow"></i>
+                            {{ __('Mở Google Maps') }}
+                        </a>
+                    </div>
+
+                    {{-- Bản đồ --}}
+                    <div class="h-64 w-full mt-4">
+                        <iframe
+                            width="100%" height="100%" frameborder="0" style="border:0"
+                            src="https://www.openstreetmap.org/export/embed.html?bbox={{ (float)$hotel->lng - 0.01 }},{{ (float)$hotel->lat - 0.01 }},{{ (float)$hotel->lng + 0.01 }},{{ (float)$hotel->lat + 0.01 }}&layer=mapnik&marker={{ $hotel->lat }},{{ $hotel->lng }}"
+                            allowfullscreen>
+                        </iframe>
+                    </div>
+                </div>
+            @endif
         </div>
         {{-- Sidebar Booking --}}
         <div class="relative">
