@@ -40,7 +40,6 @@ new class extends Component {
             $query->where('status', $this->statusFilter);
         }
 
-        // 1. TÍNH DOANH THU TRONG THÁNG HIỆN TẠI (Chỉ tính các đơn thành công hoặc đã check-out)
         $monthlyRevenue = Booking::whereHas('hotel', function ($query) use ($ownerId) {
                 $query->where('owner_id', $ownerId);
             })
@@ -49,23 +48,18 @@ new class extends Component {
             ->whereYear('created_at', Carbon::now()->year)
             ->sum('total_price');
 
-        // 2. ĐẾM TỔNG SỐ ĐƠN ĐANG CHỜ XÁC NHẬN (Status: pending)
         $pendingCount = Booking::whereHas('hotel', function ($query) use ($ownerId) {
                 $query->where('owner_id', $ownerId);
             })
             ->where('status', 'pending')
             ->count();
 
-        // 3. ĐẾM SỐ PHÒNG ĐANG LƯU TRÚ THỰC TẾ (Status: checked_in)
-        // Tính tổng số lượng phòng ('rooms') khách đang ở thời điểm hiện tại
         $activeRoomsCount = Booking::whereHas('hotel', function ($query) use ($ownerId) {
                 $query->where('owner_id', $ownerId);
             })
             ->where('status', 'checked_in')
             ->sum('rooms');
 
-        // 4. TÍNH TỶ LỆ HỦY PHÒNG TRONG THÁNG
-        // Lấy tổng số đơn phát sinh trong tháng
         $totalMonthlyBookings = Booking::whereHas('hotel', function ($query) use ($ownerId) {
                 $query->where('owner_id', $ownerId);
             })
@@ -73,7 +67,6 @@ new class extends Component {
             ->whereYear('created_at', Carbon::now()->year)
             ->count();
 
-        // Lấy số đơn bị hủy trong tháng
         $cancelledMonthlyBookings = Booking::whereHas('hotel', function ($query) use ($ownerId) {
                 $query->where('owner_id', $ownerId);
             })
@@ -82,17 +75,14 @@ new class extends Component {
             ->whereYear('created_at', Carbon::now()->year)
             ->count();
 
-        // Tính toán tỷ lệ % hủy
         $cancellationRate = $totalMonthlyBookings > 0
             ? round(($cancelledMonthlyBookings / $totalMonthlyBookings) * 100, 1)
             : 0;
 
-        // --- Đoạn này là logic lấy danh sách booking chính của bro cũ (giữ nguyên) ---
         $bookings = Booking::with(['roomType', 'hotel'])
             ->whereHas('hotel', function ($query) use ($ownerId) {
                 $query->where('owner_id', $ownerId);
             })
-            // Thêm các điều kiện search và filter status nếu có...
             ->orderBy('created_at', 'desc')
             ->get();
 
@@ -105,8 +95,6 @@ new class extends Component {
             'cancellationRate' => $cancellationRate,
         ];
     }
-
-    // Chỉ cập nhật trạng thái
 
     public function updateStatus($bookingId, $newStatus)
     {
@@ -133,7 +121,6 @@ new class extends Component {
                 'status' => $newStatus,
             ];
 
-            // set timestamps theo status
             if ($newStatus === Booking::STATUS_CHECKED_IN) {
                 $updateData['checked_in_at'] = now();
             }
@@ -144,9 +131,6 @@ new class extends Component {
 
             $booking->update($updateData);
 
-            /**
-             * CHỈ RELEASE 1 LẦN
-             */
             if (
                 $newStatus === Booking::STATUS_CHECKED_OUT &&
                 is_null($booking->escrow_released_at)
@@ -170,7 +154,6 @@ new class extends Component {
 <div class="min-h-screen bg-[#f8fafc] p-4 md:p-8">
 
     <div class="max-w-7xl mx-auto">
-        {{-- Header --}}
         <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
             <div class="flex items-center gap-3.5">
                 <a href="{{ route('hotel.dashboard') }}"
@@ -321,7 +304,6 @@ new class extends Component {
                 </div>
             </div>
         </div>
-        {{-- Table Card --}}
         <div class="bg-white rounded-[2.5rem] border border-gray-100 shadow-sm overflow-hidden">
             <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse">
@@ -388,7 +370,6 @@ new class extends Component {
                                         @endif
 
                                         @if($booking->status == 'checked_in')
-                                            {{-- Thay đổi từ completed thành checked_out ở đây --}}
                                             <button wire:click="updateStatus('{{ $booking->id }}', 'checked_out')" class="w-8 h-8 flex items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 hover:bg-emerald-600 hover:text-white transition-all shadow-sm" title="Trả phòng (Check-out)">
                                                 <i class="fa-solid fa-right-from-bracket text-xs"></i>
                                             </button>

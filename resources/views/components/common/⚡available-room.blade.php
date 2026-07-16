@@ -18,7 +18,6 @@ new class extends Component
 
     public function openRoomSlider()
     {
-        // Gửi sự kiện lên component cha (nếu slider nằm ở cha)
         $this->dispatch('open-room-slider', roomTypeId: $this->room->id);
     }
 
@@ -34,14 +33,12 @@ new class extends Component
 
 <div class="group flex flex-col md:flex-row bg-white border border-gray-100 rounded-[2rem] overflow-hidden hover:shadow-xl transition-all duration-500">
 
-    {{-- KHỐI ẢNH PHÒNG - CLICK ĐỂ BẬT SLIDER DANH SÁCH ẢNH --}}
     <div class="md:w-1/3 aspect-[4/3] md:aspect-auto relative overflow-hidden cursor-zoom-in"
         wire:click="openRoomSlider('{{ $room->id }}')">
         @php $roomImg = $room->images->where('is_primary', true)->first() ?? $room->images->first(); @endphp
         <img src="{{ $roomImg ? Storage::url($roomImg->image) : 'https://picsum.photos/seed/'.$room->id.'/400/300' }}"
                 class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
 
-        {{-- Lớp phủ overlay chỉ báo khi hover vào ảnh phòng --}}
         <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2 text-white font-black text-xs uppercase tracking-widest">
             <i class="fa-solid fa-images text-lg animate-pulse"></i>
             {{ __('6001170d-1b14-47aa-baa3-86b20a59649d') }} ({{ $room->images->count() }})
@@ -70,7 +67,6 @@ new class extends Component
                 @foreach(['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'] as $dIndex => $dayLabel)
                     @php
                         $price = $room->prices->firstWhere('day_of_week', $dIndex);
-                        // Kiểm tra xem có phải là cuối tuần không (CN = 0, T7 = 6)
                         $isWeekend = ($dIndex === 0 || $dIndex === 6);
                     @endphp
 
@@ -88,7 +84,6 @@ new class extends Component
                     </div>
                 @endforeach
             </div>
-            {{-- HIỂN THỊ TIỆN ÍCH PHÒNG --}}
             @if($room->amenities->isNotEmpty())
                 <label class="block text-[9px] font-bold text-gray-400 uppercase tracking-widest mt-2">
                     {{ __('3e2126d2-f85b-46d7-997b-41333c51bb6c') }}
@@ -103,7 +98,6 @@ new class extends Component
                         </div>
                     @endforeach
 
-                    {{-- Hiển thị số lượng tiện ích còn lại nếu quá 6 --}}
                     @if($room->amenities->count() > 6)
                         <div class="flex items-center px-2 py-1 text-[9px] font-bold text-gray-400">
                             +{{ $room->amenities->count() - 6 }} {{ __('tiện ích khác') }}
@@ -121,20 +115,17 @@ new class extends Component
         @endphp
 
         @if($canBook)
-            {{-- Nút cho khách hàng (Role user) --}}
             <a href="{{ route('hotel.booking', ['id' => $room->id, 'checkin' => $checkIn, 'checkout' => $checkOut]) }}"
             class="w-full py-4 bg-gray-900 text-white text-center text-xs font-black uppercase tracking-[0.2em] rounded-xl hover:bg-rose-500 transition-colors shadow-lg shadow-gray-200">
                 {{ __('dbd62bc8-5702-46b0-9d24-95fa21629b54') }}
             </a>
         @elseif($user && $user->hasRole('hotel_owner'))
-            {{-- Nút cho chủ khách sạn (Bị disable hoặc hiển thị thông báo) --}}
             <button type="button"
                     wire:click="notifyRestricted"
                     class="w-full py-4 bg-gray-100 text-gray-400 text-center text-xs font-black uppercase tracking-[0.2em] rounded-xl cursor-not-allowed">
                 {{ __('e0448367-571d-42f4-9076-b736a9d07b58') }}
             </button>
         @else
-            {{-- Nút cho khách chưa đăng nhập --}}
             <a href="{{ route('login') }}"
             class="w-full py-4 bg-gray-900 text-white text-center text-xs font-black uppercase tracking-[0.2em] rounded-xl hover:bg-rose-500 transition-colors">
                 {{ __('7e9e66ab-ed16-4abf-9aa5-126b2146ac52') }}

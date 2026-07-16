@@ -19,23 +19,21 @@ new class extends Component
     ];
 
     public function mount() {
-        // Luôn đảm bảo cấu trúc mảng được khởi tạo đầy đủ
         $this->days = [
             [
                 'day_number' => 1,
                 'title' => '',
-                'activities' => [] // Khởi tạo rỗng để tránh lỗi key
+                'activities' => []
             ]
         ];
     }
 
     public function addDay()
     {
-        // Đảm bảo count chính xác và cấu trúc đầy đủ
         $this->days[] = [
             'day_number' => count($this->days) + 1,
             'title' => '',
-            'activities' => [] // Luôn khởi tạo mảng rỗng cho activities
+            'activities' => []
         ];
     }
 
@@ -50,20 +48,14 @@ new class extends Component
 
     public function updated($key, $value)
     {
-        // Kiểm tra nếu key liên quan đến upload ảnh (ví dụ: days.0.activities.0.thumbnail_upload)
         if (str_contains($key, 'thumbnail_upload')) {
-            // Tách chuỗi key để lấy index của ngày và hoạt động
-            // Key dạng: days.0.activities.0.thumbnail_upload
             $parts = explode('.', $key);
             $dayIndex = $parts[1];     // 0
             $actIndex = $parts[3];     // 0
 
-            // Kiểm tra xem file có tồn tại không
             if ($this->days[$dayIndex]['activities'][$actIndex]['thumbnail_upload']) {
-                // Upload và lưu đường dẫn
                 $path = $this->days[$dayIndex]['activities'][$actIndex]['thumbnail_upload']->store('itineraries', 'public');
 
-                // Cập nhật lại đường dẫn vào mảng activities
                 $this->days[$dayIndex]['activities'][$actIndex]['thumbnail'] = $path;
             }
         }
@@ -124,7 +116,6 @@ new class extends Component
         </a>
     </div>
     <form wire:submit.prevent="save" class="space-y-6">
-        <!-- Thông tin chung -->
         <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
             <div class="mb-4">
                 <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Ảnh bìa lịch trình</label>
@@ -142,14 +133,12 @@ new class extends Component
                 </div>
             </div>
 
-            <!-- Tiêu đề (Nổi bật hơn với màu chữ đậm) -->
             <div class="border-b border-slate-100 pb-4">
                 <input type="text" wire:model="title"
                     placeholder="Tên lịch trình (Ví dụ: Tour Hà Giang 3N2Đ)"
                     class="w-full text-lg font-black text-slate-800 placeholder-slate-400 border-none focus:ring-0 p-0">
             </div>
 
-            <!-- Mô tả (Thêm khung bao quanh nhẹ) -->
             <div class="bg-slate-50/50 p-4 rounded-xl border border-slate-100">
                 <textarea wire:model="description"
                     rows="3"
@@ -158,7 +147,6 @@ new class extends Component
             </div>
         </div>
 
-        <!-- Danh sách các ngày -->
         @foreach($days as $index => $day)
             <div wire:key="day-{{ $index }}" class="bg-white p-6 rounded-2xl border border-slate-100 space-y-4">
                 <h3 class="font-bold text-slate-800">Ngày {{ $day['day_number'] }}</h3>
@@ -168,18 +156,15 @@ new class extends Component
                     @foreach($day['activities'] as $actIndex => $activity)
                         <div wire:key="act-{{ $index }}-{{ $actIndex }}" class="bg-white border border-slate-100 rounded-xl p-4 space-y-3">
                             <div class="grid grid-cols-12 gap-2 items-center">
-                                <!-- Giờ -->
                                 <input type="text" wire:model="days.{{$index}}.activities.{{$actIndex}}.time"
                                     placeholder="08:00" class="col-span-2 border-slate-200 rounded-lg text-xs">
 
                                 <div class="relative col-span-3"
                                     x-data="{ open: false, selected: '{{ $days[$index]['activities'][$actIndex]['activity_type'] ?? 'sightseeing' }}' }">
 
-                                    <!-- Nút hiển thị -->
                                     <button type="button" @click="open = !open"
                                         class="w-full flex items-center justify-between px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-medium hover:border-rose-400 transition-all">
 
-                                        <!-- Thay đổi ở đây: dùng mảng config để hiển thị nhãn -->
                                         <span>
                                             {{ config('activities.types')[$days[$index]['activities'][$actIndex]['activity_type']]['label'] ?? 'Chọn loại' }}
                                         </span>
@@ -187,7 +172,6 @@ new class extends Component
                                         <i class="fa-solid fa-chevron-down text-[10px] text-slate-400"></i>
                                     </button>
 
-                                    <!-- Danh sách chọn -->
                                     <div x-show="open" @click.outside="open = false"
                                         class="absolute z-50 w-full mt-1 bg-white border border-slate-100 rounded-lg shadow-xl py-1"
                                         style="display: none;">
@@ -201,7 +185,6 @@ new class extends Component
                                     </div>
                                 </div>
 
-                                <!-- Upload Ảnh -->
                                 <div class="col-span-7 flex items-center gap-2">
                                     <label class="flex-1 cursor-pointer bg-slate-50 border border-dashed border-slate-300 rounded-lg p-2 text-center">
                                         <span class="text-[10px] text-slate-500">
@@ -211,13 +194,11 @@ new class extends Component
                                     </label>
 
                                     @if(isset($days[$index]['activities'][$actIndex]['thumbnail_upload']) && is_object($days[$index]['activities'][$actIndex]['thumbnail_upload']))
-                                        {{-- Hiển thị ảnh đang upload tạm thời --}}
                                         <img src="{{ $days[$index]['activities'][$actIndex]['thumbnail_upload']->temporaryUrl() }}" class="w-10 h-10 object-cover rounded-lg">
                                     @endif
                                 </div>
                             </div>
 
-                            <!-- THÊM: Ô nhập nội dung -->
                             <textarea wire:model="days.{{$index}}.activities.{{$actIndex}}.content"
                                 placeholder="Mô tả chi tiết hoạt động này..."
                                 class="w-full border-slate-200 rounded-lg text-sm" rows="2"></textarea>

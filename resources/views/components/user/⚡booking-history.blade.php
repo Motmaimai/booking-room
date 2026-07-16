@@ -9,7 +9,6 @@ new class extends Component {
     use WithPagination;
 
     protected $paginationTheme = 'tailwind';
-    // Các biến điều khiển Modal
     public $showDetailModal = false;
     public $showPaymentModal = false;
     public $selectedBooking = null;
@@ -33,21 +32,18 @@ new class extends Component {
         $this->showCheckInModal = true;
     }
 
-    // Hiển thị chi tiết
     public function openDetail($id)
     {
         $this->selectedBooking = Booking::with(['hotel', 'roomType'])->findOrFail($id);
         $this->showDetailModal = true;
     }
 
-    // Hiển thị thanh toán
     public function openPayment($id)
     {
         $this->selectedBooking = Booking::findOrFail($id);
         $this->showPaymentModal = true;
     }
 
-    // Hủy đơn (Chỉ cho phép nếu trạng thái là pending)
     public function cancelBooking($id)
     {
         $booking = Booking::where('user_id', Auth::id())
@@ -60,16 +56,14 @@ new class extends Component {
         $this->dispatch('notify', message: __('4afb4542-8e81-4218-b782-636c920af558').' 🗑️', type: 'info');
     }
 
-    // Mở modal xác nhận hủy
     public function confirmCancel($id)
     {
         $this->selectedBooking = Booking::findOrFail($id);
-        $this->cancelReason = ''; // Reset lý do
+        $this->cancelReason = '';
         $this->showCancelModal = true;
-        $this->showDetailModal = false; // Đóng modal chi tiết nếu đang mở
+        $this->showDetailModal = false;
     }
 
-    // Thực hiện hủy và lưu vào note
     public function processCancel()
     {
         $this->validate([
@@ -83,7 +77,6 @@ new class extends Component {
             ->where('status', 'pending')
             ->findOrFail($this->selectedBooking->id);
 
-        // Cộng dồn nội dung hủy vào note hiện tại
         $newNote = "LÝ DO HỦY: " . $this->cancelReason . " | " . ($booking->note ?? '');
 
         $booking->update([
@@ -120,26 +113,22 @@ new class extends Component {
             ->where('status', 'confirmed')
             ->findOrFail($id);
 
-        // Cập nhật trạng thái thành completed hoặc trạng thái checkin riêng tùy logic hệ thống của anh
-        // Ở đây tôi dùng 'completed' dựa theo bảng màu match có sẵn của anh
         $booking->update(['status' => 'checked_in']);
 
         $this->dispatch('notify', message: __('044eb02e-3e4d-4d2f-b3d7-c2e5499e9124').' 🎉', type: 'info');
         $this->closeModal();
     }
 
-    // Xác nhận Check-out cho khách hàng (Chỉ cho phép khi đang ở trạng thái completed)
     public function checkOutBooking($id)
     {
         $booking = Booking::where('user_id', Auth::id())
             ->where('status', 'checked_in')
             ->findOrFail($id);
 
-        // Thêm note hoặc xử lý bổ sung nếu cần
         $newNote = __('4baa9b42-2711-4d60-8b23-74827a80bfdb') . now()->format('H:i d/m/Y') . " | " . ($booking->note ?? '');
 
         $booking->update([
-            'status' => 'checked_out', // Giữ nguyên trạng thái completed hoặc tùy biến riêng
+            'status' => 'checked_out',
             'note' => $newNote
         ]);
 
@@ -152,7 +141,6 @@ new class extends Component {
     @forelse($bookings as $booking)
         <div class="group bg-white border border-gray-100 rounded-[2.5rem] p-6 hover:shadow-2xl hover:shadow-gray-200/50 transition-all duration-500">
             <div class="flex flex-col md:flex-row gap-8 items-center">
-                {{-- Image --}}
                 <div class="w-full md:w-48 h-48 rounded-[2rem] overflow-hidden bg-gray-50 shrink-0">
                     @php
                         $roomImg = $booking->roomType->images->where('is_primary', true)->first() ?? $booking->roomType->images->first();
@@ -161,7 +149,6 @@ new class extends Component {
                          class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
                 </div>
 
-                {{-- Info --}}
                 <div class="flex-1 w-full">
                     <div class="flex justify-between items-start mb-4">
                         <div>
@@ -174,7 +161,6 @@ new class extends Component {
                         </span>
                     </div>
 
-                    {{-- Cập nhật Grid hiển thị thêm Số lượng người --}}
                     <div class="grid grid-cols-2 md:grid-cols-6 gap-4 mb-6 bg-gray-50 p-4 rounded-2xl">
                         <div>
                             <p class="text-[9px] font-black text-gray-400 uppercase tracking-widest mb-1">{{ __('672d0cea-587e-4dc6-9cf4-2a8dfbd05882') }}</p>
@@ -212,23 +198,19 @@ new class extends Component {
                             {{ __('f19ab848-55ea-4251-a1a3-a294c5c804d1') }}
                         </button>
 
-                        {{-- Nút Thanh toán --}}
                         @if($booking->status == 'pending')
                             @if($booking->payment_method == 'platform')
-                                {{-- Nếu là thanh toán nền tảng -> Hiện nút Thanh toán --}}
                                 <button wire:click="openPayment('{{ $booking->id }}')"
                                         class="px-6 py-3 bg-rose-500 text-white rounded-xl text-[10px] font-black uppercase tracking-widest shadow-lg shadow-rose-100 hover:bg-rose-600 transition-all">
                                     {{ __('a815afb7-2fc2-494c-9224-1cf677851f9f') }}
                                 </button>
                             @else
-                                {{-- Nếu là thanh toán tại khách sạn -> Hiện nút xác nhận/thông tin --}}
                                 <div class="px-6 py-3 bg-gray-100 text-gray-600 rounded-xl text-[10px] font-black uppercase tracking-widest cursor-default">
                                     {{ __('b3483a12-5a4a-4069-9817-3a98247dd460') }}
                                 </div>
                             @endif
                         @endif
 
-                        {{-- Nút Xác nhận Check-in cho Khách (Chỉ hiển thị khi đã Confirmed) --}}
                         @if($booking->status == 'confirmed')
                             <button wire:click="confirmCheckIn('{{ $booking->id }}')"
                                     class="px-6 py-3 bg-blue-600 text-white rounded-xl text-[10px] font-black uppercase tracking-widest shadow-lg shadow-blue-100 hover:bg-blue-700 transition-all">
@@ -236,7 +218,6 @@ new class extends Component {
                             </button>
                         @endif
 
-                        {{-- Nút Xác nhận Check-out cho Khách (Hiển thị khi đang Completed / Check-in) --}}
                         @if($booking->status == 'checked_in')
                             <button wire:click="checkOutBooking('{{ $booking->id }}')"
                                     wire:confirm="Xác nhận hoàn tất thủ tục Check-out trả phòng?"
@@ -259,7 +240,6 @@ new class extends Component {
             {{ $bookings->links('livewire.pagination.custom-pagination') }}
         </div>
     @endif
-    {{-- MODAL CHI TIẾT --}}
     @if($showDetailModal && $selectedBooking)
         <div class="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-gray-900/60 backdrop-blur-sm">
             <div class="bg-white rounded-[2.5rem] shadow-2xl w-full max-w-lg overflow-hidden border border-gray-100">
@@ -302,7 +282,6 @@ new class extends Component {
         </div>
     @endif
 
-    {{-- MODAL THANH TOÁN (QR & INFO) --}}
     @if($showPaymentModal && $selectedBooking)
         <div class="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-gray-900/60 backdrop-blur-sm">
             <div class="bg-white rounded-[2.5rem] shadow-2xl w-full max-w-[400px] overflow-hidden border border-gray-100 text-center p-8">
@@ -348,7 +327,6 @@ new class extends Component {
         </div>
     @endif
 
-    {{-- MODAL HỦY ĐƠN --}}
     @if($showCancelModal && $selectedBooking)
         <div class="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-gray-900/80 backdrop-blur-md">
             <div class="bg-white rounded-[2.5rem] shadow-2xl w-full max-w-md overflow-hidden border border-gray-100">
@@ -381,7 +359,6 @@ new class extends Component {
         </div>
     @endif
 
-    {{-- MODAL XÁC NHẬN CHECK-IN --}}
     @if($showCheckInModal && $selectedBooking)
         <div class="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-gray-900/80 backdrop-blur-md">
             <div class="bg-white rounded-[2.5rem] shadow-2xl w-full max-w-sm overflow-hidden border border-gray-100">

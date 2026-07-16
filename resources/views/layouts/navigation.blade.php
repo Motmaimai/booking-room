@@ -1,7 +1,6 @@
 <nav x-data="{ open: false }" class="bg-white border-b border-gray-100 sticky top-0 z-50">
     <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-16">
         <div class="flex justify-between h-16 lg:h-20">
-            <!-- Logo -->
             <div class="flex items-center">
                 <a href="/" class="group flex items-center gap-2 font-bold transition-all duration-300 hover:scale-105">
                     <div class="relative flex h-10 w-10 lg:h-12 lg:w-12 items-center justify-center rounded-full bg-rose-500 text-white shadow-lg group-hover:bg-rose-600">
@@ -19,13 +18,10 @@
                 </a>
             </div>
 
-            <!-- Search Component -->
             <livewire:common.header-search />
 
-            <!-- Right Actions Area -->
             <div class="flex items-center gap-2 lg:gap-4">
 
-                <!-- [NEW] Language Switcher for Desktop -->
                 <div class="hidden sm:flex items-center">
                     @if(app()->getLocale() == 'en')
                         <a href="{{ route('change-language', 'vi') }}" class="flex items-center gap-2 px-3 py-1.5 rounded-full border border-gray-200 hover:bg-gray-50 transition text-sm font-medium text-gray-700 shadow-sm" title="Chuyển sang Tiếng Việt">
@@ -38,10 +34,8 @@
                     @endif
                 </div>
 
-                <!-- User Sidebar Menu (Desktop & Mobile) - Thiết kế Trượt Phải Cao Cấp -->
                 <div class="hidden sm:flex sm:items-center" x-data="{ sidebarOpen: false }">
 
-                    {{-- 1. NÚT TRIGGER MỞ SIDEBAR --}}
                     <button @click="sidebarOpen = true" class="flex items-center border border-slate-200 hover:border-rose-300 rounded-full p-1.5 pl-3.5 pr-1.5 gap-3 hover:shadow-lg hover:shadow-rose-500/5 transition-all duration-300 bg-white group select-none">
                         <i class="fa-solid fa-bars text-slate-500 group-hover:text-rose-500 transition-colors duration-300 text-sm"></i>
                         <div class="bg-gradient-to-br from-slate-100 to-slate-200 text-slate-600 rounded-full w-8 h-8 flex items-center justify-center overflow-hidden border border-slate-100 shrink-0 shadow-inner">
@@ -53,12 +47,10 @@
                         </div>
                     </button>
 
-                    {{-- 2. TOÀN BỘ KHÔNG GIAN SIDEBAR --}}
                     <template x-teleport="body">
                         <div x-show="sidebarOpen" class="fixed inset-0 z-[100] overflow-hidden" aria-labelledby="slide-over-title" role="dialog" aria-modal="true" style="display: none;">
                             <div class="absolute inset-0 overflow-hidden">
 
-                                {{-- Lớp nền mờ (Overlay Backdrop) làm tối màn hình phía sau --}}
                                 <div x-show="sidebarOpen"
                                     x-transition:enter="ease-in-out duration-300"
                                     x-transition:enter-start="opacity-0"
@@ -69,7 +61,6 @@
                                     @click="sidebarOpen = false"
                                     class="absolute inset-0 bg-slate-950/40 backdrop-blur-sm transition-opacity"></div>
 
-                                {{-- Khung chứa Nội dung Sidebar trượt từ Phải sang --}}
                                 <div class="pointer-events-none fixed inset-y-0 right-0 flex max-w-full pl-10">
                                     <div x-show="sidebarOpen"
                                         x-transition:enter="transform transition ease-in-out duration-300 sm:duration-400"
@@ -80,9 +71,7 @@
                                         x-transition:leave-end="translate-x-full"
                                         class="pointer-events-auto w-screen max-w-sm bg-white shadow-2xl flex flex-col justify-between border-l border-slate-100">
 
-                                        {{-- PHẦN THÂN TRÊN (HEADER & MENU LINKS) --}}
                                         <div class="flex-1 overflow-y-auto py-6 px-4 sm:px-6 scrollbar-none">
-                                            {{-- Header của Sidebar: Tiêu đề & Nút Close --}}
                                             <div class="flex items-center justify-between pb-6 border-b border-slate-100">
                                                 <h2 class="text-sm font-black text-slate-800 uppercase tracking-wider" id="slide-over-title">{{ __('4f49e408-5286-45a1-899c-4d6f7cff0f7f') }}</h2>
                                                 <button @click="sidebarOpen = false" class="w-8 h-8 rounded-full bg-slate-50 hover:bg-rose-50 hover:text-rose-500 text-slate-400 flex items-center justify-center transition-colors">
@@ -91,7 +80,6 @@
                                             </div>
 
                                             @auth
-                                                {{-- Khu vực User Info: Thiết kế cực kỳ sang xịn mịn (Bento-style) --}}
                                                 <div class="mt-6 p-4 bg-gradient-to-br from-slate-900 to-slate-950 text-white rounded-2xl shadow-lg relative overflow-hidden group">
                                                     <div class="absolute -right-6 -bottom-6 w-24 h-24 bg-rose-500/10 rounded-full blur-2xl"></div>
                                                     <div class="flex items-center gap-4 relative z-10">
@@ -104,7 +92,6 @@
                                                     </div>
                                                 </div>
 
-                                                {{-- NHÓM MENU ĐIỀU HƯỚNG CHÍNH --}}
                                                 <div class="mt-8 space-y-1.5">
                                                     <span class="text-[10px] font-black uppercase text-slate-400 tracking-wider block px-3 mb-2">{{ __('4f35678e-15bd-4b6a-88a2-1cf935965e35') }}</span>
 
@@ -138,10 +125,8 @@
                                                     </a>
                                                 </div>
 
-                                                {{-- [KHÔNG GIAN MỞ RỘNG] - BRO CÓ THỂ THÊM TIỆN ÍCH/MENU Ở ĐÂY --}}
                                                 <livewire:system-notifications />
                                             @else
-                                                {{-- Giao diện khi chưa đăng nhập --}}
                                                 <div class="mt-8 space-y-3 px-2">
                                                     <div class="text-center py-6 bg-slate-50 rounded-2xl border border-dashed border-slate-200 mb-4">
                                                         <div class="w-10 h-10 bg-white text-slate-400 rounded-full flex items-center justify-center mx-auto mb-2 shadow-sm">
@@ -160,7 +145,6 @@
 
                                         </div>
 
-                                        {{-- PHẦN CHÂN ĐẾ (FOOTER SIDEBAR) - NƠI ĐỂ NÚT ĐĂNG XUẤT HOẶC BẢN QUYỀN --}}
                                         @auth
                                             <div class="border-t border-slate-100 p-4 bg-slate-50/50">
                                                 <form method="POST" action="{{ route('logout') }}">

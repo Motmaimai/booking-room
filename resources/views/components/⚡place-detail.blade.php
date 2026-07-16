@@ -33,7 +33,6 @@ new class extends Component {
             ]);
         }
 
-        // Làm mới dữ liệu để cập nhật số lượng like trên giao diện
         $this->place->load('likes');
     }
 
@@ -42,11 +41,9 @@ new class extends Component {
         if (!Auth::check()) return;
 
         $this->validate(
-            // 1. Mảng quy tắc (Rules)
             [
                 'commentBody' => 'required|min:3|max:1000'
             ],
-            // 2. Mảng thông báo lỗi (Custom Messages)
             [
                 'commentBody.required' => __('2fcf992a-4b97-4690-8648-5e88ad667566'),
                 'commentBody.min'      => __('da654a47-8131-4b3a-994b-ec030ef4b1e3'),
@@ -77,7 +74,6 @@ new class extends Component {
 ?>
 
 <div class="max-w-5xl mx-auto px-6 py-10">
-    {{-- Header & Gallery --}}
     <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
         <div class="space-y-4">
             <a href="{{ route('user.profile', ['id' => $place->user->id]) }}" class="flex items-center gap-3 mb-4">
@@ -124,10 +120,8 @@ new class extends Component {
             @endif
         </div>
 
-        {{-- Hình ảnh --}}
         <div class="grid grid-cols-2 gap-4">
             @php
-                // Sắp xếp để ảnh chính (is_primary) luôn lên đầu
                 $sortedImages = $place->images->sortByDesc('is_primary')->values();;
             @endphp
 
@@ -139,7 +133,6 @@ new class extends Component {
                     <img src="{{ Storage::url($image->image) }}"
                          class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
 
-                    {{-- Overlay khi hover --}}
                     <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                         <i class="fa-solid fa-magnifying-glass-plus text-white text-2xl"></i>
                     </div>
@@ -154,7 +147,6 @@ new class extends Component {
         </div>
     </div>
 
-    {{-- Khu vực tương tác (Like & Comment) --}}
     <div class="border-t border-gray-100 pt-10">
         <div class="flex flex-wrap items-center justify-between gap-4 py-4 border-y border-gray-100 my-6 bg-slate-50/50 px-4 rounded-xl">
 
@@ -207,7 +199,6 @@ new class extends Component {
 
         </div>
 
-        {{-- Form Bình luận --}}
         <div class="bg-gray-50 rounded-[2.5rem] p-8 mb-12">
             <h3 class="text-lg font-black mb-6 uppercase tracking-tight">{{ __('bc116787-acd2-4c80-a483-eb50fc783f62') }}</h3>
             @auth
@@ -227,7 +218,6 @@ new class extends Component {
                 </div>
             @endauth
 
-            {{-- Danh sách bình luận --}}
             <div class="space-y-6">
                 @foreach($place->comments as $comment)
                     <div class="flex gap-4 group">
@@ -247,17 +237,14 @@ new class extends Component {
         </div>
     </div>
 
-    {{-- MODAL LIGHTBOX (ZOOM ẢNH) --}}
     @if($selectedImage)
         <div class="fixed inset-0 z-[100] flex items-center justify-center backdrop-blur-md transition-all animate-fade-in"
              wire:click="closeLightbox">
 
-            {{-- Nút đóng --}}
             <button class="absolute top-6 right-8 text-white/50 hover:text-white text-4xl font-light transition-colors z-[110]">
                 &times;
             </button>
 
-            {{-- Container ảnh zoom --}}
             <div class="relative max-w-4xl max-h-[90vh] p-4" wire:click.stop>
                 <img src="{{ $selectedImage }}"
                      class="w-full h-auto max-h-[85vh] rounded-2xl shadow-2xl object-contain animate-zoom-in">

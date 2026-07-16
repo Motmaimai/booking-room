@@ -20,7 +20,6 @@ new class extends Component
 
     public function mount(Request $request)
     {
-        // Nếu chưa chọn thành phố nào, gán nhãn mặc định hiển thị ra giao diện
         if (empty($this->searchCityLabel)) {
             $this->searchCityLabel = __('ae528168-40d4-4695-a29e-5bddd265ec18');
         }
@@ -44,12 +43,11 @@ new class extends Component
 
         $priorityProvince = session('user_province') ?? $this->userCurrentProvince;
 
-        // Lọc theo tìm kiếm (Tên hoặc Thành phố)
         if ($this->search || $this->searchCity) {
 
             $query->where(function($q) {
                 $q->where('title', 'like', '%' . $this->search . '%')
-                ->where('city', 'like', '%' . $this->searchCity . '%'); // Logic lọc theo thành phố đã có ở đây
+                ->where('city', 'like', '%' . $this->searchCity . '%');
             });
 
         }
@@ -58,7 +56,6 @@ new class extends Component
             $query->orderByRaw("CASE WHEN city = ? THEN 0 ELSE 1 END", [$priorityProvince]);
         }
 
-        // Lọc theo danh mục
         if ($this->category) {
             $query->where('category', $this->category);
         }
@@ -95,7 +92,6 @@ new class extends Component
         $this->category = ($this->category === $cat) ? '' : $cat;
     }
 
-    // Thêm method này vào trong `new class` của ⚡place-list.blade.php
     public function getCityFromCoordinates($lat, $lng)
     {
         $response = Http::withHeaders([
@@ -115,11 +111,9 @@ new class extends Component
 
             foreach ($allProvinces as $key => $transKey) {
                 $provinceLabel = __($transKey);
-                // So khớp để tìm key tỉnh
                 if (mb_stripos(mb_strtolower($rawProvinceName), mb_strtolower(str_replace(['Tỉnh ', 'Thành phố '], '', $provinceLabel))) !== false) {
                     $this->userCurrentProvince = $key;
                     session(['user_province' => $key]);
-                    // Không cần reset trang vì Livewire sẽ tự render lại khi properties thay đổi
                     break;
                 }
             }
@@ -134,10 +128,8 @@ new class extends Component
         <meta name="description" content="Tổng hợp hàng ngàn tọa độ check-in, địa điểm sống ảo cực hot tại khắp các tỉnh thành Việt Nam. Cập nhật mới nhất từ cộng đồng CheckinNao.">
         <meta name="keywords" content="địa điểm check-in, tọa độ sống ảo, du lịch việt nam, review địa điểm đẹp, checkinnao, top điểm đến, du lịch trải nghiệm">
 
-        <!-- Canonical -->
         <link rel="canonical" href="{{ url()->current() }}">
 
-        <!-- Open Graph -->
         <meta property="og:type" content="website">
         <meta property="og:title" content="Khám Phá Địa Điểm Check-in Đẹp & Hot Nhất Việt Nam | CheckinNao">
         <meta property="og:description" content="Tổng hợp hàng ngàn tọa độ check-in, địa điểm sống ảo cực hot tại khắp các tỉnh thành Việt Nam.">
@@ -145,7 +137,6 @@ new class extends Component
         <meta property="og:url" content="{{ url()->current() }}">
         <meta property="og:site_name" content="CheckinNao">
 
-        <!-- Schema Markup: CollectionPage (Category) -->
         <script type="application/ld+json">
         {
             "@@context": "https://schema.org",
@@ -170,11 +161,9 @@ new class extends Component
         }
         </script>
     @endpush
-    {{-- Thanh Header & Filter --}}
     <div class="flex flex-col lg:flex-row items-center gap-4 mb-8">
         <div class="flex items-center gap-4 w-full">
             @php
-                // Lấy danh sách toàn bộ tỉnh thành từ config hệ thống
                 $allProvinces = config('locations.vne_provinces', []);
             @endphp
 
@@ -238,7 +227,6 @@ new class extends Component
                 </div>
             </div>
 
-            {{-- Tìm kiếm theo tên --}}
             <div class="relative flex-[2]">
                 <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
                 <input type="text" wire:model.live.debounce.300ms="search"
@@ -247,15 +235,12 @@ new class extends Component
             </div>
         </div>
 
-        {{-- Nút Đăng bài --}}
         <a href="{{ route('user.places.create') }}" class="w-full lg:w-auto bg-rose-500 text-white px-8 py-4 rounded-2xl font-bold text-sm hover:bg-gray-800 transition-all shadow-lg shadow-black/5 shrink-0 text-center">
             {{ __('e299b05c-bb94-480f-8fa3-580bc9d52f6a') }}
         </a>
     </div>
 
-    {{-- Danh mục Filter Icons --}}
     <div class="flex items-center gap-3 overflow-x-auto no-scrollbar mb-10 pb-2">
-        {{-- Nút "Tất cả" để reset filter --}}
         <button wire:click="setCategory(null)"
             class="flex items-center gap-2 px-5 py-2.5 rounded-xl border transition-all shrink-0 font-bold text-xs uppercase tracking-wider
             {{ is_null($category) ? 'bg-black text-white border-black' : 'bg-white text-gray-500 border-gray-100 hover:border-gray-300' }}">
@@ -270,7 +255,6 @@ new class extends Component
                 class="flex items-center gap-2 px-5 py-2.5 rounded-xl border transition-all shrink-0 font-bold text-xs uppercase tracking-wider
                 {{ $category === $id ? 'bg-black text-white border-black' : 'bg-white text-gray-500 border-gray-100 hover:border-gray-300' }}">
 
-                <!-- Icon loading khi đang tải danh mục -->
                 <i wire:loading wire:target="setCategory('{{ $id }}')" class="fa-solid fa-spinner fa-spin mr-1"></i>
 
                 <span>{{ $info['icon'] }}</span>
@@ -279,7 +263,6 @@ new class extends Component
         @endforeach
     </div>
 
-    {{-- Grid danh sách --}}
     <div class="relative">
         <div wire:loading.delay.short wire:target="setCategory, searchCity, search"
             class="absolute inset-0 z-50 flex items-center justify-center bg-white/70 backdrop-blur-sm rounded-[2rem]">
@@ -292,14 +275,12 @@ new class extends Component
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-x-6 gap-y-10">
             @forelse($places as $place)
                 <div class="group cursor-pointer">
-                    {{-- Hình ảnh --}}
                     <div class="relative aspect-[3/4] overflow-hidden rounded-[2rem] bg-gray-100 shadow-sm transition-all group-hover:shadow-xl">
                         <a href="{{ route('place.detail', ['slug' => $place->slug]) }}" class="absolute inset-0 z-0">
                             <img src="{{ $place->primaryImage ? Storage::url($place->primaryImage->image) : 'https://picsum.photos/600/800' }}"
                                 class="object-cover w-full h-full group-hover:scale-110 transition-transform duration-500">
                         </a>
 
-                        {{-- Overlay thông tin nhanh --}}
                         <div class="absolute inset-x-0 bottom-0 p-6 bg-gradient-to-t from-black/80 via-black/20 to-transparent text-white">
                             <a href="{{ route('user.profile', $place->user->id) }}" class="flex items-center gap-2 mb-2">
                                 <img src="{{ $place->user->avatar_url }}" class="w-6 h-6 rounded-full border border-white/50">
@@ -307,7 +288,6 @@ new class extends Component
                                 <div class="flex items-center gap-1">
                                     <span class="text-[10px] font-bold uppercase tracking-widest">{{ $place->user->name }}</span>
 
-                                    {{-- Kiểm tra tích xanh --}}
                                     @if($place->user->is_verified)
                                         <i class="fa-solid fa-circle-check text-rose-500 text-[10px]" title="Đã xác thực"></i>
                                     @endif
@@ -323,7 +303,6 @@ new class extends Component
                             </p>
                         </div>
 
-                        {{-- Nút Like nhanh đã cập nhật --}}
                         <button
                             wire:click.stop="toggleLike('{{ $place->id }}')"
                             class="absolute top-4 right-4 w-10 h-10 backdrop-blur-md rounded-full flex items-center justify-center transition-all z-20 shadow-sm
@@ -332,7 +311,6 @@ new class extends Component
                         </button>
                     </div>
 
-                    {{-- Thống kê tương tác dưới ảnh --}}
                     <div class="flex items-center gap-4 mt-4 px-2">
                         <div class="flex items-center gap-1.5 text-gray-400 text-xs font-bold">
                             <i class="fa-solid fa-fire {{ $place->isLikedBy(auth()->user()) ? 'text-rose-500' : 'text-gray-300' }}"></i>
@@ -369,7 +347,6 @@ new class extends Component
         document.addEventListener('livewire:navigated', () => {
             if (navigator.geolocation) {
                 navigator.geolocation.getCurrentPosition((position) => {
-                    // Gọi tới method trong class của place-list để set tỉnh
                     @this.call('getCityFromCoordinates', position.coords.latitude, position.coords.longitude);
                 }, (error) => {
                     console.log("Người dùng từ chối chia sẻ vị trí hoặc có lỗi xảy ra");

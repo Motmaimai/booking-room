@@ -17,12 +17,10 @@ new class extends Component {
     public $visitedProvinces = [];
     public $rankTitle = "";
 
-    // Biến phục vụ hệ thống Gamification
     public $totalPlacesCount = 0;
     public $userLevel = 1;
     public $levelTitle = 'Sơ Cấp';
 
-    // Mảng chứa số lượng địa điểm theo từng danh mục
     public $categoryStats = [];
 
     public function mount()
@@ -40,15 +38,11 @@ new class extends Component {
 
         $user = Auth::user();
 
-        // ------------------------------------------------------------------
-        // TRUY VẤN TỐI ƯU: Lấy tất cả dữ liệu thô của User trong 1 câu SQL duy nhất
-        // ------------------------------------------------------------------
         $userPlaces = Place::select('city', 'category')
             ->where('user_id', $user->id)
             ->where('is_published', true)
             ->get();
 
-        // 1. Xử lý danh sách tỉnh thành đã đi qua
         $this->visitedProvinces = $userPlaces->whereNotNull('city')->pluck('city')->unique()->toArray();
         $this->visitedCount = count($this->visitedProvinces);
 
@@ -56,27 +50,22 @@ new class extends Component {
             $this->progressPercentage = round(($this->visitedCount / $this->totalProvinces) * 100, 1);
         }
 
-        // 2. Tính tổng số địa điểm check-in dựa trên mảng collection đã lấy (Không query lại DB)
         $this->totalPlacesCount = $userPlaces->count();
 
-        // 3. Đếm số lượng theo category bằng cơ chế Group của Collection (Tốc độ xử lý PHP cực nhanh)
         $this->categoryStats = $userPlaces->groupBy('category')
             ->mapWithKeys(function ($group, $key) {
                 return [$key => $group->count()];
             })->toArray();
 
-        // Tính toán Rank (Theo số Tỉnh) và Level (Theo số Địa điểm)
         $this->determineRank();
         $this->determineLevel();
     }
 
-    // Đánh giá Rank dựa theo % diện tích Tỉnh/Thành đã bao phủ
     private function determineRank()
     {
         $this->rankTitle = $this->getRankTitle($this->progressPercentage);
     }
 
-    // Đánh giá Cấp độ Level riêng biệt dựa trên độ "cày cuốc" tổng địa điểm
     private function determineLevel()
     {
         $data = $this->getLevelData($this->totalPlacesCount);
@@ -88,7 +77,6 @@ new class extends Component {
     {
         return [
             'allProvinces' => config('locations.vne_provinces', []),
-            // Đọc trực tiếp danh mục từ file config categories.php của bạn
             'checkinTypes' => config('categories.checkin_types', [])
         ];
     }

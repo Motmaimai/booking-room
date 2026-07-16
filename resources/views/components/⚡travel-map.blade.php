@@ -14,8 +14,6 @@ new class extends Component {
     public function mount($user)
     {
         if ($user) {
-            // Lấy danh sách các thành phố duy nhất mà user đã tạo bài viết
-            // Đảm bảo định dạng trả về khớp với ID bạn đặt trong file SVG (ví dụ: chuỗi viết thường, slug,...)
             $this->visitedCities = Place::where('user_id', $user->id)
                 ->where('is_published', true)
                 ->pluck('city')
@@ -41,19 +39,17 @@ new class extends Component {
     <div class="flex h-full justify-center items-center overflow-hidden rounded-xl p-4">
         <style>
             .map-svg > path {
-                fill: #334155; /* Tông Slate 700 - sáng hẳn so với màu đen cũ */
-                stroke: #475569; /* Đường viền tỉnh Slate 600 giúp bản đồ sắc nét */
+                fill: #334155;
+                stroke: #475569;
                 stroke-width: 0.8;
                 cursor: pointer;
                 transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
             }
 
-            /* Khi hover vào tỉnh chưa đi */
             .map-svg > path:hover {
-                fill: #64748b; /* Sáng bừng lên tông xám bạc */
+                fill: #64748b;
             }
 
-            /* Class khi đã check-in - Rực rỡ với tone Rose */
             .map-svg .visited {
                 fill: #f43f5e;
                 stroke: #fda4af;

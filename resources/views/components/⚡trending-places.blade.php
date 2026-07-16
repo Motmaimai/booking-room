@@ -5,7 +5,6 @@ use App\Models\Place;
 use Illuminate\Support\Collection;
 
 new class extends Component {
-    // Khai báo thuộc tính để truyền dữ liệu ra view
     public function with(): array
     {
         return [

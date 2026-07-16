@@ -13,10 +13,8 @@ new class extends Component
     public function with()
     {
         $ownerId = Auth::id();
-        // Lấy số lượng đơn check-in trong ngày hôm nay
         $todayCheckins = Booking::whereDate('check_in_date', Carbon::today())->count();
 
-        // Giả lập số lượng phòng trống thực tế (hoặc truy vấn tùy DB của bro)
         $availableRooms = RoomType::whereHas('hotel', function ($query) use ($ownerId) {
                 $query->where('owner_id', $ownerId);
             })

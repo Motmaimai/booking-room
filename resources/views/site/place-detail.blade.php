@@ -1,7 +1,6 @@
 <x-app-layout>
     @push('meta_seo')
         @php
-            // Đảm bảo đường dẫn ảnh là tuyệt đối
             $seoImage = url(Storage::url($place->primaryImage->image));
             $seoDescription = Str::limit(strip_tags($place->description), 150, '...');
             $cityName = __(config('locations.vne_provinces.' . $place->city, $place->city));
@@ -12,7 +11,6 @@
         <meta name="keywords" content="{{ $place->title }}, checkin {{ $cityName }}, địa điểm sống ảo {{ $cityName }}, tọa độ du lịch, kinh nghiệm checkinnao">
         <link rel="canonical" href="{{ url()->current() }}">
 
-        <!-- Open Graph -->
         <meta property="og:type" content="article">
         <meta property="og:title" content="{{ $place->title }} - Toạ độ check-in cực hot tại {{ $cityName }}">
         <meta property="og:description" content="{{ $seoDescription }}">
@@ -23,7 +21,6 @@
             <meta property="article:modified_time" content="{{ $place->updated_at->toIso8601String() }}">
         @endif
 
-        <!-- Schema Markup: TouristDestination -->
         <script type="application/ld+json">
         {
             "@@context": "https://schema.org",

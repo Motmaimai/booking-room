@@ -35,20 +35,17 @@ new class extends Component
             });
         }
 
-        // Xử lý sắp xếp
         switch ($this->sort) {
             case 'price_asc':
-                // Sắp xếp theo giá tăng dần (cần join hoặc xử lý collection)
                 $hotels = $query->get()->sortBy(fn($h) => $h->roomTypes->min('base_price'));
                 break;
             case 'price_desc':
                 $hotels = $query->get()->sortByDesc(fn($h) => $h->roomTypes->min('base_price'));
                 break;
             case 'rating':
-                // Giả định bạn có cột star_rating hoặc reviews_avg_rating
                 $hotels = $query->orderBy('star_rating', 'desc')->get();
                 break;
-            default: // latest
+            default:
                 $hotels = $query->latest()->get();
                 break;
         }
@@ -83,10 +80,8 @@ new class extends Component
         <meta name="description" content="Khám phá và đặt phòng khách sạn, homestay, resort chất lượng với giá ưu đãi tốt nhất tại CheckinNao. Hệ thống đặt phòng nhanh chóng, an toàn, hỗ trợ 24/7.">
         <meta name="keywords" content="đặt phòng khách sạn, đặt homestay giá rẻ, đặt phòng trực tuyến, khách sạn giá tốt, homestay đẹp, CheckinNao booking, resort nghỉ dưỡng">
 
-        <!-- Canonical -->
         <link rel="canonical" href="{{ url()->current() }}">
 
-        <!-- Open Graph / Facebook -->
         <meta property="og:type" content="website">
         <meta property="og:title" content="Đặt Phòng Khách Sạn, Homestay Giá Tốt & Uy Tín Nhất - CheckinNao">
         <meta property="og:description" content="Hàng ngàn lựa chọn khách sạn, homestay view đẹp, giá ưu đãi đang chờ bạn. Đặt phòng nhanh chóng và an toàn cùng CheckinNao!">
@@ -94,7 +89,6 @@ new class extends Component
         <meta property="og:url" content="{{ url()->current() }}">
         <meta property="og:site_name" content="CheckinNao">
 
-        <!-- Twitter -->
         <meta name="twitter:card" content="summary_large_image">
         <meta name="twitter:title" content="Đặt Phòng Khách Sạn, Homestay Giá Tốt & Uy Tín Nhất - CheckinNao">
         <meta property="og:image" content="{{ asset('og-image.png') }}">
@@ -221,13 +215,11 @@ new class extends Component
 
             @foreach($hotels as $hotel)
                 <div class="flex flex-col gap-2 group cursor-pointer">
-                    {{-- Khu vực hình ảnh --}}
                     <a href="{{ route('hotel.detail', ['slug' => $hotel['slug']]) }}" class="relative aspect-square overflow-hidden rounded-xl bg-gray-100">
                         <img src="{{ $hotel['image_url'] }}"
                             class="object-cover w-full h-full group-hover:scale-105 transition-transform duration-300"
                             alt="{{ $hotel['name'] }}">
 
-                        {{-- Badge giảm giá hoặc Star rating nếu cần --}}
                         @if($hotel['star_rating'] > 0)
                             <div class="absolute bottom-3 left-3 bg-white/90 backdrop-blur-sm px-2 py-0.5 rounded-md text-[10px] font-bold shadow-sm">
                                 {{ $hotel['star_rating'] }} SAO
@@ -235,16 +227,14 @@ new class extends Component
                         @endif
                     </a>
 
-                    {{-- Thông tin chữ --}}
                     <div class="flex justify-between items-start pt-1">
                         <a href="{{ route('hotel.detail', ['slug' => $hotel['slug']]) }}" class="font-bold text-[15px] truncate pr-2">{{ $hotel['name'] }}</a>
                         <div class="flex items-center gap-1 text-sm shrink-0">
                             <i class="fa-solid fa-star text-[10px]"></i>
-                            <span>{{ $hotel['star_rating'] }}</span> {{-- Giả lập rating --}}
+                            <span>{{ $hotel['star_rating'] }}</span>
                         </div>
                     </div>
                     <div class="flex flex-col gap-1">
-                        <!-- City -->
                         <div class="flex items-center gap-1.5 text-rose-600 font-medium">
                             <svg class="w-4 h-4 text-rose-500" fill="currentColor" viewBox="0 0 20 20">
                                 <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z" />
@@ -252,7 +242,6 @@ new class extends Component
                             <span class="text-sm truncate">{{ __(config('locations.vne_provinces.' . $hotel['city'], $hotel['city'])) }}</span>
                         </div>
 
-                        <!-- Address -->
                         <div class="flex items-start gap-1.5 text-gray-400">
                             <svg class="w-4 h-4 mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
@@ -273,12 +262,10 @@ new class extends Component
                 </div>
             @endforeach
 
-            {{-- Hiển thị thông báo nếu không có khách sạn nào --}}
             @if($hotels->isEmpty())
                 <div class="col-span-full py-20 text-center">
                     <i class="fa-solid fa-hotel text-4xl text-gray-200 mb-4"></i>
                     <p class="text-gray-500 mb-6">{{ __('7f369487-d22f-4b58-bf8b-4bcfd6897192') }}</p>
-                    <!-- Nút điều hướng đăng ký đối tác -->
                     <a href="{{ route('register') }}" class="inline-flex items-center gap-2 px-5 py-2.5 bg-rose-500 hover:bg-rose-600 text-white text-sm font-semibold rounded-xl shadow-sm hover:shadow-md transition-all duration-200 group">
                         <i class="fa-solid fa-handshake group-hover:scale-110 transition-transform"></i>
                         <span>{{ __('9003d8ca-095a-45a0-a109-0d0ca3073757') }}</span>

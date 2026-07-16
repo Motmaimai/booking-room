@@ -10,16 +10,13 @@ new class extends Component
 {
     public function with()
     {
-        // Lấy ID của chủ khách sạn hiện tại
         $ownerId = Auth::id();
 
-        // Truy vấn tất cả RoomType thuộc các Hotel có owner_id là chủ hiện tại
-        // Sử dụng eager loading 'hotel' để lấy infor hotel tương ứng không lo tốn hiệu năng
         $roomTypes = RoomType::with(['hotel', 'bookings'])
             ->whereHas('hotel', function ($query) use ($ownerId) {
                 $query->where('owner_id', $ownerId);
             })
-            ->where('is_active', true) // Chỉ lấy các hạng phòng đang hoạt động (nếu có)
+            ->where('is_active', true)
             ->get();
 
         return [

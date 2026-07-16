@@ -10,7 +10,6 @@ new class extends Component
 
     public function mount($itinerary)
     {
-        // Lấy lịch trình kèm theo thông tin ngày và người đăng
         $this->itinerary = $itinerary;
     }
 
@@ -26,14 +25,13 @@ new class extends Component
             'comment' => $this->comment
         ]);
 
-        $this->comment = ''; // Reset input
+        $this->comment = '';
         $this->dispatch('notify', message: 'Đã gửi bình luận!');
     }
 };
 ?>
 
 <div class="max-w-4xl mx-auto px-4 py-12">
-    {{-- Header --}}
     <div class="mb-8">
         <h1 class="text-4xl font-black text-slate-900 mb-4">{{ $itinerary->title }}</h1>
         <div class="flex items-center gap-4 text-sm text-slate-500">
@@ -45,12 +43,10 @@ new class extends Component
         </div>
     </div>
 
-    {{-- Ảnh bìa --}}
     @if($itinerary->thumbnail)
         <img src="{{ asset('storage/'.$itinerary->thumbnail) }}" class="w-full h-80 object-cover rounded-3xl mb-8 shadow-lg">
     @endif
 
-    {{-- Nội dung --}}
     <div class="prose max-w-none mb-12">
         <p class="text-slate-600">{{ $itinerary->description }}</p>
     </div>
@@ -58,7 +54,6 @@ new class extends Component
     <div class="space-y-12 mb-12">
         @foreach($itinerary->days as $day)
             <div>
-                {{-- Header ngày --}}
                 <div class="flex items-center gap-4 mb-8">
                     <div class="w-40 h-12 flex items-center justify-center bg-slate-900 text-white rounded-2xl font-black text-xl shadow-lg">
                         Ngày {{ $day->day_number }}
@@ -66,16 +61,13 @@ new class extends Component
                     <h3 class="text-2xl font-black text-slate-800 uppercase tracking-tighter">{{ $day->title }}</h3>
                 </div>
 
-                {{-- Timeline container --}}
                 <div class="space-y-6 border-l-2 border-slate-200 ml-6 pl-8">
                     @foreach($day->activities as $activity)
                         <div class="relative">
-                            {{-- Điểm chấm tròn trên line --}}
                             <div class="absolute -left-[60px] top-1 px-2 py-0.5 bg-rose-500 text-white text-[10px] font-black rounded-lg shadow-md border-2 border-white uppercase whitespace-nowrap">
                                 {{ $activity['time'] }} giờ
                             </div>
 
-                            {{-- Content card --}}
                             <div class="bg-white p-5 rounded-3xl border border-slate-100 shadow-sm hover:border-rose-200 transition-all">
                                 @if(!empty($activity['thumbnail']))
                                     <div class="aspect-[16/9] w-full mb-4 overflow-hidden rounded-2xl">
@@ -138,7 +130,6 @@ new class extends Component
             </div>
         @endauth
 
-        {{-- Danh sách bình luận --}}
         <div class="space-y-6">
             @foreach($itinerary->comments as $comment)
                 <div class="flex gap-4 group">

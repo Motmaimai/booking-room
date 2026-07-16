@@ -8,7 +8,6 @@ use App\Models\Place;
 use Illuminate\Support\Facades\DB;
 
 new class extends Component {
-    // Lắng nghe sự kiện để tự động làm mới khi đổi thông tin ở form bên phải
 
     public $totalProvinces = 63;
     public $visitedCount = 0;
@@ -29,15 +28,11 @@ new class extends Component {
 
         $user = Auth::user();
 
-        // ------------------------------------------------------------------
-        // TRUY VẤN TỐI ƯU: Lấy tất cả dữ liệu thô của User trong 1 câu SQL duy nhất
-        // ------------------------------------------------------------------
         $userPlaces = Place::select('city', 'category')
             ->where('user_id', $user->id)
             ->where('is_published', true)
             ->get();
 
-        // 1. Xử lý danh sách tỉnh thành đã đi qua
         $this->visitedProvinces = $userPlaces->whereNotNull('city')->pluck('city')->unique()->toArray();
         $this->visitedCount = count($this->visitedProvinces);
 
@@ -45,10 +40,8 @@ new class extends Component {
             $this->progressPercentage = round(($this->visitedCount / $this->totalProvinces) * 100, 1);
         }
 
-        // 2. Tính tổng số địa điểm check-in dựa trên mảng collection đã lấy (Không query lại DB)
         $this->totalPlacesCount = $userPlaces->count();
 
-        // 3. Đếm số lượng theo category bằng cơ chế Group của Collection (Tốc độ xử lý PHP cực nhanh)
         $this->categoryStats = $userPlaces->groupBy('category')
             ->mapWithKeys(function ($group, $key) {
                 return [$key => $group->count()];
@@ -60,19 +53,17 @@ new class extends Component {
     {
         $user = Auth::user();
 
-        // Giả lập dữ liệu thành tích sau này bro cấu hình kết nối DB từ Chợ Còng / CheckinNao qua nhé
         $stats = [
-            'provinces_visited' => $this->visitedCount, // Số tỉnh đã đi
+            'provinces_visited' => $this->visitedCount,
             'total_provinces' => $this->totalProvinces,
-            'checkins_count' => $this->totalPlacesCount,   // Số địa điểm check-in
-            'unesco_sites' => 4,       // Di sản UNESCO
+            'checkins_count' => $this->totalPlacesCount,
+            'unesco_sites' => 4,
             'level_name' => 'Explorer',
             'level_num' => 12,
-            'exp_current' => $this->progressPercentage,      // Kinh nghiệm hiện tại
-            'exp_next' => $this->totalProvinces,        // Kinh nghiệm lên cấp
+            'exp_current' => $this->progressPercentage,
+            'exp_next' => $this->totalProvinces,
         ];
 
-        // Tính toán phần trăm tiến độ bản đồ & tiến độ cấp độ
         $mapProgress = round(($stats['provinces_visited'] / $stats['total_provinces']) * 100);
         $levelProgress = round(($stats['exp_current'] / $stats['exp_next']) * 100);
 
@@ -89,23 +80,18 @@ new class extends Component {
 ?>
 
 <div class="space-y-6 lg:sticky lg:top-6">
-    <!-- THẺ CHÍNH: HỒ SƠ PHƯỢT THỦ GAMER -->
     <div class="relative overflow-hidden bg-white backdrop-blur-2xl border border-white/10 rounded-[32px] shadow-2xl transition-all duration-300 hover:border-rose-500/30">
 
-        <!-- Cover Ảnh Nền Tối Ưu Tông Đen Đỏ -->
         <div class="h-36 w-full bg-gradient-to-r from-rose-600/20 to-slate-900 relative">
             <div class="absolute inset-0 bg-linear-to-b from-black/10 via-slate-950/40 to-[#070a13]"></div>
             <img src="{{ $user->cover_photo_url }}" alt="Cover" class="w-full h-full object-cover opacity-40 blend-luminosity">
 
-            <!-- Badge Level góc trên -->
             <span class="absolute top-4 right-4 bg-rose-500/20 backdrop-blur-md text-[11px] text-rose-400 font-black px-2.5 py-1 rounded-xl border border-rose-500/30 uppercase tracking-widest shadow-lg shadow-rose-950/50">
                 🏆 {{ $stats['level_name'] }} Lv.{{ $stats['level_num'] }}
             </span>
         </div>
 
-        <!-- Khối Thông Tin Nhân Vật -->
         <div class="p-6 pt-0 relative z-10">
-            <!-- Avatar Bo Viền Sáng Neon -->
             <div class="flex justify-center text-center">
                 <div class="relative -mt-16 mb-4 group">
                     <div class="absolute inset-0 rounded-full bg-gradient-to-tr from-rose-500 to-pink-500 blur-md opacity-60"></div>
@@ -113,14 +99,12 @@ new class extends Component {
                 </div>
             </div>
 
-            <!-- Tên & Danh Hiệu mạng xã hội -->
             <div class="text-center space-y-1 mb-5">
                 <h3 class="text-xl font-black text-gray-800 tracking-wide flex items-center justify-center gap-1.5">
                     {{ $user->name }}
                     <span class="text-sm title="Tài khoản đã xác thực radar" class="cursor-pointer">⚡</span>
                 </h3>
 
-                <!-- Hiển thị nhanh các thông tin liên hệ radar -->
                 <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-gray-500 text-xs">
                     <span class="flex items-center gap-1">📧 {{ $user->email }}</span>
                     @if($user->phone)
@@ -130,7 +114,6 @@ new class extends Component {
                 </div>
             </div>
 
-            <!-- Hệ thống Thanh EXP Tiến Trình Cấp Độ -->
             <div class="space-y-1.5 mb-6 bg-slate-950/50 border border-white/5 p-3 rounded-2xl">
                 <div class="flex justify-between items-center text-[11px] font-bold uppercase tracking-wider">
                     <span class="text-slate-300">{{ __('42a83fe1-01ec-4ff5-9aa5-de2b14c4393e') }}</span>
@@ -141,7 +124,6 @@ new class extends Component {
                 </div>
             </div>
 
-            <!-- ================= CỤM BENTO GRID THÀNH TÍCH MAP VIỆT NAM ================= -->
             <div class="space-y-3">
                 <h4 class="text-xs font-black text-gray-500 uppercase tracking-widest px-1">{{ __('3987e130-0875-4d14-937f-24063bc79753') }}</h4>
 
@@ -165,7 +147,6 @@ new class extends Component {
                 </div>
             </div>
 
-            <!-- Châm ngôn tiểu sử phượt thủ -->
             <div class="mt-5 pt-4 border-t border-white/5 text-center">
                 <p class="text-xs text-gray-500 leading-relaxed italic px-2">
                     "{{ $user->bio ?? __('08af740c-ff51-460d-88b5-e2d0cc78baf1') }}"
@@ -174,7 +155,6 @@ new class extends Component {
         </div>
     </div>
 
-    <!-- TIỆN ÍCH PHỤ: TRẠNG THÁI RADAR ĐỊNH VỊ -->
     <div class="bg-[#111827]/20 backdrop-blur-xl border border-white/5 rounded-2xl p-4 flex items-center justify-between">
         <div class="flex items-center gap-3">
             <span class="relative flex h-2 w-2">

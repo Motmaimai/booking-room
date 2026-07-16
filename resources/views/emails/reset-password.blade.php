@@ -5,7 +5,6 @@
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
     <title>Khôi phục mật khẩu CheckinNao</title>
     <style>
-        /* Nhúng inline style bảo đảm hiển thị mượt trên tất cả bộ đọc mail (Gmail, Outlook...) */
         body { background-color: #070a13; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; margin: 0; padding: 0; width: 100% !important; color: #cbd5e1; }
         .wrapper { background-color: #070a13; margin: 0; padding: 40px 16px; width: 100%; text-align: center; }
         .card { background-color: #111827; border: 1px solid rgba(244, 63, 94, 0.15); border-radius: 24px; margin: 0 auto; max-width: 520px; padding: 40px 32px; text-align: left; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.6); }

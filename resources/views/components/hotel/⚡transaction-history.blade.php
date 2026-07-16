@@ -54,12 +54,10 @@ new class extends Component
             <tbody class="text-xs font-bold text-gray-600">
                 @forelse($transactions as $tx)
                 <tr class="border-b border-gray-50 last:border-0 hover:bg-gray-50 transition-colors">
-                    {{-- ID --}}
                     <td class="py-4 text-gray-400 font-mono text-[10px]">
                         {{ substr($tx->id, 0, 8) }}...
                     </td>
 
-                    {{-- BOOKING --}}
                     <td class="py-4">
                         <p class="text-gray-900">
                             #{{ $tx->booking->booking_code ?? '---' }}
@@ -69,12 +67,10 @@ new class extends Component
                         </p>
                     </td>
 
-                    {{-- GROSS AMOUNT --}}
                     <td class="py-4 text-gray-900">
                         {{ number_format($tx->gross_amount ?? 0, 0, ',', '.') }}đ
                     </td>
 
-                    {{-- FEE + TAX --}}
                     <td class="py-4 text-rose-500">
                         @php
                             $fee = ($tx->fee_amount ?? 0) + ($tx->tax_amount ?? 0);
@@ -83,12 +79,10 @@ new class extends Component
                         {{ $fee > 0 ? '-' . number_format($fee, 0, ',', '.') . 'đ' : '-' }}
                     </td>
 
-                    {{-- NET AMOUNT --}}
                     <td class="py-4 font-semibold text-emerald-600">
                         {{ number_format($tx->net_amount ?? 0, 0, ',', '.') }}đ
                     </td>
 
-                    {{-- STATUS --}}
                     <td class="py-4">
                         <span class="px-2 py-1 rounded-lg text-[9px] uppercase
                             {{ $tx->status === 'success'
@@ -100,7 +94,6 @@ new class extends Component
                         </span>
                     </td>
 
-                    {{-- TIME --}}
                     <td class="py-4 text-gray-400">
                         {{ $tx->created_at->format('H:i d/m/Y') }}
                     </td>
@@ -118,7 +111,6 @@ new class extends Component
     </div>
 
 
-    {{-- Phân trang --}}
     @if($transactions->isNotEmpty())
         <div class="mt-6">
             {{ $transactions->links('livewire.pagination.custom-pagination') }}

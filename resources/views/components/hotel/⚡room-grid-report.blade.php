@@ -16,7 +16,6 @@ new class extends Component
 
     public function mount()
     {
-        // Gán cứng hoặc tự động lấy theo thời gian thực tế hệ thống
         $this->selectedMonth = $this->selectedMonth ?? Carbon::now()->month;
         $this->selectedYear = $this->selectedYear ?? Carbon::now()->year;
     }
@@ -25,18 +24,15 @@ new class extends Component
     {
         $ownerId = Auth::id();
 
-        // 1. Khởi tạo dải ngày trong tháng được chọn
         $startOfMonth = Carbon::createFromDate($this->selectedYear, $this->selectedMonth, 1)->startOfMonth();
         $endOfMonth = $startOfMonth->copy()->endOfMonth();
         $daysInMonth = CarbonPeriod::create($startOfMonth, $endOfMonth);
 
-        // Chuyển dải ngày trong tháng thành mảng chuỗi để loop cho nhanh và chính xác
         $monthDates = [];
         foreach ($daysInMonth as $day) {
             $monthDates[] = $day->format('Y-m-d');
         }
 
-        // 2. Lấy danh sách hạng phòng
         $roomTypes = RoomType::whereHas('hotel', function ($query) use ($ownerId) {
                 $query->where('owner_id', $ownerId);
             })
@@ -45,7 +41,6 @@ new class extends Component
 
         $totalRoomsCount = $roomTypes->sum('quantity');
 
-        // 3. Lấy toàn bộ đơn đặt phòng giao thoa với tháng này
         $bookings = Booking::whereHas('hotel', function ($query) use ($ownerId) {
                 $query->where('owner_id', $ownerId);
             })
@@ -54,12 +49,10 @@ new class extends Component
                 $query->where('check_in_date', '<=', $endOfMonth->format('Y-m-d'))
                       ->where('check_out_date', '>=', $startOfMonth->format('Y-m-d'));
             })
-            // Sắp xếp: Thằng nào ở trước xếp trước, thằng nào ở dài ngày hơn ưu tiên dòng trên
             ->orderBy('check_in_date', 'asc')
             ->orderByRaw('DATEDIFF(check_out_date, check_in_date) DESC')
             ->get();
 
-        // --- THUẬT TOÁN 1: TÍNH QUỸ PHÒNG TRỐNG THỰC TẾ THEO TIÊU ĐỀ NGÀY ---
         $dailyAvailableCount = [];
         foreach ($monthDates as $dateStr) {
             $totalOccupiedToday = $bookings->filter(function ($booking) use ($dateStr) {
@@ -71,29 +64,25 @@ new class extends Component
             $dailyAvailableCount[$dateStr] = max($totalRoomsCount - $totalOccupiedToday, 0);
         }
 
-        // --- THUẬT TOÁN 2 & 3: XẾP TẦNG VÀ ĐỒNG BỘ Ô TRỐNG MA TRẬN ---
         $matrixData = [];
         $occupiedCellsCount = 0;
 
         foreach ($roomTypes as $roomType) {
             $roomTypeBookings = $bookings->where('room_type_id', $roomType->id)->values();
 
-            // Mảng chứa các dòng đã phân chia: $rows[index] = [ '2026-06-01' => [...] ]
             $rows = [];
 
             foreach ($roomTypeBookings as $booking) {
                 $bookingIn = Carbon::parse($booking->check_in_date);
                 $bookingOut = Carbon::parse($booking->check_out_date);
 
-                // Cắt dải ngày booking khớp với tháng hiện tại
                 $spanStart = $bookingIn->lt($startOfMonth) ? $startOfMonth->copy() : $bookingIn->copy();
                 $spanEnd = $bookingOut->gt($endOfMonth) ? $endOfMonth->copy()->addDay() : $bookingOut->copy();
 
                 if ($spanStart->gte($spanEnd)) {
-                    continue; // Nằm ngoài phạm vi tháng
+                    continue;
                 }
 
-                // Tạo mảng danh sách các ngày thực tế mà booking này sẽ chiếm trong tháng
                 $bookingPeriod = CarbonPeriod::create($spanStart->format('Y-m-d'), $spanEnd->copy()->subDay()->format('Y-m-d'));
                 $occupiedDates = [];
                 foreach ($bookingPeriod as $pDay) {
@@ -104,13 +93,11 @@ new class extends Component
                     continue;
                 }
 
-                // Tìm tầng trống (Row Index) không chứa bất kỳ ngày nào trong mảng $occupiedDates
                 $targetRowIndex = 0;
                 while (true) {
                     $hasConflict = false;
                     if (isset($rows[$targetRowIndex])) {
                         foreach ($occupiedDates as $dateStr) {
-                            // Nếu tại dòng này, ngày này đã có trạng thái khác trống -> Xung đột lịch
                             if (isset($rows[$targetRowIndex][$dateStr]) && $rows[$targetRowIndex][$dateStr]['status'] !== 'available') {
                                 $hasConflict = true;
                                 break;
@@ -119,12 +106,11 @@ new class extends Component
                     }
 
                     if (!$hasConflict) {
-                        break; // Khớp tầng thành công
+                        break;
                     }
-                    $targetRowIndex++; // Nhảy tầng tiếp theo
+                    $targetRowIndex++;
                 }
 
-                // Khởi tạo dòng nếu tầng này chưa từng tồn tại
                 if (!isset($rows[$targetRowIndex])) {
                     $rows[$targetRowIndex] = [];
                     foreach ($monthDates as $dStr) {
@@ -136,11 +122,9 @@ new class extends Component
                     }
                 }
 
-                // Tính toán độ dài ô gộp (colspan)
                 $colspan = count($occupiedDates);
                 $firstDateStr = $occupiedDates[0];
 
-                // Gán ô hiển thị chính
                 $rows[$targetRowIndex][$firstDateStr] = [
                     'status' => 'occupied',
                     'colspan' => $colspan,
@@ -155,7 +139,6 @@ new class extends Component
                 ];
                 $occupiedCellsCount += $colspan;
 
-                // Các ngày còn lại của booking trên dòng này chuyển trạng thái thành 'shadow'
                 for ($i = 1; $i < $colspan; $i++) {
                     $rows[$targetRowIndex][$occupiedDates[$i]] = [
                         'status' => 'shadow'
@@ -163,7 +146,6 @@ new class extends Component
                 }
             }
 
-            // Nếu hạng phòng trống hoàn toàn, gán 1 dòng trống mặc định
             if (empty($rows)) {
                 $defaultRow = [];
                 foreach ($monthDates as $dStr) {

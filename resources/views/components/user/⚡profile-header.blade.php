@@ -27,10 +27,6 @@ new class extends Component {
     {
         $this->user = $user;
 
-        // Logic kiểm tra xem người dùng hiện tại (Auth) có đang theo dõi người này không
-        // Giả định bro có thiết lập quan hệ followers() trong Model User
-
-        // 2. Chạy tính toán các chỉ số Gamification cho User này
         $this->rankTitle = __('d6acefed-2a8c-4d5d-8d53-9383c85afecf') . ' 📍';
         $this->totalProvinces = count(config('locations.vne_provinces', []));
 
@@ -41,15 +37,11 @@ new class extends Component {
     {
         $user = $this->user;
 
-        // ------------------------------------------------------------------
-        // TRUY VẤN TỐI ƯU: Lấy tất cả dữ liệu thô của User trong 1 câu SQL duy nhất
-        // ------------------------------------------------------------------
         $userPlaces = Place::select('city', 'category')
             ->where('user_id', $user->id)
             ->where('is_published', true)
             ->get();
 
-        // 1. Xử lý danh sách tỉnh thành đã đi qua
         $this->visitedProvinces = $userPlaces->whereNotNull('city')->pluck('city')->unique()->toArray();
         $this->visitedCount = count($this->visitedProvinces);
 
@@ -57,23 +49,19 @@ new class extends Component {
             $this->progressPercentage = round(($this->visitedCount / $this->totalProvinces) * 100, 1);
         }
 
-        // 2. Tính tổng số địa điểm check-in dựa trên mảng collection đã lấy (Không query lại DB)
         $this->totalPlacesCount = $userPlaces->count();
 
-        // 3. Đếm số lượng theo category bằng cơ chế Group của Collection (Tốc độ xử lý PHP cực nhanh)
         $this->categoryStats = $userPlaces->groupBy('category')
             ->mapWithKeys(function ($group, $key) {
                 return [$key => $group->count()];
             })->toArray();
 
-        // Tính toán Rank (Theo số Tỉnh) và Level (Theo số Địa điểm)
         $this->determineRank();
         $this->determineLevel();
     }
 
     public function calculateUserStats()
     {
-        // Quét thô dữ liệu địa điểm của user để tính tổng số tỉnh thành đã đi qua
         $userPlaces = Place::select('city')
             ->where('user_id', $this->user->id)
             ->where('is_published', true)
@@ -81,7 +69,6 @@ new class extends Component {
 
         $this->totalPlacesCount = $userPlaces->count();
 
-        // Lấy danh sách tỉnh thành duy nhất dựa trên trường city (loại bỏ khoảng trắng, chữ thường)
         $uniqueCities = $userPlaces->pluck('city')
             ->map(fn($item) => trim(mb_strtolower($item)))
             ->unique()
@@ -89,7 +76,6 @@ new class extends Component {
 
         $this->visitedCount = $uniqueCities->count();
 
-        // Xác định Cấp độ & Danh hiệu dựa theo hàm logic của bro
         $this->levelTitle = $this->determineLevel($this->totalPlacesCount);
         $this->rankTitle = $this->determineRank($this->visitedCount);
     }
@@ -113,13 +99,10 @@ new class extends Component {
             return redirect()->route('login');
         }
 
-        // Không cho tự theo dõi chính mình
         if (Auth::id() === $this->user->id) return;
 
-        // Giả định hàm toggleFollow được viết sẵn trong Model User để xử lý attach/detach liên kết nhiều-nhiều
         Auth::user()->toggleFollow($this->user);
 
-        // Đảo ngược trạng thái trên giao diện ngay lập tức mà không cần load lại trang
         $this->isFollowing = !$this->isFollowing;
     }
 

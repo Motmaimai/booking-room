@@ -14,7 +14,6 @@ new class extends Component
 
     public function with(): array
     {
-        // Lấy ví của user để tìm các transaction liên quan
         $wallet = Wallet::where('user_id', Auth::id())->where('type', 'customer')->first();
 
         $transactions = $wallet

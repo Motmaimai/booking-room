@@ -33,17 +33,14 @@ new class extends Component
         <meta name="description" content="Khám phá hàng ngàn lịch trình du lịch chi tiết, lộ trình sống ảo và kinh nghiệm đi lại cực chất từ cộng đồng xê dịch tại CheckinNao. Lên kế hoạch cho chuyến đi ngay!">
         <meta name="keywords" content="lịch trình du lịch, kinh nghiệm du lịch, kế hoạch đi chơi, lịch trình check-in, cẩm nang du lịch, CheckinNao itineraries">
 
-        <!-- Canonical (Tự động lấy URL hiện tại, bỏ qua tham số page nếu muốn chuẩn SEO hơn) -->
         <link rel="canonical" href="{{ url()->current() }}">
 
-        <!-- Open Graph -->
         <meta property="og:type" content="website">
         <meta property="og:title" content="Lịch trình du lịch gợi ý từ cộng đồng | CheckinNao">
         <meta property="og:description" content="Tự tay lên kế hoạch hoặc tham khảo hàng ngàn lộ trình du lịch chuyên nghiệp tại CheckinNao.">
         <meta property="og:image" content="{{ asset('og-image.png') }}">
         <meta property="og:url" content="{{ url()->current() }}">
 
-        <!-- Schema Markup cho danh sách lịch trình -->
         <script type="application/ld+json">
         {
             "@@context": "https://schema.org",
@@ -67,7 +64,6 @@ new class extends Component
         }
         </script>
     @endpush
-    {{-- Header & Search --}}
     <div class="flex flex-col md:flex-row justify-between items-center gap-4 mb-10">
         <div>
             <h1 class="text-3xl font-black text-slate-900 uppercase tracking-tighter">Lịch trình gợi ý</h1>
@@ -81,11 +77,9 @@ new class extends Component
         </div>
     </div>
 
-    {{-- Grid Lịch trình --}}
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
         @forelse($itineraries as $itinerary)
             <div class="group bg-white rounded-3xl border border-slate-100 p-5 shadow-sm hover:shadow-xl transition-all">
-                {{-- Ảnh bìa (Lấy từ ngày đầu tiên hoặc ảnh mặc định) --}}
                 <a href="{{ route('itinerary.detail', $itinerary->slug) }}" class="block aspect-[16/10] overflow-hidden rounded-2xl mb-4 relative">
                     <img src="{{ $itinerary->thumbnail ? asset('storage/'.$itinerary->thumbnail) : 'https://picsum.photos/600/400' }}"
                          class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
@@ -117,7 +111,6 @@ new class extends Component
         @endforelse
     </div>
 
-    {{-- Pagination --}}
     @if($itineraries->isNotEmpty())
         <div class="p-8 border-t border-gray-50 bg-gray-50/30 flex justify-center">
             {{ $itineraries->links('livewire.pagination.custom-pagination') }}

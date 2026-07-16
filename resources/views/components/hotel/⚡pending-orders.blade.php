@@ -12,7 +12,6 @@ new class extends Component
     {
         $ownerId = Auth::id();
 
-        // Chỉ lấy những đơn đặt phòng thuộc về Khách sạn sở hữu bởi chính chủ đang đăng nhập
         $pendingBookings = Booking::with(['roomType', 'hotel'])
             ->whereHas('hotel', function($query) use ($ownerId) {
                 $query->where('owner_id', $ownerId);
@@ -27,10 +26,8 @@ new class extends Component
         ];
     }
 
-    // Hàm xử lý duyệt nhanh từ phía chủ khách sạn
     public function approveBooking($bookingId)
     {
-        // Thêm kiểm tra quyền cho chắc chắn để tránh hack chéo đơn hàng
         $booking = Booking::where('id', $bookingId)
             ->whereHas('hotel', function($query) {
                 $query->where('owner_id', Auth::id());

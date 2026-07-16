@@ -24,9 +24,8 @@ new class extends Component
 
     public function selectFirstResult()
     {
-        $results = $this->provinces; // Gọi qua computed property
+        $results = $this->provinces;
         if (!empty($results)) {
-            // Lấy key của phần tử đầu tiên
             $firstKey = array_key_first($results);
             return $this->selectProvince($firstKey);
         }

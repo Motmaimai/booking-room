@@ -1,20 +1,16 @@
 <x-guest-layout>
     <div class="min-h-screen grid grid-cols-1 lg:grid-cols-12 relative overflow-hidden bg-[#070a13]">
 
-        <!-- HIỆU ỨNG ĐÈN NEON NỀN (BACKGROUND GLOWS) -->
         <div class="absolute top-[-10%] left-[-10%] w-[500px] h-[500px] rounded-full bg-[#5f5cf0]/10 blur-[120px] pointer-events-none"></div>
         <div class="absolute bottom-[-10%] right-[20%] w-[600px] h-[600px] rounded-full bg-rose-500/10 blur-[150px] pointer-events-none"></div>
 
-        <!-- ================= LEFT SIDE: VISUAL STORYTELLING (Chiếm 5 cột) ================= -->
         <div class="hidden lg:flex lg:col-span-5 relative flex-col justify-between p-12 overflow-hidden border-r border-white/5">
             <div class="absolute inset-0 bg-gradient-to-br from-[#070a13]/90 via-[#070a13]/50 to-transparent z-10"></div>
 
-            <!-- Ảnh nền mang tính chất bảo mật, không gian số hóa -->
             <img src="/images/banner-confirm-password.jpg"
                  alt="Secure Area CheckinNao"
                  class="absolute inset-0 w-full h-full object-cover opacity-30 scale-105 animate-[pulse_12s_infinite_alternate]">
 
-            <!-- Top Header Logo -->
             <div class="relative z-20 flex items-center gap-3">
                 <a href="/" class="flex items-center gap-2 group">
                     <span class="text-2xl font-black tracking-wider text-white">
@@ -23,7 +19,6 @@
                 </a>
             </div>
 
-            <!-- Khối nội dung truyền cảm hứng -->
             <div class="relative z-20 space-y-6 mt-auto">
                 <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/10 border border-rose-500/25 backdrop-blur-md">
                     <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
@@ -47,12 +42,10 @@
             </p>
         </div>
 
-        <!-- ================= RIGHT SIDE: FORM XÁC NHẬN MẬT KHẨU (Chiếm 7 cột) ================= -->
         <div class="col-span-1 lg:col-span-7 flex flex-col justify-center p-6 md:p-12 relative z-20">
 
             <div class="w-full max-w-md mx-auto bg-[#111827]/40 backdrop-blur-2xl border border-white/10 rounded-[32px] p-8 md:p-10 shadow-2xl relative group">
 
-                <!-- Tiêu đề Form -->
                 <div class="mb-6 text-center lg:text-left">
                     <h2 class="text-2xl font-black text-white tracking-tight flex items-center justify-center lg:justify-start gap-2">
                         <span>{{ __('04283bcc-e6f9-4cd7-9cee-70e430814b51') }}</span> 🛡️
@@ -60,16 +53,13 @@
                     <p class="text-xs text-slate-400 mt-1.5 font-medium">{{ __('a12a920e-9bc3-4ca6-96d4-b30c1552a252') }}</p>
                 </div>
 
-                <!-- Nội dung cảnh báo bảo mật được Việt hóa mượt mà -->
                 <div class="mb-6 text-xs text-slate-300 bg-slate-950/50 border border-white/5 rounded-2xl p-4 leading-relaxed font-medium">
                     {{ __('c05b0373-ffa2-479f-b189-48cfbe8b8f10') }}
                 </div>
 
-                <!-- FORM GỐC CỦA LARAVEL BREEZE -->
                 <form method="POST" action="{{ route('password.confirm') }}" class="space-y-5">
                     @csrf
 
-                    <!-- TRƯỜNG NHẬP MẬT KHẨU -->
                     <div class="space-y-1.5">
                         <x-input-label for="password" class="text-xs font-bold uppercase tracking-wider text-slate-300" :value="__('Mật khẩu hiện tại')" />
                         <div class="relative">
@@ -85,7 +75,6 @@
                         <x-input-error :messages="$errors->get('password')" class="mt-1 text-xs text-rose-400" />
                     </div>
 
-                    <!-- NÚT XÁC NHẬN (GLOWING BUTTON) -->
                     <div class="pt-2">
                         <button type="submit" class="w-full relative group/btn overflow-hidden bg-gradient-to-r from-[#5f5cf0] to-[#7b79ff] hover:from-[#7b79ff] hover:to-rose-500 text-white font-bold py-3 px-4 rounded-xl text-xs transition-all duration-300 shadow-lg shadow-[#5f5cf0]/20 hover:shadow-rose-500/20 active:scale-[0.98] uppercase tracking-wider">
                             <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover/btn:animate-[shimmer_1.5s_infinite]"></div>
@@ -95,7 +84,6 @@
                         </button>
                     </div>
 
-                    <!-- HỦY BỎ / QUAY LẠI TRANG CHỦ -->
                     <div class="text-center pt-4 border-t border-white/5 mt-4">
                         <a class="text-xs font-semibold text-slate-500 hover:text-slate-300 transition-colors underline underline-offset-4" href="/">
                             {{ __('bf48afdb-dd34-46f8-8a9e-7126eb4779ea') }}
@@ -106,7 +94,6 @@
         </div>
     </div>
 
-    <!-- Hiệu ứng vệt sáng nút bấm -->
     <style>
         @keyframes shimmer {
             100% { transform: translateX(100%); }

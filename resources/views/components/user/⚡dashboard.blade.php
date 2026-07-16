@@ -11,7 +11,6 @@ use App\Traits\HasTravelRank;
 new class extends Component {
     use WithFileUploads, HasTravelRank;
 
-    // Khai báo các thuộc tính wire:model tạm thời
     public $avatar;
     public $coverPhoto;
 
@@ -35,15 +34,11 @@ new class extends Component {
 
         $user = Auth::user();
 
-        // ------------------------------------------------------------------
-        // TRUY VẤN TỐI ƯU: Lấy tất cả dữ liệu thô của User trong 1 câu SQL duy nhất
-        // ------------------------------------------------------------------
         $userPlaces = Place::select('city', 'category')
             ->where('user_id', $user->id)
             ->where('is_published', true)
             ->get();
 
-        // 1. Xử lý danh sách tỉnh thành đã đi qua
         $this->visitedProvinces = $userPlaces->whereNotNull('city')->pluck('city')->unique()->toArray();
         $this->visitedCount = count($this->visitedProvinces);
 
@@ -51,16 +46,13 @@ new class extends Component {
             $this->progressPercentage = round(($this->visitedCount / $this->totalProvinces) * 100, 1);
         }
 
-        // 2. Tính tổng số địa điểm check-in dựa trên mảng collection đã lấy (Không query lại DB)
         $this->totalPlacesCount = $userPlaces->count();
 
-        // 3. Đếm số lượng theo category bằng cơ chế Group của Collection (Tốc độ xử lý PHP cực nhanh)
         $this->categoryStats = $userPlaces->groupBy('category')
             ->mapWithKeys(function ($group, $key) {
                 return [$key => $group->count()];
             })->toArray();
 
-        // Tính toán Rank (Theo số Tỉnh) và Level (Theo số Địa điểm)
         $this->determineRank();
         $this->determineLevel();
     }
@@ -69,7 +61,7 @@ new class extends Component {
     {
         $this->rankTitle = $this->getRankTitle($this->progressPercentage);
     }
-    // Đánh giá Cấp độ Level riêng biệt dựa trên độ "cày cuốc" tổng địa điểm
+
     private function determineLevel()
     {
         $data = $this->getLevelData($this->totalPlacesCount);
@@ -77,15 +69,13 @@ new class extends Component {
         $this->userLevel = $data['level'];
         $this->levelTitle = $data['title'];
     }
-    // Tự động chạy khi người dùng chọn Ảnh đại diện mới
+
     public function updatedAvatar()
     {
         $this->validate(
-            // 1. Mảng quy tắc (Rules)
             [
-                'avatar' => 'image|max:2048|mimes:jpeg,png,jpg,webp', // Tối đa 2MB
+                'avatar' => 'image|max:2048|mimes:jpeg,png,jpg,webp',
             ],
-            // 2. Mảng thông báo lỗi (Custom Messages)
             [
                 'avatar.image' => __('3d79c74e-0cc7-445e-8ff7-0c235acf4330'),
                 'avatar.max'   => __('2367acaf-87a1-40dd-9e81-06b3e1c6598d'),
@@ -94,10 +84,8 @@ new class extends Component {
         );
 
         $user = Auth::user();
-        // Lưu file vào thư mục public/avatars
         $path = $this->avatar->store('avatars', 'public');
 
-        // Cập nhật đường dẫn vào DB của User (Bro đảm bảo field này trùng với cấu trúc DB nhé)
         $user->update([
             'avatar' => $path
         ]);
@@ -105,15 +93,12 @@ new class extends Component {
         $this->dispatch('notify', message: __('7d1182ad-f1b1-4972-9faa-8f4c5751f51a').' ✨', type: 'info');
     }
 
-    // Tự động chạy khi người dùng chọn Ảnh bìa mới
     public function updatedCoverPhoto()
     {
         $this->validate(
-            // 1. Mảng quy tắc (Rules)
             [
                 'coverPhoto' => 'image|max:5120|mimes:jpeg,png,jpg,webp', // Tối đa 5MB
             ],
-            // 2. Mảng thông báo lỗi (Custom Messages)
             [
                 'coverPhoto.image' => __('7a36ce5f-6903-4bdb-be3c-11051f7613f0'),
                 'coverPhoto.max'   => __('7fa4c957-36fd-4d13-a81f-acd0dae7712f'),
@@ -122,12 +107,10 @@ new class extends Component {
         );
 
         $user = Auth::user();
-        // Lưu file vào thư mục public/covers
         $path = $this->coverPhoto->store('covers', 'public');
 
-        // Cập nhật đường dẫn vào DB của User
         $user->update([
-            'cover_photo' => $path // Khớp với biến $user->conver_photo ở tầng view hiện tại của bro
+            'cover_photo' => $path
         ]);
 
         $this->dispatch('notify', message: __('17dd8cd1-22e8-40a9-8932-1c244d4255cf').' 📸', type: 'info');
@@ -163,22 +146,17 @@ new class extends Component {
 
 <div class="min-h-screen bg-[#f6f8fa] pb-16 antialiased">
 
-    {{-- KHỐI HERO: PROFILE BANNER (Giao diện chuẩn MXH, hỗ trợ đổi ảnh Cover & Avatar) --}}
     <div class="relative bg-slate-950 h-64 overflow-hidden shadow-inner group/cover">
 
-        {{-- 1. HIỂN THỊ ẢNH BÌA --}}
         @if($user->cover_photo)
-            {{-- Sử dụng thuộc tính temporaryUrl nếu đang trong quá trình upload ngầm, nếu không thì dùng ảnh cũ --}}
             <img src="{{ $coverPhoto ? $coverPhoto->temporaryUrl() :  $user->cover_photo_url }}"
                  wire:loading.class="opacity-50" wire:target="coverPhoto"
                  class="absolute inset-0 w-full h-full object-cover transition-opacity duration-300">
         @else
-            {{-- Fallback nếu tài khoản mới chưa có ảnh bìa --}}
             <div class="absolute inset-0 bg-gradient-to-r from-slate-900 to-indigo-950"></div>
         @endif
         <div class="absolute inset-0 bg-gradient-to-t from-[#f6f8fa] via-slate-950/40 to-slate-950/20"></div>
 
-        {{-- NÚT THAY ĐỔI ẢNH BÌA (Ẩn mặc định, hover vào vùng Cover sẽ hiện ra ở góc phải) --}}
         <label class="absolute top-4 right-4 bg-black/60 hover:bg-black/80 text-white text-[11px] font-bold px-3 py-2 rounded-xl cursor-pointer backdrop-blur-md transition-all shadow-lg flex items-center gap-2 opacity-0 group-hover/cover:opacity-100 transform translate-y-1 group-hover/cover:translate-y-0 duration-200 z-20 select-none">
             <span wire:loading.remove wire:target="coverPhoto"><i class="fa-solid fa-camera"></i> {{ __('1eb31088-5aac-461b-afcd-35c142c14a47') }}</span>
             <span wire:loading wire:target="coverPhoto"><i class="fa-solid fa-spinner animate-spin"></i>{{ __('0d9e9fe6-7a71-4f0a-8924-d410502e4e23') }}</span>
@@ -189,13 +167,11 @@ new class extends Component {
             <div class="flex flex-col md:flex-row items-center md:items-end justify-between w-full gap-4">
                 <div class="flex flex-col md:flex-row items-center md:items-end gap-5 text-center md:text-left">
 
-                    {{-- 2. KHỐI ẢNH ĐẠI DIỆN (AVATAR) --}}
                     <div class="w-24 h-24 rounded-3xl bg-white p-1 shadow-2xl -mb-2 border border-white/20 relative group/avatar">
                         <img src="{{ $avatar ? $avatar->temporaryUrl() : $user->avatar_url }}"
                              wire:loading.class="opacity-40" wire:target="avatar"
                              class="w-full h-full rounded-[1.3rem] object-cover transition-all">
 
-                        {{-- NÚT THAY ĐỔI AVATAR (Hover vào avatar sẽ phủ một lớp đen mờ cùng icon máy ảnh nhỏ xinh) --}}
                         <label class="absolute inset-1 rounded-[1.3rem] bg-black/50 opacity-0 group-hover/avatar:opacity-100 flex flex-col items-center justify-center text-white text-[9px] font-black uppercase tracking-wider cursor-pointer transition-opacity duration-200 select-none">
                             <span wire:loading.remove wire:target="avatar" class="flex flex-col items-center gap-1">
                                 <i class="fa-solid fa-camera text-sm"></i>
@@ -234,21 +210,17 @@ new class extends Component {
         </div>
     </div>
 
-    {{-- HIỂN THỊ CÁC THÔNG BÁO LỖI HOẶC THÀNH CÔNG NẾU CÓ --}}
     <div class="max-w-7xl mx-auto px-4 md:px-8 mt-4">
         @error('avatar') <div class="bg-rose-50 text-rose-600 text-xs font-bold px-4 py-2.5 rounded-xl border border-rose-100">⚠️ {{ $message }}</div> @enderror
         @error('coverPhoto') <div class="bg-rose-50 text-rose-600 text-xs font-bold px-4 py-2.5 rounded-xl border border-rose-100 mt-2">⚠️ {{ $message }}</div> @enderror
     </div>
 
-    {{-- KHỐI NỘI DUNG CHÍNH --}}
     <div class="max-w-7xl mx-auto px-4 md:px-8 -mt-4">
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
 
-            {{-- CỘT TRÁI (CHIẾM 8 CỘT): STATS & FEEDS --}}
             <div class="lg:col-span-8 space-y-8">
 
-                {{-- THỐNG KÊ PHONG CÁCH BENTO MINI --}}
                 <div class="grid grid-cols-4 gap-4">
                     <div class="bg-white border border-slate-100 p-5 rounded-2xl shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow relative overflow-hidden group">
                         <div class="absolute -right-2 -bottom-2 text-slate-50 text-5xl font-black group-hover:scale-110 transition-transform"><i class="fa-solid fa-map-location-dot"></i></div>
@@ -278,10 +250,8 @@ new class extends Component {
 
             </div>
 
-            {{-- CỘT PHẢI (CHIẾM 4 CỘT): TIỆN ÍCH & GỢI Ý BENTO --}}
             <div class="lg:col-span-4 space-y-6">
 
-                {{-- WIDGET 1: HÀNH TRÌNH REVIEWER (Tạo động lực đăng bài) --}}
                 <div class="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm space-y-4">
                     <div class="flex items-center gap-3 border-b border-slate-50 pb-3">
                         <div class="w-8 h-8 rounded-xl bg-amber-50 text-amber-500 flex items-center justify-center text-sm shadow-inner">
@@ -293,7 +263,6 @@ new class extends Component {
                         </div>
                     </div>
 
-                    {{-- Giả lập thanh Progress tăng level --}}
                     <div class="space-y-1.5">
                         <div class="flex justify-between text-[11px] font-bold text-slate-500">
                             <span>{{ $levelTitle }}</span>
@@ -306,7 +275,6 @@ new class extends Component {
                     </div>
                 </div>
 
-                {{-- WIDGET 2: TIPS ĐƯỢC CHUỐT LẠI GLASSMORPHISM ĐEN TỐI --}}
                 <div class="bg-slate-900 rounded-2xl p-6 text-white relative overflow-hidden shadow-xl shadow-slate-950/10">
                     <div class="absolute -right-6 -top-6 w-24 h-24 bg-rose-500/20 rounded-full blur-2xl"></div>
                     <div class="absolute -left-6 -bottom-6 w-20 h-20 bg-amber-500/10 rounded-full blur-xl"></div>
@@ -323,7 +291,6 @@ new class extends Component {
                 </div>
 
                 @if(Auth::user()->hasRole('user'))
-                    <!-- ================= CỘT TRÁI (4 COLUMNS): CHỈ HIỂN THỊ CHO PHƯỢT THỦ (USER) ================= -->
                     <div class="lg:col-span-4 lg:sticky lg:top-6 space-y-6 bg-slate-900 rounded-2xl">
                         <livewire:travel-map :user="Auth::user()" />
                     </div>

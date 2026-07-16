@@ -16,7 +16,6 @@ new class extends Component
 
 <div class="border border-amber-500/30 rounded-2xl shadow-xl overflow-hidden backdrop-blur-md relative">
 
-    <!-- Badge thông báo tài trợ/quảng cáo nhỏ gọn chuyên nghiệp -->
     <div class="absolute top-3 right-3 z-10 px-2.5 py-1 text-[10px] font-black uppercase tracking-wider rounded-md bg-amber-500 text-slate-950 shadow-sm flex items-center gap-1 animate-pulse">
         <span>⭐</span> {{ __('b3a3b642-4262-4e03-907c-3cde7e6e92d2') }}
     </div>
@@ -100,7 +99,6 @@ new class extends Component
                 <a href="{{ route('hotel.detail', ['slug' => $item->slug]) }}">{{ $item->name }}</a>
             </h3>
 
-            <!-- Star Rating -->
             <div class="flex text-amber-400 text-xs gap-0.5 flex-shrink-0 pt-1.5">
                 @for($i = 1; $i <= 5; $i++)
                     <span>{{ $i <= $item->star_rating ? '★' : '☆' }}</span>
@@ -108,7 +106,6 @@ new class extends Component
             </div>
         </div>
 
-        <!-- Địa chỉ & Đánh giá -->
         <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-400 mb-3 font-medium">
             <span class="flex items-center gap-1">📍 {{ $item->address }}, {{ __(config('locations.vne_provinces.' . $item->city, $item->city)) }}</span>
             @if($item->average_rating > 0)
@@ -122,7 +119,6 @@ new class extends Component
             {{ $item->description }}
         </p>
 
-        <!-- Tiện ích nổi bật của khách sạn (Lấy nhanh tối đa 4 cái) -->
         @if($item->amenities->count() > 0)
             <div class="flex flex-wrap gap-1.5 mb-5">
                 @foreach($item->amenities->take(4) as $amenity)
@@ -133,7 +129,6 @@ new class extends Component
             </div>
         @endif
 
-        <!-- Nút CTA để kích thích click ăn tiền % hoa hồng hoa múp -->
         <div class="flex items-center justify-between pt-3 border-t border-amber-500/10">
             <div class="text-xs text-slate-500">
                 {{ __('7ef4ed1c-ddd5-4a5d-b24a-5fed5260310c') }} <span class="text-rose-400 font-extrabold text-sm block md:inline md:ml-1">{{ __('601f45e9-ca87-4f82-bdca-eb45f13199a9') }}</span>

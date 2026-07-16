@@ -8,8 +8,8 @@ use Illuminate\Support\Facades\Auth;
 new class extends Component
 {
     public Place $item;
-    public $activeCommentsForPlace = []; // Lưu danh sách các Place ID đang mở mục xem comment
-    public $newCommentContent = []; // Lưu nội dung nhập comment theo từng [place_id => text]
+    public $activeCommentsForPlace = [];
+    public $newCommentContent = [];
 
     public function mount(Place $item)
     {
@@ -19,7 +19,6 @@ new class extends Component
     public function toggleLike($placeId)
     {
         if (!Auth::check()) {
-            // Bạn có thể dùng dispatch để hiển thị alert thông báo yêu cầu đăng nhập
             $this->dispatch('notify', ['type' => 'error', 'message' => __('56a12d56-d0dc-4bda-a7d7-82889337fe89')]);
             return;
         }
@@ -28,10 +27,8 @@ new class extends Component
         $user = Auth::user();
 
         if ($place->isLikedBy($user)) {
-            // Nếu đã thích thì xóa lượt thích (Unlike)
             $place->likes()->where('user_id', $user->id)->delete();
         } else {
-            // Nếu chưa thích thì tạo lượt thích mới (Like)
             $place->likes()->create([
                 'user_id' => $user->id
             ]);
@@ -62,10 +59,8 @@ new class extends Component
             'content' => $content
         ]);
 
-        // Xóa sạch ô input sau khi gửi thành công
         $this->newCommentContent[$placeId] = '';
 
-        // Tự động mở mục comment nếu chưa mở để thấy bình luận mới
         if (!in_array($placeId, $this->activeCommentsForPlace)) {
             $this->activeCommentsForPlace[] = $placeId;
         }
@@ -79,16 +74,13 @@ new class extends Component
     <a href="{{ route('place.detail', $item->slug) }}"
     class="block relative w-full h-[350px] md:h-[450px] overflow-hidden group cursor-pointer">
 
-        {{-- Ảnh --}}
         @if($item->images->count() > 0)
             <img src="{{ asset('storage/' . $item->images->first()->image) }}"
                 class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
         @endif
 
-        {{-- Overlay --}}
         <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
 
-        {{-- Thông tin --}}
         <div class="absolute bottom-0 left-0 p-8 w-full">
             <div class="flex items-center gap-2 mb-2 text-white/90">
                 <span class="bg-rose-500 text-[10px] font-black uppercase px-2 py-1 rounded-lg">
@@ -114,7 +106,6 @@ new class extends Component
                             {{ $item->user->name }}
                         </p>
 
-                        {{-- Kiểm tra trường is_verified --}}
                         @if($item->user->is_verified)
                             <i class="fa-solid fa-circle-check text-rose-500 text-xs" title="Đã xác thực"></i>
                         @endif

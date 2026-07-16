@@ -1,6 +1,5 @@
 @if ($paginator->isNotEmpty())
     <nav class="flex items-center justify-center gap-2 mt-8">
-        {{-- Previous Page --}}
         @if ($paginator->onFirstPage())
             <span class="px-4 py-2 text-xs font-black uppercase tracking-widest text-gray-300 bg-gray-50 rounded-2xl cursor-not-allowed">
                 Prev
@@ -11,7 +10,6 @@
             </button>
         @endif
 
-        {{-- Page Numbers --}}
         @foreach ($elements as $element)
             @if (is_array($element))
                 @foreach ($element as $page => $url)
@@ -28,7 +26,6 @@
             @endif
         @endforeach
 
-        {{-- Next Page --}}
         @if ($paginator->hasMorePages())
             <button wire:click="nextPage" class="px-4 py-2 text-xs font-black uppercase tracking-widest text-gray-600 bg-white border border-gray-100 rounded-2xl hover:bg-gray-50 transition-all">
                 Next

@@ -8,11 +8,9 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
 
 new class extends Component {
-    // Quản lý danh sách & phân trang
     public $perPage = 5;
     public $hasMorePages = true;
 
-    // Bộ lọc tỉnh thành
     public $selectedProvince = null;
 
     protected $listeners = ['load-more' => 'loadMore'];
@@ -22,7 +20,6 @@ new class extends Component {
         $this->checkHasMore();
     }
 
-    // Khi thay đổi tỉnh thành, reset lại danh sách từ đầu
     public function selectProvince($provinceKey)
     {
         $this->selectedProvince = $this->selectedProvince === $provinceKey ? null : $provinceKey;
@@ -57,12 +54,10 @@ new class extends Component {
         }
         $seed = session()->get('homepage_random_seed');
 
-        // I. KHỞI TẠO QUERY CHO PLACES
         $placesQuery = Place::with(['user', 'primaryImage', 'images', 'comments.user'])
             ->where('is_published', true);
 
-        // II. KHỞI TẠO QUERY CHO HOTELS ADVERTISEMENT
-        $hotelsQuery = Hotel::with(['images', 'reviews']) // Eager load để không bị N+1 query
+        $hotelsQuery = Hotel::with(['images', 'reviews'])
             ->where('is_active', true);
 
         if ($this->selectedProvince) {
@@ -70,25 +65,20 @@ new class extends Component {
             $hotelsQuery->where('city', $this->selectedProvince)->inRandomOrder($seed);
         }
 
-        // Thực hiện lấy danh sách dữ liệu gốc
         $places = $placesQuery->take($this->perPage)->get();
 
-        // Tính toán lấy số lượng khách sạn tương ứng (Tỷ lệ 4:1 hoặc 5:1)
         $neededHotelsCount = ceil($places->count() / 4);
         $hotels = $hotelsQuery->take($neededHotelsCount)->get();
 
-        // III. THUẬT TOÁN TRỘN XEN KẼ (4 PLACES -> 1 HOTEL)
         $feedItems = collect();
         $placeIndex = 0;
         $hotelIndex = 0;
 
         while ($placeIndex < $places->count()) {
-            // Đẩy 4 tin Place vào trước
             for ($i = 0; $i < 4 && $placeIndex < $places->count(); $i++) {
                 $feedItems->push($places[$placeIndex]);
                 $placeIndex++;
             }
-            // Sau đó chèn xen kẽ 1 tin Hotel nếu còn
             if ($hotelIndex < $hotels->count()) {
                 $feedItems->push($hotels[$hotelIndex]);
                 $hotelIndex++;
@@ -98,7 +88,7 @@ new class extends Component {
         $provinces = config('locations.vne_provinces', []);
 
         return [
-            'feedItems' => $feedItems, // Truyền danh sách đã gộp ra ngoài view
+            'feedItems' => $feedItems,
             'provinces' => $provinces
         ];
     }
@@ -121,7 +111,6 @@ new class extends Component {
 
             foreach ($allProvinces as $key => $transKey) {
                 $provinceLabel = __($transKey);
-                // So khớp "mềm" để tìm key tỉnh (ví dụ: 'ninhbinh')
                 if (mb_stripos(mb_strtolower($rawProvinceName), mb_strtolower(str_replace(['Tỉnh ', 'Thành phố '], '', $provinceLabel))) !== false) {
                     $this->selectedProvince = $key;
                     $this->checkHasMore(); // Cập nhật lại danh sách sau khi set tỉnh
@@ -143,18 +132,9 @@ new class extends Component {
 
             @forelse($feedItems as $item)
                 @if($item instanceof \App\Models\Place)
-                    <!-- ========================================== -->
-                    <!-- TÊN ITEM LÀ PLACE (BÀI CHECKIN CỦA USER) -->
-                    <!-- ========================================== -->
-
                     <livewire:common.place-card :item="$item" :key="$item->id" />
-
                 @elseif($item instanceof \App\Models\Hotel)
-                    <!-- ========================================== -->
-                    <!-- TÊN ITEM LÀ HOTEL (QUẢNG CÁO TỐI ƯU BOOKING) -->
-                    <!-- ========================================== -->
                     <livewire:common.hotel-card :item="$item" :key="$item->id" />
-
                 @endif
             @empty
                 <div class="text-center py-12 bg-slate-900/40 rounded-2xl border border-white/[0.06]">
@@ -197,13 +177,11 @@ new class extends Component {
                 class="bg-white/[0.03] border border-white/[0.08] rounded-3xl p-5 backdrop-blur-2xl shadow-2xl shadow-rose-950/20 relative overflow-hidden">
 
                 <h3 class="text-sm font-black uppercase tracking-widest text-slate-800 border-b border-slate-100 pb-3 mb-4 flex items-center gap-2">
-                    <!-- Icon được bọc trong lớp nền màu Rose nhạt để tạo điểm nhấn nổi bật trên nền sáng -->
                     <span class="flex items-center justify-center w-6 h-6 rounded-lg bg-rose-50 text-xs shadow-sm shadow-rose-500/5">🗺️</span>
                     <span class="tracking-wide">{{ __('9f406c1e-9d22-4bd0-ab7e-391625e5518e') }}</span>
                 </h3>
 
                <div class="relative mb-4 group">
-                    <!-- Icon Search: Đổi sang màu Rose nhẹ để đồng bộ tone màu chính -->
                     <span class="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-rose-400/60 group-focus-within:text-rose-500 transition-colors">🔍</span>
 
                     <input type="text"
@@ -211,7 +189,6 @@ new class extends Component {
                         placeholder="{{ __('771e9ec1-3361-468f-a0a8-194de88761e3') }}"
                         class="w-full bg-slate-50/80 border border-slate-200 focus:border-rose-400 focus:ring-4 focus:ring-rose-500/10 text-slate-700 placeholder-slate-400 rounded-xl pl-10 pr-9 py-2.5 text-xs outline-none transition-all shadow-sm group-hover:bg-white">
 
-                    <!-- Nút Xóa: Làm lại màu sáng, dễ nhìn hơn trên nền trắng -->
                     <button x-show="searchQuery"
                         @click="searchQuery = ''"
                         class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-rose-500 hover:bg-rose-50 transition-all rounded-lg w-6 h-6 flex items-center justify-center"
@@ -263,18 +240,15 @@ new class extends Component {
                     </div>
                 </div>
 
-                <!-- Widget phụ Kêu gọi Đăng bài (Đã nâng cấp nổi bật & lấp đầy) -->
                 <div class="mt-8 pt-6 border-t border-white/[0.06]">
                     <div class="relative overflow-hidden bg-gradient-to-br from-rose-500/[0.15] via-pink-500/[0.05] to-transparent p-5 rounded-2xl border border-rose-500/30 shadow-xl shadow-rose-950/20 group">
 
-                        <!-- Các hạt ánh sáng decor nền -->
                         <div class="absolute -bottom-6 -left-6 w-20 h-20 bg-rose-500/20 rounded-full blur-2xl group-hover:bg-rose-500/30 transition-all duration-500"></div>
                         <div class="absolute top-2 right-2 flex h-2 w-2">
                             <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
                             <span class="relative inline-flex rounded-full h-2 w-2 bg-rose-500"></span>
                         </div>
 
-                        <!-- Tiêu đề & Icon lớn lấp đầy không gian -->
                         <div class="flex items-start gap-3 mb-3">
                             <div class="p-2.5 bg-gradient-to-br from-rose-500 to-pink-600 rounded-xl text-lg text-white shadow-md shadow-rose-500/20 transform group-hover:rotate-6 transition-transform">
                                 📸
@@ -289,12 +263,10 @@ new class extends Component {
                             </div>
                         </div>
 
-                        <!-- Đoạn văn bản mô tả ngắn gọn, dễ đọc -->
                         <p class="text-xs text-slate-300 leading-relaxed font-medium mb-4">
                             {{ __('c94c14e8-c29e-46b9-9e53-fc631592b4e9') }} 🚀
                         </p>
 
-                        <!-- Nút bấm thiết kế lại dạng Khối Nổi 3D Phát Sáng -->
                         <a href="{{ route('user.dashboard') }}"
                         class="block w-full text-center py-3 bg-gradient-to-r from-rose-500 to-pink-600 text-white text-xs font-black uppercase tracking-wider rounded-xl transition-all duration-300 transform active:scale-98 hover:brightness-110 shadow-lg shadow-rose-500/20 hover:shadow-rose-500/40 border border-white/10">
                             {{ __('d88e9ff7-a662-41bd-bda7-7faa6051eb7b') }} 🌟
@@ -338,7 +310,6 @@ new class extends Component {
         document.addEventListener('livewire:navigated', () => {
             if (navigator.geolocation) {
                 navigator.geolocation.getCurrentPosition((position) => {
-                    // Gọi tới Livewire để set tỉnh dựa trên GPS
                     @this.call('getCityFromCoordinates', position.coords.latitude, position.coords.longitude);
                 });
             }

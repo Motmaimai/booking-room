@@ -1,12 +1,9 @@
 <x-app-layout>
     @push('meta_seo')
-        {{-- 1. Tiêu đề hiển thị trên Tab trình duyệt --}}
         <title>Đặt phòng thành công 🎉 | CheckinNao</title>
 
-        {{-- 2. Chỉ thị bảo mật tối đa: KHÔNG index, KHÔNG theo dấu và KHÔNG lưu cache trang kết quả giao dịch --}}
         <meta name="robots" content="noindex, nofollow, noarchive">
 
-        {{-- 3. Cấu hình OpenGraph cơ bản phòng trường hợp liên kết được chia sẻ nội bộ --}}
         <meta property="og:type" content="website">
         <meta property="og:title" content="Đặt phòng thành công tại CheckinNao">
         <meta property="og:description" content="Yêu cầu đặt phòng của bạn đã được hệ thống ghi nhận thành công. Chuẩn bị sẵn sàng cho chuyến hành trình khám phá tuyệt vời tiếp theo cùng CheckinNao!">
@@ -20,7 +17,6 @@
     <div class="min-h-[80vh] flex items-center justify-center px-6 py-12">
         <div class="max-w-[600px] w-full bg-white p-12 rounded-[3rem] shadow-2xl shadow-gray-200/50 border border-gray-100 text-center animate-fade-in">
 
-            {{-- Success Icon Animation --}}
             <div class="w-24 h-24 bg-green-50 text-green-500 rounded-[2rem] flex items-center justify-center mx-auto mb-8 text-4xl shadow-inner animate-bounce">
                 <i class="fa-solid fa-check-double"></i>
             </div>
@@ -34,7 +30,6 @@
                 {{ __('d9fc8198-8fc6-4c4b-bb9a-8297f2220fc4') }}
             </p>
 
-            {{-- Booking Summary Card --}}
             <div class="bg-gray-50 rounded-[2.5rem] p-8 mb-10 border border-gray-100 text-left">
                 <div class="space-y-4">
                     <div class="flex justify-between items-center border-b border-dashed border-gray-200 pb-4">
@@ -59,7 +54,6 @@
                 </div>
             </div>
 
-            {{-- Action Buttons --}}
             <div class="grid grid-cols-1 gap-4">
                 <a href="{{ route('home') }}"
                    class="py-5 bg-gray-900 text-white font-black uppercase tracking-[0.2em] rounded-2xl hover:bg-black transition-all shadow-xl shadow-gray-200 text-xs">

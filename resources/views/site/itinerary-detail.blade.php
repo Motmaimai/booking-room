@@ -10,7 +10,6 @@
         <meta name="keywords" content="{{ $itinerary->title }}, lịch trình du lịch, kinh nghiệm du lịch, hướng dẫn di chuyển, CheckinNao, {{ $itinerary->user->name }}">
         <link rel="canonical" href="{{ url()->current() }}">
 
-        <!-- Open Graph -->
         <meta property="og:type" content="article">
         <meta property="og:title" content="{{ $itinerary->title }} - Lịch trình khám phá cực chất">
         <meta property="og:description" content="{{ $seoDescription }}">
@@ -22,7 +21,6 @@
             <meta property="article:modified_time" content="{{ $itinerary->updated_at->toIso8601String() }}">
         @endif
 
-        <!-- Schema Markup: TravelItinerary -->
         <script type="application/ld+json">
             {
                 "@@context": "https://schema.org",

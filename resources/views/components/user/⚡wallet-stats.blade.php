@@ -8,9 +8,8 @@ new class extends Component
 {
     public function with(): array
     {
-        // Lấy ví của user hiện tại
         $wallet = Wallet::where('user_id', Auth::id())
-                        ->where('type', 'customer') // Dựa trên hằng số đã thống nhất
+                        ->where('type', 'customer')
                         ->first();
 
         return [

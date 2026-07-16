@@ -12,7 +12,6 @@ new class extends Component
 
     public Hotel $hotel;
 
-    // Các thuộc tính binding trực tiếp cho form
     public string $name = '';
     public int $star_rating = 0;
     public string $city = '';
@@ -28,7 +27,7 @@ new class extends Component
     public function selectCity($key, $label)
     {
         $this->city = $key;
-        $this->cityName = $label; // Cập nhật tên hiển thị
+        $this->cityName = $label;
         $this->showCityDropdown = false;
     }
 
@@ -36,7 +35,6 @@ new class extends Component
     {
         $this->hotel = $hotel;
 
-        // Gán giá trị mặc định từ model
         $this->name = $hotel->name ?? '';
         $this->star_rating = $hotel->star_rating ?? 0;
         $this->city = $hotel->city ?? '';
@@ -44,7 +42,6 @@ new class extends Component
 
         $allProvinces = config('locations.vne_provinces', []);
 
-        // Nếu $this->city có giá trị (ví dụ 'hanoi'), tìm label tương ứng
         if (!empty($this->city) && isset($allProvinces[$this->city])) {
             $this->cityName = __($allProvinces[$this->city]);
         } else {
@@ -74,7 +71,6 @@ new class extends Component
             'address.required' => __('71ddc5fc-a49d-4230-aeb5-8d3e62df6118'),
         ]);
 
-        // Tự động tạo slug mới nếu tên thay đổi
         if ($this->name !== $this->hotel->name) {
             $validated['slug'] = Str::slug($this->name) . '-' . Str::random(5);
         }
@@ -190,7 +186,6 @@ new class extends Component
 
                     @php
                         $allProvinces = config('locations.vne_provinces', []);
-                        // Lọc: Nếu người dùng chưa gõ gì thì hiện tất, nếu gõ thì lọc theo tên dịch
                         $filtered = empty($cityName) ? $allProvinces : array_filter($allProvinces, function($val) use ($cityName) {
                             return mb_stripos(__($val), $cityName) !== false;
                         });

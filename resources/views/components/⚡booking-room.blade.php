@@ -21,7 +21,6 @@ new class extends Component {
     public Hotel $hotel;
     public RoomType $roomType;
 
-    // Lấy ngày tự động từ URL query string
     #[Url]
     public $checkin;
 
@@ -31,7 +30,6 @@ new class extends Component {
     public $adults = 2;
     public $children = 0;
 
-    // Thuộc tính tính toán chi phí
     public $days = 1;
     public $subtotal = 0;
     public $amount_tax = 0;
@@ -45,10 +43,8 @@ new class extends Component {
     public $customer_phone;
     public $note;
 
-    // Quản lý phương thức thanh toán
     public $payment_method = 'platform';
 
-    // Biến quản lý trạng thái modal QR
     public $showQrModal = false;
     public $currentBookingId = null;
     public $currentBookingCode = null;
@@ -78,7 +74,6 @@ new class extends Component {
 
     public function calculatePrice()
     {
-        // 1. Validate ngày tháng (giữ nguyên logic của bạn)
         try {
             $start = Carbon::parse($this->checkin);
             $end = Carbon::parse($this->checkout);
@@ -96,9 +91,7 @@ new class extends Component {
 
         $this->days = $start->diffInDays($end);
 
-        // 2. TÍNH SUB-TOTAL DỰA TRÊN TỪNG NGÀY TRONG TUẦN
         $subtotal = 0;
-        // Load sẵn giá của loại phòng này vào một collection để tránh truy vấn trong vòng lặp
         $pricesInWeek = $this->roomType->prices;
 
         $period = CarbonPeriod::create($start, $end->copy()->subDay());
@@ -106,14 +99,12 @@ new class extends Component {
         foreach ($period as $date) {
             $dayOfWeek = $date->dayOfWeek; // 0 (CN) - 6 (T7)
 
-            // Tìm giá cụ thể cho ngày đó, nếu không có thì lấy base_price
             $priceRecord = $pricesInWeek->firstWhere('day_of_week', $dayOfWeek);
             $subtotal += $priceRecord ? $priceRecord->price : $this->roomType->base_price;
         }
 
         $this->subtotal = $subtotal;
 
-        // 3. Tính toán phí dịch vụ và thuế dựa trên subtotal mới
         if ($this->payment_method === 'platform') {
             $this->serviceFee = $this->subtotal * ($this->floor_fee / 100);
             $this->amount_tax = $this->subtotal * ($this->tax / 100);
@@ -145,7 +136,6 @@ new class extends Component {
         $this->calculatePrice();
     }
 
-    // Hàm kiểm tra trạng thái booking tự động (chạy ngầm từ giao diện modal)
     public function checkPaymentStatus()
     {
         if (!$this->currentBookingId) return;
@@ -155,14 +145,12 @@ new class extends Component {
         if ($booking && $booking->status === 'confirmed') {
             $this->showQrModal = false;
 
-            // Gửi email sau khi đã thanh toán/xác nhận thành công
             try {
                 Mail::to($booking->customer_email)->send(new CustomerBookingConfirmedMail($booking));
                 if ($this->hotel->email) {
                     Mail::to($this->hotel->email)->send(new HotelNewBookingMail($booking));
                 }
             } catch (\Exception $e) {
-                // Bỏ qua lỗi gửi mail để tránh gián đoạn trải nghiệm của khách
             }
 
             return redirect()->route('hotel.booking.success', ['id' => $booking->id]);
@@ -218,7 +206,6 @@ new class extends Component {
                 'children' => $this->children,
                 'rooms' => 1,
 
-                // Snapshot tài chính
                 'subtotal' => $this->subtotal,
                 'tax_amount' => $this->amount_tax,
                 'platform_fee' => $this->serviceFee,
@@ -234,7 +221,6 @@ new class extends Component {
 
             DB::commit();
 
-            // LOGIC QUYẾT ĐỊNH:
             if ($this->payment_method === 'platform') {
                 app(BookingPaymentService::class)
                 ->lockEscrow(
@@ -249,7 +235,6 @@ new class extends Component {
                 $this->showQrModal = true;
 
             } else {
-                // Nếu chọn trực tiếp khách sạn: Gửi mail ngay lập trì và đi tiếp tới trang success
                 Mail::to($booking->customer_email)->send(new CustomerBookingConfirmedMail($booking));
                 if ($this->hotel->email) {
                     Mail::to($this->hotel->email)->send(new HotelNewBookingMail($booking));
@@ -389,7 +374,6 @@ new class extends Component {
                     document.addEventListener('livewire:init', () => {
                         const el = document.getElementById('date-range-picker');
 
-                        // Lấy dữ liệu từ attribute
                         const checkin = el.getAttribute('data-checkin');
                         const checkout = el.getAttribute('data-checkout');
 
@@ -397,15 +381,11 @@ new class extends Component {
                             mode: 'range',
                             dateFormat: 'Y-m-d',
                             minDate: 'today',
-                            // Sử dụng arrow function để giữ ngữ cảnh 'this' hoặc truy cập trực tiếp qua scope
                             onChange: function(selectedDates, dateStr, instance) {
                                 if (selectedDates.length === 2) {
                                     const formattedStart = flatpickr.formatDate(selectedDates[0], 'Y-m-d');
                                     const formattedEnd = flatpickr.formatDate(selectedDates[1], 'Y-m-d');
 
-                                    // CÁCH SỬA: Dùng Livewire.dispatch hoặc $wire trực tiếp nếu có thể
-                                    // Nếu dùng Alpine kết hợp Livewire, bạn có thể dùng $wire từ Alpine context
-                                    // Nhưng ở đây ta dùng cách an toàn nhất là:
                                     @this.set('checkin', formattedStart);
                                     @this.set('checkout', formattedEnd);
                                 }

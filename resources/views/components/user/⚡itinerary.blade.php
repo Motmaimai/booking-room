@@ -20,7 +20,6 @@ new class extends Component
     {
         $itinerary = Itinerary::with('days')->findOrFail($id);
 
-        // Chuyển thành mảng để Livewire dễ dàng bind dữ liệu
         $this->selectedItinerary = $itinerary->toArray();
 
         $this->dispatch('open-edit-modal');
@@ -30,7 +29,6 @@ new class extends Component
     {
         $itinerary = Itinerary::find($this->selectedItinerary['id']);
 
-        // Nếu có upload ảnh bìa mới trong modal
         $dataToUpdate = [
             'title' => $this->selectedItinerary['title'],
             'description' => $this->selectedItinerary['description']
@@ -43,22 +41,19 @@ new class extends Component
 
         $itinerary->update($dataToUpdate);
 
-        // 1. Lấy danh sách ID các ngày hiện có trong DB
         $currentDayIds = $itinerary->days()->pluck('id')->toArray();
         $submittedDayIds = collect($this->selectedItinerary['days'])->pluck('id')->filter()->toArray();
 
-        // 2. Xóa các bản ghi không còn tồn tại trong mảng gửi lên
         $daysToDelete = array_diff($currentDayIds, $submittedDayIds);
         $itinerary->days()->whereIn('id', $daysToDelete)->delete();
 
-        // 3. Update hoặc tạo mới
         foreach ($this->selectedItinerary['days'] as $index => $dayData) {
             $itinerary->days()->updateOrCreate(
                 ['id' => $dayData['id'] ?? null],
                 [
                     'title' => $dayData['title'],
                     'activities' => $dayData['activities'],
-                    'day_number' => $index + 1 // Ép buộc lấy theo index của mảng để đảm bảo thứ tự
+                    'day_number' => $index + 1
                 ]
             );
         }
@@ -69,14 +64,11 @@ new class extends Component
 
     public function handleFileUpload($dayIndex, $actIndex)
     {
-        // Lấy file từ property $tempUpload
         if ($this->tempUpload) {
             $path = $this->tempUpload->store('itineraries', 'public');
 
-            // Cập nhật đường dẫn vào mảng
             $this->selectedItinerary['days'][$dayIndex]['activities'][$actIndex]['thumbnail'] = $path;
 
-            // Reset biến tạm sau khi đã xử lý xong
             $this->tempUpload = null;
 
             $this->dispatch('notify', message: 'Đã tải ảnh lên!');
@@ -94,12 +86,10 @@ new class extends Component
         ];
     }
 
-    // Xóa ngày
     public function deleteDay($index)
     {
         unset($this->selectedItinerary['days'][$index]);
         $this->selectedItinerary['days'] = array_values($this->selectedItinerary['days']);
-        // Cập nhật lại số thứ tự ngày
         foreach ($this->selectedItinerary['days'] as $i => &$day) {
             $day['day_number'] = $i + 1;
         }
@@ -115,13 +105,11 @@ new class extends Component
     public function deleteActivity($dayIndex, $actIndex)
     {
         unset($this->selectedItinerary['days'][$dayIndex]['activities'][$actIndex]);
-        // Reset lại index của mảng activities
         $this->selectedItinerary['days'][$dayIndex]['activities'] = array_values($this->selectedItinerary['days'][$dayIndex]['activities']);
     }
 
     public function with(): array
     {
-        // Lấy danh sách lịch trình của người dùng hiện tại, phân trang 9 items để vừa grid 3x3
         $itineraries = Itinerary::where('user_id', Auth::id())
             ->latest()
             ->paginate(9);
@@ -135,7 +123,6 @@ new class extends Component
 ?>
 
 <div class="max-w-7xl mx-auto py-8 px-4">
-    <!-- Header -->
     <div class="flex justify-between items-center mb-8">
         <div class="flex items-center gap-4">
             <a href="{{ route('user.dashboard') }}"
@@ -154,7 +141,6 @@ new class extends Component
         </a>
     </div>
 
-    <!-- Grid List -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" x-data="{ showModal: false }" @open-edit-modal.window="showModal = true">
         @forelse($itineraries as $item)
             <a href="javascript:void(0)" wire:click="editItinerary('{{ $item->id }}')"
@@ -199,19 +185,16 @@ new class extends Component
             </div>
         @endforelse
 
-        <!-- Modal Edit -->
         <div x-show="showModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" x-cloak>
             <div @click.away="showModal = false" class="bg-slate-50 w-full max-w-4xl rounded-3xl shadow-2xl max-h-[90vh] overflow-y-auto">
 
                 @if($selectedItinerary)
-                    <!-- Header Modal -->
                     <div class="sticky top-0 bg-white p-6 border-b border-slate-100 flex justify-between items-center z-10">
                         <h2 class="text-xl font-black text-slate-800">Chỉnh sửa lịch trình</h2>
                         <button @click="showModal = false" class="text-slate-400 hover:text-slate-600">✕</button>
                     </div>
 
                     <div class="p-6 space-y-6 flex-1 overflow-y-auto">
-                        <!-- Trong Modal, đặt ở đầu khối 6 -->
                         <div class="mb-6">
                             <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Ảnh bìa lịch trình</label>
                             <div class="flex items-center gap-4">
@@ -228,7 +211,6 @@ new class extends Component
                                 <p class="text-[10px] text-slate-400">Thay đổi ảnh bìa lịch trình để thu hút người xem hơn.</p>
                             </div>
                         </div>
-                        <!-- Thông tin chung (Copy từ create) -->
                         <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
                             <div class="border-b border-slate-100 pb-4">
                                 <input type="text" wire:model="selectedItinerary.title" class="w-full text-lg font-black text-slate-800 border-none focus:ring-0 p-0">
@@ -238,7 +220,6 @@ new class extends Component
                             </div>
                         </div>
 
-                        <!-- Danh sách các ngày -->
                         @foreach($selectedItinerary['days'] as $index => $day)
                             <div class="bg-white p-6 rounded-2xl border border-slate-100 space-y-4 relative">
 
@@ -249,22 +230,18 @@ new class extends Component
                                 <h3 class="font-bold text-slate-800">Ngày {{ $day['day_number'] }}</h3>
                                 <input type="text" wire:model="selectedItinerary.days.{{$index}}.title" class="w-full border-slate-200 rounded-xl">
 
-                                <!-- Activities List -->
                                 <div class="space-y-3">
                                     @foreach($day['activities'] as $actIndex => $activity)
                                         <div class="p-4 bg-slate-50 border border-slate-100 rounded-2xl space-y-3">
                                             <div class="grid grid-cols-12 gap-2 items-center">
-                                                <!-- Giờ -->
                                                 <input type="text" wire:model="selectedItinerary.days.{{$index}}.activities.{{$actIndex}}.time" placeholder="08:00" class="col-span-3 border-slate-200 rounded-lg text-xs">
 
-                                                <!-- Loại -->
                                                 <div class="col-span-5 relative"
                                                     x-data="{
                                                         open: false,
                                                         selected: '{{ $selectedItinerary['days'][$index]['activities'][$actIndex]['activity_type'] ?? 'sightseeing' }}'
                                                     }">
 
-                                                    <!-- Nút hiển thị -->
                                                     <button type="button" @click="open = !open"
                                                         class="w-full flex items-center justify-between px-3 py-2 bg-white border border-slate-200 rounded-lg text-xs font-medium hover:border-rose-400 transition-all">
 
@@ -275,7 +252,6 @@ new class extends Component
                                                         <i class="fa-solid fa-chevron-down text-[10px] text-slate-400"></i>
                                                     </button>
 
-                                                    <!-- Danh sách chọn -->
                                                     <div x-show="open" @click.outside="open = false"
                                                         class="absolute z-50 w-full mt-1 bg-white border border-slate-100 rounded-lg shadow-xl py-1"
                                                         style="display: none;">
@@ -289,13 +265,11 @@ new class extends Component
                                                     </div>
                                                 </div>
 
-                                                <!-- Nút xóa activity -->
                                                 <button type="button" wire:click="deleteActivity({{$index}}, {{$actIndex}})" class="col-span-4 text-[10px] text-red-500 hover:text-red-700 font-bold">
                                                     <i class="fa-solid fa-trash mr-1"></i> Xóa
                                                 </button>
                                             </div>
 
-                                            <!-- Bổ sung: Nội dung (Content) -->
                                             <textarea wire:model="selectedItinerary.days.{{$index}}.activities.{{$actIndex}}.content"
                                                     placeholder="Mô tả hoạt động..."
                                                     class="w-full border-slate-200 rounded-lg text-xs" rows="2"></textarea>
@@ -347,7 +321,6 @@ new class extends Component
                         </button>
                     </div>
 
-                    <!-- Footer Modal -->
                     <div class="sticky bottom-0 bg-white p-6 border-t border-slate-100 flex justify-end gap-3">
                         <button @click="showModal = false" class="px-6 py-3 text-sm font-bold text-slate-500 hover:text-slate-700">Hủy</button>
                         <button wire:click="saveChanges" class="px-8 py-3 bg-rose-500 text-white rounded-2xl font-black uppercase tracking-widest hover:bg-rose-600 transition-all">Lưu Thay Đổi</button>
@@ -358,7 +331,6 @@ new class extends Component
 
     </div>
 
-    <!-- Phân trang -->
     <div class="mt-8">
         {{ $itineraries->links() }}
     </div>

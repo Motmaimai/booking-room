@@ -44,7 +44,6 @@ new class extends Component {
 
 <div class="min-h-screen bg-[#f8fafc] p-4 md:p-8">
     <div class="max-w-6xl mx-auto">
-        {{-- Header Section --}}
         <div class="flex flex-col md:flex-row justify-between items-center mb-10 gap-4">
             <div>
                 <h2 class="text-3xl font-black tracking-tight text-gray-900 uppercase">
@@ -53,11 +52,9 @@ new class extends Component {
                 <p class="text-gray-500 text-sm font-bold mt-1">Quản lý danh sách check-in của bạn</p>
             </div>
         </div>
-        {{-- Bento Grid List --}}
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-8">
             @forelse($places as $place)
                 <div class="group bg-white border border-gray-100 rounded-[2rem] overflow-hidden shadow-sm hover:shadow-xl hover:border-rose-200 transition-all duration-300">
-                    {{-- Image Preview --}}
                     <div class="relative h-52 overflow-hidden bg-gray-100">
                         @if($place->primaryImage)
                             <img src="{{ asset('storage/' . $place->primaryImage->image) }}"
@@ -75,7 +72,6 @@ new class extends Component {
                         </div>
                     </div>
 
-                    {{-- Content --}}
                     <div class="p-6">
                         <h3 class="text-xl font-black text-gray-900 truncate mb-1">
                             {{ $place->title }}
@@ -109,14 +105,10 @@ new class extends Component {
             {{ $places->links('livewire.pagination.custom-pagination') }}
         </div>
         @endif
-        {{-- ========================================== --}}
-        {{-- MODAL XÁC NHẬN XÓA (DESIGN MỚI) --}}
-        {{-- ========================================== --}}
         @if($confirmingPlaceDeletion)
             <div class="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-gray-900/60 backdrop-blur-sm animate-fade-in">
                 <div class="bg-white rounded-[2.5rem] shadow-2xl w-full max-w-sm overflow-hidden border border-gray-100 transform transition-all scale-100">
                     <div class="p-8 text-center">
-                        {{-- Icon Warning --}}
                         <div class="w-20 h-20 bg-rose-50 text-[#fb7185] rounded-3xl flex items-center justify-center mx-auto mb-6">
                             <i class="fa-solid fa-circle-exclamation text-3xl"></i>
                         </div>
@@ -139,7 +131,6 @@ new class extends Component {
             </div>
         @endif
 
-        {{-- MODAL CHỈNH SỬA (STYLE WHITE) --}}
        <livewire:common.place-edit-modal />
     </div>
 </div>

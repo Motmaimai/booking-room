@@ -1,13 +1,10 @@
 <x-app-layout>
     @push('meta_seo')
         @php
-            // 1. Xử lý ảnh đại diện của khách sạn
             $seoHotelImage = Storage::url($hotel->primaryImage->image);
 
-            // 2. Làm sạch và giới hạn chuỗi mô tả (bỏ thẻ html)
             $seoHotelDescription = Str::limit(strip_tags($hotel->description), 150, '...');
 
-            // 3. Lấy giá thấp nhất từ danh sách phòng để làm highlight SEO (nếu có)
             $minPrice = $hotel->roomTypes->where('is_active', true)->min('price');
             $priceText = $minPrice ? 'Giá chỉ từ ' . number_format($minPrice) . 'đ/đêm.' : '';
         @endphp

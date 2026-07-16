@@ -5,7 +5,6 @@
         <meta name="description" content="CheckinNao: Nền tảng đặt phòng khách sạn, homestay giá tốt và bản đồ du lịch khám phá các tọa độ check-in, sống ảo cực hot tại Việt Nam. Trải nghiệm ngay!">
         <meta name="keywords" content="CheckinNao, đặt phòng khách sạn, đặt homestay, địa điểm checkin, bản đồ du lịch, kinh nghiệm du lịch, check in Việt Nam, homestay giá rẻ">
 
-        <!-- Open Graph / Facebook -->
         <meta property="og:type" content="website">
         <meta property="og:title" content="CheckinNao - Đặt Phòng Khách Sạn & Khám Phá Địa Điểm Check-in Đẹp">
         <meta property="og:description" content="Tìm phòng khách sạn, homestay giá tốt và bỏ túi hàng trăm tọa độ check-in sống ảo siêu đẹp cùng cộng đồng xê dịch tại CheckinNao.">
@@ -13,12 +12,10 @@
         <meta property="og:url" content="{{ url()->current() }}">
         <meta property="og:site_name" content="CheckinNao">
 
-        <!-- Twitter -->
         <meta name="twitter:card" content="summary_large_image">
         <meta name="twitter:title" content="CheckinNao - Đặt Phòng Khách Sạn & Khám Phá Địa Điểm Check-in Đẹp">
         <meta name="twitter:description" content="Nền tảng đặt phòng giá tốt và khám phá hàng ngàn địa điểm check-in lý tưởng.">
 
-        <!-- Canonical -->
         <link rel="canonical" href="{{ url()->current() }}">
 
         <script type="application/ld+json">
@@ -47,7 +44,6 @@
     @endpush
 
     <div class="px-4 py-8 max-w-7xl mx-auto">
-        <!-- TIÊU ĐỀ CHÍNH SÁNG SỦA, TINH TẾ -->
         <div class="mb-6 space-y-2 flex flex-col md:flex-row md:items-end md:justify-between border-b border-slate-200/60 pb-5">
             <div>
                 <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-rose-50 border border-rose-100 text-rose-600 text-xs font-semibold mb-2">
@@ -81,16 +77,13 @@
                     }"
                     class="inline-flex items-center gap-2.5 px-4 py-2 bg-emerald-500/10 border border-emerald-500/20 rounded-full backdrop-blur-md select-none">
 
-                    <!-- Chấm tròn LED nhấp nháy real-time -->
                     <span class="relative flex h-2 w-2">
                         <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                         <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
                     </span>
 
-                    <!-- Nội dung hiển thị tự động cập nhật số -->
                     <p class="text-xs md:text-sm text-emerald-700 font-medium tracking-wide">
                         <span class="font-bold text-emerald-600">
-                            <!-- Hàm .toLocaleString() để tự động thêm dấu phẩy hàng nghìn (1,204) -->
                             <span x-text="onlineCount.toLocaleString('en-US')">1,204</span> {{ __('629473ed-37eb-4714-bd15-fc0cb6795086') }}
                         </span>
                         {{ __('2cb91417-b580-44ea-a2fb-fda296a5d8d0') }}

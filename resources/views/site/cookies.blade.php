@@ -24,7 +24,6 @@
         <meta name="twitter:image" content="{{ url('og-image.png') }}">
     @endpush
     <div class="min-h-screen bg-[#f8fafc] text-slate-700 font-sans">
-        <!-- Header Banner -->
         <div class="relative overflow-hidden bg-white border-b border-slate-100 py-16 md:py-24">
             <div class="absolute inset-0 bg-grid-slate-100 [mask-image:linear-gradient(0deg,white,rgba(255,255,255,0.6))]"></div>
             <div class="max-w-4xl mx-auto px-6 relative text-center">
@@ -40,10 +39,8 @@
             </div>
         </div>
 
-        <!-- Main Content Grid -->
         <div class="max-w-6xl mx-auto px-6 py-12 md:py-16 grid grid-cols-1 lg:grid-cols-4 gap-12">
 
-            <!-- Sticky Navigation Table of Contents -->
             <aside class="hidden lg:block lg:col-span-1 sticky top-6 h-fit bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
                 <h5 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4">Mục lục Cookie</h5>
                 <nav class="space-y-3 text-sm">
@@ -58,10 +55,8 @@
                 </div>
             </aside>
 
-            <!-- Cookie Content Details -->
             <main class="col-span-1 lg:col-span-3 space-y-12 bg-white p-6 md:p-10 rounded-3xl border border-slate-100 shadow-sm">
 
-                <!-- Section 1 -->
                 <section id="cookie-la-gi" class="scroll-mt-6">
                     <div class="flex items-center gap-3 mb-4">
                         <span class="w-8 h-8 rounded-lg bg-rose-50 flex items-center justify-center text-rose-500 font-bold text-sm">1</span>
@@ -74,7 +69,6 @@
 
                 <hr class="border-slate-100">
 
-                <!-- Section 2 -->
                 <section id="cac-loai-cookie" class="scroll-mt-6">
                     <div class="flex items-center gap-3 mb-4">
                         <span class="w-8 h-8 rounded-lg bg-rose-50 flex items-center justify-center text-rose-500 font-bold text-sm">2</span>
@@ -91,7 +85,6 @@
 
                 <hr class="border-slate-100">
 
-                <!-- Section 3 -->
                 <section id="muc-dich-su-dung" class="scroll-mt-6">
                     <div class="flex items-center gap-3 mb-4">
                         <span class="w-8 h-8 rounded-lg bg-rose-50 flex items-center justify-center text-rose-500 font-bold text-sm">3</span>
@@ -123,7 +116,6 @@
 
                 <hr class="border-slate-100">
 
-                <!-- Section 4 -->
                 <section id="cookie-ben-thu-ba" class="scroll-mt-6">
                     <div class="flex items-center gap-3 mb-4">
                         <span class="w-8 h-8 rounded-lg bg-rose-50 flex items-center justify-center text-rose-500 font-bold text-sm">4</span>
@@ -140,7 +132,6 @@
 
                 <hr class="border-slate-100">
 
-                <!-- Section 5 -->
                 <section id="quan-ly-cookie" class="scroll-mt-6">
                     <div class="flex items-center gap-3 mb-4">
                         <span class="w-8 h-8 rounded-lg bg-rose-50 flex items-center justify-center text-rose-500 font-bold text-sm">5</span>

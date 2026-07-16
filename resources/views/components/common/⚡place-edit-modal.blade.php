@@ -15,7 +15,6 @@ new class extends Component
     public $showModal = false;
     public $placeId;
 
-    // Các trường dữ liệu form
     public $lat;
     public $lng;
     public $title = '';
@@ -25,7 +24,6 @@ new class extends Component
     public $category = 'coffee';
     public $searchCity = '';
 
-    // Quản lý hình ảnh
     public $newImages = [];
     public $existingImages = [];
 
@@ -35,9 +33,6 @@ new class extends Component
         'category' => 'required',
     ];
 
-    /**
-     * Lắng nghe sự kiện mở modal từ Component cha
-     */
 
     #[On('openEditModal')]
     public function openModal($id)
@@ -52,13 +47,12 @@ new class extends Component
         $this->lat = $place->lat;
         $this->lng = $place->lng;
 
-        // Nạp danh sách ảnh đã có
         $this->existingImages = PlaceImage::where('place_id', $id)->get()->toArray();
 
         $allProvinces = config('locations.vne_provinces', []);
         $this->searchCity = __($allProvinces[$this->city]) ?? '';
 
-        $this->newImages = []; // Reset ảnh mới
+        $this->newImages = [];
         $this->showModal = true;
     }
 
@@ -79,7 +73,6 @@ new class extends Component
     {
         $image = PlaceImage::find($imageId);
         if ($image) {
-            // Logic xóa cứng file trong Storage nếu cần: Storage::delete($image->image);
             $image->delete();
         }
         $this->existingImages = PlaceImage::where('place_id', $this->placeId)->get()->toArray();
@@ -98,7 +91,6 @@ new class extends Component
             'category' => $this->category,
         ]);
 
-        // Logic xử lý upload mảng $newImages và lưu vào PlaceImage (nếu có up thêm)
         if (!empty($this->newImages)) {
             foreach ($this->newImages as $image) {
                 $path = $image->store('places', 'public');
@@ -110,10 +102,8 @@ new class extends Component
             }
         }
 
-        // Bắn thông báo lên Hệ thống Modal thông báo chính thông qua Event
         $this->dispatch('notify', message: 'Cập nhật địa điểm thành công! 🎉', type: 'success');
 
-        // Bắn sự kiện báo cho Component Cha biết để reload lại danh sách bài viết
         $this->dispatch('placeUpdated');
 
         $this->closeModal();
@@ -139,7 +129,6 @@ new class extends Component
                             </label>
 
                             <div class="grid grid-cols-5 gap-3">
-                                {{-- Danh sách ảnh đã có --}}
                                 @foreach($existingImages as $img)
                                     <div class="relative aspect-square rounded-xl overflow-hidden group border-2 transition-all {{ $img['is_primary'] ? 'border-[#fb7185] shadow-md' : 'border-transparent' }}">
 
@@ -147,14 +136,12 @@ new class extends Component
                                             wire:click="setPrimary('{{ $img['id'] }}')"
                                             class="w-full h-full object-cover cursor-pointer hover:opacity-80 transition-opacity">
 
-                                        {{-- Label Ảnh chính --}}
                                         @if($img['is_primary'])
                                             <div class="absolute top-1 left-1 px-2 py-0.5 bg-[#fb7185] text-white text-[8px] font-black uppercase rounded-md shadow-sm">
                                                 Main
                                             </div>
                                         @endif
 
-                                        {{-- Nút Xóa (Chỉ hiện khi hover) --}}
                                         <button type="button"
                                                 wire:click="deleteImage('{{ $img['id'] }}')"
                                                 class="absolute top-1 right-1 w-6 h-6 bg-white/90 text-rose-500 rounded-lg flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-sm hover:bg-rose-500 hover:text-white">
@@ -163,7 +150,6 @@ new class extends Component
                                     </div>
                                 @endforeach
 
-                                {{-- Preview ảnh mới sắp up --}}
                                 @if($newImages)
                                     @foreach($newImages as $index => $image)
                                         <div class="relative aspect-square rounded-xl overflow-hidden border-2 border-rose-200">
@@ -175,7 +161,6 @@ new class extends Component
                                     @endforeach
                                 @endif
 
-                                {{-- Nút bấm thêm ảnh (Chỉ hiện nếu chưa đủ 5) --}}
                                 @if(count($existingImages) + count($newImages) < 5)
                                     <label class="aspect-square flex flex-col items-center justify-center border-2 border-dashed border-gray-200 rounded-xl hover:border-rose-400 hover:bg-rose-50 transition-all cursor-pointer">
                                         <i class="fa-solid fa-plus text-gray-300"></i>
@@ -260,10 +245,8 @@ new class extends Component
                         </div>
 
                         @php
-                            // 1. Lấy toàn bộ danh sách tỉnh thành từ config
                             $allProvinces = config('locations.vne_provinces', []);
 
-                            // 2. Xác định tên hiển thị ban đầu dựa vào mã $city đang có (Phục vụ trang Edit bài viết)
                             $initialName = $allProvinces[$city] ?? '';
                         @endphp
 
@@ -299,8 +282,6 @@ new class extends Component
                                     style="display: none;">
 
                                     @php
-                                        // Thực hiện lọc mảng dựa trên biến tạm $searchCity
-                                        // Khuyên dùng: Anh nên khai báo thêm public $searchCity = ''; ở trong file Component PHP để Livewire quản lý đồng bộ
                                         $keyword = $searchCity ?? '';
 
                                         $filteredProvinces = empty($keyword) ? $allProvinces : array_filter($allProvinces, function($name) use ($keyword) {

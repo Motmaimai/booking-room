@@ -15,7 +15,6 @@ new class extends Component
     public $lat;
     public $lng;
 
-    // Form fields
     public $title = '';
     public $description = '';
     public $address = '';
@@ -38,7 +37,6 @@ new class extends Component
     public function save()
     {
         $this->validate(
-            // 1. Mảng quy tắc (Rules)
             [
                 'title'       => 'required|min:5|max:255',
                 'address'     => 'required',
@@ -47,27 +45,20 @@ new class extends Component
                 'images.*'    => 'image|max:5120',
                 'images'      => 'required|min:1|max:5',
             ],
-            // 2. Mảng thông báo lỗi (Custom Messages)
             [
-                // Tiêu đề
                 'title.required'       => __('4e77c06e-1d2f-4073-86a5-379a59cbd669'),
                 'title.min'            => __('140893f5-0352-46da-b2a3-0efa43f6a101'),
                 'title.max'            => __('abd38eac-2f11-4be4-8fdf-e3d26fe3b037'),
 
-                // Mô tả
                 'description.min'      => __('b5419ebb-a128-4e53-b0f5-8c1de1b8f4b4'),
 
-                // Địa chỉ và Thành phố
                 'address.required'     => __('f61c69c7-bdc6-42a4-9967-27dc68bc79de'),
                 'city.required'        => __('0faa7783-ef69-4571-86f2-c1e81041a991'),
 
-                // Danh mục
                 'category.required'    => __('9c68b2ba-ec48-43fa-91fb-ca4c091b8ce7'),
 
-                // Kiểm tra từng file ảnh đơn lẻ trong mảng
                 'images.*.image'       => __('4b776782-42e2-4e39-bc3a-d73934a27ce5'),
                 'images.*.max'         => __('af0b1ad2-cc1a-4633-9dca-ed0c03c2656e'),
-                // Kiểm tra tổng số lượng ảnh được gửi lên
                 'images.required'      => __('9949ebe4-7dad-4aa4-97c1-637c9d403f0b'),
                 'images.min'           => __('12a1cfeb-fa08-4570-89df-4b5a08343ce1'),
                 'images.max'           => __('ad75d861-448a-4800-a8df-5e2ff9931919'),
@@ -106,7 +97,6 @@ new class extends Component
 
     public function updatedImages()
     {
-        // Reset lỗi của lượt upload cũ trước khi validate lượt mới
         $this->resetErrorBag('images');
         $this->resetErrorBag('images.*');
 
@@ -121,16 +111,14 @@ new class extends Component
 
     public function with(): array
     {
-        // Chỉ cần lấy danh sách tỉnh thành
         $allProvinces = config('locations.vne_provinces', []);
 
         return [
             'allProvinces' => $allProvinces,
-            'initialName' => '' // Để rỗng, chúng ta sẽ để JS tự điền
+            'initialName' => ''
         ];
     }
 
-    // Thêm hàm này vào trong class của bạn
     public function setCategory($value)
     {
         $this->category = $value;
@@ -142,7 +130,6 @@ new class extends Component
 <div class="min-h-screen bg-[#f6f8fa] py-8 antialiased">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-        {{-- TIÊU ĐỀ TRANG CÓ NÚT BACK QUAY LẠI DASHBOARD --}}
         <div class="flex items-center gap-3 mb-8">
             <a href="{{ route('user.dashboard') }}" class="w-9 h-9 bg-white border border-slate-200 rounded-xl flex items-center justify-center text-slate-500 hover:text-rose-500 hover:border-rose-200 transition-all shadow-sm">
                 <i class="fa-solid fa-arrow-left text-sm"></i>
@@ -153,20 +140,16 @@ new class extends Component
             </div>
         </div>
 
-        {{-- FORM THAO TÁC - CHUYỂN SANG LAYOUT 2 CỘT BẤT ĐỐI XỨNG --}}
         <form wire:submit.prevent="save" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
 
-            {{-- CỘT TRÁI (8 CỘT): VISUAL & KHỐI CHỮ DÀI --}}
             <div class="lg:col-span-8 space-y-6">
 
-                {{-- KHỐI 1: KHÔNG GIAN UPLOAD HÌNH ẢNH (Quan trọng nhất nên đưa lên đầu) --}}
                 <div class="bg-white border border-slate-100 p-6 rounded-2xl shadow-sm space-y-4">
                     <div>
                         <h3 class="text-xs font-black text-slate-800 uppercase tracking-wider">{{ __('eb5934e2-9aa6-412d-bc1e-2d846262d04b') }} <span class="text-rose-500">*</span></h3>
                         <p class="text-[11px] text-slate-400 font-medium">{{ __('5cea2068-790f-4c66-8a19-e02608f6b78b') }}</p>
                     </div>
 
-                    {{-- KHỐI 1 (UX MỚI): ĐẨY HÌNH ẢNH LÊN ĐẦU ĐỂ TẠO CẢM HỨNG --}}
                     <div class="bg-slate-50/40 border border-slate-100 p-5 rounded-2xl space-y-3">
                         <div class="flex justify-between items-end">
                             <label class="text-[11px] font-black text-slate-400 uppercase tracking-wider ml-1">{{ __('5cd49dac-54e1-45c8-a868-70bf694580d0') }} ({{ count($images) }}/5)</label>
@@ -174,9 +157,7 @@ new class extends Component
                         </div>
 
                         <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
-                            {{-- Preview Area --}}
                             @foreach($images as $index => $image)
-                                {{-- Thêm điều kiện kiểm tra đuôi mở rộng hợp lệ trước khi gọi temporaryUrl() --}}
                                 @if(method_exists($image, 'temporaryUrl') && in_array(strtolower($image->getClientOriginalExtension()), ['jpg', 'jpeg', 'png', 'gif', 'webp']))
                                     <div class="relative aspect-[3/4] rounded-xl overflow-hidden shadow-sm group border border-slate-100">
 
@@ -204,7 +185,6 @@ new class extends Component
                                 @endif
                             @endforeach
 
-                            {{-- Loading Skeleton Area --}}
                             <div wire:loading wire:target="images" class="contents">
                                 <div class="aspect-[3/4] flex flex-col items-center justify-center bg-white border border-slate-100 rounded-xl animate-pulse gap-2">
                                     <div class="w-7 h-7 rounded-full bg-rose-50 flex items-center justify-center">
@@ -214,7 +194,6 @@ new class extends Component
                                 </div>
                             </div>
 
-                            {{-- Upload Button Box --}}
                             @if(count($images) < 5)
                                 <div wire:loading.remove wire:target="images" class="w-full h-full">
                                     <label class="aspect-[3/4] w-full flex flex-col items-center justify-center border-2 border-dashed border-slate-200 rounded-xl cursor-pointer bg-white hover:bg-rose-50/10 hover:border-rose-300 hover:text-rose-500 transition-all group">
@@ -227,7 +206,6 @@ new class extends Component
                                 </div>
                             @endif
                         </div>
-                        {{-- ĐOẠN HIỂN THỊ LỖI MỚI --}}
                         @if ($errors->has('images.*') || $errors->has('images'))
                             <div class="space-y-1 mt-2">
                                 @error('images')
@@ -244,7 +222,6 @@ new class extends Component
                     </div>
                 </div>
 
-                {{-- KHỐI 2: CHI TIẾT BÀI VIẾT (TIÊU ĐỀ & NỘI DUNG CHỮ) --}}
                 <div class="bg-white border border-slate-100 p-6 rounded-2xl shadow-sm space-y-5">
                     <div class="space-y-1.5">
                         <label class="text-[11px] font-black text-slate-400 uppercase tracking-wider ml-1">{{ __('3682c943-d267-46b0-a6fc-2a98b3f86cd8') }} <span class="text-rose-500">*</span></label>
@@ -263,10 +240,8 @@ new class extends Component
 
             </div>
 
-            {{-- CỘT PHẢI (4 CỘT): PHÂN LOẠI, ĐỊA ĐIỂM & BUTTON SUBMIT --}}
             <div class="lg:col-span-4 space-y-6">
 
-                {{-- KHỐI 3: NÚT ACTION XUẤT BẢN CHÍNH (Đẩy lên đầu cột phải cho dễ tương tác) --}}
                 <div class="bg-white border border-slate-100 p-4 rounded-2xl shadow-sm">
                     <button type="submit" wire:loading.attr="disabled" wire:target="save"
                         class="w-full py-4 bg-gradient-to-r from-rose-500 to-pink-600 text-white rounded-xl font-black text-xs uppercase tracking-widest hover:from-rose-600 hover:to-pink-700 transition-all shadow-md shadow-rose-500/10 active:scale-[0.98] flex items-center justify-center gap-2">
@@ -275,16 +250,13 @@ new class extends Component
                     </button>
                 </div>
 
-                {{-- KHỐI 4: PHÂN LOẠI DANH MỤC (Nâng cấp từ Select sang Radio Card dạng thiết kế hiện đại) --}}
 
                 <div class="bg-white border border-slate-100 p-5 rounded-2xl shadow-sm space-y-3">
                     <label class="text-[11px] font-black text-slate-400 uppercase tracking-wider ml-1">{{ __('faa44736-54b3-4301-96de-77bd595388aa') }} <span class="text-rose-500">*</span></label>
                     <div class="flex flex-wrap gap-1.5 pt-0.5">
                         @foreach(config('categories.checkin_types') as $key => $item)
                             <button type="button"
-                                {{-- Gọi đến hàm mới tạo --}}
                                 wire:click="setCategory('{{ $key }}')"
-                                {{-- Disabled nút khi hàm setCategory đang chạy --}}
                                 wire:loading.attr="disabled"
                                 wire:target="setCategory"
                                 class="px-3 py-2 rounded-xl text-[11px] font-bold border transition-all transform active:scale-95 flex items-center gap-1
@@ -293,7 +265,6 @@ new class extends Component
                                     : 'bg-slate-50/60 text-slate-600 border-slate-200/60 hover:bg-slate-100 hover:text-slate-900'
                                 }}">
 
-                                {{-- Icon thay đổi trạng thái khi đang xử lý --}}
                                 <span wire:loading.remove wire:target="setCategory('{{ $key }}')">
                                     {{ $item['icon'] }}
                                 </span>
@@ -308,11 +279,8 @@ new class extends Component
                     @error('category') <span class="text-rose-500 text-[11px] font-bold block mt-1">⚠️ {{ $message }}</span> @enderror
                 </div>
 
-                {{-- KHỐI 5: ĐỊA CHỈ & TỈNH THÀNH --}}
                 <div class="bg-white border border-slate-100 p-5 rounded-2xl shadow-sm space-y-4">
-                    {{-- Tỉnh thành phố --}}
                     <div class="space-y-1.5 md:col-span-7">
-                        <!-- Thành phố / Tỉnh (Chiếm 5 cột) -->
                         <div class="bg-white border border-slate-100 p-5 rounded-2xl shadow-sm space-y-4"
                                 x-data="{
                                     open: false,
@@ -335,7 +303,7 @@ new class extends Component
                                         $wire.set('searchCity', name);
                                     }
                                 }"
-                                x-init="if(!$wire.searchCity) getLocation()" {{-- Chỉ tự động lấy vị trí nếu chưa có giá trị --}}
+                                x-init="if(!$wire.searchCity) getLocation()"
                             >
 
                             <label class="text-[11px] font-black text-slate-400 uppercase tracking-wider ml-1">{{ __('965a12c6-03c7-4ae0-9f4c-f1ac5211f359') }} <span class="text-rose-500">*</span></label>
@@ -388,8 +356,6 @@ new class extends Component
                             </div>
                             @error('city') <span class="text-rose-500 text-[11px] font-bold block mt-1">⚠️ {{ $message }}</span> @enderror
                         </div>
-
-                        <!-- Địa chỉ chi tiết (Chiếm 7 cột) -->
 
                         <div class="space-y-1.5 md:col-span-7" x-data="{
                                 lat: @entangle('lat'),

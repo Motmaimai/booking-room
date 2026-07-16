@@ -13,8 +13,7 @@ new class extends Component
 
     public Hotel $hotel;
 
-    /** @var \Illuminate\Http\UploadedFile[] */
-    public $newImages = []; // Chứa các file tạm thời khi chọn từ máy tính
+    public $newImages = [];
 
     public function mount(Hotel $hotel)
     {
@@ -24,7 +23,7 @@ new class extends Component
     public function uploadImages()
     {
         $this->validate([
-            'newImages.*' => 'image|max:5120', // Tối đa 5MB mỗi ảnh
+            'newImages.*' => 'image|max:5120',
         ], [
             'newImages.*.image' => __('b1f1f339-1541-4801-ba49-95a3c77d8cd7'),
             'newImages.*.max' => __('b03c5d7e-fe31-4b04-a717-3528ebafc80c'),
@@ -33,7 +32,6 @@ new class extends Component
         foreach ($this->newImages as $image) {
             $path = $image->store('hotels', 'public');
 
-            // Tự động đặt làm ảnh chính nếu đây là ảnh đầu tiên
             $isPrimary = $this->hotel->images()->count() === 0;
 
             $this->hotel->images()->create([
@@ -43,17 +41,15 @@ new class extends Component
             ]);
         }
 
-        $this->newImages = []; // Xóa hàng đợi sau khi upload thành công
-        $this->hotel->load('images'); // Làm mới danh sách ảnh
+        $this->newImages = [];
+        $this->hotel->load('images');
         $this->dispatch('notify', message: __('c08d627f-f592-4b65-af48-c38d10d8fae7'), type: 'success');
     }
 
     public function setPrimary($imageId)
     {
         DB::transaction(function () use ($imageId) {
-            // Bỏ đánh dấu ảnh chính cũ
             $this->hotel->images()->update(['is_primary' => false]);
-            // Thiết lập ảnh chính mới
             HotelImage::where('id', $imageId)->update(['is_primary' => true]);
         });
 
@@ -67,7 +63,6 @@ new class extends Component
             Storage::disk('public')->delete($image->image);
             $image->delete();
 
-            // Nếu xóa đúng ảnh chính, hãy chọn ảnh còn lại làm ảnh chính (nếu có)
             if ($image->is_primary && $this->hotel->images()->count() > 0) {
                 $this->hotel->images()->first()->update(['is_primary' => true]);
             }
@@ -76,7 +71,6 @@ new class extends Component
         $this->hotel->load('images');
     }
 
-    // Thêm hàm xóa ảnh khỏi hàng đợi preview nếu người dùng đổi ý
     public function removePreview($index)
     {
         array_splice($this->newImages, $index, 1);
@@ -97,7 +91,6 @@ new class extends Component
         <p class="text-xs text-gray-400 font-medium uppercase tracking-widest">{{ __('88fd06a9-9af3-4610-ad9c-2cffcd596935') }}</p>
     </div>
     <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
-        <!-- Ô chọn file ảnh -->
         <label class="relative aspect-square border-2 border-dashed border-gray-300 rounded-2xl flex flex-col items-center justify-center cursor-pointer hover:border-rose-500 hover:bg-rose-50 transition-all group">
             <input type="file" wire:model="newImages" multiple class="hidden" accept="image/*">
             <div class="flex flex-col items-center group-hover:scale-110 transition-transform">
@@ -110,18 +103,15 @@ new class extends Component
             </div>
         </label>
 
-        <!-- HIỂN THỊ ẢNH PREVIEW (ẢNH TẠM THỜI) -->
         @if ($newImages)
             @foreach($newImages as $index => $image)
                 <div class="relative aspect-square rounded-2xl overflow-hidden border-2 border-dashed border-rose-300 group shadow-sm bg-gray-50">
                     <img src="{{ $image->temporaryUrl() }}" class="w-full h-full object-cover opacity-70 group-hover:opacity-100 transition-opacity">
 
-                    <!-- Badge trạng thái Chờ Lưu -->
                     <div class="absolute top-2 left-2 bg-amber-500 text-white text-[9px] font-bold px-2 py-1 rounded-lg shadow-sm">
                         Chờ lưu...
                     </div>
 
-                    <!-- Nút hủy chọn ảnh này -->
                     <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                         <button type="button" wire:click="removePreview({{ $index }})" class="bg-white text-rose-500 hover:bg-rose-500 hover:text-white p-2 rounded-full shadow-md transition-colors">
                             <i class="fa-solid fa-xmark text-sm px-0.5"></i>
@@ -131,7 +121,6 @@ new class extends Component
             @endforeach
         @endif
 
-        <!-- DANH SÁCH ẢNH ĐÃ CÓ TRONG DATABASE -->
         @foreach($images as $img)
             <div class="relative aspect-square rounded-2xl overflow-hidden border border-gray-100 group shadow-sm bg-gray-50">
                 <img src="{{ Storage::url($img->image) }}" class="w-full h-full object-cover">

@@ -16,7 +16,6 @@
     </head>
     <body class="font-sans antialiased h-full text-slate-200 overflow-hidden relative">
 
-        <!-- [NEW] Floating Language Switcher for Auth Layout -->
         <div class="absolute top-4 right-4 z-50 sm:top-6 sm:right-6">
             @if(app()->getLocale() == 'en')
                 <a href="{{ route('change-language', 'vi') }}"

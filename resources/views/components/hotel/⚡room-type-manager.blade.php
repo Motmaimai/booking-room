@@ -17,11 +17,9 @@ new class extends Component
     public Hotel $hotel;
     public array $roomTypes = [];
 
-    // Mảng tạm để chứa các file ảnh mới upload trước khi lưu
     public $newImages = [];
 
-    // Thêm các property
-    public $addingToRoom = null; // Lưu index của phòng đang thêm tiện ích
+    public $addingToRoom = null;
     public $newAmenityName = '';
     public $newAmenityIcon = 'fa-solid fa-star';
 
@@ -33,15 +31,12 @@ new class extends Component
 
     public function loadRoomTypes()
     {
-        // Load RoomTypes kèm theo quan hệ images
         $this->roomTypes = $this->hotel->roomTypes()
         ->with(['images', 'amenities', 'prices'])
         ->get()
         ->toArray();
-        // Khởi tạo mảng upload trống cho từng room type
         foreach($this->roomTypes as $index => $room) {
             $this->newImages[$index] = [];
-            // Tạo cấu trúc giá mặc định nếu chưa có
             $prices = [];
             $basePrice = $room['base_price'];
             for ($i = 0; $i <= 6; $i++) {
@@ -88,32 +83,26 @@ new class extends Component
     public function save()
     {
         $this->validate(
-            // 1. Mảng quy tắc (Rules)
             [
                 'roomTypes.*.name'       => 'required|string|max:255',
                 'roomTypes.*.base_price' => 'required|numeric|min:0',
                 'newImages.*.*'          => 'nullable|image|max:2048', // Max 2MB/ảnh
             ],
-            // 2. Mảng thông báo lỗi (Custom Messages)
             [
-                // Tên loại phòng
                 'roomTypes.*.name.required'       => __('60516ce1-d62c-4768-a98c-5ef660b2b580'),
                 'roomTypes.*.name.string'         => __('3b332949-cc32-449f-9c16-d23d17524a3e'),
                 'roomTypes.*.name.max'            => __('9116a81a-1c33-4957-bec7-da5fb0b0f878'),
 
-                // Giá cơ bản
                 'roomTypes.*.base_price.required' => __('b03bd6d6-ddf1-4ce8-891c-b2ab6f00f1fe'),
                 'roomTypes.*.base_price.numeric'  => __('6f70482c-3e51-4485-abb4-e457a66f89b7'),
                 'roomTypes.*.base_price.min'      => __('1c124436-d567-4557-be19-47e94b4ecde6'),
 
-                // Hình ảnh mới (Mảng lặp hai tầng)
                 'newImages.*.*.image'             => __('c687a24b-1e52-4db4-9d7f-931d7b222738'),
                 'newImages.*.*.max'               => __('ff1550af-01c2-4480-bca7-e6f3e39b6d43'),
             ]
         );
 
         foreach ($this->roomTypes as $index => $data) {
-            // 1. Lưu/Cập nhật RoomType
             $roomType = isset($data['id'])
                 ? RoomType::find($data['id'])
                 : $this->hotel->roomTypes()->create($data);
@@ -125,11 +114,10 @@ new class extends Component
                     $amenityIds = collect($data['amenities'])->pluck('id')->toArray();
                     $roomType->amenities()->sync($amenityIds);
                 } else {
-                    $roomType->amenities()->sync([]); // Nếu bỏ chọn hết
+                    $roomType->amenities()->sync([]);
                 }
             }
 
-            // 2. Xử lý upload ảnh mới nếu có
             if (!empty($this->newImages[$index])) {
                 foreach ($this->newImages[$index] as $file) {
                     $path = $file->store('room-types', 'public');
@@ -150,7 +138,7 @@ new class extends Component
             }
         }
 
-        $this->newImages = []; // Reset mảng upload
+        $this->newImages = [];
         $this->loadRoomTypes();
         $this->dispatch('notify', message: __('adc4477e-73c9-49aa-b193-b1411c68c6c2'), type: 'success');
     }
@@ -162,12 +150,10 @@ new class extends Component
         if (!$roomTypeId) return;
 
         DB::transaction(function () use ($roomTypeId, $imageId) {
-            // 1. Bỏ chọn ảnh chính cũ của loại phòng này
             DB::table('room_type_images')
                 ->where('room_type_id', $roomTypeId)
                 ->update(['is_primary' => false]);
 
-            // 2. Thiết lập ảnh chính mới
             DB::table('room_type_images')
                 ->where('id', $imageId)
                 ->update(['is_primary' => true]);
@@ -177,39 +163,32 @@ new class extends Component
         $this->dispatch('notify', message: __('f1bfb598-b647-4ae4-b66b-e87d6542ae3e'), type: 'success');
     }
 
-    // Hàm lưu tiện ích mới vào DB và gán cho phòng
     public function saveNewAmenityToRoom($index)
     {
         $this->validate(['newAmenityName' => 'required']);
 
-        // 1. Tạo mới tiện ích
         $amenity = Amenity::create([
             'name' => $this->newAmenityName,
             'icon' => $this->newAmenityIcon
         ]);
 
-        // 2. Gán dưới dạng mảng (đúng cấu trúc mà Blade đang render)
         $this->roomTypes[$index]['amenities'][] = [
             'id'   => $amenity->id,
             'name' => $amenity->name,
             'icon' => $amenity->icon,
         ];
 
-        // 3. Reset form
         $this->addingToRoom = null;
         $this->newAmenityName = '';
     }
 
-    // Hàm xóa tiện ích khỏi phòng
     public function removeAmenityFromRoom($roomIndex, $amenityId)
     {
-        // Lọc bỏ phần tử có id khớp với $amenityId
         $this->roomTypes[$roomIndex]['amenities'] = array_filter(
             $this->roomTypes[$roomIndex]['amenities'],
             fn($item) => $item['id'] !== $amenityId
         );
 
-        // Đảm bảo lại index (để tránh lỗi khi render vòng lặp)
         $this->roomTypes[$roomIndex]['amenities'] = array_values($this->roomTypes[$roomIndex]['amenities']);
     }
 
@@ -254,13 +233,11 @@ new class extends Component
                                     <img src="{{ Storage::url($img['image']) }}"
                                         class="w-full h-full object-cover rounded-lg border shadow-sm {{ $img['is_primary'] ? 'border-2 border-rose-500' : '' }}">
 
-                                    {{-- Badge hiển thị nếu là ảnh chính --}}
                                     @if($img['is_primary'])
                                         <div class="absolute -top-1 -left-1 bg-rose-500 text-white text-[8px] px-1 rounded shadow-sm font-bold z-10">
                                             {{ __('3f4c6144-8b5c-4d27-abce-b784dab80d01') }}
                                         </div>
                                     @else
-                                        {{-- Nút để thiết lập làm ảnh chính khi hover --}}
                                         <button type="button"
                                                 wire:click="setPrimaryImage({{ $index }}, '{{ $img['id'] }}')"
                                                 class="absolute inset-0 bg-black/40 text-white text-[9px] font-bold flex items-center justify-center opacity-0 group-hover:opacity-100 transition rounded-lg">
@@ -268,7 +245,6 @@ new class extends Component
                                         </button>
                                     @endif
 
-                                    {{-- Nút xóa ảnh --}}
                                     <button type="button" wire:click="removeImage({{ $index }}, {{ $imgIndex }}, '{{ $img['id'] }}')"
                                             class="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-5 h-5 text-[10px] flex items-center justify-center opacity-0 group-hover:opacity-100 transition z-20">
                                         <i class="fa-solid fa-xmark"></i>

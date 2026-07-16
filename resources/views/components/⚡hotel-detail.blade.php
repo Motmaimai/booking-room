@@ -10,7 +10,6 @@ new class extends Component {
     public $hotel;
     public $selectedImage = null;
 
-    // Các thuộc tính mới xử lý Slider ảnh phòng
     public $roomImages = [];
     public $currentImageIndex = 0;
 
@@ -22,7 +21,6 @@ new class extends Component {
 
     public function mount(Hotel $hotel)
     {
-        // Load các quan hệ cần thiết để hiển thị
         $this->hotel = $hotel->load(['images', 'amenities', 'roomTypes.images', 'owner']);
 
         $this->checkIn = now()->format('Y-m-d');
@@ -32,11 +30,9 @@ new class extends Component {
     #[On('open-room-slider')]
     public function handleOpenRoomSlider($roomTypeId)
     {
-        // Gọi lại logic lấy ảnh đã có sẵn của bạn
         $roomType = RoomType::with('images')->find($roomTypeId);
 
         if ($roomType && $roomType->images->count() > 0) {
-            // Logic xử lý ảnh như bạn đã viết
             $this->roomImages = $roomType->images->pluck('image')->map(fn($img) => Storage::url($img))->toArray();
             $this->currentImageIndex = 0;
         }
@@ -75,13 +71,11 @@ new class extends Component {
     public function checkAvailability()
     {
         $this->validate(
-            // 1. Mảng quy tắc (Rules)
             [
                 'checkIn'  => 'required|date|after_or_equal:today',
                 'checkOut' => 'required|date|after:checkIn',
                 'guests'   => 'required|integer|min:1',
             ],
-            // 2. Mảng thông báo lỗi (Custom Messages)
             [
                 'checkIn.required'       => __('b33a9094-161e-416e-953d-b67475239441'),
                 'checkIn.date'           => __('650886c8-411e-41ab-a87e-246c0db44f7c'),
@@ -103,7 +97,6 @@ new class extends Component {
             ->where('max_adults', '>=', $this->guests)
             ->get()
             ->map(function ($roomType) {
-                // Đếm số phòng đã đặt
                 $bookedCount = $roomType->bookings()
                     ->where('status', '!=', 'cancelled')
                     ->where(function ($query) {
@@ -115,18 +108,15 @@ new class extends Component {
                             });
                     })->sum('rooms');
 
-                // Gán số lượng còn lại vào thuộc tính động
                 $roomType->available_count = $roomType->quantity - $bookedCount;
                 return $roomType;
             })
             ->filter(function ($roomType) {
-                // Chỉ lấy phòng có số lượng > 0
                 return $roomType->available_count > 0;
             });
 
         $this->hasSearched = true;
 
-        // Bắn một thông báo nhỏ cho Nhất biết
         if($this->availableRooms->count() > 0) {
             $this->dispatch('notify', message: __('68c9dfcb-c1f2-4d8d-8d52-ccfdce055f34').' ' . $this->availableRooms->count() . ' '.__('efa8c8b2-0108-4343-bee6-b7580f506e1b').' 🎉', type: 'success');
         } else {
@@ -137,9 +127,7 @@ new class extends Component {
 }; ?>
 
 <div class="max-w-[1200px] mx-auto px-6 py-8">
-    {{-- Header Section --}}
     <div class="mb-6">
-        {{-- Tên khách sạn và Check-mark --}}
         <h1 class="text-4xl font-black text-gray-900 uppercase tracking-tighter leading-tight flex items-center gap-2">
             <span>{{ $hotel->name }}</span>
             @if($hotel->owner->is_verified)
@@ -149,7 +137,6 @@ new class extends Component {
             @endif
         </h1>
 
-        {{-- Nhóm thông tin Đánh giá & Địa chỉ (Ưu tiên) --}}
         <div class="flex items-center gap-4 mt-3 text-sm font-bold flex-wrap">
             <div class="flex items-center gap-1 text-[#fb7185]">
                 @for($i = 0; $i < $hotel->star_rating; $i++)
@@ -163,7 +150,6 @@ new class extends Component {
             </span>
         </div>
 
-        {{-- Nhóm thông tin chủ sở hữu (Phụ - Style kín đáo hơn) --}}
         <div class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-[13px] bg-white shadow-2xl shadow-gray-200 p-3 rounded-xl border border-gray-100">
             <div class="flex items-center gap-2 text-gray-600">
                 <span class="font-bold text-gray-900">{{ __('Chủ sở hữu') }}:</span>
@@ -183,13 +169,11 @@ new class extends Component {
         </div>
     </div>
 
-    {{-- Container: Mobile hiện 2 cột (1 ảnh to, 4 ảnh nhỏ), Desktop vẫn giữ 4 cột --}}
     <div class="grid grid-cols-2 md:grid-cols-4 grid-rows-2 gap-2 h-[300px] md:h-[500px] rounded-3xl overflow-hidden mb-8 shadow-xl shadow-gray-200/50">
         @php
             $images = $hotel->images->sortByDesc('is_primary')->values();
         @endphp
 
-        {{-- Ảnh Hero: Mobile chiếm 2 cột (full rộng), Desktop chiếm 2 cột 2 dòng --}}
         <div class="col-span-2 row-span-1 md:row-span-2 bg-gray-100 relative group cursor-zoom-in overflow-hidden"
             wire:click="openLightbox('{{ Storage::url($images[0]->image ?? '') }}')">
             @if(isset($images[0]))
@@ -199,7 +183,6 @@ new class extends Component {
             @endif
         </div>
 
-        {{-- 4 Ảnh phụ: Luôn hiển thị --}}
         @for($i = 1; $i <= 4; $i++)
             <div class="col-span-1 row-span-1 bg-gray-100 relative group overflow-hidden cursor-zoom-in"
                 @if(isset($images[$i])) wire:click="openLightbox('{{ Storage::url($images[$i]->image) }}')" @endif>
@@ -214,7 +197,6 @@ new class extends Component {
 
     <div class="grid grid-cols-1 md:grid-cols-3 gap-12">
         <div class="md:col-span-2">
-            {{-- Giới thiệu --}}
             <div class="border-b border-gray-100 pb-10 mb-10">
                 <h2 class="text-2xl font-black mb-4 uppercase tracking-tight text-gray-900">{{ __('a986fcdc-77de-4b98-a950-07be31eb1113') }}</h2>
                 <div class="text-gray-600 leading-relaxed text-sm bg-gray-50 p-6 rounded-[2rem] border border-gray-100 italic" style="white-space: pre-line;">
@@ -222,7 +204,6 @@ new class extends Component {
                 </div>
             </div>
 
-            {{-- Tiện nghi Bento Style --}}
             <div class="border-b border-gray-100 pb-10 mb-10">
                 <h2 class="text-xl font-black mb-6 uppercase tracking-tight">{{ __('d3380cd3-d9a1-437d-a8fc-494eae271308') }}</h2>
                 <div class="grid grid-cols-2 gap-4">
@@ -237,7 +218,6 @@ new class extends Component {
                 </div>
             </div>
 
-            {{-- Quy định chung --}}
             <div class="pb-8">
                 <h2 class="text-xl font-black mb-6 uppercase tracking-tight">{{ __('926fb8d7-0e5a-4231-a2bd-48273d06dd75') }}</h2>
                 <div class="flex gap-12 p-6 bg-gray-900 rounded-[2rem] text-white shadow-xl">
@@ -262,10 +242,8 @@ new class extends Component {
                 </div>
             </div>
 
-            <!-- Đặt sau block Quy định chung -->
             @if($hotel->lat && $hotel->lng)
                 <div class="mt-8 overflow-hidden rounded-[2rem] border border-gray-100 shadow-xl bg-white">
-                    {{-- Header: Tiêu đề + Nút mở Google Maps --}}
                     <div class="flex justify-between items-center px-6 pt-6">
                         <h2 class="text-xl font-black uppercase tracking-tight text-gray-900">Vị trí trên bản đồ</h2>
                         <a href="https://www.google.com/maps/search/?api=1&query={{ $hotel->lat }},{{ $hotel->lng }}"
@@ -276,7 +254,6 @@ new class extends Component {
                         </a>
                     </div>
 
-                    {{-- Bản đồ --}}
                     <div class="h-64 w-full mt-4">
                         <iframe
                             width="100%" height="100%" frameborder="0" style="border:0"
@@ -287,7 +264,6 @@ new class extends Component {
                 </div>
             @endif
         </div>
-        {{-- Sidebar Booking --}}
         <div class="relative">
             <div class="sticky top-24 p-8 border border-gray-100 rounded-[3rem] shadow-2xl shadow-gray-200 bg-white">
                 <div class="mb-8">
@@ -389,7 +365,6 @@ new class extends Component {
             </div>
         </div>
         <div class="md:col-span-3 space-y-12">
-            {{-- DANH SÁCH PHÒNG TRỐNG (Hiển thị sau khi nhấn Check) --}}
             @if($hasSearched)
                 <div id="available-rooms" class="scroll-mt-24 animate-fade-in">
                     <h2 class="text-2xl font-black mb-8 uppercase tracking-tight">{{ __('36d9beb3-91e6-4451-9583-85d78d07164c') }}</h2>
@@ -418,7 +393,6 @@ new class extends Component {
 
     </div>
 
-    {{-- MODAL LIGHTBOX (ZOOM ẢNH) --}}
     @if($selectedImage)
         <div class="fixed inset-0 z-[100] flex items-center justify-center p-4 md:p-10 backdrop-blur-xl animate-fade-in"
              wire:click="closeLightbox">
@@ -441,38 +415,31 @@ new class extends Component {
         </div>
     @endif
 
-    {{-- MODAL SLIDER DUYỆT ẢNH RIÊNG CỦA ROOM TYPE --}}
     @if(count($roomImages) > 0)
         <div class="fixed inset-0 z-[100] flex items-center justify-center p-4 md:p-10 backdrop-blur-xl bg-black/60 animate-fade-in"
              wire:click="closeRoomSlider">
 
-            {{-- Nút Đóng --}}
             <button class="absolute top-6 right-8 text-white/60 hover:text-white text-5xl font-light transition-all cursor-pointer z-[110]"
                     wire:click="closeRoomSlider">&times;</button>
 
             <div class="relative max-w-5xl w-full flex flex-col items-center justify-center" wire:click.stop>
 
-                {{-- Vùng hiển thị ảnh lớn kèm nút chuyển hướng --}}
                 <div class="relative w-full flex items-center justify-center group/slider">
 
-                    {{-- Nút Quay lại (Prev) --}}
                     <button wire:click="prevImage"
                             class="absolute left-4 z-10 w-12 h-12 rounded-full bg-black/40 hover:bg-black/70 text-white flex items-center justify-center border border-white/10 transition-all opacity-80 group-hover/slider:opacity-100">
                         <i class="fa-solid fa-chevron-left text-lg"></i>
                     </button>
 
-                    {{-- Ảnh hiện tại theo chỉ mục --}}
                     <img src="{{ $roomImages[$currentImageIndex] }}"
                          class="max-w-full max-h-[75vh] rounded-[2.5rem] shadow-[0_0_60px_rgba(0,0,0,0.6)] object-contain border-4 border-white/10 select-none transition-all duration-300">
 
-                    {{-- Nút Tiếp theo (Next) --}}
                     <button wire:click="nextImage"
                             class="absolute right-4 z-10 w-12 h-12 rounded-full bg-black/40 hover:bg-black/70 text-white flex items-center justify-center border border-white/10 transition-all opacity-80 group-hover/slider:opacity-100">
                         <i class="fa-solid fa-chevron-right text-lg"></i>
                     </button>
                 </div>
 
-                {{-- Khối thông tin phân trang & Tiện ích dưới gầm ảnh --}}
                 <div class="mt-6 flex items-center justify-between w-full max-w-md bg-gray-900/90 px-6 py-3 rounded-full border border-white/10 text-white text-xs font-bold">
                     <span class="tracking-widest uppercase text-gray-400 text-[10px]">
                         Ảnh <span class="text-white font-black">{{ $currentImageIndex + 1 }}</span> / {{ count($roomImages) }}

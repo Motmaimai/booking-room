@@ -10,11 +10,9 @@ new class extends Component
 {
     public Hotel $hotel;
 
-    // Dữ liệu form chính
     public $checkin_time;
     public $checkout_time;
 
-    // Dữ liệu cho ô thêm nhanh tiện ích
     public $isAdding = false;
     public $newName = '';
     public $newIcon = 'fa-solid fa-star';
@@ -24,7 +22,6 @@ new class extends Component
     public function mount(Hotel $hotel)
     {
         $this->hotel = $hotel;
-        // Lấy danh sách ID các tiện ích hiện tại của khách sạn
         $this->checkin_time = $this->hotel->checkin_time ?? '14:00';
         $this->checkout_time = $this->hotel->checkout_time ?? '12:00';
     }
@@ -32,12 +29,10 @@ new class extends Component
     public function createAmenity()
     {
         $this->validate(
-            // 1. Mảng quy tắc (Rules)
             [
                 'newName' => 'required|string|max:255',
                 'newIcon' => 'required|string',
             ],
-            // 2. Mảng thông báo lỗi (Custom Messages)
             [
                 'newName.required' => __('84690f9a-b7d1-4164-b561-df549aa073ff'),
                 'newName.string'   => __('7b13a68e-15eb-4eb8-a1d7-f0ea2b52887e'),
@@ -51,7 +46,6 @@ new class extends Component
         $exists = $this->hotel->amenities()->where('name', $this->newName)->exists();
 
         if ($exists) {
-            // Trả về lỗi nếu đã tồn tại
             $this->addError('newName', __('17cb1099-e77a-4a36-a4d9-64987dbce7fa'));
             return;
         }
@@ -61,9 +55,7 @@ new class extends Component
             'icon' => $this->newIcon,
         ]);
 
-        // Thêm vào danh sách đã chọn ngay lập tức
         $this->hotel->amenities()->attach($amenity->id);
-        // Reset trạng thái nhập
         $this->newName = '';
         $this->isAdding = false;
 
@@ -90,7 +82,6 @@ new class extends Component
         if ($this->deleteId) {
             $amenity = Amenity::find($this->deleteId);
             if ($amenity) {
-                // Xóa sạch quan hệ trong bảng trung gian hotel_amenities trước khi xóa tiện ích
                 $amenity->hotels()->detach();
                 $amenity->delete();
 

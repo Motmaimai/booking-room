@@ -10,7 +10,6 @@ use Illuminate\Support\Facades\Storage;
 new class extends Component {
     public Hotel $hotel;
 
-    // Quản lý trạng thái slider bộ sưu tập ảnh phòng
     public $roomImages = [];
     public $currentImageIndex = 0;
 
@@ -19,9 +18,6 @@ new class extends Component {
         $this->hotel = $hotel;
     }
 
-    /**
-     * Kích hoạt mở Slider ảnh của riêng loại phòng được chọn
-     */
     public function openRoomSlider($roomTypeId)
     {
         $roomType = RoomType::with('images')->find($roomTypeId);
@@ -73,7 +69,6 @@ new class extends Component {
             @foreach($roomTypes as $room)
                 <div class="bg-white border border-gray-100 rounded-[2rem] overflow-hidden group hover:shadow-2xl hover:shadow-gray-200 transition-all duration-500 flex flex-col">
 
-                    {{-- Khối ảnh đại diện phòng - Click để bật bộ sưu tập slider --}}
                     <div class="aspect-[4/3] bg-gray-100 relative overflow-hidden cursor-zoom-in"
                          wire:click="openRoomSlider('{{ $room->id }}')">
                         @php
@@ -84,19 +79,16 @@ new class extends Component {
                             class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
                             alt="{{ $room->name }}">
 
-                        {{-- Hiệu ứng lớp phủ báo hiệu xem album khi hover --}}
                         <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2 text-white font-black text-[10px] uppercase tracking-widest">
                             <i class="fa-solid fa-images text-sm"></i>
                             {{ __('44ad5204-5b77-41ed-b008-6cb80a845373') }} ({{ $room->images->count() }})
                         </div>
 
-                        {{-- Badge Giá --}}
                         <div class="absolute top-4 right-4 bg-white/95 backdrop-blur-sm px-3 py-1.5 rounded-xl shadow-sm border border-gray-100">
                             <span class="text-rose-500 font-black text-sm">₫{{ number_format($room->base_price, 0, ',', '.') }}</span>
                             <span class="text-[9px] text-gray-400 font-bold uppercase tracking-tighter">{{ __('e1dda48e-426a-4b22-b890-c63a704c3be0') }}</span>
                         </div>
 
-                        {{-- Badge Diện tích --}}
                         <div class="absolute bottom-4 left-4 bg-gray-900/60 backdrop-blur-md px-3 py-1 rounded-lg">
                             <span class="text-white text-[10px] font-bold uppercase tracking-widest">
                                 <i class="fa-solid fa-maximize mr-1 text-rose-400"></i> {{ $room->room_size }} m²
@@ -104,14 +96,12 @@ new class extends Component {
                         </div>
                     </div>
 
-                    {{-- Content --}}
                     <div class="p-6 flex-1 flex flex-col">
                         <div class="flex-1">
                             <h3 class="font-black text-lg mb-2 uppercase tracking-tighter text-gray-900 group-hover:text-rose-500 transition-colors">
                                 {{ $room->name }}
                             </h3>
 
-                            {{-- Room Stats Grid --}}
                             <div class="grid grid-cols-2 gap-y-3 gap-x-2 mb-4">
                                 <div class="flex items-center text-[11px] font-bold text-gray-500 uppercase tracking-tighter">
                                     <i class="fa-solid fa-user-group w-5 text-rose-400"></i>
@@ -151,7 +141,6 @@ new class extends Component {
                                 </div>
                             @endif
 
-                            {{-- Description --}}
                             <p class="text-gray-500 text-xs italic line-clamp-2 mb-6 leading-relaxed">
                                 {{ $room->description }}
                             </p>
@@ -181,36 +170,30 @@ new class extends Component {
         </div>
     </div>
 
-    {{-- MODAL LIGHTBOX SLIDER PHÂN TÁCH CHO TỪNG LOẠI PHÒNG --}}
     @if(count($roomImages) > 0)
         <div class="fixed inset-0 z-[110] flex items-center justify-center p-4 md:p-10 backdrop-blur-xl bg-black/60"
              wire:click="closeRoomSlider">
 
-            {{-- Nút Đóng Close --}}
             <button class="absolute top-6 right-8 text-white/60 hover:text-white text-5xl font-light transition-all cursor-pointer z-[120]"
                     wire:click="closeRoomSlider">&times;</button>
 
             <div class="relative max-w-5xl w-full flex flex-col items-center justify-center" wire:click.stop>
                 <div class="relative w-full flex items-center justify-center group/slider">
 
-                    {{-- Nút Quay lại (Prev) --}}
                     <button wire:click="prevImage"
                             class="absolute left-4 z-10 w-12 h-12 rounded-full bg-black/40 hover:bg-black/70 text-white flex items-center justify-center border border-white/10 transition-all">
                         <i class="fa-solid fa-chevron-left text-lg"></i>
                     </button>
 
-                    {{-- Ảnh lớn --}}
                     <img src="{{ $roomImages[$currentImageIndex] }}"
                          class="max-w-full max-h-[75vh] rounded-[2.5rem] shadow-2xl object-contain border-4 border-white/10 select-none transition-all duration-300">
 
-                    {{-- Nút Tiếp theo (Next) --}}
                     <button wire:click="nextImage"
                             class="absolute right-4 z-10 w-12 h-12 rounded-full bg-black/40 hover:bg-black/70 text-white flex items-center justify-center border border-white/10 transition-all">
                         <i class="fa-solid fa-chevron-right text-lg"></i>
                     </button>
                 </div>
 
-                {{-- Thanh Phân Trang Dưới Slide --}}
                 <div class="mt-6 flex items-center justify-between w-full max-w-md bg-gray-900/90 px-6 py-3 rounded-full border border-white/10 text-white text-xs font-bold">
                     <span class="tracking-widest uppercase text-gray-400 text-[10px]">
                         {{ __('11a1e5d7-e60c-4a57-823d-5f18e49f573a') }} <span class="text-white font-black">{{ $currentImageIndex + 1 }}</span> / {{ count($roomImages) }}

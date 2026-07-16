@@ -18,7 +18,6 @@ new class extends Component {
         $userId = Auth::id();
         $wallet = Wallet::where('user_id', $userId)->where('type', Wallet::TYPE_HOTEL)->first();
 
-        // 1. Validate
         $this->validate([
             'withdrawAmount' => 'required|numeric|min:10000|max:' . ($wallet->balance ?? 0),
         ], [
@@ -26,20 +25,16 @@ new class extends Component {
             'withdrawAmount.min' => 'Số tiền rút tối thiểu là 10.000đ',
         ]);
 
-        // 2. Trừ tiền và lưu Transaction
         DB::transaction(function () use ($wallet) {
-            // Cập nhật ví (trừ số dư khả dụng)
             $wallet->decrement('balance', $this->withdrawAmount);
 
-            // Lưu giao dịch với cấu trúc model mới
             Transaction::create([
                 'wallet_id'      => $wallet->id,
                 'type'           => Transaction::TYPE_PAYOUT,
                 'status'         => Transaction::STATUS_PENDING,
                 'reference_code' => 'WITHDRAW-' . strtoupper(uniqid()),
-                // Sử dụng các trường dữ liệu mới từ model
-                'net_amount'     => $this->withdrawAmount, // Số tiền thực tế rút
-                'direction'      => 'out',                 // Định hướng tiền ra
+                'net_amount'     => $this->withdrawAmount,
+                'direction'      => 'out',
                 'currency'       => 'VND',
             ]);
         });
@@ -53,7 +48,6 @@ new class extends Component {
     {
         $userId = Auth::id();
 
-        // Lấy thông tin khách sạn của chủ sở hữu
         $hotel = Hotel::where('owner_id', $userId)->with(['roomTypes', 'reviews'])->first();
 
         $wallet = Wallet::where('user_id', $userId)
@@ -63,7 +57,6 @@ new class extends Component {
         if (!$hotel) {
             return ['hotel' => null];
         }
-        // Thống kê Booking
         $bookings = Booking::where('hotel_id', $hotel->id)->latest();
 
         $currentMonthRevenue = $bookings->clone()
@@ -81,11 +74,9 @@ new class extends Component {
 
         $revenueGrowth = 0;
         if ($lastMonthRevenue > 0) {
-            // Áp dụng công thức tăng trưởng
             $revenueGrowth = (($currentMonthRevenue - $lastMonthRevenue) / $lastMonthRevenue) * 100;
             $revenueGrowth = round($revenueGrowth, 1); // Làm tròn 1 chữ số thập phân
         } elseif ($currentMonthRevenue > 0) {
-            // Nếu tháng trước bằng 0 mà tháng này có doanh thu -> Tăng trưởng 100%
             $revenueGrowth = 100;
         }
 
@@ -119,24 +110,20 @@ new class extends Component {
         </div>
     @else
         <div class="max-w-7xl mx-auto px-4 md:px-8 pt-10">
-            {{-- Header --}}
             <div class="flex flex-col md:flex-row justify-between items-start mb-10 gap-6">
                 <div>
                     <h1 class="text-3xl font-black text-gray-900 tracking-tighter uppercase leading-none">
                         {{ __('9381e36d-d910-470c-b6b6-c7cdb152a411') }}
                     </h1>
                     <div class="flex items-center gap-3 mt-3 flex-wrap">
-                        {{-- Tên khách sạn --}}
                         <span class="px-3 py-1 bg-emerald-50/10 border border-emerald-500/20 text-emerald-400 text-[10px] font-black uppercase rounded-lg">
                             {{ $hotel->name }}
                         </span>
 
-                        {{-- ID Khách sạn --}}
                         <span class="text-gray-400 text-xs font-bold uppercase tracking-widest italic">
                             {{ __('58c63e1d-4f71-42f6-b94e-8c6077a5bd56') }} {{ substr($hotel->id, 0, 8) }}
                         </span>
 
-                        {{-- Cột trạng thái duyệt --}}
                         @if($hotel->is_active)
                             <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[10px] font-bold uppercase tracking-wider">
                                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
@@ -198,7 +185,6 @@ new class extends Component {
                 </div>
             </div>
 
-            {{-- Bento Stats --}}
             <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-10">
                 <div class="bg-white p-6 rounded-[2rem] border border-gray-100 shadow-sm transition-all hover:shadow-md">
                     <p class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-4">{{ __('0b2ed9d3-2dd1-4380-a222-b7add11fbc39') }}</p>
@@ -247,9 +233,7 @@ new class extends Component {
                 </div>
             </div>
 
-            {{-- Main Content --}}
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                {{-- Recent Bookings Table --}}
                 <div class="lg:col-span-2 bg-white rounded-[2.5rem] border border-gray-100 shadow-sm overflow-hidden">
                     <div class="p-8 border-b border-gray-50 flex justify-between items-center">
                         <h3 class="text-sm font-black text-gray-900 uppercase tracking-[0.2em]">{{ __('1a5a650c-3dd8-44d4-bbbe-fa1082e25430') }}</h3>
@@ -300,7 +284,6 @@ new class extends Component {
                     </div>
                 </div>
 
-                {{-- Hotel Info Sidebar --}}
                 <div class="space-y-8">
                     <div class="bg-gray-900 rounded-[2.5rem] p-8 text-white relative overflow-hidden group">
                         <div class="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full -mr-16 -mt-16 transition-transform group-hover:scale-150 duration-700"></div>
@@ -336,7 +319,6 @@ new class extends Component {
                         </div>
                     </div>
 
-                    {{-- Quick Tip Card --}}
                     <div class="bg-amber-50 rounded-[2rem] p-6 border border-amber-100">
                         <div class="flex items-center gap-3 mb-3">
                             <div class="w-8 h-8 bg-amber-400 rounded-xl flex items-center justify-center text-white text-xs shadow-lg shadow-amber-200">
@@ -409,7 +391,6 @@ new class extends Component {
                 </button>
             </div>
 
-            {{-- Gọi component lịch sử giao dịch (cần truyền wallet của hotel vào) --}}
             <livewire:hotel.transaction-history :wallet="$wallet" />
         </div>
     </div>
