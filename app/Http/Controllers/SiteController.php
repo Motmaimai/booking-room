@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Place;
+use App\Models\Itinerary;
 
 class SiteController extends Controller
 {
@@ -32,6 +33,21 @@ class SiteController extends Controller
 
         // Trả về view kèm theo dữ liệu của địa điểm
         return view('site.place-detail', compact('place'));
+    }
+
+    public function itineraries()
+    {
+        return view('site.itineraries');
+    }
+
+    public function itineraryDetail($slug)
+    {
+        // Tìm lịch trình theo slug, kèm theo các mối quan hệ cần thiết
+        $itinerary = Itinerary::where('slug', $slug)
+            ->with(['user', 'days'])
+            ->firstOrFail();
+
+        return view('site.itinerary-detail', compact('itinerary'));
     }
 
     public function terms()

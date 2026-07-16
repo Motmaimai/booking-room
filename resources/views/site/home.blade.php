@@ -1,18 +1,49 @@
 <x-app-layout>
 
     @push('meta_seo')
-        <title>CheckinNao - Nền Tảng Đặt Phòng & Khám Phá Địa Điểm Check-in Du Lịch</title>
-        <meta name="description" content="Checkinnao giúp bạn tìm kiếm, đặt phòng khách sạn, homestay giá tốt và khám phá những địa điểm check-in du lịch, sống ảo cực hot từ cộng đồng xê dịch.">
-        <meta name="keywords" content="checkinnao, đặt phòng khách sạn, đặt homestay giá rẻ, địa điểm checkin, bản đồ du lịch, kinh nghiệm du lịch, check in việt nam">
+        <title>CheckinNao - Đặt Phòng Khách Sạn & Khám Phá Địa Điểm Check-in Đẹp</title>
+        <meta name="description" content="CheckinNao: Nền tảng đặt phòng khách sạn, homestay giá tốt và bản đồ du lịch khám phá các tọa độ check-in, sống ảo cực hot tại Việt Nam. Trải nghiệm ngay!">
+        <meta name="keywords" content="CheckinNao, đặt phòng khách sạn, đặt homestay, địa điểm checkin, bản đồ du lịch, kinh nghiệm du lịch, check in Việt Nam, homestay giá rẻ">
+
+        <!-- Open Graph / Facebook -->
         <meta property="og:type" content="website">
-        <meta property="og:title" content="CheckinNao - Nền Tảng Đặt Phòng & Khám Phá Địa Điểm Check-in Du Lịch">
-        <meta property="og:description" content="Tìm phòng khách sạn, homestay ưng ý và bỏ túi hàng trăm tọa độ check-in sống ảo siêu đẹp cùng CheckinNao.">
+        <meta property="og:title" content="CheckinNao - Đặt Phòng Khách Sạn & Khám Phá Địa Điểm Check-in Đẹp">
+        <meta property="og:description" content="Tìm phòng khách sạn, homestay giá tốt và bỏ túi hàng trăm tọa độ check-in sống ảo siêu đẹp cùng cộng đồng xê dịch tại CheckinNao.">
         <meta property="og:image" content="{{ asset('og-image.png') }}">
-        <meta property="og:url" content="{{ request()->url() }}">
+        <meta property="og:url" content="{{ url()->current() }}">
         <meta property="og:site_name" content="CheckinNao">
+
+        <!-- Twitter -->
         <meta name="twitter:card" content="summary_large_image">
-        <meta name="twitter:title" content="CheckinNao - Nền Tảng Đặt Phòng & Khám Phá Địa Điểm Check-in Du Lịch">
-        <meta name="twitter:description" content="Tìm phòng khách sạn giá tốt và khám phá các địa điểm check-in lý tưởng.">
+        <meta name="twitter:title" content="CheckinNao - Đặt Phòng Khách Sạn & Khám Phá Địa Điểm Check-in Đẹp">
+        <meta name="twitter:description" content="Nền tảng đặt phòng giá tốt và khám phá hàng ngàn địa điểm check-in lý tưởng.">
+
+        <!-- Canonical -->
+        <link rel="canonical" href="{{ url()->current() }}">
+
+        <script type="application/ld+json">
+        {
+            "@@context": "https://schema.org",
+            "@@type": "WebSite",
+            "name": "CheckinNao",
+            "url": "{{ url('/') }}",
+            "potentialAction": {
+                "@@type": "SearchAction",
+                "target": "{{ url('/') }}/search?q={search_term_string}",
+                "query-input": "required name=search_term_string"
+            }
+        }
+        </script>
+        <script type="application/ld+json">
+        {
+            "@@context": "https://schema.org",
+            "@@type": "Organization",
+            "name": "CheckinNao",
+            "url": "{{ url('/') }}",
+            "logo": "{{ asset('logo.png') }}",
+            "description": "Nền tảng đặt phòng khách sạn và khám phá địa điểm du lịch, check-in sống ảo tại Việt Nam."
+        }
+        </script>
     @endpush
 
     <div class="px-4 py-8 max-w-7xl mx-auto">

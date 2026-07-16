@@ -78,6 +78,50 @@ new class extends Component
 ?>
 
 <div>
+    @push('meta_seo')
+        <title>Đặt Phòng Khách Sạn, Homestay Giá Tốt & Uy Tín Nhất - CheckinNao</title>
+        <meta name="description" content="Khám phá và đặt phòng khách sạn, homestay, resort chất lượng với giá ưu đãi tốt nhất tại CheckinNao. Hệ thống đặt phòng nhanh chóng, an toàn, hỗ trợ 24/7.">
+        <meta name="keywords" content="đặt phòng khách sạn, đặt homestay giá rẻ, đặt phòng trực tuyến, khách sạn giá tốt, homestay đẹp, CheckinNao booking, resort nghỉ dưỡng">
+
+        <!-- Canonical -->
+        <link rel="canonical" href="{{ url()->current() }}">
+
+        <!-- Open Graph / Facebook -->
+        <meta property="og:type" content="website">
+        <meta property="og:title" content="Đặt Phòng Khách Sạn, Homestay Giá Tốt & Uy Tín Nhất - CheckinNao">
+        <meta property="og:description" content="Hàng ngàn lựa chọn khách sạn, homestay view đẹp, giá ưu đãi đang chờ bạn. Đặt phòng nhanh chóng và an toàn cùng CheckinNao!">
+        <meta property="og:image" content="{{ asset('og-image.png') }}">
+        <meta property="og:url" content="{{ url()->current() }}">
+        <meta property="og:site_name" content="CheckinNao">
+
+        <!-- Twitter -->
+        <meta name="twitter:card" content="summary_large_image">
+        <meta name="twitter:title" content="Đặt Phòng Khách Sạn, Homestay Giá Tốt & Uy Tín Nhất - CheckinNao">
+        <meta property="og:image" content="{{ asset('og-image.png') }}">
+
+        <script type="application/ld+json">
+        {
+        "@@context": "https://schema.org",
+        "@@type": "CollectionPage",
+        "name": "Danh sách khách sạn và homestay tại CheckinNao",
+        "url": "{{ url()->current() }}",
+        "mainEntity": {
+            "@@type": "ItemList",
+            "itemListElement": [
+                @foreach($hotels as $index => $hotel)
+                {
+                    "@@type": "ListItem",
+                    "position": {{ $index + 1 }},
+                    "name": "{{ addslashes($hotel['name']) }}",
+                    "url": "{{ route('hotel.detail', ['slug' => $hotel['slug']]) }}",
+                    "image": "{{ asset($hotel['image_url']) }}"
+                }{{ !$loop->last ? ',' : '' }}
+                @endforeach
+            ]
+        }
+        }
+        </script>
+    @endpush
     <div class="sticky top-[80px] z-40 bg-white border-b border-gray-100 py-3 shadow-sm">
         <div class="max-w-[1600px] mx-auto px-6 flex items-center justify-between">
 

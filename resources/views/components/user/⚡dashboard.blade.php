@@ -1,8 +1,8 @@
 <?php
-// Phần PHP Backend đã được bổ sung chức năng upload avatar & cover photo
 use Livewire\Component;
-use Livewire\WithFileUploads; // <-- KHAI BÁO THÊM TRAIT NÀY
+use Livewire\WithFileUploads;
 use App\Models\Place;
+use App\Models\Itinerary;
 use App\Models\PlaceLike;
 use App\Models\PlaceComment;
 use Illuminate\Support\Facades\Auth;
@@ -136,6 +136,7 @@ new class extends Component {
     public function with(): array
     {
         $userId = Auth::id();
+        $totalItineraries = Itinerary::where('user_id', $userId)->count();
         $totalPlaces = Place::where('user_id', $userId)->count();
         $totalViews = Place::where('user_id', $userId)->sum('views');
 
@@ -153,6 +154,7 @@ new class extends Component {
             'totalPlaces' => $totalPlaces,
             'totalViews' => $totalViews,
             'totalLikes' => $totalLikes,
+            'totalItineraries' => $totalItineraries,
             'recentPlaces' => $recentPlaces,
             'user' => Auth::user(),
         ];
@@ -218,10 +220,14 @@ new class extends Component {
                         </p>
                     </div>
                 </div>
-                <div class="mb-2">
-                    <a href="{{ route('user.places.create') }}" class="inline-flex items-center gap-2 px-6 py-3.5 bg-rose-500 hover:bg-rose-600 text-white rounded-2xl font-bold text-xs uppercase tracking-wider transition-all shadow-lg shadow-rose-500/25 transform active:scale-95 group">
-                        <i class="fa-solid fa-circle-plus text-sm group-hover:rotate-90 transition-transform"></i>
-                        {{ __('9193ef61-95fa-4440-96be-7f2bdf9eedbd') }}
+                <div class="flex items-center gap-3">
+                    <a href="{{ route('user.itinerary.create') }}" class="inline-flex items-center gap-2 px-5 py-3 bg-slate-900/80 hover:bg-slate-900 backdrop-blur text-white rounded-2xl font-bold text-xs uppercase tracking-wider transition-all shadow-lg active:scale-95 border border-white/10">
+                        <i class="fa-solid fa-map-location-dot"></i>
+                        <span>{{ __('Tạo lịch trình') }}</span>
+                    </a>
+                    <a href="{{ route('user.places.create') }}" class="inline-flex items-center gap-2 px-5 py-3 bg-rose-500 hover:bg-rose-600 text-white rounded-2xl font-bold text-xs uppercase tracking-wider transition-all shadow-lg active:scale-95">
+                        <i class="fa-solid fa-circle-plus"></i>
+                        <span>{{ __('9193ef61-95fa-4440-96be-7f2bdf9eedbd') }}</span>
                     </a>
                 </div>
             </div>
@@ -243,12 +249,19 @@ new class extends Component {
             <div class="lg:col-span-8 space-y-8">
 
                 {{-- THỐNG KÊ PHONG CÁCH BENTO MINI --}}
-                <div class="grid grid-cols-3 gap-4">
+                <div class="grid grid-cols-4 gap-4">
                     <div class="bg-white border border-slate-100 p-5 rounded-2xl shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow relative overflow-hidden group">
                         <div class="absolute -right-2 -bottom-2 text-slate-50 text-5xl font-black group-hover:scale-110 transition-transform"><i class="fa-solid fa-map-location-dot"></i></div>
                         <span class="text-[10px] font-black text-slate-400 uppercase tracking-wider relative z-10">{{ __('bdc12464-b1d1-4743-b75a-eecf8ca9b7e7') }}</span>
                         <span class="text-2xl font-black text-slate-800 tracking-tight mt-2 relative z-10">{{ $totalPlaces }}</span>
                     </div>
+
+                    <a href="{{ route('user.itinerary') }}" class="bg-white border border-slate-100 p-5 rounded-2xl shadow-sm flex flex-col justify-between hover:shadow-rose-100 hover:border-rose-200 transition-all relative overflow-hidden group">
+                        <div class="absolute -right-2 -bottom-2 text-rose-50 text-5xl font-black group-hover:scale-110 transition-transform"><i class="fa-solid fa-calendar-days"></i></div>
+                        <span class="text-[10px] font-black text-rose-400 uppercase tracking-wider relative z-10">Lịch trình</span>
+                        <span class="text-2xl font-black text-slate-800 tracking-tight mt-2 relative z-10">{{ $totalItineraries }}</span>
+                    </a>
+
                     <div class="bg-white border border-slate-100 p-5 rounded-2xl shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow relative overflow-hidden group">
                         <div class="absolute -right-2 -bottom-2 text-slate-50 text-5xl font-black group-hover:scale-110 transition-transform"><i class="fa-solid fa-eye"></i></div>
                         <span class="text-[10px] font-black text-slate-400 uppercase tracking-wider relative z-10">{{ __('eb95082d-9a28-4b9c-b5da-2b94607fb4c1') }}</span>

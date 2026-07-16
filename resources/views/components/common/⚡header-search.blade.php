@@ -41,6 +41,10 @@ new class extends Component
         <div class="flex items-center border border-gray-300 rounded-full p-2 shadow-sm hover:shadow-md transition cursor-pointer bg-white">
             <a href="{{ route('place.index') }}" class="px-5 py-2 font-semibold text-sm text-[#222222] hover:bg-gray-100 rounded-full transition-colors">{{ __('fd16794e-5970-480b-b2bb-5ddc28f71b04') }}</a>
             <div class="h-6 w-[1px] bg-gray-200"></div>
+
+            <a href="{{ route('itinerary.index') }}" class="px-5 py-2 font-semibold text-sm text-[#222222] hover:bg-gray-100 rounded-full transition-colors">Lịch trình du lịch</a>
+            <div class="h-6 w-[1px] bg-gray-200"></div>
+
             <a href="{{ route('hotel.index') }}" class="px-5 py-2 font-semibold text-sm text-[#222222] hover:bg-gray-100 rounded-full transition-colors">{{ __('55cde8bc-3e6d-40c9-9a1c-da5aabfe1290') }}</a>
             <div class="h-6 w-[1px] bg-gray-200"></div>
 

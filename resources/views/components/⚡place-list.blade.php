@@ -129,7 +129,47 @@ new class extends Component
 ?>
 
 <div class="max-w-[1600px] mx-auto px-6 py-8">
+    @push('meta_seo')
+        <title>Khám Phá Địa Điểm Check-in Đẹp & Hot Nhất Việt Nam | CheckinNao</title>
+        <meta name="description" content="Tổng hợp hàng ngàn tọa độ check-in, địa điểm sống ảo cực hot tại khắp các tỉnh thành Việt Nam. Cập nhật mới nhất từ cộng đồng CheckinNao.">
+        <meta name="keywords" content="địa điểm check-in, tọa độ sống ảo, du lịch việt nam, review địa điểm đẹp, checkinnao, top điểm đến, du lịch trải nghiệm">
 
+        <!-- Canonical -->
+        <link rel="canonical" href="{{ url()->current() }}">
+
+        <!-- Open Graph -->
+        <meta property="og:type" content="website">
+        <meta property="og:title" content="Khám Phá Địa Điểm Check-in Đẹp & Hot Nhất Việt Nam | CheckinNao">
+        <meta property="og:description" content="Tổng hợp hàng ngàn tọa độ check-in, địa điểm sống ảo cực hot tại khắp các tỉnh thành Việt Nam.">
+        <meta property="og:image" content="{{ asset('og-image.png') }}">
+        <meta property="og:url" content="{{ url()->current() }}">
+        <meta property="og:site_name" content="CheckinNao">
+
+        <!-- Schema Markup: CollectionPage (Category) -->
+        <script type="application/ld+json">
+        {
+            "@@context": "https://schema.org",
+            "@@type": "CollectionPage",
+            "name": "Danh sách địa điểm check-in tại CheckinNao",
+            "description": "Tổng hợp các địa điểm du lịch, check-in sống ảo được cộng đồng chia sẻ.",
+            "url": "{{ url()->current() }}",
+            "mainEntity": {
+                "@@type": "ItemList",
+                "itemListElement": [
+                    @foreach($places as $index => $place)
+                    {
+                        "@@type": "ListItem",
+                        "position": {{ ($places->currentPage() - 1) * $places->perPage() + $loop->iteration }},
+                        "name": "{{ addslashes($place->title) }}",
+                        "url": "{{ route('place.detail', ['slug' => $place->slug]) }}",
+                        "image": "{{ $place->primaryImage ? url(Storage::url($place->primaryImage->image)) : url('default-place.jpg') }}"
+                    }{{ !$loop->last ? ',' : '' }}
+                    @endforeach
+                ]
+            }
+        }
+        </script>
+    @endpush
     {{-- Thanh Header & Filter --}}
     <div class="flex flex-col lg:flex-row items-center gap-4 mb-8">
         <div class="flex items-center gap-4 w-full">

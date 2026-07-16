@@ -208,6 +208,9 @@
             <x-responsive-nav-link :href="route('place.index')" class="flex items-center gap-3 py-3">
                 <i class="fa-solid fa-map-location-dot w-5"></i> {{ __('cfd5cc57-e98d-47f7-b2ba-bc280f93ecec') }}
             </x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('itinerary.index')" class="flex items-center gap-3 py-3">
+                <i class="fa-solid fa-calendar-days w-5"></i> Lịch trình du lịch
+            </x-responsive-nav-link>
             <x-responsive-nav-link :href="route('hotel.index')" class="flex items-center gap-3 py-3">
                 <i class="fa-solid fa-hotel w-5"></i> {{ __('2eabda72-0bb7-40c0-91b8-ccd12b28bef7') }}
             </x-responsive-nav-link>

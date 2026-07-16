@@ -4,6 +4,8 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SiteController;
 use App\Http\Controllers\HotelController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\SitemapController;
+
 use Illuminate\Support\Facades\Route;
 use Coderstm\PageBuilder\Facades\Page;
 use App\Http\Controllers\LanguageController;
@@ -14,6 +16,8 @@ Route::get('/', [SiteController::class, 'home'])->name('home');
 
 Route::get('/hotels', [SiteController::class, 'hotels'])->name('hotel.index');
 Route::get('/places', [SiteController::class, 'places'])->name('place.index');
+Route::get('/itineraries', [SiteController::class, 'itineraries'])->name('itinerary.index');
+Route::get('/itinerary/{slug}', [SiteController::class, 'itineraryDetail'])->name('itinerary.detail');
 
 Route::middleware(['auth', 'role:hotel_owner'])->group(function () {
     Route::get('/hotel/dashboard', [HotelController::class, 'dashboard'])->name('hotel.dashboard');
@@ -31,6 +35,8 @@ Route::middleware(['auth','role:user'])->group(function () {
 
     Route::get('/user/dashboard', [UserController::class, 'dashboard'])->name('user.dashboard');
     Route::get('/user/places/create', [UserController::class, 'placesCreate'])->name('user.places.create');
+    Route::get('/user/itinerary', [UserController::class, 'itinerary'])->name('user.itinerary');
+    Route::get('/user/itinerary/create', [UserController::class, 'itineraryCreate'])->name('user.itinerary.create');
     Route::get('/user/my-bookings', [UserController::class, 'myBookings'])->name('user.my-bookings');
     Route::get('/user/{id}', [UserController::class, 'profile'])->name('user.profile');
 
@@ -50,5 +56,7 @@ Route::middleware('auth')->group(function () {
 Route::get('/terms', [SiteController::class, 'terms'])->name('site.terms');
 Route::get('/privacy', [SiteController::class, 'privacy'])->name('site.privacy');
 Route::get('/cookies', [SiteController::class, 'cookies'])->name('site.cookies');
+
+Route::get('/sitemap.xml', [SitemapController::class, 'index']);
 
 require __DIR__.'/auth.php';

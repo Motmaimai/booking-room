@@ -23,4 +23,12 @@ class UserController extends Controller
         $user =  User::findOrFail($id);
         return view('user.profile', compact('user'));
     }
+
+    public function itineraryCreate() {
+        return view('user.itinerary-create');
+    }
+
+    public function itinerary() {
+        return view('user.itinerary');
+    }
 }
