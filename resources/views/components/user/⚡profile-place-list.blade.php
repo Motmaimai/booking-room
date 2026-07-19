@@ -37,7 +37,9 @@ new class extends Component {
 
     public function with(): array
     {
-        $places = Place::with(['primaryImage', 'likes'])
+        $places = Place::with(['primaryImage'])
+            ->withCount('likes')
+            ->withCount('comments')
             ->where('user_id', $this->userId)
             ->where('is_published', true)
             ->latest()
@@ -87,7 +89,7 @@ new class extends Component {
                                 </button>
                                 <div x-show="open" @click.away="open = false" class="absolute right-0 mt-1 w-32 bg-white rounded-xl shadow-xl border border-gray-100 py-1 z-20 text-xs font-semibold" style="display: none;">
                                     <button
-                                        wire:click="$dispatch('openEditModal', { id: '{{ $place->id }}' })"
+                                        wire:click="$dispatch('openPlaceEditModal', { id: '{{ $place->id }}' })"
                                         class="flex items-center gap-2 px-3 py-2 text-gray-700 hover:bg-gray-50">
                                         <i class="fa-regular fa-pen-to-square text-gray-400"></i> {{ __('9c33677a-c8cb-4aa9-8c61-a58c03d68666') }}
                                     </button>
@@ -121,11 +123,11 @@ new class extends Component {
                             <div class="flex items-center gap-3">
                                 <span class="flex items-center gap-1 {{ $place->isLikedBy(Auth::user()) ? 'text-rose-500' : '' }}">
                                     <i class="{{ $place->isLikedBy(Auth::user()) ? 'fa-solid' : 'fa-regular' }} fa-heart text-xs"></i>
-                                    {{ $place->likes->count() }}
+                                    {{ $place->likes_count }}
                                 </span>
                                 <span class="flex items-center gap-1">
                                     <i class="fa-regular fa-comment text-xs"></i>
-                                    {{ $place->comments->count() }}
+                                    {{ $place->comments_count }}
                                 </span>
                             </div>
 

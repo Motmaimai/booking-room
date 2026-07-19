@@ -35,7 +35,6 @@ Route::middleware(['auth','role:user'])->group(function () {
 
     Route::get('/user/dashboard', [UserController::class, 'dashboard'])->name('user.dashboard');
     Route::get('/user/places/create', [UserController::class, 'placesCreate'])->name('user.places.create');
-    Route::get('/user/itinerary', [UserController::class, 'itinerary'])->name('user.itinerary');
     Route::get('/user/itinerary/create', [UserController::class, 'itineraryCreate'])->name('user.itinerary.create');
     Route::get('/user/my-bookings', [UserController::class, 'myBookings'])->name('user.my-bookings');
     Route::get('/user/{id}', [UserController::class, 'profile'])->name('user.profile');

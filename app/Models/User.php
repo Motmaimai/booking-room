@@ -172,6 +172,10 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         return $this->hasMany(Place::class);
     }
 
+    public function itineraries()
+    {
+        return $this->hasMany(Itinerary::class);
+    }
 
     public function canAccessPanel(Panel $panel): bool
     {

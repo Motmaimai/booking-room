@@ -34,7 +34,7 @@ new class extends Component
     ];
 
 
-    #[On('openEditModal')]
+    #[On('openPlaceEditModal')]
     public function openModal($id)
     {
         $place = Place::findOrFail($id);

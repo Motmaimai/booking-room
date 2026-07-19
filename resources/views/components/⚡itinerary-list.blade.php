@@ -97,10 +97,14 @@ new class extends Component
                 <p class="text-slate-500 text-xs line-clamp-2 h-8 mb-4">{{ $itinerary->description }}</p>
 
                 <div class="flex items-center justify-between pt-4 border-t border-slate-50">
-                    <div class="flex items-center gap-2">
+                    <a href="{{ route('user.profile', $itinerary->user->id) }}" class="flex items-center gap-2 hover:opacity-80 transition-opacity">
                         <img src="{{ $itinerary->user->avatar_url }}" class="w-6 h-6 rounded-full">
                         <span class="text-[10px] font-bold text-slate-600 uppercase">{{ $itinerary->user->name }}</span>
-                    </div>
+                        @if($itinerary->user->is_verified)
+                            <i class="fa-solid fa-circle-check text-rose-500 text-[10px]"></i>
+                        @endif
+                    </a>
+
                     <span class="text-[10px] font-bold text-slate-300">{{ $itinerary->created_at->format('d/m/Y') }}</span>
                 </div>
             </div>

@@ -40,15 +40,30 @@
                     </div>
                 </div>
 
-                <div class="md:col-span-9 space-y-6">
-                    <div class="flex items-center justify-between border-b border-gray-100 pb-3">
-                        <h2 class="text-xs font-black uppercase tracking-widest text-gray-400 flex items-center gap-1.5">
+                <div class="md:col-span-9 space-y-6" x-data="{ activeTab: 'places' }">
+                    <div class="flex items-center justify-start gap-6 border-b border-gray-100 pb-3">
+                        <button @click="activeTab = 'places'"
+                                :class="activeTab === 'places' ? 'text-gray-900 border-rose-500' : 'text-gray-400 hover:text-gray-600 border-transparent'"
+                                class="text-xs font-black uppercase tracking-widest border-b-2 pb-3 transition-all flex items-center gap-1.5">
                             <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
                             {{ __('e0c298c2-511f-4616-bd11-0f0353a95c42') }} ({{ $user->places()->count() }})
-                        </h2>
+                        </button>
+
+                        <button @click="activeTab = 'itineraries'"
+                                :class="activeTab === 'itineraries' ? 'text-gray-900 border-rose-500' : 'text-gray-400 hover:text-gray-600 border-transparent'"
+                                class="text-xs font-black uppercase tracking-widest border-b-2 pb-3 transition-all flex items-center gap-1.5">
+                            <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
+                            Lịch trình ({{ $user->itineraries()->count() }})
+                        </button>
                     </div>
 
-                    <livewire:user.profile-place-list :user="$user" />
+                    <div x-show="activeTab === 'places'">
+                        <livewire:user.profile-place-list :user="$user" />
+                    </div>
+
+                    <div x-show="activeTab === 'itineraries'" style="display: none;">
+                        <livewire:user.profile-itinerary-list :user="$user" />
+                    </div>
                 </div>
 
             </div>

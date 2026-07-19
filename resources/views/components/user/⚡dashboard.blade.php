@@ -19,6 +19,8 @@ new class extends Component {
     public $levelTitle = 'Sơ Cấp';
     public $progressPercentage = 0;
 
+    public $activeTab = 'places';
+
     public function mount()
     {
         $this->rankTitle = __('d6acefed-2a8c-4d5d-8d53-9383c85afecf') . ' 📍';
@@ -55,6 +57,11 @@ new class extends Component {
 
         $this->determineRank();
         $this->determineLevel();
+    }
+
+    public function setActiveTab($tab)
+    {
+        $this->activeTab = $tab;
     }
 
     private function determineRank()
@@ -187,6 +194,9 @@ new class extends Component {
                     <div class="mb-2">
                         <h1 class="text-2xl font-black text-white tracking-tight drop-shadow-sm flex items-center gap-2 justify-center md:justify-start">
                             {{ $user->name }}
+                            @if($user->is_verified)
+                                <i class="fa-solid fa-circle-check text-rose-500 text-lg"></i>
+                            @endif
                             <span class="text-xs bg-amber-400/90 text-slate-900 px-2 py-0.5 rounded-full font-black uppercase tracking-wider shadow-sm">
                                 {{ $rankTitle }}
                             </span>
@@ -222,17 +232,17 @@ new class extends Component {
             <div class="lg:col-span-8 space-y-8">
 
                 <div class="grid grid-cols-4 gap-4">
-                    <div class="bg-white border border-slate-100 p-5 rounded-2xl shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow relative overflow-hidden group">
-                        <div class="absolute -right-2 -bottom-2 text-slate-50 text-5xl font-black group-hover:scale-110 transition-transform"><i class="fa-solid fa-map-location-dot"></i></div>
-                        <span class="text-[10px] font-black text-slate-400 uppercase tracking-wider relative z-10">{{ __('bdc12464-b1d1-4743-b75a-eecf8ca9b7e7') }}</span>
+                    <button type="button" wire:click="setActiveTab('places')" class="bg-white border border-slate-100 p-5 rounded-2xl shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow relative overflow-hidden group w-full text-left">
+                        <div class="absolute -right-2 -bottom-2 text-rose-50 text-5xl font-black group-hover:scale-110 transition-transform"><i class="fa-solid fa-map-location-dot"></i></div>
+                        <span class="text-[10px] font-black text-rose-400 uppercase tracking-wider relative z-10">{{ __('bdc12464-b1d1-4743-b75a-eecf8ca9b7e7') }}</span>
                         <span class="text-2xl font-black text-slate-800 tracking-tight mt-2 relative z-10">{{ $totalPlaces }}</span>
-                    </div>
+                    </button>
 
-                    <a href="{{ route('user.itinerary') }}" class="bg-white border border-slate-100 p-5 rounded-2xl shadow-sm flex flex-col justify-between hover:shadow-rose-100 hover:border-rose-200 transition-all relative overflow-hidden group">
+                    <button type="button" wire:click="setActiveTab('itineraries')" class="bg-white border border-slate-100 p-5 rounded-2xl shadow-sm flex flex-col justify-between hover:shadow-rose-100 hover:border-rose-200 transition-all relative overflow-hidden group w-full text-left">
                         <div class="absolute -right-2 -bottom-2 text-rose-50 text-5xl font-black group-hover:scale-110 transition-transform"><i class="fa-solid fa-calendar-days"></i></div>
                         <span class="text-[10px] font-black text-rose-400 uppercase tracking-wider relative z-10">Lịch trình</span>
                         <span class="text-2xl font-black text-slate-800 tracking-tight mt-2 relative z-10">{{ $totalItineraries }}</span>
-                    </a>
+                    </button>
 
                     <div class="bg-white border border-slate-100 p-5 rounded-2xl shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow relative overflow-hidden group">
                         <div class="absolute -right-2 -bottom-2 text-slate-50 text-5xl font-black group-hover:scale-110 transition-transform"><i class="fa-solid fa-eye"></i></div>
@@ -246,7 +256,13 @@ new class extends Component {
                     </div>
                 </div>
 
-                <livewire:user.place-list />
+                <div>
+                    @if($activeTab === 'places')
+                        <livewire:user.place-list />
+                    @else
+                        <livewire:user.itinerary-list />
+                    @endif
+                </div>
 
             </div>
 

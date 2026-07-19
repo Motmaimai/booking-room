@@ -22,7 +22,7 @@ new class extends Component
         ItineraryComment::create([
             'user_id' => Auth::id(),
             'itinerary_id' => $this->itinerary->id,
-            'comment' => $this->comment
+            'comment' => $this->commentBody
         ]);
 
         $this->comment = '';
@@ -34,12 +34,39 @@ new class extends Component
 <div class="max-w-4xl mx-auto px-4 py-12">
     <div class="mb-8">
         <h1 class="text-4xl font-black text-slate-900 mb-4">{{ $itinerary->title }}</h1>
-        <div class="flex items-center gap-4 text-sm text-slate-500">
-            <span class="bg-rose-100 text-rose-600 px-3 py-1 rounded-lg font-bold uppercase text-[10px]">
-                {{ $itinerary->days->count() }} Ngày
-            </span>
-            <span>Đăng bởi: <strong>{{ $itinerary->user->name }}</strong></span>
-            <span>{{ $itinerary->created_at->format('d/m/Y') }}</span>
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <!-- Thông tin cũ -->
+            <div class="flex items-center gap-4 text-sm text-slate-500">
+                <span class="bg-rose-100 text-rose-600 px-3 py-1 rounded-lg font-bold uppercase text-[10px]">
+                    {{ $itinerary->days->count() }} Ngày
+                </span>
+                <span>Đăng bởi: <strong>{{ $itinerary->user->name }}</strong></span>
+            </div>
+
+            <div class="flex items-center gap-2.5">
+                <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider mr-1 hidden sm:inline-block">
+                    Chia sẻ:
+                </span>
+
+                <a href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode(request()->url()) }}"
+                target="_blank" rel="noopener noreferrer"
+                class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#1877F2]/10 hover:bg-[#1877F2] text-[#1877F2] hover:text-white text-xs font-bold transition-all duration-300 shadow-sm"
+                title="Chia sẻ lên Facebook">
+                    <i class="fa-brands fa-facebook text-sm"></i>
+                    <span class="text-[11px]">Facebook</span>
+                </a>
+
+                <a href="https://zalo.me/share?url={{ urlencode(request()->url()) }}"
+                target="_blank" rel="noopener noreferrer"
+                class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#0068FF]/10 hover:bg-[#0068FF] text-[#0068FF] hover:text-white text-xs font-bold transition-all duration-300 shadow-sm"
+                title="Chia sẻ qua Zalo">
+                    <span class="w-4 h-4 rounded bg-[#0068FF] flex items-center justify-center text-white font-black text-[10px] leading-none transition-colors duration-300">
+                        Z
+                    </span>
+                    <span class="text-[11px]">Zalo</span>
+                </a>
+            </div>
         </div>
     </div>
 
@@ -69,9 +96,17 @@ new class extends Component
                             </div>
 
                             <div class="bg-white p-5 rounded-3xl border border-slate-100 shadow-sm hover:border-rose-200 transition-all">
-                                @if(!empty($activity['thumbnail']))
-                                    <div class="aspect-[16/9] w-full mb-4 overflow-hidden rounded-2xl">
-                                        <img src="{{ asset('storage/'.$activity['thumbnail']) }}" class="w-full h-full object-cover">
+                                @php
+                                    $thumbnails = $activity['thumbnail'] ?? [];
+                                @endphp
+
+                                @if(!empty($thumbnails) && is_array($thumbnails))
+                                    <div class="grid grid-cols-2 gap-2 mb-4">
+                                        @foreach($thumbnails as $thumb)
+                                            <div class="aspect-video w-full overflow-hidden rounded-2xl">
+                                                <img src="{{ asset('storage/'.$thumb) }}" class="w-full h-full object-cover">
+                                            </div>
+                                        @endforeach
                                     </div>
                                 @endif
 
@@ -93,7 +128,6 @@ new class extends Component
                                         {{ $activity['content'] }}
                                     </p>
                                 @endif
-
                             </div>
                         </div>
                     @endforeach

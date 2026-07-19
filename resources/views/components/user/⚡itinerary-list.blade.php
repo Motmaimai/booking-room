@@ -15,6 +15,7 @@ new class extends Component
     public $selectedItinerary;
 
     public $tempUpload;
+    public $tempActivityUpload;
 
     public function editItinerary($id)
     {
@@ -64,13 +65,20 @@ new class extends Component
 
     public function handleFileUpload($dayIndex, $actIndex)
     {
-        if ($this->tempUpload) {
-            $path = $this->tempUpload->store('itineraries', 'public');
+        if ($this->tempActivityUpload) {
+            $files = is_array($this->tempActivityUpload) ? $this->tempActivityUpload : [$this->tempActivityUpload];
 
-            $this->selectedItinerary['days'][$dayIndex]['activities'][$actIndex]['thumbnail'] = $path;
+            $paths = [];
+            foreach ($files as $file) {
+                if ($file instanceof \Livewire\Features\SupportFileUploads\TemporaryUploadedFile) {
+                    $paths[] = $file->store('itineraries', 'public');
+                } else {
+                    $paths[] = $file;
+                }
+            }
+            $this->selectedItinerary['days'][$dayIndex]['activities'][$actIndex]['thumbnail'] = $paths;
 
-            $this->tempUpload = null;
-
+            $this->tempActivityUpload = null; // Reset biến riêng
             $this->dispatch('notify', message: 'Đã tải ảnh lên!');
         }
     }
@@ -112,7 +120,7 @@ new class extends Component
     {
         $itineraries = Itinerary::where('user_id', Auth::id())
             ->latest()
-            ->paginate(9);
+            ->paginate(6);
 
         return [
             'itineraries' => $itineraries,
@@ -125,23 +133,14 @@ new class extends Component
 <div class="max-w-7xl mx-auto py-8 px-4">
     <div class="flex justify-between items-center mb-8">
         <div class="flex items-center gap-4">
-            <a href="{{ route('user.dashboard') }}"
-            class="w-10 h-10 bg-white border border-slate-200 rounded-xl flex items-center justify-center text-slate-500 hover:text-rose-500 hover:border-rose-200 transition-all shadow-sm">
-                <i class="fa-solid fa-arrow-left text-sm"></i>
-            </a>
             <div>
-                <h1 class="text-2xl font-black text-slate-800 uppercase tracking-tight">Lịch trình của bạn</h1>
-                <p class="text-slate-400 text-sm font-medium">Khám phá và quản lý các hành trình bạn đã tạo.</p>
+                <h1 class="text-3xl font-black tracking-tight text-gray-900 uppercase">Lịch trình của bạn</h1>
+                <p class="text-gray-500 text-sm font-bold mt-1">Khám phá và quản lý các hành trình bạn đã tạo.</p>
             </div>
         </div>
-
-        <a href="{{ route('user.itinerary.create') }}"
-        class="bg-slate-900 text-white px-5 py-2.5 rounded-xl font-bold text-sm hover:bg-rose-500 transition-all shadow-md">
-        + Tạo lịch trình mới
-        </a>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" x-data="{ showModal: false }" @open-edit-modal.window="showModal = true">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6" x-data="{ showModal: false }" @open-edit-modal.window="showModal = true">
         @forelse($itineraries as $item)
             <a href="javascript:void(0)" wire:click="editItinerary('{{ $item->id }}')"
                 class="group bg-white p-5 rounded-2xl border border-slate-100 shadow-sm hover:border-rose-200 transition-all hover:shadow-lg hover:shadow-rose-500/5">
@@ -276,33 +275,34 @@ new class extends Component
 
                                             <div class="flex items-center gap-2">
                                                 <label class="flex-1 cursor-pointer bg-slate-50 border border-dashed border-slate-300 rounded-lg p-2 text-center">
-                                                    <span class="text-[10px] text-slate-500">
-                                                        {{ !empty($activity['thumbnail']) ? 'Thay đổi ảnh' : '📷 Chọn ảnh' }}
-                                                    </span>
-
+                                                    <span class="text-[10px] text-slate-500">📷 Chọn nhiều ảnh</span>
                                                     <input
                                                         type="file"
+                                                        multiple
                                                         class="hidden"
                                                         x-on:change="
-                                                            $wire.upload('tempUpload', $event.target.files[0], (uploadedFilename) => {
-                                                                // Chỉ truyền index, không truyền $event.target.files[0]
+                                                            $wire.uploadMultiple('tempActivityUpload', $event.target.files, (uploadedFilename) => {
                                                                 $wire.handleFileUpload({{ $index }}, {{ $actIndex }})
                                                             })
                                                         "
                                                     >
-
                                                 </label>
 
-                                                @php
-                                                    $upload = $selectedItinerary['days'][$index]['activities'][$actIndex]['thumbnail_upload'] ?? null;
-                                                    $path = $activity['thumbnail'] ?? null;
-                                                @endphp
+                                                <div class="flex gap-2 flex-wrap mt-2">
+                                                    @php
+                                                        $thumbnails = $activity['thumbnail'] ?? [];
+                                                    @endphp
+                                                    @if(!empty($thumbnails) && is_array($thumbnails))
+                                                        @foreach($thumbnails as $item)
+                                                            @if($item instanceof \Livewire\Features\SupportFileUploads\TemporaryUploadedFile)
+                                                                <img src="{{ $item->temporaryUrl() }}" class="w-10 h-10 object-cover rounded-lg border">
+                                                            @elseif(is_string($item))
+                                                                <img src="{{ asset('storage/' . $item) }}" class="w-10 h-10 object-cover rounded-lg border">
+                                                            @endif
+                                                        @endforeach
+                                                    @endif
+                                                </div>
 
-                                                @if($upload instanceof \Livewire\Features\SupportFileUploads\TemporaryUploadedFile)
-                                                    <img src="{{ $upload->temporaryUrl() }}" class="w-10 h-10 object-cover rounded-lg">
-                                                @elseif(!empty($path))
-                                                    <img src="{{ asset('storage/' . $path) }}" class="w-10 h-10 object-cover rounded-lg">
-                                                @endif
                                             </div>
 
                                         </div>
@@ -330,8 +330,9 @@ new class extends Component
         </div>
 
     </div>
-
+    @if($itineraries->isNotEmpty())
     <div class="mt-8">
-        {{ $itineraries->links() }}
+        {{ $itineraries->links('livewire.pagination.custom-pagination') }}
     </div>
+    @endif
 </div>

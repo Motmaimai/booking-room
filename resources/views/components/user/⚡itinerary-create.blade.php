@@ -37,6 +37,17 @@ new class extends Component
         ];
     }
 
+    public function deleteDay($index)
+    {
+        unset($this->days[$index]);
+
+        $this->days = array_values($this->days);
+
+        foreach ($this->days as $i => &$day) {
+            $day['day_number'] = $i + 1;
+        }
+    }
+
     public function addActivity($dayIndex) {
         $this->days[$dayIndex]['activities'][] = [
             'time' => '',
@@ -46,26 +57,48 @@ new class extends Component
         ];
     }
 
+    public function deleteActivity($dayIndex, $actIndex)
+    {
+        unset($this->days[$dayIndex]['activities'][$actIndex]);
+
+        $this->days[$dayIndex]['activities'] = array_values($this->days[$dayIndex]['activities']);
+    }
+
     public function updated($key, $value)
     {
         if (str_contains($key, 'thumbnail_upload')) {
             $parts = explode('.', $key);
-            $dayIndex = $parts[1];     // 0
-            $actIndex = $parts[3];     // 0
+            $dayIndex = $parts[1];
+            $actIndex = $parts[3];
 
-            if ($this->days[$dayIndex]['activities'][$actIndex]['thumbnail_upload']) {
-                $path = $this->days[$dayIndex]['activities'][$actIndex]['thumbnail_upload']->store('itineraries', 'public');
+            $files = $this->days[$dayIndex]['activities'][$actIndex]['thumbnail_upload'];
 
-                $this->days[$dayIndex]['activities'][$actIndex]['thumbnail'] = $path;
+            if ($files) {
+                $paths = [];
+                // Nếu người dùng chọn nhiều file, $files sẽ là 1 mảng các UploadedFile
+                foreach ($files as $file) {
+                    $paths[] = $file->store('itineraries', 'public');
+                }
+                // Lưu mảng đường dẫn vào field 'thumbnail' (đổi từ string sang array)
+                $this->days[$dayIndex]['activities'][$actIndex]['thumbnail'] = $paths;
             }
         }
     }
 
     public function save() {
+
         $this->validate([
             'title' => 'required|min:5',
             'thumbnail' => 'nullable|image|max:1024',
             'days.*.title' => 'required'
+        ], [
+            'title.required' => 'Bạn chưa nhập tiêu đề lịch trình.',
+            'title.min' => 'Tiêu đề lịch trình phải có ít nhất 5 ký tự.',
+
+            'thumbnail.image' => 'Ảnh bìa phải là một tệp hình ảnh hợp lệ.',
+            'thumbnail.max' => 'Ảnh bìa không được vượt quá 1MB.',
+
+            'days.*.title.required' => 'Tiêu đề của mỗi ngày không được để trống.',
         ]);
 
         $path = null;
@@ -90,7 +123,9 @@ new class extends Component
                 'activities' => $day['activities']
             ]);
         }
+
         $this->dispatch('notify', message: __('Thêm lịch trình du lịch thành công !').' 🎉', type: 'info');
+        return redirect()->to('/user/dashboard');
     }
 
 };
@@ -108,12 +143,6 @@ new class extends Component
                 <p class="text-slate-400 text-sm font-medium">Chia sẻ hành trình của bạn với mọi người.</p>
             </div>
         </div>
-
-        <a href="{{ route('user.itinerary') }}"
-        class="flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 rounded-xl text-slate-600 font-bold text-sm hover:border-rose-200 hover:text-rose-500 transition-all shadow-sm">
-            <i class="fa-solid fa-list-ul"></i>
-            <span>Danh sách</span>
-        </a>
     </div>
     <form wire:submit.prevent="save" class="space-y-6">
         <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
@@ -131,12 +160,14 @@ new class extends Component
                     </label>
                     <p class="text-[10px] text-slate-400">Định dạng: JPG, PNG. <br> Kích thước tối đa: 1MB.</p>
                 </div>
+                @error('thumbnail') <span class="text-xs text-red-500 font-bold mt-2 block">{{ $message }}</span> @enderror
             </div>
 
             <div class="border-b border-slate-100 pb-4">
                 <input type="text" wire:model="title"
                     placeholder="Tên lịch trình (Ví dụ: Tour Hà Giang 3N2Đ)"
                     class="w-full text-lg font-black text-slate-800 placeholder-slate-400 border-none focus:ring-0 p-0">
+                @error('title') <span class="text-xs text-red-500 font-bold mt-1 block">{{ $message }}</span> @enderror
             </div>
 
             <div class="bg-slate-50/50 p-4 rounded-xl border border-slate-100">
@@ -148,10 +179,17 @@ new class extends Component
         </div>
 
         @foreach($days as $index => $day)
-            <div wire:key="day-{{ $index }}" class="bg-white p-6 rounded-2xl border border-slate-100 space-y-4">
+            <div wire:key="day-{{ $index }}" class="bg-white p-6 rounded-2xl border border-slate-100 space-y-4 relative">
+                @if(count($days) > 1)
+                    <button type="button" wire:click="deleteDay({{ $index }})"
+                            class="absolute top-6 right-6 text-slate-300 hover:text-red-500 transition-colors">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                @endif
+
                 <h3 class="font-bold text-slate-800">Ngày {{ $day['day_number'] }}</h3>
                 <input type="text" wire:model="days.{{$index}}.title" placeholder="Tiêu đề ngày (VD: Khám phá Cao nguyên đá)" class="w-full border-slate-200 rounded-xl">
-
+                @error("days.$index.title") <span class="text-xs text-red-500 font-bold mt-1 block">{{ $message }}</span> @enderror
                 <div class="space-y-3">
                     @foreach($day['activities'] as $actIndex => $activity)
                         <div wire:key="act-{{ $index }}-{{ $actIndex }}" class="bg-white border border-slate-100 rounded-xl p-4 space-y-3">
@@ -185,18 +223,26 @@ new class extends Component
                                     </div>
                                 </div>
 
-                                <div class="col-span-7 flex items-center gap-2">
+                                <div class="col-span-5 flex items-center gap-2">
                                     <label class="flex-1 cursor-pointer bg-slate-50 border border-dashed border-slate-300 rounded-lg p-2 text-center">
-                                        <span class="text-[10px] text-slate-500">
-                                            {{ isset($days[$index]['activities'][$actIndex]['thumbnail']) ? 'Đã chọn ảnh' : '📷 Chọn ảnh' }}
-                                        </span>
-                                        <input type="file" wire:model="days.{{$index}}.activities.{{$actIndex}}.thumbnail_upload" class="hidden">
+                                        <span class="text-[10px] text-slate-500">📷 Chọn nhiều ảnh</span>
+                                        <input type="file" wire:model="days.{{$index}}.activities.{{$actIndex}}.thumbnail_upload" multiple class="hidden">
                                     </label>
 
-                                    @if(isset($days[$index]['activities'][$actIndex]['thumbnail_upload']) && is_object($days[$index]['activities'][$actIndex]['thumbnail_upload']))
-                                        <img src="{{ $days[$index]['activities'][$actIndex]['thumbnail_upload']->temporaryUrl() }}" class="w-10 h-10 object-cover rounded-lg">
+                                    @if(isset($days[$index]['activities'][$actIndex]['thumbnail_upload']) && is_array($days[$index]['activities'][$actIndex]['thumbnail_upload']))
+                                        <div class="flex gap-1">
+                                            @foreach($days[$index]['activities'][$actIndex]['thumbnail_upload'] as $tempImage)
+                                                <img src="{{ $tempImage->temporaryUrl() }}" class="w-10 h-10 object-cover rounded-lg border">
+                                            @endforeach
+                                        </div>
                                     @endif
                                 </div>
+
+
+                                <button type="button" wire:click="deleteActivity({{$index}}, {{$actIndex}})"
+                                        class="col-span-2 text-slate-400 hover:text-red-500 transition-colors">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
                             </div>
 
                             <textarea wire:model="days.{{$index}}.activities.{{$actIndex}}.content"

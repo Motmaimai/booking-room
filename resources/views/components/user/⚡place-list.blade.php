@@ -42,7 +42,7 @@ new class extends Component {
     }
 }; ?>
 
-<div class="min-h-screen bg-[#f8fafc] p-4 md:p-8">
+<div class="min-h-screen bg-[#f8fafc] py-8 px-4">
     <div class="max-w-6xl mx-auto">
         <div class="flex flex-col md:flex-row justify-between items-center mb-10 gap-4">
             <div>

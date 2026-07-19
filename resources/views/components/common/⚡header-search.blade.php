@@ -1,34 +1,28 @@
 <?php
 
 use Livewire\Component;
+use App\Models\Place;
+use App\Models\Itinerary;
 
 new class extends Component
 {
     public $search = '';
 
-    public function getProvincesProperty()
+    public function getSearchResultsProperty()
     {
-        $allProvinces = config('locations.vne_provinces', []);
+        if (empty($this->search)) return ['places' => [], 'itineraries' => []];
 
-        if (empty($this->search)) return [];
+        $places = Place::where('is_published', true)
+            ->where('title', 'like', '%' . $this->search . '%')
+            ->limit(5)
+            ->get();
 
-        return array_filter($allProvinces, function($name) {
-            return str_contains(mb_strtolower($name), mb_strtolower($this->search));
-        });
-    }
+        $itineraries = Itinerary::where('is_published', true)
+            ->where('title', 'like', '%' . $this->search . '%')
+            ->limit(5)
+            ->get();
 
-    public function selectProvince($key)
-    {
-        return redirect()->route('place.index', ['province' => $key]);
-    }
-
-    public function selectFirstResult()
-    {
-        $results = $this->provinces;
-        if (!empty($results)) {
-            $firstKey = array_key_first($results);
-            return $this->selectProvince($firstKey);
-        }
+        return ['places' => $places, 'itineraries' => $itineraries];
     }
 }; ?>
 
@@ -86,23 +80,35 @@ new class extends Component
 
                 <div class="mt-4 max-h-[60vh] overflow-y-auto custom-scrollbar">
                     @if(!empty($search))
-                        @forelse($this->provinces as $key => $name)
-                            <button wire:click="selectProvince('{{ $key }}')"
-                                    class="w-full flex items-center gap-3 p-4 hover:bg-rose-50 rounded-2xl transition-all group text-left mb-1">
-                                <div class="bg-gray-100 p-2 rounded-lg group-hover:bg-rose-100 transition-colors">
-                                    <i class="fa-solid fa-location-dot text-gray-500 group-hover:text-rose-500"></i>
-                                </div>
-                                <span class="text-gray-700 font-semibold">{{ __($name) }}</span>
-                            </button>
-                        @empty
+                        @php $results = $this->searchResults; @endphp
+
+                        @if($results['places']->isEmpty() && $results['itineraries']->isEmpty())
                             <div class="p-8 text-center text-gray-500">
-                                <p class="italic text-lg">{{ __('d8de3b0d-9b4c-4602-a10d-b8a2280d7f6d') }} "{{ $search }}"</p>
+                                <p class="italic">Không tìm thấy kết quả cho "{{ $search }}"</p>
                             </div>
-                        @endforelse
+                        @else
+                            @if($results['places']->isNotEmpty())
+                                <div class="px-4 text-xs font-bold text-gray-400 uppercase mb-2">Địa điểm</div>
+                                @foreach($results['places'] as $place)
+                                    <a href="{{ route('place.detail', $place->slug) }}" class="flex items-center gap-3 p-4 hover:bg-rose-50 rounded-2xl transition-all">
+                                        <i class="fa-solid fa-location-dot text-rose-400"></i>
+                                        <span class="text-gray-700 font-medium">{{ $place->title }}</span>
+                                    </a>
+                                @endforeach
+                            @endif
+
+                            @if($results['itineraries']->isNotEmpty())
+                                <div class="px-4 text-xs font-bold text-gray-400 uppercase mt-4 mb-2">Lịch trình</div>
+                                @foreach($results['itineraries'] as $itinerary)
+                                    <a href="{{ route('itinerary.detail', $itinerary->slug) }}" class="flex items-center gap-3 p-4 hover:bg-rose-50 rounded-2xl transition-all">
+                                        <i class="fa-solid fa-map text-blue-400"></i>
+                                        <span class="text-gray-700 font-medium">{{ $itinerary->title }}</span>
+                                    </a>
+                                @endforeach
+                            @endif
+                        @endif
                     @else
-                        <div class="p-8 text-center">
-                            <p class="text-gray-400">{{ __('c33dc9ed-a401-4c91-a932-459197e15a88') }}</p>
-                        </div>
+                        <div class="p-8 text-center text-gray-400">Hãy nhập từ khóa để bắt đầu tìm kiếm...</div>
                     @endif
                 </div>
             </div>

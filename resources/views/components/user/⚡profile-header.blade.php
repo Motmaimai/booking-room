@@ -161,7 +161,7 @@ new class extends Component {
             </div>
 
             @if(auth()->id() !== $user->id)
-                <div class="sm:mb-4 flex gap-2 shrink-0 w-full sm:w-auto justify-center">
+                {{-- <div class="sm:mb-4 flex gap-2 shrink-0 w-full sm:w-auto justify-center">
                     <button wire:click="toggleFollow" wire:loading.attr="disabled"
                             class="px-5 py-2.5 text-xs font-black uppercase tracking-widest rounded-xl shadow-lg transition-all flex items-center gap-2
                             {{ $isFollowing ? 'bg-gray-200 text-gray-700 hover:bg-gray-300 shadow-none' : 'bg-rose-500 text-white shadow-rose-200 hover:bg-rose-600' }}">
@@ -171,7 +171,7 @@ new class extends Component {
                         </span>
                         <span wire:loading wire:target="toggleFollow" class="animate-spin"><i class="fa-solid fa-spinner"></i></span>
                     </button>
-                </div>
+                </div> --}}
             @else
                 <div class="sm:mb-4 shrink-0 w-full sm:w-auto text-center sm:text-right">
                     <a href="{{ route('profile.edit') }}" class="px-5 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-black uppercase tracking-widest rounded-xl transition-all inline-block w-full sm:w-auto">
