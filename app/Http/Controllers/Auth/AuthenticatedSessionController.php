@@ -44,7 +44,7 @@ class AuthenticatedSessionController extends Controller
         if (!Auth::attempt($credentials, true)) {
             // Nếu sai tài khoản mật khẩu, ném ra lỗi của validation
             throw \Illuminate\Validation\ValidationException::withMessages([
-                'email' => __('auth.failed'),
+                'email' => __('8dd16abb-dd59-4c96-ab5f-d455838ac0d9'),
             ]);
         }
 
