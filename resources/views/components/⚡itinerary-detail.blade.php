@@ -2,6 +2,9 @@
 
 use Livewire\Component;
 use App\Models\ItineraryComment;
+use App\Models\Notification;
+use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Auth;
 
 new class extends Component
 {
@@ -25,7 +28,18 @@ new class extends Component
             'comment' => $this->commentBody
         ]);
 
-        $this->comment = '';
+        if ($this->itinerary->user_id !== Auth::id()) {
+            Notification::create([
+                'user_id'    => $this->itinerary->user_id,
+                'title'      => __('Thông báo mới'),
+                'content'    => Auth::user()->name . ' ' . __('đã bình luận về lịch trình của bạn: ') . '"' . Str::limit($this->itinerary->title, 30) . '"',
+                'icon'       => 'fa-regular fa-comment',
+                'type'       => Notification::TYPE_INFO,
+                'action_url' => route('itinerary.detail', $this->itinerary->slug),
+            ]);
+        }
+
+        $this->commentBody = '';
         $this->dispatch('notify', message: 'Đã gửi bình luận!');
     }
 };
@@ -165,7 +179,7 @@ new class extends Component
         @endauth
 
         <div class="space-y-6">
-            @foreach($itinerary->comments as $comment)
+            @foreach($itinerary->comments->sortByDesc('created_at') as $comment)
                 <div class="flex gap-4 group">
                         <img src="{{ $comment->user->avatar_url }}" class="w-10 h-10 rounded-xl object-cover shrink-0">
                         <div class="flex-1">

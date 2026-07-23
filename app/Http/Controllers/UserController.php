@@ -27,4 +27,8 @@ class UserController extends Controller
     public function itineraryCreate() {
         return view('user.itinerary-create');
     }
+
+    public function notifications() {
+        return view('user.notifications');
+    }
 }

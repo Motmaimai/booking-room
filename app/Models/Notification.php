@@ -20,6 +20,7 @@ class Notification extends Model
         'icon',
         'type',
         'action_url',
+        'read_at',
     ];
 
     /**

@@ -36,16 +36,7 @@
 
                 <div class="hidden sm:flex sm:items-center" x-data="{ sidebarOpen: false }">
 
-                    <button @click="sidebarOpen = true" class="flex items-center border border-slate-200 hover:border-rose-300 rounded-full p-1.5 pl-3.5 pr-1.5 gap-3 hover:shadow-lg hover:shadow-rose-500/5 transition-all duration-300 bg-white group select-none">
-                        <i class="fa-solid fa-bars text-slate-500 group-hover:text-rose-500 transition-colors duration-300 text-sm"></i>
-                        <div class="bg-gradient-to-br from-slate-100 to-slate-200 text-slate-600 rounded-full w-8 h-8 flex items-center justify-center overflow-hidden border border-slate-100 shrink-0 shadow-inner">
-                            @auth
-                                <img src="{{ auth()->user()->avatar_url }}" class="w-full h-full object-cover shrink-0 group-hover:scale-105 transition-transform duration-300">
-                            @else
-                                <i class="fa-solid fa-user text-xs"></i>
-                            @endauth
-                        </div>
-                    </button>
+                    <livewire:common.avatar-notification-button />
 
                     <template x-teleport="body">
                         <div x-show="sidebarOpen" class="fixed inset-0 z-[100] overflow-hidden" aria-labelledby="slide-over-title" role="dialog" aria-modal="true" style="display: none;">
@@ -125,7 +116,7 @@
                                                     </a>
                                                 </div>
 
-                                                <livewire:system-notifications />
+                                                <livewire:common.system-notifications />
                                             @else
                                                 <div class="mt-8 space-y-3 px-2">
                                                     <div class="text-center py-6 bg-slate-50 rounded-2xl border border-dashed border-slate-200 mb-4">

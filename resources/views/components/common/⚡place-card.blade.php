@@ -3,6 +3,8 @@
 use Livewire\Component;
 use App\Models\Place;
 use App\Models\PlaceComment;
+use App\Models\Notification;
+use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Auth;
 
 new class extends Component
@@ -58,6 +60,17 @@ new class extends Component
             'place_id' => $placeId,
             'content' => $content
         ]);
+
+        if ($this->item->user_id !== Auth::id()) {
+            Notification::create([
+                'user_id'    => $this->item->user_id, // ID của chủ bài viết nhận thông báo
+                'title'      => __('Thông báo mới'),
+                'content'    => Auth::user()->name . ' ' . __('đã bình luận về bài viết của bạn: ') . '"' . Str::limit($this->item->title, 30) . '"',
+                'icon'       => 'fa-regular fa-comment', // Hoặc icon tùy ý bro
+                'type'       => Notification::TYPE_INFO,
+                'action_url' => route('place.detail', $this->item->slug), // Đường dẫn khi click vào thông báo (điều chỉnh route cho khớp với hệ thống của bro)
+            ]);
+        }
 
         $this->newCommentContent[$placeId] = '';
 

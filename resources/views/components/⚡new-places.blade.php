@@ -122,7 +122,7 @@ new class extends Component {
 
 }; ?>
 
-<div class="max-w-7xl mx-auto px-4 py-12 font-sans text-slate-100 min-h-screen">
+<div class="max-w-7xl mx-auto px-4 font-sans text-slate-100 min-h-screen">
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
 
         <div class="lg:col-span-2 space-y-6 order-2 lg:order-1">

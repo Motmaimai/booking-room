@@ -227,7 +227,7 @@ new class extends Component {
                 </a>
             </div>
 
-            <div class="lg:col-span-1 bg-slate-900/50 backdrop-blur-xl border border-white/10 rounded-3xl flex flex-col relative overflow-hidden group/map min-h-[550px]">
+            <div class="col-span-1 bg-slate-900/50 backdrop-blur-xl border border-white/10 rounded-3xl flex flex-col relative overflow-hidden group/map min-h-[550px]">
                 <livewire:travel-map :user="Auth::user()"/>
             </div>
 

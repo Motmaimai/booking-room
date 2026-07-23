@@ -25,7 +25,7 @@ class Itinerary extends Model
 
     public function comments() : HasMany
     {
-        return $this->hasMany(ItineraryComment::class);
+        return $this->hasMany(ItineraryComment::class)->latest();
     }
 
 }
