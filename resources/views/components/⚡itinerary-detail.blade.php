@@ -2,6 +2,7 @@
 
 use Livewire\Component;
 use App\Models\ItineraryComment;
+use App\Models\ItineraryLike;
 use App\Models\Notification;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Auth;
@@ -42,6 +43,30 @@ new class extends Component
         $this->commentBody = '';
         $this->dispatch('notify', message: 'Đã gửi bình luận!');
     }
+
+    public function toggleLike()
+    {
+        if (!Auth::check()) {
+            return redirect()->route('login');
+        }
+
+        $userId = Auth::id();
+
+        $existingLike = ItineraryLike::where('user_id', $userId)
+            ->where('itinerary_id', $this->itinerary->id)
+            ->first();
+
+        if ($existingLike) {
+            $existingLike->delete();
+        } else {
+            ItineraryLike::create([
+                'user_id' => $userId,
+                'itinerary_id' => $this->itinerary->id,
+            ]);
+        }
+
+        $this->itinerary->load('likes');
+    }
 };
 ?>
 
@@ -59,7 +84,7 @@ new class extends Component
             </div>
 
             <div class="flex items-center gap-2.5">
-                <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider mr-1 hidden sm:inline-block">
+                <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider mx-1 hidden sm:inline-block">
                     Chia sẻ:
                 </span>
 
@@ -80,6 +105,14 @@ new class extends Component
                     </span>
                     <span class="text-[11px]">Zalo</span>
                 </a>
+
+                <button wire:click="toggleLike"
+                    class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full transition-all duration-300 shadow-sm active:scale-95 font-bold text-xs
+                    {{ $itinerary->isLikedBy(auth()->user()) ? 'bg-rose-500 text-white shadow-rose-500/30' : 'bg-rose-500/10 text-rose-500 hover:bg-rose-500 hover:text-white' }}"
+                    title="Thích lịch trình này">
+                    <i class="fa-solid fa-heart text-xs {{ $itinerary->isLikedBy(auth()->user()) ? 'animate-heartbeat text-white' : '' }}"></i>
+                    <span class="text-[11px]">{{ $itinerary->likes->count() }}</span>
+                </button>
             </div>
         </div>
     </div>

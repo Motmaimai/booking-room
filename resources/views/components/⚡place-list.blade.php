@@ -3,9 +3,11 @@
 use Livewire\Component;
 use App\Models\Place;
 use App\Models\PlaceLike;
+use App\Models\Notification;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Http\Request;
 use Livewire\WithPagination;
+use Illuminate\Support\Str;
 
 new class extends Component
 {
@@ -73,17 +75,58 @@ new class extends Component
             return $this->redirect(route('login'), navigate: true);
         }
 
-        $like = PlaceLike::where('user_id', Auth::id())
+        $userId = Auth::id();
+        $place = Place::with('user')->findOrFail($placeId);
+
+        $like = PlaceLike::where('user_id', $userId)
                          ->where('place_id', $placeId)
                          ->first();
 
+        $actionUrl = route('place.detail', ['slug' => $place->slug]);
+
         if ($like) {
+            // Hủy like -> Xóa luôn thông báo like tương ứng của user này cho bài viết để tránh tồn đọng
+            if ($place->user_id && $place->user_id !== $userId) {
+                Notification::where('user_id', $place->user_id)
+                    ->where('action_url', $actionUrl)
+                    ->where('type', Notification::TYPE_INFO)
+                    ->where('content', 'like', '%' . Auth::user()->name . '%')
+                    ->delete();
+            }
+
             $like->delete();
         } else {
             PlaceLike::create([
-                'user_id' => Auth::id(),
+                'user_id' => $userId,
                 'place_id' => $placeId
             ]);
+
+            if ($place->user_id && $place->user_id !== $userId) {
+                $actorName = Auth::user()->name;
+                $postTitle = Str::limit($place->title, 25);
+
+                $recentNotification = Notification::where('user_id', $place->user_id)
+                    ->where('action_url', $actionUrl)
+                    ->where('created_at', '>=', now()->subHours(24))
+                    ->first();
+
+                if ($recentNotification) {
+                    $recentNotification->update([
+                        'content'    => "$actorName và những người khác đã thích bài viết của bạn: \"$postTitle\"",
+                        'created_at' => now(),
+                        'read_at'    => null
+                    ]);
+                } else {
+                    Notification::create([
+                        'user_id'    => $place->user_id,
+                        'title'      => 'Lượt thích mới ❤️',
+                        'content'    => "$actorName đã thích bài viết của bạn: \"$postTitle\"",
+                        'icon'       => 'fa-solid fa-heart text-rose-500',
+                        'type'       => Notification::TYPE_INFO,
+                        'action_url' => $actionUrl,
+                    ]);
+                }
+            }
         }
     }
 
@@ -302,24 +345,26 @@ new class extends Component
                                 <i class="fa-solid fa-location-dot text-[10px]"></i> {{ __(config('locations.vne_provinces.' . $place->city, $place->city)) }}
                             </p>
                         </div>
-
                         <button
                             wire:click.stop="toggleLike('{{ $place->id }}')"
-                            class="absolute top-4 right-4 w-10 h-10 backdrop-blur-md rounded-full flex items-center justify-center transition-all z-20 shadow-sm
-                            {{ $place->isLikedBy(auth()->user()) ? 'bg-rose-500 text-white' : 'bg-white/20 text-white hover:bg-white/40' }}">
-                            <i class="fa-solid fa-heart text-sm {{ $place->isLikedBy(auth()->user()) ? 'animate-heartbeat' : '' }}"></i>
+                            class="absolute top-4 right-4 px-3.5 py-2 backdrop-blur-md rounded-full flex items-center gap-1.5 transition-all z-25 shadow-lg transform active:scale-90
+                            {{ $place->isLikedBy(auth()->user()) ? 'bg-rose-500 text-white shadow-rose-500/40' : 'bg-black/40 text-white hover:bg-black/60 border border-white/10' }}">
+                            <i class="fa-solid fa-heart text-xs {{ $place->isLikedBy(auth()->user()) ? 'text-white animate-heartbeat' : 'text-rose-400' }}"></i>
+                            <span class="text-xs font-black tracking-wide">{{ $place->likes->count() }}</span>
                         </button>
                     </div>
 
                     <div class="flex items-center gap-4 mt-4 px-2">
                         <div class="flex items-center gap-1.5 text-gray-400 text-xs font-bold">
-                            <i class="fa-solid fa-fire {{ $place->isLikedBy(auth()->user()) ? 'text-rose-500' : 'text-gray-300' }}"></i>
-                            <span class="{{ $place->isLikedBy(auth()->user()) ? 'text-gray-900' : '' }}">{{ $place->likes->count() }}</span>
+                            <i class="fa-solid fa-eye text-gray-300"></i>
+                            <span>{{ $place->views ?? 0 }}</span>
                         </div>
+
                         <div class="flex items-center gap-1.5 text-gray-400 text-xs font-bold">
                             <i class="fa-solid fa-comment text-gray-300"></i>
                             <span>{{ $place->comments->count() }}</span>
                         </div>
+
                         <div class="ml-auto">
                             <span class="text-[10px] font-black text-gray-300 uppercase tracking-widest">{{ $place->created_at->diffForHumans() }}</span>
                         </div>

@@ -163,10 +163,10 @@ new class extends Component
                 @error('thumbnail') <span class="text-xs text-red-500 font-bold mt-2 block">{{ $message }}</span> @enderror
             </div>
 
-            <div class="border-b border-slate-100 pb-4">
+            <div>
                 <input type="text" wire:model="title"
                     placeholder="Tên lịch trình (Ví dụ: Tour Hà Giang 3N2Đ)"
-                    class="w-full text-lg font-black text-slate-800 placeholder-slate-400 border-none focus:ring-0 p-0">
+                    class="w-full text-lg font-black text-slate-800 placeholder-slate-400 px-4 py-3 rounded-xl border border-slate-200 focus:border-rose-500 focus:ring-2 focus:ring-rose-100 transition-all">
                 @error('title') <span class="text-xs text-red-500 font-bold mt-1 block">{{ $message }}</span> @enderror
             </div>
 
@@ -254,8 +254,19 @@ new class extends Component
                 </div>
             </div>
         @endforeach
+        <button type="button" wire:click="addDay"
+            class="w-full py-4 border-2 border-dashed border-slate-300 rounded-2xl text-slate-600 hover:border-rose-500 hover:text-rose-500 font-bold text-xs uppercase tracking-wider transition-all flex items-center justify-center gap-2 bg-white shadow-sm">
+            <i class="fa-solid fa-plus-circle text-base"></i> Thêm ngày mới
+        </button>
 
-        <button type="button" wire:click="addDay" class="bg-slate-200 px-4 py-2 rounded-xl text-xs font-bold uppercase tracking-wider">Thêm ngày</button>
-        <button type="submit" class="bg-rose-500 text-white px-6 py-3 rounded-xl font-black uppercase tracking-widest">Lưu Lịch Trình</button>
+        <div class="flex items-center justify-end gap-4 pt-4 border-t border-slate-100">
+            <a href="{{ route('user.dashboard') }}" class="px-6 py-3 rounded-xl font-bold text-sm text-slate-500 hover:bg-slate-100 transition-all">
+                Hủy
+            </a>
+            <button type="submit" class="bg-rose-500 hover:bg-rose-600 text-white px-8 py-3 rounded-xl font-black uppercase tracking-widest shadow-lg shadow-rose-500/20 transition-all">
+                Lưu lịch trình
+            </button>
+        </div>
+
     </form>
 </div>

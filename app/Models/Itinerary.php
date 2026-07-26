@@ -28,4 +28,15 @@ class Itinerary extends Model
         return $this->hasMany(ItineraryComment::class)->latest();
     }
 
+    public function likes()
+    {
+        return $this->hasMany(ItineraryLike::class);
+    }
+
+    public function isLikedBy($user)
+    {
+        if (!$user) return false;
+        return $this->likes()->where('user_id', $user->id)->exists();
+    }
+
 }

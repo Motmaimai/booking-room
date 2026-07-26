@@ -47,6 +47,9 @@ class SiteController extends Controller
             ->with(['user', 'days'])
             ->firstOrFail();
 
+        // Tăng lượt xem lên 1 đơn vị
+        $itinerary->increment('views');
+
         return view('site.itinerary-detail', compact('itinerary'));
     }
 

@@ -91,7 +91,7 @@ new class extends Component
         </div>
     </div>
 
-    <div class="max-h-[320px] overflow-y-auto space-y-3 pr-1 scrollbar-thin scrollbar-thumb-slate-200">
+    <div class="max-h-[320px] overflow-y-auto space-y-2.5 p-2 scrollbar-thin scrollbar-thumb-slate-200">
         @forelse($notifications as $noti)
             @php
                 $isUnread = is_null($noti->read_at);

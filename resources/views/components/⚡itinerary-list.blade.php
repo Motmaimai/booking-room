@@ -2,6 +2,9 @@
 
 use Livewire\Component;
 use App\Models\Itinerary;
+use App\Models\ItineraryLike;
+use App\Models\Notification;
+use Illuminate\Support\Str;
 use Livewire\WithPagination;
 use Illuminate\Support\Facades\Auth;
 
@@ -13,7 +16,7 @@ new class extends Component
 
     public function with()
     {
-        $query = Itinerary::with(['user', 'days'])
+        $query = Itinerary::with(['user', 'days', 'likes' ,'comments'])
             ->where('is_published', true);
 
         if ($this->search) {
@@ -23,6 +26,67 @@ new class extends Component
         return [
             'itineraries' => $query->latest()->paginate(24)
         ];
+    }
+
+    public function toggleLike($itineraryId)
+    {
+        if (!Auth::check()) {
+            return redirect()->route('login');
+        }
+
+        $userId = Auth::id();
+        $itinerary = Itinerary::with('user')->findOrFail($itineraryId);
+
+        $existingLike = ItineraryLike::where('user_id', $userId)
+            ->where('itinerary_id', $itineraryId)
+            ->first();
+
+        $actionUrl = route('itinerary.detail', $itinerary->slug);
+
+        if ($existingLike) {
+            if ($itinerary->user_id && $itinerary->user_id !== $userId) {
+                Notification::where('user_id', $itinerary->user_id)
+                    ->where('action_url', $actionUrl)
+                    ->where('type', Notification::TYPE_INFO)
+                    ->where('content', 'like', '%' . Auth::user()->name . '%')
+                    ->delete();
+            }
+
+            $existingLike->delete();
+        } else {
+            ItineraryLike::create([
+                'user_id' => $userId,
+                'itinerary_id' => $itineraryId,
+            ]);
+
+            if ($itinerary->user_id && $itinerary->user_id !== $userId) {
+                $actorName = Auth::user()->name;
+                $itineraryTitle = Str::limit($itinerary->title, 25);
+
+                $recentNotification = Notification::where('user_id', $itinerary->user_id)
+                    ->where('action_url', $actionUrl)
+                    ->where('created_at', '>=', now()->subHours(24))
+                    ->first();
+
+                if ($recentNotification) {
+                    $recentNotification->update([
+                        'content'    => "$actorName và những người khác đã thích lịch trình của bạn: \"$itineraryTitle\"",
+                        'created_at' => now(),
+                        'read_at'    => null
+                    ]);
+                } else {
+                    // Chưa có thì tạo mới hoàn toàn
+                    Notification::create([
+                        'user_id'    => $itinerary->user_id,
+                        'title'      => 'Lượt thích lịch trình ❤️',
+                        'content'    => "$actorName đã thích lịch trình của bạn: \"$itineraryTitle\"",
+                        'icon'       => 'fa-solid fa-heart text-rose-500',
+                        'type'       => Notification::TYPE_INFO,
+                        'action_url' => $actionUrl,
+                    ]);
+                }
+            }
+        }
     }
 };
 ?>
@@ -80,13 +144,24 @@ new class extends Component
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
         @forelse($itineraries as $itinerary)
             <div class="group bg-white rounded-3xl border border-slate-100 p-5 shadow-sm hover:shadow-xl transition-all">
-                <a href="{{ route('itinerary.detail', $itinerary->slug) }}" class="block aspect-[16/10] overflow-hidden rounded-2xl mb-4 relative">
-                    <img src="{{ $itinerary->thumbnail ? asset('storage/'.$itinerary->thumbnail) : 'https://picsum.photos/600/400' }}"
-                         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                <div class="block aspect-[16/10] overflow-hidden rounded-2xl mb-4 relative">
+                    <a href="{{ route('itinerary.detail', $itinerary->slug) }}">
+                        <img src="{{ $itinerary->thumbnail ? asset('storage/'.$itinerary->thumbnail) : 'https://picsum.photos/600/400' }}"
+                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                    </a>
+
                     <div class="absolute top-3 left-3 bg-black/50 backdrop-blur text-white text-[10px] font-bold px-3 py-1 rounded-lg uppercase">
                         {{ $itinerary->days->count() }} Ngày
                     </div>
-                </a>
+
+                    <button
+                        wire:click.stop="toggleLike('{{ $itinerary->id }}')"
+                        class="absolute top-4 right-4 px-3.5 py-2 backdrop-blur-md rounded-full flex items-center gap-1.5 transition-all z-25 shadow-lg transform active:scale-90
+                        {{ $itinerary->isLikedBy(auth()->user()) ? 'bg-rose-500 text-white shadow-rose-500/40' : 'bg-black/40 text-white hover:bg-black/60 border border-white/10' }}">
+                        <i class="fa-solid fa-heart text-xs {{ $itinerary->isLikedBy(auth()->user()) ? 'text-white animate-heartbeat' : 'text-rose-400' }}"></i>
+                        <span class="text-xs font-black tracking-wide">{{ $itinerary->likes->count() }}</span>
+                    </button>
+                </div>
 
                 <a href="{{ route('itinerary.detail', $itinerary->slug) }}" class="block">
                     <h3 class="font-black text-slate-800 text-lg leading-tight mb-2 group-hover:text-rose-500 transition-colors line-clamp-1">
@@ -105,7 +180,16 @@ new class extends Component
                         @endif
                     </a>
 
-                    <span class="text-[10px] font-bold text-slate-300">{{ $itinerary->created_at->format('d/m/Y') }}</span>
+                    <div class="flex items-center gap-3 shrink-0 text-slate-400 text-xs font-bold">
+                        <div class="flex items-center gap-1" title="Lượt xem">
+                            <i class="fa-solid fa-eye text-[11px] text-slate-300"></i>
+                            <span>{{ $itinerary->views ?? 0 }}</span>
+                        </div>
+                        <div class="flex items-center gap-1" title="Bình luận">
+                            <i class="fa-solid fa-comment text-[11px] text-slate-300"></i>
+                            <span>{{ $itinerary->comments->count() }}</span>
+                        </div>
+                    </div>
                 </div>
             </div>
         @empty
