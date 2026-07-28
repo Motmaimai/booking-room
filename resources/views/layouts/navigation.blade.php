@@ -191,33 +191,8 @@
             </x-responsive-nav-link>
         </div>
 
-        <!-- User Authentication Section (Mobile) -->
-        <div class="pt-4 mt-4 border-t border-gray-100">
-            @auth
-                <div class="px-4 mb-3">
-                    <div class="font-bold text-base text-rose-600">{{ Auth::user()->name }}</div>
-                    <div class="text-sm text-gray-500">{{ Auth::user()->email }}</div>
-                </div>
-                <div class="space-y-1">
-                    <x-responsive-nav-link :href="route(Auth::user()->hasRole('hotel_owner') ? 'hotel.dashboard' : 'user.dashboard')">{{ __('bf804072-8e8b-488a-9ccf-0cdf0d5a75b0') }}</x-responsive-nav-link>
-                    <x-responsive-nav-link :href="route('profile.edit')">{{ __('9cf52ffd-b23b-4484-bdce-473737935c07') }}</x-responsive-nav-link>
-                    @if (Auth::user()->hasRole('user'))
-                    <x-responsive-nav-link :href="route('user.my-bookings')">{{ __('e5bd938f-d1e0-4fb9-933a-7ee7d1ff0b01') }}</x-responsive-nav-link>
-                    @endif
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <x-responsive-nav-link :href="route('logout')" onclick="event.preventDefault(); this.closest('form').submit();" class="text-red-600">{{ __('7f5fe694-2d6a-4215-a92e-1f895c013b32') }}</x-responsive-nav-link>
-                    </form>
-                </div>
-            @else
-                <div class="grid grid-cols-2 gap-2 px-4">
-                    <a href="{{ route('login') }}" class="flex justify-center items-center py-2 bg-gray-100 rounded-xl font-bold text-gray-700">{{ __('bbc3a135-a41d-4b8c-b875-5194b680c558') }}</a>
-                    <a href="{{ route('register') }}" class="flex justify-center items-center py-2 bg-rose-500 rounded-xl font-bold text-white">{{ __('2f6513bc-7c92-4eb3-ad4b-6ef9fce4e940') }}</a>
-                </div>
-            @endauth
-        </div>
+        <livewire:common.mobile-user-menu />
 
-        <!-- [NEW] Language Switcher Section (Mobile) -->
         <div class="pt-4 mt-4 border-t border-gray-100 px-4">
             <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider block mb-2">Ngôn ngữ / Language</span>
             @if(app()->getLocale() == 'en')

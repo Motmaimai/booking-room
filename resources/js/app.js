@@ -17,3 +17,44 @@ window.initBookingDatePicker = function(element, wireSetCheckin, wireSetCheckout
         }
     });
 };
+
+document.addEventListener("DOMContentLoaded", function () {
+    const loader = document.getElementById("global-page-loader");
+
+    // 1. Khi trang đã tải xong lần đầu -> Ẩn loader mượt mà
+    window.addEventListener("load", function () {
+        loader.style.opacity = "0";
+        loader.style.visibility = "hidden";
+    });
+
+    // 2. Khi người dùng bấm vào các thẻ link <a> để chuyển trang nội bộ -> Hiện lại loader
+    document.querySelectorAll("a").forEach(link => {
+        link.addEventListener("click", function (e) {
+            const href = this.getAttribute("href");
+
+            // Bỏ qua các liên kết đặc biệt (#, javascript, mở tab mới _blank, download)
+            if (
+                !href ||
+                href.startsWith("#") ||
+                href.startsWith("javascript:") ||
+                this.getAttribute("target") === "_blank" ||
+                this.hasAttribute("download")
+            ) {
+                return;
+            }
+
+            // Hiển thị lại loader khi chuyển trang
+            loader.style.visibility = "visible";
+            loader.style.opacity = "1";
+        });
+    });
+});
+
+// 3. Xử lý trường hợp người dùng bấm nút Back/Forward trên trình duyệt
+window.addEventListener("pageshow", function (event) {
+    if (event.persisted) {
+        const loader = document.getElementById("global-page-loader");
+        loader.style.opacity = "0";
+        loader.style.visibility = "hidden";
+    }
+});

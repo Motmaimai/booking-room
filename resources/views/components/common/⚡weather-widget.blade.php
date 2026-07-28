@@ -1,0 +1,132 @@
+<?php
+
+use Livewire\Component;
+use Illuminate\Support\Facades\Http;
+
+new class extends Component
+{
+    public $lat;
+    public $lon;
+    public $cityName;
+    public $weatherData;
+    public $errorMessage;
+    public $interactiveMessage = '';
+
+    protected $listeners = ['updateCoordinates' => 'getWeather'];
+
+    public function getWeather($lat, $lon)
+    {
+        $this->lat = $lat;
+        $this->lon = $lon;
+
+        $apiKey = env('OPENWEATHER_API_KEY');
+
+        try {
+            $response = Http::get("https://api.openweathermap.org/data/2.5/weather", [
+                'lat' => $this->lat,
+                'lon' => $this->lon,
+                'appid' => $apiKey,
+                'units' => 'metric',
+                'lang' => 'vi'
+            ]);
+
+            if ($response->successful()) {
+                $this->weatherData = $response->json();
+                // Lấy trực tiếp tên địa điểm từ OpenWeather trả về
+                $this->cityName = $this->weatherData['name'] ?? null;
+
+                $this->generateInteractiveMessage();
+            } else {
+                $this->errorMessage = "Không thể lấy thông tin thời tiết.";
+            }
+        } catch (\Exception $e) {
+            $this->errorMessage = "Lỗi kết nối API.";
+        }
+    }
+
+    private function generateInteractiveMessage()
+    {
+        if (!isset($this->weatherData['weather'][0])) return;
+
+        $weatherId = $this->weatherData['weather'][0]['id'];
+        $temp = $this->weatherData['main']['temp'];
+        $location = $this->cityName ?? 'đây';
+
+        if ($weatherId >= 200 && $weatherId < 600) {
+            $this->interactiveMessage = "Nay {$location} trời mưa đó bro, nhớ mang theo ô nha! 🌧️";
+        } elseif ($weatherId == 800) {
+            if ($temp >= 32) {
+                $this->interactiveMessage = "{$location} nắng gắt quá bro ơi, ra đường nhớ thoa kem chống nắng nhé! ☀️";
+            } else {
+                $this->interactiveMessage = "{$location} nắng đẹp nek, tranh thủ đi đâu chơi đi bro! 🌤️";
+            }
+        } elseif ($temp < 20) {
+            $this->interactiveMessage = "Hôm nay {$location} lạnh phết đấy, ấm áp vào nha bro! 🧥";
+        } else {
+            $this->interactiveMessage = "Một ngày thời tiết rất mát mẻ và dễ chịu ở {$location} 🍃";
+        }
+    }
+};
+?>
+
+<div class="p-6 w-full bg-white dark:bg-neutral-900 rounded-2xl shadow-xl border border-rose-100 dark:border-rose-900/30 max-w-sm mx-auto text-center transition-all duration-300">
+    <div class="inline-flex items-center gap-2 px-3 py-1 mb-4 bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800/50 rounded-full shadow-xs">
+        <span class="flex h-2 w-2 rounded-full bg-rose-500 animate-ping"></span>
+        <h3 class="text-xs font-bold uppercase tracking-wider text-rose-600 dark:text-rose-300">Vibe Thời Tiết Hôm Nay</h3>
+    </div>
+    @if ($errorMessage)
+        <p class="text-rose-500 text-sm font-medium mt-2">{{ $errorMessage }}</p>
+    @else
+        <div id="weather-status" x-show="!$wire.weatherData">
+            <p class="text-neutral-400 text-sm italic">Đang dò tọa độ cực nhanh...</p>
+        </div>
+    @endif
+
+    @if ($weatherData)
+        <div class="mt-2">
+            @if ($interactiveMessage)
+                <div class="mb-4 p-3 bg-rose-50/80 dark:bg-rose-950/40 border border-rose-100 dark:border-rose-900/50 rounded-xl text-rose-700 dark:text-rose-200 text-sm font-medium shadow-xs">
+                    💬 "{{ $interactiveMessage }}"
+                </div>
+            @endif
+
+            <h4 class="text-xl font-extrabold text-neutral-800 dark:text-neutral-100 tracking-tight">{{ $cityName ?? $weatherData['name'] }}</h4>
+
+            <div class="flex justify-center items-center my-2">
+                <img src="https://openweathermap.org/img/wn/{{ $weatherData['weather'][0]['icon'] }}@2x.png" alt="Icon thời tiết" class="drop-shadow-md">
+                <span class="text-3xl font-black text-rose-600 dark:text-rose-400">{{ round($weatherData['main']['temp']) }}°C</span>
+            </div>
+
+            <p class="capitalize text-neutral-600 dark:text-neutral-400 text-sm font-medium">{{ $weatherData['weather'][0]['description'] }}</p>
+
+            <div class="flex justify-around mt-5 pt-4 border-t border-neutral-100 dark:border-neutral-800 text-xs font-semibold text-neutral-500 dark:text-neutral-400">
+                <span class="bg-neutral-50 dark:bg-neutral-800 px-3 py-1.5 rounded-lg">💧 Độ ẩm: {{ $weatherData['main']['humidity'] }}%</span>
+                <span class="bg-neutral-50 dark:bg-neutral-800 px-3 py-1.5 rounded-lg">💨 Gió: {{ $weatherData['wind']['speed'] }} m/s</span>
+            </div>
+        </div>
+    @endif
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(function (position) {
+                    const lat = position.coords.latitude;
+                    const lon = position.coords.longitude;
+
+                    @this.call('getWeather', lat, lon);
+
+                }, function (error) {
+                    const statusEl = document.getElementById('weather-status');
+                    if(statusEl) {
+                        statusEl.innerHTML = '<p class="text-rose-500 text-sm">Bạn đã từ chối quyền truy cập vị trí mất tiêu rồi.</p>';
+                    }
+                });
+            } else {
+                const statusEl = document.getElementById('weather-status');
+                if(statusEl) {
+                    statusEl.innerHTML = '<p class="text-rose-500 text-sm">Trình duyệt không hỗ trợ Geolocation.</p>';
+                }
+            }
+        });
+    </script>
+</div>

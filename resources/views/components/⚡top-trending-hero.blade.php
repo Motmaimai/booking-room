@@ -43,7 +43,7 @@ new class extends Component
 }
 ?>
 
-<div class="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-3 lg:gap-4 relative h-[300px] sm:h-[400px] lg:h-[700px] overflow-hidden rounded-2xl border border-slate-100 bg-slate-50/50 p-1.5 lg:p-2">
+<div class="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-3 lg:gap-4 relative h-[300px] sm:h-[400px] lg:h-[400px] overflow-hidden rounded-2xl border border-slate-100 bg-slate-50/50 p-1.5 lg:p-2">
 
     <style>
         @keyframes scrollUp {

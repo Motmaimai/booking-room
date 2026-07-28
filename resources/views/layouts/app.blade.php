@@ -29,6 +29,27 @@
         </style>
     </head>
     <body class="antialiased text-[#222222]">
+
+        <div id="global-page-loader" class="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-white/95 dark:bg-zinc-950/95 backdrop-blur-md transition-opacity duration-300">
+            <div class="flex items-center gap-3 animate-pulse">
+                <div class="relative flex items-center justify-center w-12 h-12 rounded-full bg-rose-500/10 text-rose-500">
+                    <div class="absolute inset-0 rounded-full bg-rose-500/20 animate-ping"></div>
+                    <i class="fa-solid fa-location-dot text-xl relative z-10"></i>
+                </div>
+
+                <div class="flex flex-col leading-none">
+                    <span class="text-[10px] lg:text-xs uppercase tracking-[0.1em] lg:tracking-[0.2em] text-slate-500 font-medium">
+                        {{ __('7866f2bb-c4c0-4e9f-97e2-0a4ec4426739') }}
+                    </span>
+                    <div class="flex items-center text-lg lg:text-2xl tracking-tighter font-bold mt-1">
+                        <span class="text-slate-800 dark:text-white">CheckIn</span>
+                        <span class="ml-1 rounded-lg bg-rose-500 px-1.5 py-0.5 text-white shadow-sm">Nào!</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
         <div class="min-h-screen bg-white">
             @include('layouts.navigation')
 
@@ -89,6 +110,16 @@
 
             @include('layouts.footer')
         </div>
+
+        <div class="fixed bottom-6 right-6 z-40">
+            <a href="{{ route('user.places.create') }}" class="group relative inline-flex items-center gap-2.5 px-6 py-3.5 bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 text-white font-medium text-sm rounded-full shadow-xl shadow-rose-500/30 hover:shadow-rose-500/50 hover:scale-[1.03] active:scale-[0.98] transition-all duration-300">
+                <span class="absolute inset-0 rounded-full bg-white/20 opacity-0 group-hover:opacity-100 transition-opacity"></span>
+
+                <i class="fa-solid fa-camera-retro text-sm transition-transform group-hover:rotate-12"></i>
+                <span>Đăng bài ngay</span>
+            </a>
+        </div>
+
     </body>
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-SK7WQX4SER"></script>

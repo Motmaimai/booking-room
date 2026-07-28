@@ -122,38 +122,7 @@
 
                     <div class="lg:col-span-4 flex flex-col justify-between space-y-6">
 
-                        <div class="w-full bg-white border border-slate-200/80 rounded-2xl p-4 shadow-sm transition-all duration-300 hover:border-rose-300 flex-shrink-0">
-                            <div class="flex items-start gap-3">
-                                <div class="w-9 h-9 rounded-full bg-rose-100 flex items-center justify-center font-bold text-rose-600 flex-shrink-0 overflow-hidden border border-rose-200">
-                                    @if (auth()->check())
-                                        <img src="{{ Auth::user()->avatar_url }}" class="w-full h-full object-cover">
-                                    @else
-                                        <span class="text-sm">📸</span>
-                                    @endif
-                                </div>
-
-                                <div class="flex-1 space-y-3">
-                                    <a href="{{ route('user.places.create') }}" class="block w-full bg-slate-50 border border-slate-200 hover:border-slate-300 rounded-xl px-3.5 py-2 text-left transition-colors cursor-pointer">
-                                        <span class="text-xs font-medium text-slate-400">{{ __('ecd0c523-33b8-4076-8922-a85da59c1125') }}</span>
-                                    </a>
-
-                                    <div class="flex items-center justify-between pt-0.5 flex-wrap gap-2">
-                                        <div class="flex items-center gap-3">
-                                            <a href="{{ route('user.places.create') }}" class="flex items-center gap-1 text-[11px] font-bold text-slate-500 hover:text-rose-600 transition-colors">
-                                                <span>🖼️</span> {{ __('17e4ebad-96df-4b6d-bf3c-d1e95cac4f48') }}
-                                            </a>
-                                            <a href="{{ route('user.places.create') }}" class="flex items-center gap-1 text-[11px] font-bold text-slate-500 hover:text-rose-600 transition-colors">
-                                                <span>📍</span> {{ __('3d8e099f-4690-483d-bed3-6c7a23fe6b9a') }}
-                                            </a>
-                                        </div>
-
-                                        <a href="{{ route('user.places.create') }}" class="px-3 py-1 bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold rounded-lg shadow-sm transition-all transform active:scale-95">
-                                            {{ __('153c6ec9-ae50-4807-81ed-e1a0ac9d04dc') }} 🚀
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                        <livewire:common.weather-widget />
 
                         <div class="w-full bg-white border border-slate-200/80 rounded-2xl p-1 shadow-sm overflow-hidden flex-1 flex flex-col">
                             <div class="p-3 bg-gradient-to-r from-rose-50 to-pink-50 text-rose-700 font-bold text-xs uppercase tracking-wider rounded-t-xl flex items-center gap-1.5 flex-shrink-0">
