@@ -7,6 +7,7 @@ use Illuminate\Console\Command;
 use App\Models\User;
 use App\Models\Notification;
 use App\Mail\UnreadNotificationsSummaryMail;
+use Illuminate\Support\Facades\Mail;
 use Carbon\Carbon;
 
 class SendPendingNotificationEmails extends Command
@@ -32,7 +33,7 @@ class SendPendingNotificationEmails extends Command
                 }
 
                 // Thực hiện gửi email cho user
-                $user->notify(new UnreadNotificationsSummaryMail($unreadNotifications));
+                Mail::to($user->email)->send(new UnreadNotificationsSummaryMail($unreadNotifications));
 
                 // Đánh dấu các thông báo này là đã gửi email để không bị lặp lại ở lần sau
                 $notificationIds = $unreadNotifications->pluck('id');

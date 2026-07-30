@@ -111,14 +111,16 @@
             @include('layouts.footer')
         </div>
 
-        <div class="fixed bottom-6 right-6 z-40">
-            <a href="{{ route('user.places.create') }}" class="group relative inline-flex items-center gap-2.5 px-6 py-3.5 bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 text-white font-medium text-sm rounded-full shadow-xl shadow-rose-500/30 hover:shadow-rose-500/50 hover:scale-[1.03] active:scale-[0.98] transition-all duration-300">
-                <span class="absolute inset-0 rounded-full bg-white/20 opacity-0 group-hover:opacity-100 transition-opacity"></span>
+        @unless(request()->routeIs('user.places.create'))
+            <div class="fixed bottom-6 left-6 sm:left-auto sm:right-24 z-40">
+                <a href="{{ route('user.places.create') }}" class="group relative inline-flex items-center gap-2.5 px-6 py-3.5 bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 text-white font-medium text-sm rounded-full shadow-xl shadow-rose-500/30 hover:shadow-rose-500/50 hover:scale-[1.03] active:scale-[0.98] transition-all duration-300">
+                    <span class="absolute inset-0 rounded-full bg-white/20 opacity-0 group-hover:opacity-100 transition-opacity"></span>
 
-                <i class="fa-solid fa-camera-retro text-sm transition-transform group-hover:rotate-12"></i>
-                <span>Đăng bài ngay</span>
-            </a>
-        </div>
+                    <i class="fa-solid fa-camera-retro text-sm transition-transform group-hover:rotate-12"></i>
+                    <span>Đăng bài ngay</span>
+                </a>
+            </div>
+        @endunless
 
     </body>
     <!-- Google tag (gtag.js) -->
@@ -129,5 +131,49 @@
         gtag('js', new Date());
 
         gtag('config', 'G-SK7WQX4SER');
+    </script>
+    <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+    <script>
+        window.OneSignalDeferred = window.OneSignalDeferred || [];
+        OneSignalDeferred.push(async function(OneSignal) {
+            await OneSignal.init({
+            appId: "336353c6-8d96-4268-acd8-23c9fe4d7512",
+            safari_web_id: "web.onesignal.auto.48c84a0b-cc60-468f-93c1-13b193c27b88",
+            notifyButton: {
+                enable: true,
+            },
+            });
+        });
+    </script>
+    <script>
+        window.OneSignalDeferred = window.OneSignalDeferred || [];
+        window.OneSignalDeferred.push(async function(OneSignal) {
+            if (OneSignal.User.PushSubscription.optedIn) {
+            const playerId = await OneSignal.User.PushSubscription.id;
+
+            if (playerId) {
+                const syncedPlayerId = localStorage.getItem('synced_onesignal_id');
+
+                if (syncedPlayerId !== playerId) {
+                fetch('/api/update-onesignal-id', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                    },
+                    body: JSON.stringify({ onesignal_id: playerId })
+                })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        localStorage.setItem('synced_onesignal_id', playerId);
+                        console.log('Đồng bộ OneSignal ID thành công!');
+                    }
+                })
+                .catch(err => console.error('Lỗi cập nhật OneSignal ID:', err));
+                }
+            }
+            }
+        });
     </script>
 </html>

@@ -54,7 +54,8 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         'device_model', // Thêm vào đây để lưu model thiết bị (nếu là mobile)
         'cover_photo',
         'locale',
-        'is_verified'
+        'is_verified',
+        'onesignal_id'
     ];
 
     /**
@@ -191,5 +192,10 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     public function wallet()
     {
         return $this->hasOne(Wallet::class);
+    }
+
+    public function notifications()
+    {
+        return $this->hasMany(Notification::class);
     }
 }

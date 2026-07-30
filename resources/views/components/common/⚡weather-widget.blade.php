@@ -74,11 +74,36 @@ new class extends Component
         <span class="flex h-2 w-2 rounded-full bg-rose-500 animate-ping"></span>
         <h3 class="text-xs font-bold uppercase tracking-wider text-rose-600 dark:text-rose-300">Vibe Thời Tiết Hôm Nay</h3>
     </div>
+
     @if ($errorMessage)
-        <p class="text-rose-500 text-sm font-medium mt-2">{{ $errorMessage }}</p>
+        <div class="py-6 flex flex-col items-center justify-center gap-4 min-h-[240px]">
+            <div class="relative flex items-center justify-center w-60 h-60">
+                <div class="absolute inset-2 rounded-full bg-rose-500/15 animate-ping"></div>
+                <div class="absolute inset-0 rounded-full bg-rose-500/10 animate-pulse"></div>
+
+                <img src="./images/default/error-weather.png" alt="Error AI Agent" class="relative w-50 h-50 object-contain filter drop-shadow-lg animate-bounce">
+            </div>
+
+            <div class="flex flex-col items-center gap-1.5">
+                <span class="text-xs font-bold tracking-widest text-rose-500 uppercase">AI System Error</span>
+                <p class="text-rose-500 text-xs font-medium text-center px-4">{{ $errorMessage }}</p>
+            </div>
+        </div>
     @else
-        <div id="weather-status" x-show="!$wire.weatherData">
-            <p class="text-neutral-400 text-sm italic">Đang dò tọa độ cực nhanh...</p>
+        <div x-show="!$wire.weatherData" class="py-6 flex flex-col items-center justify-center gap-4 min-h-[240px]">
+            <div class="relative flex items-center justify-center w-60 h-60">
+                <div class="absolute inset-2 rounded-full bg-rose-500/15 animate-ping"></div>
+                <div class="absolute inset-0 rounded-full bg-rose-500/10 animate-pulse"></div>
+
+                <img src="./images/default/loading-weather.png" alt="Loading AI Agent" class="relative w-50 h-50 object-contain filter drop-shadow-lg animate-bounce">
+            </div>
+
+            <div class="flex flex-col items-center gap-1">
+                <span class="text-xs font-bold tracking-widest text-rose-500 uppercase">AI System</span>
+                <div id="weather-status">
+                    <p class="text-neutral-500 dark:text-neutral-400 text-xs italic animate-pulse">Đang định vị vệ tinh và dò tọa độ cực nhanh...</p>
+                </div>
+            </div>
         </div>
     @endif
 

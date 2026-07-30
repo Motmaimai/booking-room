@@ -21,6 +21,7 @@ class Notification extends Model
         'type',
         'action_url',
         'read_at',
+        'emailed_at'
     ];
 
     /**

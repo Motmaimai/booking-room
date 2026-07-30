@@ -127,7 +127,7 @@ new class extends Component
 };
 ?>
 
-<div class="min-h-screen bg-[#f6f8fa] py-8 antialiased">
+<div class="min-h-screen bg-[#f6f8fa] py-8 pb-24 lg:pb-8 antialiased">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
         <div class="flex items-center gap-3 mb-8">
@@ -242,14 +242,14 @@ new class extends Component
 
             <div class="lg:col-span-4 space-y-6">
 
-                <div class="bg-white border border-slate-100 p-4 rounded-2xl shadow-sm">
+                <!-- Nút Submit trên Desktop (Ẩn đi trên Mobile) -->
+                <div class="hidden lg:block bg-white border border-slate-100 p-4 rounded-2xl shadow-sm">
                     <button type="submit" wire:loading.attr="disabled" wire:target="save"
                         class="w-full py-4 bg-gradient-to-r from-rose-500 to-pink-600 text-white rounded-xl font-black text-xs uppercase tracking-widest hover:from-rose-600 hover:to-pink-700 transition-all shadow-md shadow-rose-500/10 active:scale-[0.98] flex items-center justify-center gap-2">
                         <span wire:loading.remove wire:target="save"><i class="fa-solid fa-paper-plane mr-1"></i> {{ __('33bfbca7-0918-435e-86b7-81ab307a3a40') }}</span>
                         <span wire:loading wire:target="save"><i class="fa-solid fa-circle-notch animate-spin mr-1"></i> {{ __('bd00262e-f135-4bda-81df-d25dac79a17e') }}</span>
                     </button>
                 </div>
-
 
                 <div class="bg-white border border-slate-100 p-5 rounded-2xl shadow-sm space-y-3">
                     <label class="text-[11px] font-black text-slate-400 uppercase tracking-wider ml-1">{{ __('faa44736-54b3-4301-96de-77bd595388aa') }} <span class="text-rose-500">*</span></label>
@@ -286,7 +286,6 @@ new class extends Component
                                     open: false,
                                     searchLabel: @entangle('searchCity'),
 
-                                    // Hàm lấy vị trí GPS
                                     getLocation() {
                                         if (navigator.geolocation) {
                                             navigator.geolocation.getCurrentPosition((position) => {
@@ -295,7 +294,6 @@ new class extends Component
                                         }
                                     },
 
-                                    // Hàm chọn tỉnh thành
                                     selectItem(key, name) {
                                         this.searchLabel = name;
                                         this.open = false;
@@ -363,7 +361,6 @@ new class extends Component
                                 getLocation() {
                                     if (navigator.geolocation) {
                                         navigator.geolocation.getCurrentPosition((position) => {
-                                            // Gọi tới một hàm trong Livewire để xử lý tọa độ
                                             $wire.call('getAddressFromCoordinates', position.coords.latitude, position.coords.longitude);
                                         }, (error) => {
                                             alert('Không thể lấy vị trí. Vui lòng cấp quyền truy cập vị trí.');
@@ -383,7 +380,6 @@ new class extends Component
                                     wire:model.live.debounce.1000ms="address"
                                     x-on:blur="$wire.searchAddress($el.value)"
                                     x-on:keydown.enter.prevent="$wire.searchAddress($el.value)"
-
                                     placeholder="{{ __('7b10f84f-23c4-47bd-b32b-c46fbe29a7a0') }}"
                                     class="w-full px-4 py-3 bg-slate-50/60 border border-slate-200/60 rounded-xl focus:outline-none focus:border-rose-400 focus:bg-white transition-all text-xs font-semibold text-slate-800 placeholder-slate-400 pr-10">
 
@@ -414,6 +410,15 @@ new class extends Component
 
                 </div>
 
+            </div>
+
+            <!-- Nút Submit Cố Định Dưới Đáy Màn Hình (Chỉ hiển thị trên Mobile) -->
+            <div class="lg:hidden fixed bottom-0 left-0 right-0 p-4 bg-white/90 backdrop-blur-md border-t border-slate-100 z-40 shadow-lg">
+                <button type="submit" wire:loading.attr="disabled" wire:target="save"
+                    class="w-full py-3.5 bg-gradient-to-r from-rose-500 to-pink-600 text-white rounded-xl font-black text-xs uppercase tracking-widest hover:from-rose-600 hover:to-pink-700 transition-all shadow-md shadow-rose-500/20 active:scale-[0.98] flex items-center justify-center gap-2">
+                    <span wire:loading.remove wire:target="save"><i class="fa-solid fa-paper-plane mr-1"></i> {{ __('33bfbca7-0918-435e-86b7-81ab307a3a40') }}</span>
+                    <span wire:loading wire:target="save"><i class="fa-solid fa-circle-notch animate-spin mr-1"></i> {{ __('bd00262e-f135-4bda-81df-d25dac79a17e') }}</span>
+                </button>
             </div>
 
         </form>
