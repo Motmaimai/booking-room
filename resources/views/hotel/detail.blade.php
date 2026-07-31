@@ -45,14 +45,14 @@
         }
         </script>
     @endpush
-    <div class="max-w-[1200px] mx-auto px-6 py-8">
+    <div class="max-w-[1200px] mx-auto px-6">
 
         <livewire:hotel-detail :hotel="$hotel" />
 
         <livewire:hotel-room-type-list :hotel="$hotel" />
 
         <section id="review-section" class="mt-16 border-t pt-16">
-            <div class="max-w-7xl mx-auto px-4">
+            <div class="max-w-7xl mx-auto">
                 <h2 class="text-3xl font-bold mb-8">{{ __('4d2db870-4aae-46fc-b8fa-2ce6c6af4aec') }}</h2>
                 <livewire:hotel-reviews :hotel="$hotel" />
 

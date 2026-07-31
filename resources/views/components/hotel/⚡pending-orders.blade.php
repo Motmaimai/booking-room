@@ -41,7 +41,7 @@ new class extends Component
 }
 ?>
 
-<div class="w-full bg-white border border-slate-200/80 rounded-2xl p-1 shadow-sm overflow-hidden flex-1 flex flex-col">
+<div class="w-full bg-white border border-slate-200/80 rounded-2xl shadow-sm overflow-hidden flex-1 flex flex-col">
     <div class="p-3 bg-gradient-to-r from-amber-50 to-orange-50 text-amber-700 font-bold text-xs uppercase tracking-wider rounded-t-xl flex items-center justify-between flex-shrink-0">
         <span class="flex items-center gap-1.5">⏳ {{ __('8c557779-a3d8-4437-a9b0-15fbd0a4fdb8') }}</span>
         <span class="bg-amber-500 text-white text-[10px] px-1.5 py-0.5 rounded-md font-black">{{ __('2edf609b-1a0d-4649-a3f6-7e44decbd81b') }}</span>

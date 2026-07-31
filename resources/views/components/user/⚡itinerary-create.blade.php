@@ -131,7 +131,7 @@ new class extends Component
 };
 ?>
 
-<div class="max-w-4xl mx-auto py-8">
+<div class="max-w-4xl mx-auto">
     <div class="flex justify-between items-center mb-8">
         <div class="flex items-center gap-4">
             <a href="{{ route('user.dashboard') }}"

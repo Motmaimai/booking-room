@@ -113,7 +113,7 @@ new class extends Component {
                 $provinceLabel = __($transKey);
                 if (mb_stripos(mb_strtolower($rawProvinceName), mb_strtolower(str_replace(['Tỉnh ', 'Thành phố '], '', $provinceLabel))) !== false) {
                     $this->selectedProvince = $key;
-                    $this->checkHasMore(); // Cập nhật lại danh sách sau khi set tỉnh
+                    $this->checkHasMore();
                     break;
                 }
             }
@@ -122,7 +122,7 @@ new class extends Component {
 
 }; ?>
 
-<div class="max-w-7xl mx-auto px-4 font-sans text-slate-100 min-h-screen">
+<div class="max-w-7xl mx-auto font-sans text-slate-100 min-h-screen">
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
 
         <div class="lg:col-span-2 space-y-6 order-2 lg:order-1">

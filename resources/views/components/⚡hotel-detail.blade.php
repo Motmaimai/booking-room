@@ -126,18 +126,18 @@ new class extends Component {
 
 }; ?>
 
-<div class="max-w-[1200px] mx-auto px-6 py-8">
+<div class="max-w-[1200px] mx-auto">
     <div class="mb-6">
-        <h1 class="text-4xl font-black text-gray-900 uppercase tracking-tighter leading-tight flex items-center gap-2">
+        <h1 class="text-2xl sm:text-4xl font-black text-gray-900 uppercase tracking-tighter leading-tight flex items-center gap-2 flex-wrap">
             <span>{{ $hotel->name }}</span>
             @if($hotel->owner->is_verified)
                 <span class="flex items-center" title="Thành viên uy tín">
-                    <i class="fa-solid fa-circle-check text-rose-500 text-2xl"></i>
+                    <i class="fa-solid fa-circle-check text-rose-500 text-xl sm:text-2xl"></i>
                 </span>
             @endif
         </h1>
 
-        <div class="flex items-center gap-4 mt-3 text-sm font-bold flex-wrap">
+        <div class="flex items-center gap-3 sm:gap-4 mt-2 sm:mt-3 text-xs sm:text-sm font-bold flex-wrap">
             <div class="flex items-center gap-1 text-[#fb7185]">
                 @for($i = 0; $i < $hotel->star_rating; $i++)
                     <i class="fa-solid fa-star text-[10px]"></i>
@@ -145,25 +145,25 @@ new class extends Component {
                 <span class="ml-1 text-gray-900">{{ $hotel->star_rating }} {{ __('be64ffd3-adfd-41df-8abc-dc2b0e2955d9') }}</span>
             </div>
             <span class="text-gray-400 font-medium">•</span>
-            <span class="underline text-gray-500 decoration-rose-300 decoration-2 underline-offset-4 cursor-pointer hover:text-rose-500 transition-colors">
+            <span class="underline text-gray-500 decoration-rose-300 decoration-2 underline-offset-4 cursor-pointer hover:text-rose-500 transition-colors text-xs sm:text-sm leading-relaxed">
                 {{ $hotel->address }}, {{ $hotel->district }}, {{ __(config('locations.vne_provinces.' . $hotel->city, $hotel->city)) }}
             </span>
         </div>
 
-        <div class="mt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-[13px] bg-white shadow-2xl shadow-gray-200 p-3 rounded-xl border border-gray-100">
+        <div class="mt-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-[13px] bg-white shadow-xl shadow-gray-100 p-4 rounded-2xl border border-gray-100">
             <div class="flex items-center gap-2 text-gray-600">
                 <span class="font-bold text-gray-900">{{ __('Chủ sở hữu') }}:</span>
-                <span class="text-gray-700">{{ $hotel->owner->name }}</span>
+                <span class="text-gray-700 font-medium">{{ $hotel->owner->name }}</span>
             </div>
 
-            <div class="flex items-center gap-4 text-gray-500">
-                <a href="mailto:{{ $hotel->owner->email }}" class="flex items-center gap-1.5 hover:text-rose-500 transition-colors">
-                    <i class="fa-regular fa-envelope"></i>
-                    <span>{{ $hotel->owner->email }}</span>
+            <div class="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-5 text-gray-500 pt-2 sm:pt-0 border-t sm:border-t-0 border-gray-100">
+                <a href="mailto:{{ $hotel->owner->email }}" class="flex items-center gap-2 hover:text-rose-500 transition-colors truncate max-w-full">
+                    <i class="fa-regular fa-envelope text-gray-400 shrink-0"></i>
+                    <span class="truncate">{{ $hotel->owner->email }}</span>
                 </a>
-                <a href="tel:{{ $hotel->owner->phone }}" class="flex items-center gap-1.5 hover:text-rose-500 transition-colors">
-                    <i class="fa-solid fa-phone-flip"></i>
-                    <span>{{ $hotel->owner->phone }}</span>
+                <a href="tel:{{ $hotel->owner->phone }}" class="flex items-center gap-2 hover:text-rose-500 transition-colors shrink-0">
+                    <i class="fa-solid fa-phone-flip text-gray-400 shrink-0"></i>
+                    <span class="font-semibold text-gray-800">{{ $hotel->owner->phone }}</span>
                 </a>
             </div>
         </div>

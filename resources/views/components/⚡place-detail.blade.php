@@ -86,7 +86,7 @@ new class extends Component {
 };
 ?>
 
-<div class="max-w-5xl mx-auto px-6 py-10">
+<div class="max-w-5xl mx-auto">
     <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
         <div class="space-y-4">
             <a href="{{ route('user.profile', ['id' => $place->user->id]) }}" class="flex items-center gap-3 mb-4">
@@ -160,88 +160,90 @@ new class extends Component {
         </div>
     </div>
 
-    <div class="border-t border-gray-100 pt-10">
-        <div class="flex flex-wrap items-center justify-between gap-4 py-4 border-y border-gray-100 my-6 bg-slate-50/50 px-4 rounded-xl">
+    <div class="border-t border-gray-100">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 py-4 px-4 sm:px-6 border-y border-gray-100 my-6 bg-slate-50/50 rounded-2xl">
 
-            <div class="flex items-center gap-6">
-                <button wire:click="toggleLike" class="flex items-center gap-2 group transition-all">
-                    <span class="w-9 h-9 rounded-full flex items-center justify-center transition-colors
-                        {{ $place->isLikedBy(Auth::user()) ? 'bg-rose-500 text-white' : 'bg-gray-100 text-gray-500 group-hover:bg-rose-50' }}">
-                        <i class="fa-{{ $place->isLikedBy(Auth::user()) ? 'solid' : 'regular' }} fa-heart text-sm {{ $place->isLikedBy(Auth::user()) ? 'animate-pulse' : 'group-hover:text-rose-500' }}"></i>
-                    </span>
-                    <span class="text-xs font-bold {{ $place->isLikedBy(Auth::user()) ? 'text-rose-600' : 'text-gray-600' }}">
-                        {{ number_format($place->likes->count()) }} {{ __('cae8fe84-1eaa-44a7-9eac-789987bfe2aa') }}
-                    </span>
-                </button>
-
-                <div class="flex items-center gap-2 text-gray-500">
-                    <span class="w-9 h-9 rounded-full bg-gray-100 flex items-center justify-center">
-                        <i class="fa-regular fa-comment text-sm"></i>
-                    </span>
-                    <span class="text-xs font-bold text-gray-600">
-                        {{ number_format($place->comments->count()) }} {{ __('9cbf673b-41e4-4dd3-bce4-e3260543005f') }}
-                    </span>
-                </div>
-            </div>
-
-            <div class="flex items-center gap-2.5">
-                <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider mr-1 hidden sm:inline-block">
-                    {{ __('cfefd78a-10e5-45d9-b007-01544396ac2c') }}:
+        <div class="flex items-center justify-between sm:justify-start gap-6 border-b sm:border-b-0 border-gray-200/60 pb-3 sm:pb-0">
+            <button wire:click="toggleLike" class="flex items-center gap-2 group transition-all">
+                <span class="w-9 h-9 rounded-full flex items-center justify-center transition-colors shadow-sm
+                    {{ $place->isLikedBy(Auth::user()) ? 'bg-rose-500 text-white' : 'bg-white text-gray-500 group-hover:bg-rose-50' }}">
+                    <i class="fa-{{ $place->isLikedBy(Auth::user()) ? 'solid' : 'regular' }} fa-heart text-sm {{ $place->isLikedBy(Auth::user()) ? 'animate-pulse' : 'group-hover:text-rose-500' }}"></i>
                 </span>
+                <span class="text-xs font-bold {{ $place->isLikedBy(Auth::user()) ? 'text-rose-600' : 'text-gray-600' }}">
+                    {{ number_format($place->likes->count()) }} {{ __('cae8fe84-1eaa-44a7-9eac-789987bfe2aa') }}
+                </span>
+            </button>
 
-                <a href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode(request()->url()) }}"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#1877F2]/10 hover:bg-[#1877F2] text-[#1877F2] hover:text-white text-xs font-bold transition-all duration-300 shadow-sm"
-                title="Chia sẻ lên Facebook">
-                    <i class="fa-brands fa-facebook text-sm"></i>
-                    <span class="text-[11px]">Facebook</span>
-                </a>
-
-                <a href="https://zalo.me/share?url={{ urlencode(request()->url()) }}"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#0068FF]/10 hover:bg-[#0068FF] text-[#0068FF] hover:text-white text-xs font-bold transition-all duration-300 shadow-sm"
-                title="Chia sẻ qua Zalo">
-                    <span class="w-4 h-4 rounded bg-[#0068FF] group-hover/zalo:bg-white flex items-center justify-center text-white group-hover/zalo:text-[#0068FF] font-black text-[10px] leading-none transition-colors duration-300">
-                        Z
-                    </span>
-                    <span class="text-[11px]">Zalo</span>
-                </a>
+            <div class="flex items-center gap-2 text-gray-500">
+                <span class="w-9 h-9 rounded-full bg-white shadow-sm flex items-center justify-center">
+                    <i class="fa-regular fa-comment text-sm"></i>
+                </span>
+                <span class="text-xs font-bold text-gray-600">
+                    {{ number_format($place->comments->count()) }} {{ __('9cbf673b-41e4-4dd3-bce4-e3260543005f') }}
+                </span>
             </div>
-
         </div>
 
-        <div class="bg-gray-50 rounded-[2.5rem] p-8 mb-12">
-            <h3 class="text-lg font-black mb-6 uppercase tracking-tight">{{ __('bc116787-acd2-4c80-a483-eb50fc783f62') }}</h3>
+        <div class="flex items-center justify-end gap-2.5">
+            <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider mr-1 hidden sm:inline-block">
+                {{ __('cfefd78a-10e5-45d9-b007-01544396ac2c') }}:
+            </span>
+
+            <a href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode(request()->url()) }}"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-2 sm:py-1.5 rounded-full bg-[#1877F2]/10 hover:bg-[#1877F2] text-[#1877F2] hover:text-white text-xs font-bold transition-all duration-300 shadow-sm"
+            title="Chia sẻ lên Facebook">
+                <i class="fa-brands fa-facebook text-sm"></i>
+                <span class="text-[11px]">Facebook</span>
+            </a>
+
+            <a href="https://zalo.me/share?url={{ urlencode(request()->url()) }}"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-2 sm:py-1.5 rounded-full bg-[#0068FF]/10 hover:bg-[#0068FF] text-[#0068FF] hover:text-white text-xs font-bold transition-all duration-300 shadow-sm"
+            title="Chia sẻ qua Zalo">
+                <span class="w-4 h-4 rounded bg-[#0068FF] group-hover/zalo:bg-white flex items-center justify-center text-white group-hover/zalo:text-[#0068FF] font-black text-[10px] leading-none transition-colors duration-300">
+                    Z
+                </span>
+                <span class="text-[11px]">Zalo</span>
+            </a>
+        </div>
+    </div>
+
+        <div class="bg-gray-50 rounded-[2rem] sm:rounded-[2.5rem] p-4 sm:p-8 mb-12">
+            <h3 class="text-lg font-black mb-6 uppercase tracking-tight px-2 sm:px-0">{{ __('bc116787-acd2-4c80-a483-eb50fc783f62') }}</h3>
             @auth
-                <div class="flex gap-4 mb-10">
-                    <img src="{{ auth()->user()->avatar_url }}" class="w-12 h-12 rounded-2xl object-cover shrink-0 shadow-sm">
+                <div class="flex flex-col sm:flex-row gap-3 sm:gap-4 mb-8 sm:mb-10">
+                    <div class="flex items-center gap-3 sm:block">
+                        <img src="{{ auth()->user()->avatar_url }}" class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl object-cover shrink-0 shadow-sm">
+                        <span class="sm:hidden text-xs font-bold text-gray-800">{{ auth()->user()->name }}</span>
+                    </div>
                     <div class="flex-1 relative">
                         <textarea wire:model="commentBody" placeholder="{{ __('d275e0c4-01b5-4fd2-8fe4-54928f8f4681') }}"
-                            class="w-full border-none rounded-2xl bg-white p-4 text-sm focus:ring-2 focus:ring-rose-500/20 min-h-[100px] resize-none"></textarea>
-                        <button wire:click="sendComment" class="absolute bottom-3 right-3 bg-black text-white px-6 py-2 rounded-xl text-xs font-black uppercase tracking-widest hover:bg-rose-500 transition-colors">
+                            class="w-full border-none rounded-2xl bg-white p-4 text-sm focus:ring-2 focus:ring-rose-500/20 min-h-[100px] resize-none shadow-sm"></textarea>
+                        <button wire:click="sendComment" class="absolute bottom-3 right-3 bg-black text-white px-5 py-2 rounded-xl text-xs font-black uppercase tracking-widest hover:bg-rose-500 transition-colors shadow">
                             {{ __('ed35ec33-e6d6-4499-ab51-0eeae2388ee9') }}
                         </button>
                     </div>
                 </div>
             @else
-                <div class="text-center py-6 bg-white rounded-2xl border-2 border-dashed border-gray-200 mb-10">
-                    <p class="text-sm text-gray-500 font-medium">{{ __('f1e14398-810e-4a1d-94c0-55136d0f302c') }} <a href="/login" class="text-rose-500 font-black underline">{{ __('307a6cf6-f423-4f3d-95e4-9ef9447ab520') }}</a> {{ __('8a0189c9-a85e-45bb-8c02-8111dc411b40') }}</p>
+                <div class="text-center py-6 bg-white rounded-2xl border-2 border-dashed border-gray-200 mb-10 mx-2 sm:mx-0">
+                    <p class="text-sm text-gray-500 font-medium px-4">{{ __('f1e14398-810e-4a1d-94c0-55136d0f302c') }} <a href="/login" class="text-rose-500 font-black underline">{{ __('307a6cf6-f423-4f3d-95e4-9ef9447ab520') }}</a> {{ __('8a0189c9-a85e-45bb-8c02-8111dc411b40') }}</p>
                 </div>
             @endauth
 
-            <div class="space-y-6">
+            <div class="space-y-4 sm:space-y-6">
                 @foreach($place->comments as $comment)
-                    <div class="flex gap-4 group">
-                        <img src="{{ $comment->user->avatar_url }}" class="w-10 h-10 rounded-xl object-cover shrink-0">
-                        <div class="flex-1">
-                            <div class="bg-white p-4 rounded-2xl rounded-tl-none shadow-sm relative">
-                                <div class="flex justify-between items-center mb-1">
-                                    <span class="text-xs font-black text-gray-900 uppercase tracking-tighter">{{ $comment->user->name }}</span>
-                                    <span class="text-[9px] font-bold text-gray-300 uppercase tracking-widest">{{ $comment->created_at->diffForHumans() }}</span>
+                    <div class="flex items-start gap-3 sm:gap-4 group">
+                        <img src="{{ $comment->user->avatar_url }}" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl object-cover shrink-0 shadow-sm mt-1">
+                        <div class="flex-1 min-w-0">
+                            <div class="bg-white p-3.5 sm:p-4 rounded-2xl rounded-tl-none shadow-sm relative">
+                                <div class="flex justify-between items-center gap-2 mb-1">
+                                    <span class="text-xs font-black text-gray-900 uppercase tracking-tighter truncate">{{ $comment->user->name }}</span>
+                                    <span class="text-[9px] font-bold text-gray-400 uppercase tracking-widest shrink-0">{{ $comment->created_at->diffForHumans() }}</span>
                                 </div>
-                                <p class="text-gray-600 text-sm leading-relaxed">{{ $comment->content }}</p>
+                                <p class="text-gray-600 text-sm leading-relaxed break-words">{{ $comment->content }}</p>
                             </div>
                         </div>
                     </div>

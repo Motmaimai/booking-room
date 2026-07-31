@@ -116,27 +116,26 @@ new class extends Component
         }
         </script>
     @endpush
-    <div class="sticky top-[80px] z-40 bg-white border-b border-gray-100 py-3 shadow-sm">
-        <div class="max-w-[1600px] mx-auto px-6 flex items-center justify-between">
 
-            <div class="flex items-center bg-gray-100 p-1 rounded-xl">
+    <div class="sticky top-[80px] z-40 bg-white border-b border-gray-100 py-3 shadow-sm">
+        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 flex flex-col md:flex-row items-center justify-between gap-3">
+
+            <div class="flex items-center bg-gray-100 p-1 rounded-xl w-full md:w-auto overflow-x-auto no-scrollbar">
                 <button wire:click="$set('sort', 'latest')"
-                    class="px-4 py-2 text-xs font-bold rounded-lg transition-all {{ $sort == 'latest' ? 'bg-white shadow-sm text-black' : 'text-gray-500 hover:text-black' }}">
+                    class="flex-1 md:flex-none px-3 sm:px-4 py-2 text-xs font-bold rounded-lg transition-all whitespace-nowrap {{ $sort == 'latest' ? 'bg-white shadow-sm text-black' : 'text-gray-500 hover:text-black' }}">
                     {{ __('883d0b8e-761a-4852-9624-a1a32ea66e86') }}
                 </button>
                 <button wire:click="$set('sort', 'rating')"
-                    class="px-4 py-2 text-xs font-bold rounded-lg transition-all {{ $sort == 'rating' ? 'bg-white shadow-sm text-black' : 'text-gray-500 hover:text-black' }}">
+                    class="flex-1 md:flex-none px-3 sm:px-4 py-2 text-xs font-bold rounded-lg transition-all whitespace-nowrap {{ $sort == 'rating' ? 'bg-white shadow-sm text-black' : 'text-gray-500 hover:text-black' }}">
                     {{ __('2c54a0fb-fa2c-48f5-a0dd-a3354497f460') }}
                 </button>
                 <button wire:click="$set('sort', 'price_asc')"
-                    class="px-4 py-2 text-xs font-bold rounded-lg transition-all {{ $sort == 'price_asc' ? 'bg-white shadow-sm text-black' : 'text-gray-500 hover:text-black' }}">
+                    class="flex-1 md:flex-none px-3 sm:px-4 py-2 text-xs font-bold rounded-lg transition-all whitespace-nowrap {{ $sort == 'price_asc' ? 'bg-white shadow-sm text-black' : 'text-gray-500 hover:text-black' }}">
                     {{ __('c90cd82e-5e5d-4688-9b6e-6d785701bb0b') }}
                 </button>
             </div>
 
-            <div class="flex items-center gap-6">
-
-
+            <div class="flex items-center justify-between md:justify-end gap-3 w-full md:w-auto">
                 <div class="hidden md:flex flex-col min-w-[200px]">
                     <div class="flex justify-between items-center mb-2">
                         <span class="text-[11px] font-black uppercase tracking-wider text-gray-400">{{ __('76b9979d-5d3e-4003-a609-0150de18ccd9') }}</span>
@@ -150,18 +149,20 @@ new class extends Component
                         class="w-full h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-black hover:accent-gray-800">
                 </div>
 
-                <div class="relative" x-data="{ open: @entangle('showCityDropdown') }">
+                <div class="relative flex-1 md:flex-none" x-data="{ open: @entangle('showCityDropdown') }">
                     <button @click="open = !open"
-                        class="flex items-center gap-2 px-4 py-2.5 border rounded-xl transition-all text-sm font-medium
+                        class="w-full md:w-auto flex items-center justify-between md:justify-start gap-2 px-4 py-2.5 border rounded-xl transition-all text-sm font-medium
                         {{ $selectedCity ? 'border-black bg-black text-white' : 'border-gray-200 hover:border-black' }}">
-                        <i class="fa-solid fa-location-dot"></i>
-                        <span>{{ $selectedCity ? __(config('locations.vne_provinces.'.$selectedCity)) : 'Chọn thành phố' }}</span>
-                        <i class="fa-solid fa-chevron-down text-[10px] ml-1"></i>
+                        <div class="flex items-center gap-2 truncate">
+                            <i class="fa-solid fa-location-dot"></i>
+                            <span class="truncate">{{ $selectedCity ? __(config('locations.vne_provinces.'.$selectedCity)) : 'Chọn thành phố' }}</span>
+                        </div>
+                        <i class="fa-solid fa-chevron-down text-[10px] ml-1 shrink-0"></i>
                     </button>
 
                     <div x-show="open"
                         @click.outside="open = false"
-                        class="absolute top-full mt-2 left-0 w-72 bg-white border border-gray-100 rounded-2xl shadow-2xl z-50 p-3"
+                        class="absolute top-full mt-2 left-0 right-0 md:right-auto md:w-72 bg-white border border-gray-100 rounded-2xl shadow-2xl z-50 p-3"
                         style="display: none;">
 
                         <div class="relative mb-2">
@@ -190,12 +191,12 @@ new class extends Component
                     </div>
                 </div>
 
-                <div class="h-8 w-[1px] bg-gray-200"></div>
+                <div class="hidden md:block h-8 w-[1px] bg-gray-200"></div>
 
-                <div class="flex items-center gap-3">
+                <div class="flex items-center gap-2 shrink-0">
                     <button class="flex items-center gap-2 px-4 py-2.5 border border-gray-200 rounded-xl hover:border-black transition-all text-sm font-medium">
                         <i class="fa-solid fa-sliders text-xs"></i>
-                        {{ __('41c1b01c-1a78-4dc5-9633-a2572f5ab50e') }}
+                        <span class="hidden sm:inline">{{ __('41c1b01c-1a78-4dc5-9633-a2572f5ab50e') }}</span>
                     </button>
 
                     @if($sort !== 'latest' || $maxPrice < 10000000)
@@ -210,7 +211,7 @@ new class extends Component
         </div>
     </div>
 
-    <div class="max-w-[1600px] mx-auto px-6 py-8">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-8">
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-x-6 gap-y-10">
 
             @foreach($hotels as $hotel)
@@ -236,7 +237,7 @@ new class extends Component
                     </div>
                     <div class="flex flex-col gap-1">
                         <div class="flex items-center gap-1.5 text-rose-600 font-medium">
-                            <svg class="w-4 h-4 text-rose-500" fill="currentColor" viewBox="0 0 20 20">
+                            <svg class="w-4 h-4 text-rose-500 shrink-0" fill="currentColor" viewBox="0 0 20 20">
                                 <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z" />
                             </svg>
                             <span class="text-sm truncate">{{ __(config('locations.vne_provinces.' . $hotel['city'], $hotel['city'])) }}</span>

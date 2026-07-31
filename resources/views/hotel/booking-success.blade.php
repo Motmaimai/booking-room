@@ -14,7 +14,7 @@
         <meta name="twitter:card" content="summary_large_image">
         <meta name="twitter:title" content="Đặt phòng thành công 🎉 | CheckinNao">
     @endpush
-    <div class="min-h-[80vh] flex items-center justify-center px-6 py-12">
+    <div class="min-h-[80vh] flex items-center justify-center px-4">
         <div class="max-w-[600px] w-full bg-white p-12 rounded-[3rem] shadow-2xl shadow-gray-200/50 border border-gray-100 text-center animate-fade-in">
 
             <div class="w-24 h-24 bg-green-50 text-green-500 rounded-[2rem] flex items-center justify-center mx-auto mb-8 text-4xl shadow-inner animate-bounce">

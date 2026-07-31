@@ -195,7 +195,7 @@ new class extends Component
 };
 ?>
 
-<div class="bg-white p-8 rounded-2xl shadow-sm border border-gray-200">
+<div class="bg-white rounded-2xl shadow-sm border border-gray-200">
     <div class="flex justify-between items-center mb-6">
         <h2 class="text-xl font-semibold text-gray-800">{{ __('a68e2715-e856-473a-bb3d-ba7006c80442') }}</h2>
         <button type="button" wire:click="addRoomType" class="text-rose-600 font-semibold text-sm hover:text-rose-700 transition flex items-center gap-1">

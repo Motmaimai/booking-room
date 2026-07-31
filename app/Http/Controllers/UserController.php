@@ -31,4 +31,29 @@ class UserController extends Controller
     public function notifications() {
         return view('user.notifications');
     }
+
+    public function updateOneSignalId(Request $request)
+    {
+        $request->validate([
+            'onesignal_id' => 'required|string',
+        ]);
+
+        $user = $request->user();
+
+        if ($user) {
+            $user->update([
+                'onesignal_id' => $request->onesignal_id
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Cập nhật OneSignal ID thành công!'
+            ]);
+        }
+
+        return response()->json([
+            'success' => false,
+            'message' => 'Người dùng chưa đăng nhập.'
+        ], 401);
+    }
 }

@@ -127,7 +127,7 @@ new class extends Component
 };
 ?>
 
-<div class="min-h-screen bg-[#f6f8fa] py-8 pb-24 lg:pb-8 antialiased">
+<div class="min-h-screen bg-[#f6f8fa] py-8 pb-8 antialiased">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
         <div class="flex items-center gap-3 mb-8">

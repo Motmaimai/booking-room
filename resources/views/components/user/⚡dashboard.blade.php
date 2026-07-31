@@ -151,7 +151,7 @@ new class extends Component {
     }
 }; ?>
 
-<div class="min-h-screen bg-[#f6f8fa] pb-16 antialiased">
+<div class="min-h-screen bg-[#f6f8fa] antialiased">
 
     <div class="relative bg-slate-950 h-64 overflow-hidden shadow-inner group/cover">
 

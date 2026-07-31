@@ -65,7 +65,8 @@ new class extends Component
         $query->latest();
 
         return [
-            'places' => $query->latest()->paginate(50)
+            'places'        => $query->latest()->paginate(50),
+            'allProvinces'  => config('locations.vne_provinces', [])
         ];
     }
 
@@ -85,7 +86,6 @@ new class extends Component
         $actionUrl = route('place.detail', ['slug' => $place->slug]);
 
         if ($like) {
-            // Hủy like -> Xóa luôn thông báo like tương ứng của user này cho bài viết để tránh tồn đọng
             if ($place->user_id && $place->user_id !== $userId) {
                 Notification::where('user_id', $place->user_id)
                     ->where('action_url', $actionUrl)
@@ -165,7 +165,7 @@ new class extends Component
 };
 ?>
 
-<div class="max-w-[1600px] mx-auto px-6 py-8">
+<div class="max-w-[1600px] mx-auto">
     @push('meta_seo')
         <title>Khám Phá Địa Điểm Check-in Đẹp & Hot Nhất Việt Nam | CheckinNao</title>
         <meta name="description" content="Tổng hợp hàng ngàn tọa độ check-in, địa điểm sống ảo cực hot tại khắp các tỉnh thành Việt Nam. Cập nhật mới nhất từ cộng đồng CheckinNao.">
@@ -205,12 +205,8 @@ new class extends Component
         </script>
     @endpush
     <div class="flex flex-col lg:flex-row items-center gap-4 mb-8">
-        <div class="flex items-center gap-4 w-full">
-            @php
-                $allProvinces = config('locations.vne_provinces', []);
-            @endphp
-
-            <div class="relative flex-1 max-w-[300px]"
+        <div class="flex flex-col sm:flex-row items-center gap-4 w-full">
+            <div class="relative w-full sm:flex-1 lg:max-w-[300px]"
                 x-data="{ open: false }"
                 @click.away="open = false">
 
@@ -235,7 +231,7 @@ new class extends Component
                     x-transition:leave="transition ease-in duration-75"
                     x-transition:leave-start="opacity-100 transform scale-100 mt-2"
                     x-transition:leave-end="opacity-0 transform scale-95 mt-0"
-                    class="absolute z-50 left-0 right-0 max-h-60 overflow-y-auto bg-white border border-gray-100 rounded-2xl shadow-xl p-2 custom-scrollbar"
+                    class="absolute z-50 left-0 right-0 sm:right-auto sm:w-[300px] max-h-60 overflow-y-auto bg-white border border-gray-100 rounded-2xl shadow-xl p-2 custom-scrollbar"
                     style="display: none;">
 
                     <button type="button"
@@ -270,7 +266,7 @@ new class extends Component
                 </div>
             </div>
 
-            <div class="relative flex-[2]">
+            <div class="relative w-full sm:flex-[2]">
                 <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
                 <input type="text" wire:model.live.debounce.300ms="search"
                     placeholder="{{ __('01b3bc82-ba2a-4198-afce-77af0a963e02') }}"

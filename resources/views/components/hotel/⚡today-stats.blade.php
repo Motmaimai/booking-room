@@ -30,7 +30,7 @@ new class extends Component
 }
 ?>
 
-<div class="w-full bg-white border border-slate-200/80 rounded-2xl p-4 shadow-sm transition-all duration-300 hover:border-rose-300 flex-shrink-0">
+<div class="w-full bg-white border border-slate-200/80 rounded-2xl shadow-sm transition-all duration-300 hover:border-rose-300 flex-shrink-0">
     <div class="flex items-center justify-between mb-3 border-b border-slate-100 pb-2">
         <span class="text-xs font-bold text-slate-700 uppercase tracking-wider">📊 {{ __('62cb2185-5a07-45e1-adaf-79041694d2b6') }}</span>
         <span class="flex h-2 w-2 relative">

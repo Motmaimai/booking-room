@@ -85,7 +85,7 @@ new class extends Component
 };
 ?>
 
-<div class="bg-white p-8 rounded-2xl shadow-sm border border-gray-200">
+<div class="bg-white rounded-2xl shadow-sm border border-gray-200">
     <div class="flex justify-between items-center mb-6">
         <h2 class="text-xl font-semibold text-gray-800">{{ __('1bcc1378-0659-4f69-bf0c-a85d7a0928ab') }}</h2>
         <p class="text-xs text-gray-400 font-medium uppercase tracking-widest">{{ __('88fd06a9-9af3-4610-ad9c-2cffcd596935') }}</p>

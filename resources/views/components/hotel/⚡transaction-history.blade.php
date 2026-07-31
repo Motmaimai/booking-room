@@ -34,7 +34,7 @@ new class extends Component
 };
 ?>
 
-<div class="bg-white rounded-[2.5rem] border border-gray-100 p-8 shadow-sm">
+<div class="bg-white rounded-[2.5rem] border border-gray-100 shadow-sm">
     <h2 class="text-xl font-black text-gray-900 uppercase tracking-tighter mb-6">{{ __('898027ad-086c-49c2-8c4c-2229cce7bd80') }}</h2>
 
     <div class="overflow-x-auto">

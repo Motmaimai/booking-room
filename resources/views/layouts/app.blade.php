@@ -53,41 +53,39 @@
         <div class="min-h-screen bg-white">
             @include('layouts.navigation')
 
-            <main>
+            <main class="px-4 py-4">
                 {{ $slot }}
             </main>
 
             <div x-data="{
-                    show: false,
-                    message: '',
-                    type: 'success',
-                    init() {
-                        window.addEventListener('notify', event => {
-                            // Hỗ trợ cả cấu trúc data của Livewire v2 và v3
-                            const detail = event.detail[0] || event.detail;
-                            this.message = detail.message;
-                            this.type = detail.type || 'success';
-                            this.show = true;
+                            show: false,
+                            message: '',
+                            type: 'success',
+                            init() {
+                                window.addEventListener('notify', event => {
+                                    const detail = event.detail[0] || event.detail;
+                                    this.message = detail.message;
+                                    this.type = detail.type || 'success';
+                                    this.show = true;
 
-                            // Tự động ẩn sau 4 giây
-                            setTimeout(() => { this.show = false; }, 4000);
-                        });
-                    }
-                }"
-                x-show="show"
-                x-transition:enter="transition ease-out duration-300 transform"
-                x-transition:enter-start="opacity-0 translate-y-2 sm:translate-y-0 sm:translate-x-4"
-                x-transition:enter-end="opacity-100 translate-y-0 sm:translate-x-0"
-                x-transition:leave="transition ease-in duration-200"
-                x-transition:leave-start="opacity-100"
-                x-transition:leave-end="opacity-0"
-                class="fixed bottom-5 right-5 z-50 max-w-sm w-full font-sans pointer-events-auto overflow-hidden rounded-2xl border backdrop-blur-xl shadow-2xl p-4 flex items-center gap-3 transition-all"
-                :class="{
-                    'bg-rose-950 border-rose-500/30 text-rose-200': type === 'error',
-                    'bg-emerald-950/80 border-emerald-500/30 text-emerald-200': type === 'success',
-                    'bg-slate-900/80 border-slate-700 text-slate-200': type === 'info'
-                }"
-                style="display: none;">
+                                    setTimeout(() => { this.show = false; }, 4000);
+                                });
+                            }
+                        }"
+                        x-show="show"
+                        x-transition:enter="transition ease-out duration-300 transform"
+                        x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-2 sm:translate-x-4"
+                        x-transition:enter-end="opacity-100 translate-y-0 sm:translate-x-0"
+                        x-transition:leave="transition ease-in duration-200"
+                        x-transition:leave-start="opacity-100"
+                        x-transition:leave-end="opacity-0"
+                        class="fixed top-5 left-4 right-4 sm:left-auto sm:right-5 sm:max-w-sm z-50 font-sans pointer-events-auto overflow-hidden rounded-2xl border backdrop-blur-xl shadow-2xl p-4 flex items-center gap-3 transition-all"
+                        :class="{
+                            'bg-rose-950 border-rose-500/30 text-rose-200': type === 'error',
+                            'bg-emerald-950/80 border-emerald-500/30 text-emerald-200': type === 'success',
+                            'bg-slate-900/80 border-slate-700 text-slate-200': type === 'info'
+                        }"
+                        style="display: none;">
 
                 <div class="flex-shrink-0 text-xl">
                     <template x-if="type === 'error'"><span>🚫</span></template>
@@ -95,15 +93,15 @@
                     <template x-if="type === 'info'"><span>ℹ️</span></template>
                 </div>
 
-                <div class="flex-1">
-                    <p class="text-xs font-black uppercase tracking-wider opacity-60 mb-0.5"
+                <div class="flex-1 min-w-0">
+                    <p class="text-xs font-black uppercase tracking-wider opacity-60 mb-0.5 truncate"
                     :class="{ 'text-rose-400': type === 'error', 'text-emerald-400': type === 'success' }">
                         {{ __('f807ada9-fbf2-4503-9076-607105ee82a1') }}
                     </p>
-                    <p class="text-sm font-semibold leading-snug" x-text="message"></p>
+                    <p class="text-sm font-semibold leading-snug break-words" x-text="message"></p>
                 </div>
 
-                <button @click="show = false" class="text-slate-400 hover:text-white transition-colors text-xs p-1">
+                <button @click="show = false" class="text-slate-400 hover:text-white transition-colors text-xs p-1 shrink-0">
                     ✕
                 </button>
             </div>
@@ -112,14 +110,30 @@
         </div>
 
         @unless(request()->routeIs('user.places.create'))
-            <div class="fixed bottom-6 left-6 sm:left-auto sm:right-24 z-40">
-                <a href="{{ route('user.places.create') }}" class="group relative inline-flex items-center gap-2.5 px-6 py-3.5 bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 text-white font-medium text-sm rounded-full shadow-xl shadow-rose-500/30 hover:shadow-rose-500/50 hover:scale-[1.03] active:scale-[0.98] transition-all duration-300">
-                    <span class="absolute inset-0 rounded-full bg-white/20 opacity-0 group-hover:opacity-100 transition-opacity"></span>
-
-                    <i class="fa-solid fa-camera-retro text-sm transition-transform group-hover:rotate-12"></i>
-                    <span>Đăng bài ngay</span>
+            <div class="fixed bottom-8 left-1/2 -translate-x-1/2 sm:left-auto sm:right-24 sm:translate-x-0 z-50">
+                <a href="{{ route('user.places.create') }}" class="group relative flex items-center justify-center gap-2.5 sm:gap-2 px-8 sm:px-6 py-5 sm:py-3.5 bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 text-white font-semibold sm:font-medium text-lg sm:text-sm rounded-full shadow-2xl sm:shadow-xl shadow-rose-500/50 sm:shadow-rose-500/30 hover:scale-105 transition-all duration-300 animate-pulse-subtle">
+                    <span class="absolute -inset-2 rounded-full bg-rose-500/30 animate-ping-slow"></span>
+                    <i class="fa-solid fa-plus sm:fa-camera-retro text-xl sm:text-sm transition-transform group-hover:rotate-12"></i>
+                    <span>Đăng bài <span class="hidden sm:inline">ngay</span></span>
                 </a>
             </div>
+
+            <style>
+                @keyframes ping-slow {
+                    75%, 100% { transform: scale(1.6); opacity: 0; }
+                }
+                .animate-ping-slow {
+                    animation: ping-slow 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+                }
+
+                @keyframes pulse-subtle {
+                    0%, 100% { transform: scale(1); }
+                    50% { transform: scale(1.03); }
+                }
+                .animate-pulse-subtle {
+                    animation: pulse-subtle 2s ease-in-out infinite;
+                }
+            </style>
         @endunless
 
     </body>
@@ -149,30 +163,32 @@
         window.OneSignalDeferred = window.OneSignalDeferred || [];
         window.OneSignalDeferred.push(async function(OneSignal) {
             if (OneSignal.User.PushSubscription.optedIn) {
-            const playerId = await OneSignal.User.PushSubscription.id;
+                const playerId = await OneSignal.User.PushSubscription.id;
 
-            if (playerId) {
-                const syncedPlayerId = localStorage.getItem('synced_onesignal_id');
+                if (playerId) {
+                    const syncedPlayerId = localStorage.getItem('synced_onesignal_id');
 
-                if (syncedPlayerId !== playerId) {
-                fetch('/api/update-onesignal-id', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                    },
-                    body: JSON.stringify({ onesignal_id: playerId })
-                })
-                .then(res => res.json())
-                .then(data => {
-                    if (data.success) {
-                        localStorage.setItem('synced_onesignal_id', playerId);
-                        console.log('Đồng bộ OneSignal ID thành công!');
+                    if (syncedPlayerId !== playerId) {
+                        fetch('/update-onesignal-id', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Accept': 'application/json',
+                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                            },
+                            credentials: 'include',
+                            body: JSON.stringify({ onesignal_id: playerId })
+                        })
+                        .then(res => res.json())
+                        .then(data => {
+                            if (data.success) {
+                                localStorage.setItem('synced_onesignal_id', playerId);
+                                console.log('Đồng bộ OneSignal ID thành công!');
+                            }
+                        })
+                        .catch(err => console.error('Lỗi cập nhật OneSignal ID:', err));
                     }
-                })
-                .catch(err => console.error('Lỗi cập nhật OneSignal ID:', err));
                 }
-            }
             }
         });
     </script>

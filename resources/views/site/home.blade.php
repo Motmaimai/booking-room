@@ -43,39 +43,36 @@
         </script>
     @endpush
 
-    <div class="px-4 py-8 max-w-7xl mx-auto">
-        <div class="mb-6 space-y-2 flex flex-col md:flex-row md:items-end md:justify-between border-b border-slate-200/60 pb-5">
+    <div class="px-4 py-4 md:py-8 max-w-7xl mx-auto">
+        <!-- Header thu gọn hơn trên mobile -->
+        <div class="mb-4 md:mb-6 space-y-2 flex flex-col md:flex-row md:items-end md:justify-between border-b border-slate-200/60 pb-4 md:pb-5">
             <div>
-                <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-rose-50 border border-rose-100 text-rose-600 text-xs font-semibold mb-2">
+                <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-rose-50 border border-rose-100 text-rose-600 text-xs font-semibold mb-1.5 md:mb-2">
                     <span class="flex h-2 w-2 relative">
                         <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
                         <span class="relative inline-flex rounded-full h-2 w-2 bg-rose-500"></span>
                     </span>
                     {{ __('5f5de211-d59a-40c9-9f7c-66910aa24dcc') }}
                 </div>
-                <h1 class="text-2xl md:text-4xl font-black tracking-tight uppercase italic text-slate-950 leading-tight md:leading-snug text-center md:text-left">
+                <h1 class="text-xl md:text-4xl font-black tracking-tight uppercase italic text-slate-950 leading-tight md:leading-snug text-center md:text-left">
                     <span class="block">
                         {{ __('f3bb45ab-f516-42ac-8037-11243f76628d') }} <span class="text-transparent bg-clip-text bg-gradient-to-r from-rose-500 to-pink-600">{{ __('8b3b619d-2f50-4817-a62c-ae1099063416') }}</span>
                     </span>
                 </h1>
             </div>
-            <div class="text-xs text-slate-500 font-medium pt-2 md:pt-0">
+            <div class="text-xs text-slate-500 font-medium pt-1 md:pt-0">
                 <div x-data="{
                         onlineCount: 1204,
                         init() {
-                            // Cứ mỗi 4 đến 7 giây sẽ tự động cập nhật số một lần
                             setInterval(() => {
-                                // Tạo một biến ngẫu nhiên tăng hoặc giảm từ -3 đến +4 đơn vị
                                 let change = Math.floor(Math.random() * 8) - 3;
                                 this.onlineCount += change;
-
-                                // Giữ con số ổn định trong khoảng đẹp (ví dụ: 1150 đến 1280)
                                 if (this.onlineCount < 999) this.onlineCount = 999;
                                 if (this.onlineCount > 1999) this.onlineCount = 1999;
                             }, Math.floor(Math.random() * 3000) + 4000);
                         }
                     }"
-                    class="inline-flex items-center gap-2.5 px-4 py-2 bg-emerald-500/10 border border-emerald-500/20 rounded-full backdrop-blur-md select-none">
+                    class="inline-flex items-center gap-2.5 px-3 py-1.5 md:px-4 md:py-2 bg-emerald-500/10 border border-emerald-500/20 rounded-full backdrop-blur-md select-none">
 
                     <span class="relative flex h-2 w-2">
                         <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
@@ -91,17 +88,15 @@
                 </div>
             </div>
         </div>
-        <div class="space-y-10">
+
+        <div class="space-y-6 md:space-y-10">
 
             @if(auth()->check() && auth()->user()->hasRole('hotel_owner'))
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-
                     <div class="lg:col-span-4 space-y-6">
                         <livewire:hotel.today-stats />
-
                         <livewire:hotel.pending-orders />
                     </div>
-
                     <div class="lg:col-span-8 space-y-4">
                         <div class="space-y-1.5 bg-white border border-slate-200/80 rounded-2xl p-4 shadow-sm">
                             <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
@@ -111,20 +106,18 @@
                                 {{ __('0b28ca80-3f0d-432b-b540-c4e445adeb00') }}
                             </p>
                         </div>
-
                         <livewire:hotel.room-occupancy />
                     </div>
-
                 </div>
 
             @else
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
 
-                    <div class="lg:col-span-4 flex flex-col justify-between space-y-6">
+                    <div class="lg:col-span-4 flex flex-col justify-between space-y-4 md:space-y-6">
 
                         <livewire:common.weather-widget />
 
-                        <div class="w-full bg-white border border-slate-200/80 rounded-2xl p-1 shadow-sm overflow-hidden flex-1 flex flex-col">
+                        <div class="hidden w-full bg-white border border-slate-200/80 rounded-2xl p-1 shadow-sm overflow-hidden flex-1 lg:flex flex-col">
                             <div class="p-3 bg-gradient-to-r from-rose-50 to-pink-50 text-rose-700 font-bold text-xs uppercase tracking-wider rounded-t-xl flex items-center gap-1.5 flex-shrink-0">
                                 🔥 {{ __('34f70454-82e7-43ea-b724-e4eef44a64b1') }}
                             </div>
@@ -135,8 +128,7 @@
 
                     </div>
 
-                    <div class="lg:col-span-8 flex flex-col justify-between overflow-hidden">
-
+                    <div class="hidden lg:col-span-8 lg:flex flex-col justify-between overflow-hidden">
                         <div class="space-y-1.5 mb-4 bg-white border border-slate-200/80 rounded-2xl p-4 shadow-sm">
                             <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
                                 <span class="text-rose-500">📍</span> {{ __('52d8e211-9f19-49b6-b49d-2556949412cf') }}
@@ -149,8 +141,8 @@
                         <div class="w-full flex-1 flex items-center justify-center relative z-0 min-h-[450px]">
                             <livewire:travel-map-progress />
                         </div>
-
                     </div>
+
                 </div>
             @endif
 
@@ -158,7 +150,9 @@
 
     </div>
 
-    <livewire:new-places />
-    <livewire:trending-places />
+    <div class="space-y-6 mt-2">
+        <livewire:new-places />
+        <livewire:trending-places />
+    </div>
 
 </x-app-layout>

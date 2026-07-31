@@ -185,7 +185,7 @@ new class extends Component
 };
 ?>
 
-<div class="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-sm">
+<div class="bg-white border border-slate-200/80 rounded-2xl shadow-sm">
 
     <div class="flex flex-col md:flex-row justify-between items-start md:items-center pb-6 border-b border-slate-100 gap-4 mb-6">
         <div>

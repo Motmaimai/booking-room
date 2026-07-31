@@ -1,5 +1,5 @@
 <x-app-layout>
-    <div class="min-h-screen bg-[#f7f7f7] py-12">
+    <div class="min-h-screen bg-[#f7f7f7]">
         <div class="max-w-4xl mx-auto px-6">
             <div class="mb-8">
                 <h1 class="text-3xl font-semibold text-[#222222]">Đăng tải chỗ ở mới</h1>

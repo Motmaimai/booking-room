@@ -130,7 +130,7 @@ new class extends Component
 
 ?>
 
-<div class="max-w-7xl mx-auto py-8 px-4">
+<div class="max-w-7xl mx-auto">
     <div class="flex justify-between items-center mb-8">
         <div class="flex items-center gap-4">
             <div>

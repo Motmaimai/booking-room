@@ -95,7 +95,7 @@ new class extends Component {
     }
 }; ?>
 
-<div class="min-h-screen bg-[#fdfdfd] pb-12"
+<div class="min-h-screen bg-[#fdfdfd]"
     x-data="{ showReportModal: false, showTransactionModal: false, showWithdrawModal: false  }"
     x-on:close-withdraw-modal.window="showWithdrawModal = false"
 >

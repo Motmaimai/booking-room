@@ -15,7 +15,7 @@
         <meta name="twitter:title" content="Lịch sử đặt phòng của {{ Auth::user()->name }} | CheckinNao">
     @endpush
 
-    <div class="max-w-7xl mx-auto px-6 py-16">
+    <div class="max-w-7xl mx-auto">
         <div class="mb-12 flex justify-between items-center">
             <div class="flex items-center gap-4">
                 <a href="{{ route('user.dashboard') }}"

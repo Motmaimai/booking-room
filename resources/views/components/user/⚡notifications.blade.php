@@ -88,8 +88,7 @@ new class extends Component
 };
 ?>
 
-<div class="max-w-4xl mx-auto px-4 py-10">
-    <!-- Tiêu đề trang & các hành động chung -->
+<div class="max-w-4xl mx-auto">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 bg-white p-6 rounded-[2.5rem] border border-slate-100 shadow-sm">
         <div>
             <h1 class="text-2xl font-black text-slate-900 uppercase tracking-tight flex items-center gap-3">
@@ -111,7 +110,6 @@ new class extends Component
         </div>
     </div>
 
-    <!-- Danh sách thông báo -->
     <div class="space-y-4">
         @forelse($notifications as $noti)
             @php
@@ -146,17 +144,14 @@ new class extends Component
 
             <div class="relative p-5 {{ $styles['bg'] }} border {{ $styles['border'] }} rounded-[2rem] transition-all duration-300 shadow-sm hover:shadow-md flex items-start gap-4 {{ $isUnread ? 'ring-2 ring-rose-400/40 bg-white' : 'bg-white' }}">
 
-                <!-- Chấm đỏ chưa đọc -->
                 @if($isUnread)
                     <span class="absolute top-5 right-5 w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse"></span>
                 @endif
 
-                <!-- Icon loại thông báo -->
                 <div class="w-10 h-10 rounded-2xl bg-white shadow-sm border border-slate-100 flex items-center justify-center shrink-0">
                     <i class="fa-solid {{ $noti->icon ?? 'fa-bell' }} {{ $styles['text'] }} text-sm"></i>
                 </div>
 
-                <!-- Nội dung thông báo -->
                 <div class="flex-1 pr-6">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-1">
                         <h4 class="text-xs font-black {{ $styles['title'] }} uppercase tracking-tight">
@@ -170,7 +165,6 @@ new class extends Component
                         {{ $noti->content }}
                     </p>
 
-                    <!-- Hành động của thông báo -->
                     <div class="flex items-center gap-3">
                         @if($noti->action_url)
                             <button wire:click="markAsRead('{{ $noti->id }}')" class="px-4 py-1.5 bg-slate-900 hover:bg-rose-500 text-white rounded-xl text-[10px] font-black uppercase tracking-wider transition-colors shadow-sm inline-flex items-center gap-1.5">
@@ -197,7 +191,6 @@ new class extends Component
         @endforelse
     </div>
 
-    <!-- Phân trang -->
     <div class="mt-8">
         {{ $notifications->links('livewire.pagination.custom-pagination') }}
     </div>
