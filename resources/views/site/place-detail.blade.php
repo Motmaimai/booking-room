@@ -3,7 +3,7 @@
         @php
             $seoImage = url(Storage::url($place->primaryImage->image));
             $seoDescription = Str::limit(strip_tags($place->description), 150, '...');
-            $cityName = __(config('locations.vne_provinces.' . $place->city, $place->city));
+            $cityName = $place->province ? $place->province->name : '';
         @endphp
 
         <title>{{ $place->title }} - Kinh Nghiệm Check-in {{ $cityName }} | CheckinNao</title>

@@ -18,7 +18,7 @@ class Hotel extends Model
         'phone',
         'email',
         'country',
-        'city',
+        'province_id',
         'district',
         'address',
         'star_rating',
@@ -32,6 +32,11 @@ class Hotel extends Model
     public function owner()
     {
         return $this->belongsTo(User::class, 'owner_id');
+    }
+
+    public function province()
+    {
+        return $this->belongsTo(Province::class);
     }
 
     public function roomTypes()

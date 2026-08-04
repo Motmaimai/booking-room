@@ -13,10 +13,9 @@ class Place extends Model
 
     protected $fillable = [
         'user_id', 'title', 'slug', 'description','views',
-        'address', 'city', 'lat', 'lng', 'category', 'is_published'
+        'address', 'province_id', 'lat', 'lng', 'category_id', 'is_published'
     ];
 
-    // Tự động tạo slug khi tạo title
     protected static function boot()
     {
         parent::boot();
@@ -25,19 +24,26 @@ class Place extends Model
         });
     }
 
-    // Quan hệ với User (Người đăng)
+    public function province()
+    {
+        return $this->belongsTo(Province::class);
+    }
+
+    public function category()
+    {
+        return $this->belongsTo(Category::class);
+    }
+
     public function user()
     {
         return $this->belongsTo(User::class);
     }
 
-    // Quan hệ với hình ảnh
     public function images()
     {
         return $this->hasMany(PlaceImage::class);
     }
 
-    // Lấy ảnh chính
     public function primaryImage()
     {
         return $this->hasOne(PlaceImage::class)->where('is_primary', true);

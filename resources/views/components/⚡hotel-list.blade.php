@@ -2,6 +2,7 @@
 
 use Livewire\Component;
 use App\Models\Hotel;
+use App\Models\Province;
 use Illuminate\Support\Facades\Storage;
 use Livewire\WithPagination;
 
@@ -22,11 +23,11 @@ new class extends Component
 
     public function with()
     {
-        $query = Hotel::with(['images', 'roomTypes', 'primaryImage'])
+        $query = Hotel::with(['images', 'roomTypes', 'primaryImage', 'province.translations'])
             ->where('is_active', true);
 
         if (!empty($this->selectedCity)) {
-            $query->where('city', $this->selectedCity);
+            $query->where('province_id', $this->selectedCity);
         }
 
         if ($this->minPrice > 0 || $this->maxPrice < 10000000) {
@@ -59,16 +60,14 @@ new class extends Component
                     'id' => $hotel->id,
                     'name' => $hotel->name,
                     'slug' => $hotel->slug,
-                    'city' => $hotel->city,
+                    'province_name' => $hotel->province ? $hotel->province->name : null,
                     'address' => $hotel->address,
                     'star_rating' => $hotel->star_rating,
                     'image_url' => $primaryImage ? Storage::url($primaryImage) : 'https://picsum.photos/600/600',
                     'price' => $minPrice,
                 ];
             }),
-            'filteredProvinces' => array_filter(config('locations.vne_provinces', []), function($name) {
-                return empty($this->searchCity) || str_contains(mb_strtolower(__($name)), mb_strtolower($this->searchCity));
-            }),
+            'allProvinces' => Province::with('translations')->get(),
         ];
     }
 };
@@ -155,7 +154,12 @@ new class extends Component
                         {{ $selectedCity ? 'border-black bg-black text-white' : 'border-gray-200 hover:border-black' }}">
                         <div class="flex items-center gap-2 truncate">
                             <i class="fa-solid fa-location-dot"></i>
-                            <span class="truncate">{{ $selectedCity ? __(config('locations.vne_provinces.'.$selectedCity)) : 'Chọn thành phố' }}</span>
+                            <span class="truncate">
+                                @php
+                                    $selectedProvinceName = $selectedCity ? optional($allProvinces->firstWhere('id', $selectedCity))->name : null;
+                                @endphp
+                                {{ $selectedProvinceName ?? __('Chọn thành phố') }}
+                            </span>
                         </div>
                         <i class="fa-solid fa-chevron-down text-[10px] ml-1 shrink-0"></i>
                     </button>
@@ -179,10 +183,16 @@ new class extends Component
                                 {{ __('0384ac87-6f28-42b8-a969-a7150315d2ff') }}
                             </button>
 
-                            @forelse($filteredProvinces as $key => $label)
-                                <button wire:click="$set('selectedCity', '{{ $key }}'); $set('showCityDropdown', false)"
-                                    class="w-full text-left px-3 py-2 rounded-lg text-sm hover:bg-gray-50 {{ $selectedCity == $key ? 'bg-rose-50 text-rose-600 font-bold' : '' }}">
-                                    {{ __($label) }}
+                            @php
+                                $filteredProvinces = $allProvinces->filter(function($province) {
+                                    return empty($this->searchCity) || str_contains(mb_strtolower($province->name), mb_strtolower($this->searchCity));
+                                });
+                            @endphp
+
+                            @forelse($filteredProvinces as $province)
+                                <button wire:click="$set('selectedCity', '{{ $province->id }}'); $set('showCityDropdown', false)"
+                                    class="w-full text-left px-3 py-2 rounded-lg text-sm hover:bg-gray-50 {{ $selectedCity == $province->id ? 'bg-rose-50 text-rose-600 font-bold' : '' }}">
+                                    {{ $province->name }}
                                 </button>
                             @empty
                                 <div class="px-3 py-2 text-xs text-gray-400 italic">{{ __('942dc024-7933-49f7-a9ea-c740b1b54ea6') }}</div>
@@ -240,7 +250,7 @@ new class extends Component
                             <svg class="w-4 h-4 text-rose-500 shrink-0" fill="currentColor" viewBox="0 0 20 20">
                                 <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z" />
                             </svg>
-                            <span class="text-sm truncate">{{ __(config('locations.vne_provinces.' . $hotel['city'], $hotel['city'])) }}</span>
+                            <span class="text-sm truncate">{{ $hotel['province_name'] }}</span>
                         </div>
 
                         <div class="flex items-start gap-1.5 text-gray-400">

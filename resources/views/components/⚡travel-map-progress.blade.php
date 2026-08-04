@@ -5,6 +5,7 @@ namespace App\Livewire;
 use Livewire\Component;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Place;
+use App\Models\Province;
 use Illuminate\Support\Facades\DB;
 use App\Traits\HasTravelRank;
 
@@ -26,7 +27,7 @@ new class extends Component {
     public function mount()
     {
         $this->rankTitle = __('d6acefed-2a8c-4d5d-8d53-9383c85afecf') . ' 📍';
-        $this->totalProvinces = count(config('locations.vne_provinces', []));
+        $this->totalProvinces = Province::count();
         $this->calculateProgress();
     }
 
@@ -38,12 +39,18 @@ new class extends Component {
 
         $user = Auth::user();
 
-        $userPlaces = Place::select('city', 'category')
+        $userPlaces = Place::with(['province.translations', 'category.translations'])
             ->where('user_id', $user->id)
             ->where('is_published', true)
             ->get();
 
-        $this->visitedProvinces = $userPlaces->whereNotNull('city')->pluck('city')->unique()->toArray();
+        $this->visitedProvinces = $userPlaces
+            ->filter(fn($place) => $place->province !== null)
+            ->map(fn($place) => $place->province->name)
+            ->unique()
+            ->values()
+            ->toArray();
+
         $this->visitedCount = count($this->visitedProvinces);
 
         if ($this->totalProvinces > 0) {
@@ -52,10 +59,11 @@ new class extends Component {
 
         $this->totalPlacesCount = $userPlaces->count();
 
-        $this->categoryStats = $userPlaces->groupBy('category')
-            ->mapWithKeys(function ($group, $key) {
-                return [$key => $group->count()];
-            })->toArray();
+        $this->categoryStats = $userPlaces
+            ->filter(fn($place) => $place->category !== null)
+            ->groupBy(fn($place) => $place->category->name)
+            ->map(fn($group) => $group->count())
+            ->toArray();
 
         $this->determineRank();
         $this->determineLevel();
@@ -75,9 +83,40 @@ new class extends Component {
 
     public function with(): array
     {
+        $userId = Auth::id();
+
+        $provincesData = Place::with('province.translations')
+            ->where('user_id', $userId)
+            ->where('is_published', true)
+            ->get()
+            ->pluck('province')
+            ->filter()
+            ->unique('id')
+            ->mapWithKeys(function ($province) {
+                return [$province->id => $province->name];
+            })
+            ->toArray();
+
+        $categoriesData = Place::with('category.translations')
+            ->where('user_id', $userId)
+            ->where('is_published', true)
+            ->get()
+            ->pluck('category')
+            ->filter()
+            ->unique('id')
+            ->mapWithKeys(function ($category) {
+                return [
+                    $category->id => [
+                        'label' => $category->name,
+                        'icon' => $category->icon ?? '📍'
+                    ]
+                ];
+            })
+            ->toArray();
+
         return [
-            'allProvinces' => config('locations.vne_provinces', []),
-            'checkinTypes' => config('categories.checkin_types', [])
+            'allProvinces' => $provincesData,
+            'checkinTypes' => $categoriesData
         ];
     }
 };
@@ -85,9 +124,9 @@ new class extends Component {
 
 <div class="max-w-7xl mx-auto">
     @auth
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
+        <div class="grid grid-cols-1 gap-6 items-stretch">
 
-            <div class="lg:col-span-2 flex flex-col gap-6">
+            <div class="col-span-1 flex flex-col gap-6">
 
                 <div class="relative group overflow-hidden bg-[#1e293b]/60 backdrop-blur-xl border border-white/10 rounded-3xl p-6 md:p-8 shadow-2xl flex flex-col justify-between flex-1">
                     <div class="absolute -top-10 -left-10 w-40 h-40 bg-rose-500/10 rounded-full blur-3xl group-hover:bg-rose-500/20 transition-all duration-700"></div>
@@ -180,27 +219,8 @@ new class extends Component {
                     </div>
                 </div>
 
-                <div class="bg-[#1e293b]/40 backdrop-blur-xl border border-white/5 rounded-3xl p-5 flex flex-col justify-between h-[180px]">
-                    <div class="space-y-2">
-                        <h5 class="text-xs font-bold uppercase tracking-wider text-white flex items-center gap-1">
-                            <span>📍 {{ __('fb7ec64d-7d4a-414d-8d41-355479e40896') }}</span>
-                        </h5>
-
-                        <div class="flex flex-wrap gap-1.5 overflow-y-auto max-h-[110px] pr-1 scrollbar-thin">
-                            @if($visitedCount > 0)
-                                @foreach($visitedProvinces as $code)
-                                    @if(isset($allProvinces[$code]))
-                                        <span class="bg-slate-900/90 text-rose-300 px-2.5 py-1 rounded-xl border border-slate-800/80 text-[11px] font-medium inline-flex items-center gap-1 transition-all hover:border-rose-500/30">
-                                            <span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse"></span>
-                                            {{ __($allProvinces[$code]) }}
-                                        </span>
-                                    @endif
-                                @endforeach
-                            @else
-                                <p class="text-xs text-white italic pt-2">{{ __('4b90399e-0948-4afe-8e16-35bbc95b1491') }}</p>
-                            @endif
-                        </div>
-                    </div>
+                <div class="bg-slate-900/50 backdrop-blur-xl border border-white/10 rounded-3xl flex flex-col relative overflow-hidden group/map min-h-[180px]">
+                    <livewire:travel-map :user="Auth::user()"/>
                 </div>
 
                 <a href="{{ route('user.places.create') }}" class="group/box relative overflow-hidden bg-gradient-to-br from-rose-500/10 to-pink-600/10 hover:from-rose-500/20 hover:to-pink-600/20 border border-rose-500/20 hover:border-rose-500/40 rounded-3xl p-5 h-[84px] flex items-center justify-between shadow-lg shadow-rose-500/5 transition-all duration-300">
@@ -227,10 +247,6 @@ new class extends Component {
                 </a>
             </div>
 
-            <div class="col-span-1 bg-slate-900/50 backdrop-blur-xl border border-white/10 rounded-3xl flex flex-col relative overflow-hidden group/map min-h-[550px]">
-                <livewire:travel-map :user="Auth::user()"/>
-            </div>
-
         </div>
     @else
         <div class="relative overflow-hidden bg-gradient-to-br from-[#1e293b]/40 to-[#0f172a]/90 backdrop-blur-md border border-white/5 rounded-3xl p-8 text-center shadow-xl">
@@ -251,7 +267,6 @@ new class extends Component {
     @endauth
 
     <style>
-        /* Tối ưu thanh cuộn siêu mỏng cho hộp danh sách tỉnh thành */
         .scrollbar-thin::-webkit-scrollbar { width: 4px; }
         .scrollbar-thin::-webkit-scrollbar-track { bg: transparent; }
         .scrollbar-thin::-webkit-scrollbar-thumb { background: #334155; border-radius: 99px; }
@@ -261,5 +276,3 @@ new class extends Component {
         .animate-shimmer { animation: shimmer 1.5s infinite; }
     </style>
 </div>
-
-

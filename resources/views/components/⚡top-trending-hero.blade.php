@@ -13,7 +13,7 @@ new class extends Component
 
         $trendingPlaces = Place::where('is_published', true)
             ->withCount('likes')
-            ->with(['primaryImage'])
+            ->with(['primaryImage','province', 'category'])
             ->orderByDesc('likes_count')
             ->orderByDesc('views')
             ->take(10)
@@ -24,7 +24,8 @@ new class extends Component
                 'rank' => $index + 1,
                 'title' => $place->title,
                 'slug' => $place->slug,
-                'city' => $place->city,
+                'province' => $place->province->name ?? null,
+                'category' => $place->category->name ?? null,
                 'likes_count' => $place->likes_count,
                 'image' => $place->primaryImage->image,
             ];

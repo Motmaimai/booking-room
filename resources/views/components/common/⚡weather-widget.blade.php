@@ -32,7 +32,6 @@ new class extends Component
 
             if ($response->successful()) {
                 $this->weatherData = $response->json();
-                // Lấy trực tiếp tên địa điểm từ OpenWeather trả về
                 $this->cityName = $this->weatherData['name'] ?? null;
 
                 $this->generateInteractiveMessage();

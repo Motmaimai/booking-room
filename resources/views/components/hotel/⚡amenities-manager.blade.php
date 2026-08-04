@@ -100,7 +100,7 @@ new class extends Component
 };
 ?>
 
-<div class="bg-white rounded-2xl shadow-sm border border-gray-200">
+<div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
     <div class="flex justify-between items-center mb-6">
         <h2 class="text-xl font-semibold text-gray-800">{{ __('7fa3029e-8917-48f3-add0-5663803ab5ce') }}</h2>
     </div>

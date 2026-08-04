@@ -96,10 +96,15 @@ new class extends Component
 
         <div class="absolute bottom-0 left-0 p-8 w-full">
             <div class="flex items-center gap-2 mb-2 text-white/90">
-                <span class="bg-rose-500 text-[10px] font-black uppercase px-2 py-1 rounded-lg">
-                    {{ __(config('categories.checkin_types.' . $item->category . '.label', 'Check-in')) }}
-                </span>
-                <span class="text-xs font-bold tracking-widest uppercase">📍 {{ __(config('locations.vne_provinces.' . $item->city, $item->city)) }}</span>
+                @if($item->category)
+                    <span class="bg-rose-500 text-[10px] font-black uppercase px-2 py-1 rounded-lg">
+                        {{ $item->category->name }}
+                    </span>
+                @endif
+
+                @if($item->province)
+                    <span class="text-xs font-bold tracking-widest uppercase">📍 {{ $item->province->name }}</span>
+                @endif
             </div>
             <h3 class="text-2xl font-black text-white leading-tight mb-2">{{ $item->title }}</h3>
             <p class="text-white/70 text-sm line-clamp-2">{{ $item->description }}</p>

@@ -5,6 +5,8 @@ use App\Models\Place;
 use App\Models\Itinerary;
 use App\Models\PlaceLike;
 use App\Models\PlaceComment;
+use App\Models\Province;
+use App\Models\Category;
 use Illuminate\Support\Facades\Auth;
 use App\Traits\HasTravelRank;
 
@@ -18,13 +20,19 @@ new class extends Component {
     public $userLevel = 1;
     public $levelTitle = 'Sơ Cấp';
     public $progressPercentage = 0;
+    public $totalProvinces = 0;
+    public $visitedProvinces = [];
+    public $visitedCount = 0;
+    public $totalPlacesCount = 0;
+    public $categoryStats = [];
 
     public $activeTab = 'places';
 
     public function mount()
     {
         $this->rankTitle = __('d6acefed-2a8c-4d5d-8d53-9383c85afecf') . ' 📍';
-        $this->totalProvinces = count(config('locations.vne_provinces', []));
+        // Đếm tổng số tỉnh thành từ bảng provinces thay vì config cũ
+        $this->totalProvinces = Province::count();
         $this->calculateProgress();
     }
 
@@ -36,12 +44,14 @@ new class extends Component {
 
         $user = Auth::user();
 
-        $userPlaces = Place::select('city', 'category')
+        // Lấy các Place kèm theo khóa ngoại province_id và category_id
+        $userPlaces = Place::select('province_id', 'category_id')
             ->where('user_id', $user->id)
             ->where('is_published', true)
             ->get();
 
-        $this->visitedProvinces = $userPlaces->whereNotNull('city')->pluck('city')->unique()->toArray();
+        // Lấy danh sách các tỉnh thành đã check-in duy nhất
+        $this->visitedProvinces = $userPlaces->whereNotNull('province_id')->pluck('province_id')->unique()->toArray();
         $this->visitedCount = count($this->visitedProvinces);
 
         if ($this->totalProvinces > 0) {
@@ -50,7 +60,8 @@ new class extends Component {
 
         $this->totalPlacesCount = $userPlaces->count();
 
-        $this->categoryStats = $userPlaces->groupBy('category')
+        // Thống kê theo category_id
+        $this->categoryStats = $userPlaces->groupBy('category_id')
             ->mapWithKeys(function ($group, $key) {
                 return [$key => $group->count()];
             })->toArray();
@@ -135,7 +146,7 @@ new class extends Component {
         })->count();
 
         $recentPlaces = Place::where('user_id', $userId)
-            ->with('primaryImage')
+            ->with(['primaryImage', 'province', 'category'])
             ->latest()
             ->take(4)
             ->get();

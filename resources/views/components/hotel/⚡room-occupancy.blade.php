@@ -27,7 +27,7 @@ new class extends Component
 }
 ?>
 
-<div class="w-full flex-1 bg-white border border-slate-200/80 rounded-2xl shadow-sm min-h-[450px] flex flex-col justify-between">
+<div class="w-full flex-1 bg-white border border-slate-200/80 rounded-2xl shadow-sm min-h-[450px] flex flex-col justify-between p-6">
 
     <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 flex-1 content-start">
         @forelse($roomTypes as $room)

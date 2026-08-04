@@ -6,6 +6,7 @@ use Livewire\WithPagination;
 use Illuminate\Support\Facades\Auth;
 use Livewire\WithFileUploads;
 use App\Models\PlaceImage;
+use Livewire\Attributes\On;
 
 new class extends Component {
     use WithPagination, WithFileUploads;
@@ -19,10 +20,15 @@ new class extends Component {
     {
         return [
             'places' => Place::where('user_id', Auth::id())
-                ->with('primaryImage')
+                ->with(['primaryImage', 'province', 'category'])
                 ->latest()
                 ->paginate(6),
         ];
+    }
+
+    #[On('placeUpdated')]
+    public function refreshPlaces()
+    {
     }
 
     public function deletePlace()
@@ -65,7 +71,12 @@ new class extends Component {
                             </div>
                         @endif
 
-                        <div class="absolute top-4 right-4">
+                        <div class="absolute top-4 right-4 flex gap-2">
+                            @if($place->category)
+                                <span class="px-3 py-1 text-[10px] font-black uppercase tracking-tighter rounded-full bg-slate-900/80 backdrop-blur-md text-white">
+                                    {{ $place->category->name }}
+                                </span>
+                            @endif
                             <span class="px-3 py-1 text-[10px] font-black uppercase tracking-tighter rounded-full {{ $place->is_published ? 'bg-[#fb7185] text-white' : 'bg-gray-400 text-white' }}">
                                 {{ $place->is_published ? 'Public' : 'Draft' }}
                             </span>
@@ -78,11 +89,11 @@ new class extends Component {
                         </h3>
                         <div class="flex items-center text-gray-500 text-xs font-bold mb-6 uppercase tracking-wider">
                             <i class="fa-solid fa-location-dot mr-2 text-[#fb7185]"></i>
-                            {{ __(config('locations.vne_provinces.' . $place->city, $place->city)) }}
+                            {{ $place->province->name ?? 'Chưa cập nhật' }}
                         </div>
 
                         <div class="flex items-center justify-between pt-4 border-t border-gray-50">
-                            <button wire:click="$dispatch('openEditModal', { id: '{{ $place->id }}' })"
+                            <button wire:click="$dispatch('openPlaceEditModal', { id: '{{ $place->id }}' })"
                                     class="text-xs font-black uppercase tracking-[0.2em] text-[#fb7185] hover:text-rose-700 transition-colors">
                                 Chỉnh sửa
                             </button>

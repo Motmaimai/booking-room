@@ -41,7 +41,6 @@ Route::middleware(['auth','role:user'])->group(function () {
     Route::get('/user/{id}', [UserController::class, 'profile'])->name('user.profile');
 });
 
-
 Route::middleware('auth')->group(function () {
     Route::post('/update-onesignal-id', [UserController::class, 'updateOneSignalId']);
 });

@@ -21,7 +21,7 @@ new class extends Component {
 
     public function mount(Hotel $hotel)
     {
-        $this->hotel = $hotel->load(['images', 'amenities', 'roomTypes.images', 'owner']);
+        $this->hotel = $hotel->load(['images', 'amenities', 'roomTypes.images', 'owner', 'province.translations']);
 
         $this->checkIn = now()->format('Y-m-d');
         $this->checkOut = now()->addDay()->format('Y-m-d');
@@ -146,7 +146,7 @@ new class extends Component {
             </div>
             <span class="text-gray-400 font-medium">•</span>
             <span class="underline text-gray-500 decoration-rose-300 decoration-2 underline-offset-4 cursor-pointer hover:text-rose-500 transition-colors text-xs sm:text-sm leading-relaxed">
-                {{ $hotel->address }}, {{ $hotel->district }}, {{ __(config('locations.vne_provinces.' . $hotel->city, $hotel->city)) }}
+                {{ $hotel->address }}{{ $hotel->district ? ', ' . $hotel->district : '' }}{{ $hotel->province ? ', ' . $hotel->province->name : '' }}
             </span>
         </div>
 

@@ -1,11 +1,10 @@
 <?php
 
-namespace App\Livewire;
-
 use Livewire\Component;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Place;
-use Illuminate\Support\Facades\DB;
+use App\Models\Province;
+use App\Models\Category;
 
 new class extends Component {
 
@@ -13,10 +12,12 @@ new class extends Component {
     public $visitedCount = 0;
     public $progressPercentage = 0;
     public $visitedProvinces = [];
+    public $totalPlacesCount = 0;
+    public $categoryStats = [];
 
     public function mount()
     {
-        $this->totalProvinces = count(config('locations.vne_provinces', []));
+        $this->totalProvinces = Province::count();
         $this->calculateProgress();
     }
 
@@ -28,12 +29,12 @@ new class extends Component {
 
         $user = Auth::user();
 
-        $userPlaces = Place::select('city', 'category')
+        $userPlaces = Place::select('province_id', 'category_id')
             ->where('user_id', $user->id)
             ->where('is_published', true)
             ->get();
 
-        $this->visitedProvinces = $userPlaces->whereNotNull('city')->pluck('city')->unique()->toArray();
+        $this->visitedProvinces = $userPlaces->whereNotNull('province_id')->pluck('province_id')->unique()->toArray();
         $this->visitedCount = count($this->visitedProvinces);
 
         if ($this->totalProvinces > 0) {
@@ -42,11 +43,10 @@ new class extends Component {
 
         $this->totalPlacesCount = $userPlaces->count();
 
-        $this->categoryStats = $userPlaces->groupBy('category')
+        $this->categoryStats = $userPlaces->groupBy('category_id')
             ->mapWithKeys(function ($group, $key) {
                 return [$key => $group->count()];
             })->toArray();
-
     }
 
     public function with(): array
@@ -64,15 +64,17 @@ new class extends Component {
             'exp_next' => $this->totalProvinces,
         ];
 
-        $mapProgress = round(($stats['provinces_visited'] / $stats['total_provinces']) * 100);
-        $levelProgress = round(($stats['exp_current'] / $stats['exp_next']) * 100);
+        $mapProgress = $this->totalProvinces > 0 ? round(($stats['provinces_visited'] / $stats['total_provinces']) * 100) : 0;
+        $levelProgress = $this->totalProvinces > 0 ? round(($stats['exp_current'] / $stats['exp_next']) * 100) : 0;
+
+        $categories = Category::with('translations')->limit(3)->get();
 
         return [
             'user' => $user,
             'stats' => $stats,
             'mapProgress' => $mapProgress,
             'levelProgress' => $levelProgress,
-            'checkinTypes' => config('categories.checkin_types', [])
+            'categories' => $categories,
         ];
     }
 }
@@ -102,7 +104,7 @@ new class extends Component {
             <div class="text-center space-y-1 mb-5">
                 <h3 class="text-xl font-black text-gray-800 tracking-wide flex items-center justify-center gap-1.5">
                     {{ $user->name }}
-                    <span class="text-sm title="Tài khoản đã xác thực radar" class="cursor-pointer">⚡</span>
+                    <span class="text-sm cursor-pointer" title="Tài khoản đã xác thực radar">⚡</span>
                 </h3>
 
                 <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-gray-500 text-xs">
@@ -128,22 +130,21 @@ new class extends Component {
                 <h4 class="text-xs font-black text-gray-500 uppercase tracking-widest px-1">{{ __('3987e130-0875-4d14-937f-24063bc79753') }}</h4>
 
                 <div class="grid grid-cols-2 gap-3">
-                    @foreach(array_slice($checkinTypes, 0, 3, true) as $key => $type)
+                    @foreach($categories as $category)
                         <div class="bg-slate-950/40 border border-white/5 rounded-2xl p-3 flex items-center gap-3 transition-all hover:border-slate-700/50 group/item">
                             <div class="w-9 h-9 rounded-xl bg-slate-800/60 border border-white/5 flex items-center justify-center text-base group-hover/item:scale-105 transition-transform">
-                                {{ $type['icon'] ?? '📍' }}
+                                {{ $category->icon ?? '📍' }}
                             </div>
                             <div class="space-y-0.5">
-                                <p class="text-[10px] font-bold text-slate-300 uppercase tracking-wide">
-                                    {{ __($type['label']) }}
+                                <p class="text-[10px] font-bold text-slate-300 uppercase tracking-wide truncate max-w-[90px]">
+                                    {{ $category->name }}
                                 </p>
                                 <p class="text-sm font-extrabold text-white">
-                                    ✓ {{ $categoryStats[$key] ?? 0 }} <span class="text-[10px] text-slate-300 font-normal">{{ __('0c1430d8-a806-4ba8-a783-663d131d430a') }}</span>
+                                    ✓ {{ $categoryStats[$category->id] ?? 0 }} <span class="text-[10px] text-slate-300 font-normal">{{ __('0c1430d8-a806-4ba8-a783-663d131d430a') }}</span>
                                 </p>
                             </div>
                         </div>
                     @endforeach
-
                 </div>
             </div>
 

@@ -97,9 +97,22 @@ new class extends Component {
                 </div>
             </a>
             <h1 class="text-4xl font-black text-gray-900 leading-tight uppercase tracking-tighter">{{ $place->title }}</h1>
-            <div class="flex items-center gap-2 text-rose-500 font-bold text-sm">
-                <i class="fa-solid fa-location-dot"></i>
-                <span>{{ $place->address }}, {{ __(config('locations.vne_provinces.' . $place->city, $place->city)) }}</span>
+            <div class="flex flex-wrap items-center gap-3">
+                @if($place->province)
+                    <div class="flex items-center gap-2 text-rose-500 font-bold text-sm">
+                        <i class="fa-solid fa-location-dot"></i>
+                        <span>{{ $place->address ? $place->address . ', ' : '' }}{{ $place->province->name }}</span>
+                    </div>
+                @endif
+
+                @if($place->category)
+                    <div class="flex items-center gap-1.5 px-3 py-1 bg-gray-100 text-gray-700 rounded-full text-xs font-bold uppercase tracking-wider">
+                        @if($place->category->icon)
+                            <span>{{ $place->category->icon }}</span>
+                        @endif
+                        <span>{{ $place->category->name }}</span>
+                    </div>
+                @endif
             </div>
             <div class="bg-gray-50 p-6 rounded-[2rem] text-gray-600 leading-relaxed text-sm italic"
                 style="white-space: pre-line;">

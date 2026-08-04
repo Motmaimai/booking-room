@@ -2,6 +2,7 @@
 
 namespace App\Traits;
 
+use App\Models\Province;
 use Illuminate\Support\Facades\Http;
 
 trait GeocodingTrait
@@ -26,15 +27,16 @@ trait GeocodingTrait
             $this->lat = $data['lat'];
             $this->lng = $data['lon'];
 
-            $allProvinces = config('locations.vne_provinces', []);
             $rawProvinceName = $addr['state'] ?? $addr['city'] ?? $addr['province'] ?? '';
             $cleanName = $this->cleanProvinceName($rawProvinceName);
 
-            foreach ($allProvinces as $key => $transKey) {
-                $provinceLabel = __($transKey);
+            // Lấy danh sách tỉnh kèm translations từ Model Province
+            $provinces = Province::with('translations')->get();
+
+            foreach ($provinces as $province) {
+                $provinceLabel = $province->name;
                 if ($this->isMatch($cleanName, $provinceLabel)) {
-                    $this->city = $key;
-                    // Nếu component có dùng searchCity thì update, không thì bỏ qua
+                    $this->city = $province->slug;
                     if (property_exists($this, 'searchCity')) {
                         $this->searchCity = $provinceLabel;
                     }
@@ -95,16 +97,17 @@ trait GeocodingTrait
 
     private function updateCityFromAddress($addr)
     {
-        $allProvinces = config('locations.vne_provinces', []);
-
         // Lấy tên tỉnh từ mảng address trả về khi search
         $rawProvinceName = $addr['state'] ?? $addr['city'] ?? $addr['province'] ?? '';
         $cleanName = $this->cleanProvinceName($rawProvinceName);
 
-        foreach ($allProvinces as $key => $transKey) {
-            $provinceLabel = __($transKey);
+        // Lấy danh sách tỉnh kèm translations từ Model Province
+        $provinces = Province::with('translations')->get();
+
+        foreach ($provinces as $province) {
+            $provinceLabel = $province->name;
             if ($this->isMatch($cleanName, $provinceLabel)) {
-                $this->city = $key;
+                $this->city = $province->slug; // Hoặc $province->id tùy theo cách lưu trữ cột city của bảng
                 if (property_exists($this, 'searchCity')) {
                     $this->searchCity = $provinceLabel;
                 }

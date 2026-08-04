@@ -26,7 +26,7 @@ class SiteController extends Controller
     public function placeDetail($slug)
     {
         // Tìm địa điểm theo slug, nếu không thấy sẽ trả về 404
-        $place = Place::where('slug', $slug)->firstOrFail();
+        $place = Place::with(['user', 'images', 'likes', 'comments.user', 'province.translations', 'category.translations'])->where('slug', $slug)->firstOrFail();
 
         // Tăng lượt xem lên 1 đơn vị
         $place->increment('views');

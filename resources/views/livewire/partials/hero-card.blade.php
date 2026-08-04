@@ -6,6 +6,16 @@
             🔥 TOP {{ $item['rank'] }} (❤️ {{ $item['likes_count'] }})
         </span>
         <h4 class="text-xs font-bold text-white truncate drop-shadow">{{ $item['title'] }}</h4>
-        <p class="text-[10px] text-slate-300 truncate"><i class="fa-solid fa-location-dot text-rose-500 mr-0.5"></i> {{ __(config('locations.vne_provinces.' . $item['city'], $item['city'])) }}</p>
+        @if($item['province'] || $item['category'])
+            <div class="flex items-center gap-2 text-[10px] text-slate-300 truncate">
+                <span class="truncate flex items-center gap-0.5">
+                    <i class="fa-solid fa-tag text-rose-500"></i> {{ $item['category'] }}
+                </span>
+                <span class="text-slate-500">•</span>
+                <span class="truncate flex items-center gap-0.5">
+                    <i class="fa-solid fa-location-dot text-rose-500"></i> {{ $item['province'] }}
+                </span>
+            </div>
+        @endif
     </div>
 </a>

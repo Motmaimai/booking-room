@@ -5,6 +5,8 @@ use Livewire\Component;
 use Livewire\WithFileUploads;
 use App\Models\Place;
 use App\Models\PlaceImage;
+use App\Models\Province;
+use App\Models\Category;
 use Livewire\Attributes\On;
 use App\Traits\GeocodingTrait;
 
@@ -18,39 +20,38 @@ new class extends Component
     public $lat;
     public $lng;
     public $title = '';
-    public $city = '';
+    public $province_id = '';
     public $address = '';
     public $description = '';
-    public $category = 'coffee';
-    public $searchCity = '';
+    public $category_id = '';
+    public $searchProvince = '';
 
     public $newImages = [];
     public $existingImages = [];
 
     protected $rules = [
         'title' => 'required|string|max:255',
-        'city' => 'required',
-        'category' => 'required',
+        'province_id' => 'required',
+        'category_id' => 'required',
     ];
 
 
     #[On('openPlaceEditModal')]
     public function openModal($id)
     {
-        $place = Place::findOrFail($id);
+        $place = Place::with(['province', 'category'])->findOrFail($id);
         $this->placeId = $id;
         $this->title = $place->title;
-        $this->city = $place->city;
+        $this->province_id = $place->province_id;
         $this->address = $place->address;
         $this->description = $place->description;
-        $this->category = $place->category;
+        $this->category_id = $place->category_id;
         $this->lat = $place->lat;
         $this->lng = $place->lng;
 
         $this->existingImages = PlaceImage::where('place_id', $id)->get()->toArray();
 
-        $allProvinces = config('locations.vne_provinces', []);
-        $this->searchCity = __($allProvinces[$this->city]) ?? '';
+        $this->searchProvince = $place->province->name ?? '';
 
         $this->newImages = [];
         $this->showModal = true;
@@ -59,7 +60,7 @@ new class extends Component
     public function closeModal()
     {
         $this->showModal = false;
-        $this->reset(['placeId', 'title', 'city', 'address', 'description', 'category', 'searchCity', 'newImages', 'existingImages']);
+        $this->reset(['placeId', 'title', 'province_id', 'address', 'description', 'category_id', 'searchProvince', 'newImages', 'existingImages']);
     }
 
     public function setPrimary($imageId)
@@ -83,12 +84,13 @@ new class extends Component
         $this->validate();
 
         $place = Place::findOrFail($this->placeId);
+
         $place->update([
             'title' => $this->title,
-            'city' => $this->city,
+            'province_id' => $this->province_id,
             'address' => $this->address,
             'description' => $this->description,
-            'category' => $this->category,
+            'category_id' => $this->category_id,
         ]);
 
         if (!empty($this->newImages)) {
@@ -228,38 +230,36 @@ new class extends Component
                         <div class="space-y-2">
                             <label class="text-[11px] font-black text-slate-400 uppercase tracking-wider ml-1">Phân loại <span class="text-rose-500">*</span></label>
                             <div class="flex flex-wrap gap-1.5 pt-0.5">
-                                @foreach(config('categories.checkin_types') as $key => $item)
+                                @foreach(Category::with(['translations' => function($q) {
+                                    $q->where('locale', auth()->user()->locale ?? app()->getLocale())->orWhere('locale', 'vi');
+                                }])->get() as $category)
                                     <button type="button"
-                                        wire:click="$set('category', '{{ $key }}')"
+                                        wire:click="$set('category_id', '{{ $category->id }}')"
                                         class="px-3 py-2 rounded-xl text-[11px] font-bold border transition-all transform active:scale-95 flex items-center gap-1
-                                        {{ $category === $key
+                                        {{ $category_id == $category->id
                                             ? 'bg-rose-500 text-white border-rose-500 shadow-sm shadow-rose-500/20'
                                             : 'bg-slate-50/60 text-slate-600 border-slate-200/60 hover:bg-slate-100 hover:text-slate-900'
                                         }}">
-                                        <span>{{ $item['icon'] }}</span>
-                                        <span>{{ __($item['label']) }}</span>
+                                        @if($category->icon)
+                                            <span>{{ $category->icon }}</span>
+                                        @endif
+                                        <span>{{ $category->name }}</span>
                                     </button>
                                 @endforeach
                             </div>
-                            @error('category') <span class="text-rose-500 text-[11px] font-bold block mt-1">⚠️ {{ $message }}</span> @enderror
+                            @error('category_id') <span class="text-rose-500 text-[11px] font-bold block mt-1">⚠️ {{ $message }}</span> @enderror
                         </div>
-
-                        @php
-                            $allProvinces = config('locations.vne_provinces', []);
-
-                            $initialName = $allProvinces[$city] ?? '';
-                        @endphp
 
                         <div class="space-y-2"
                             x-data="{
                                 open: false,
-                                searchLabel:  @entangle('searchCity'),
+                                searchLabel: @entangle('searchProvince'),
 
-                                selectItem(key, name) {
-                                    this.searchLabel = name; // Điền tên tiếng Việt vào input
-                                    this.open = false;       // Đóng dropdown
-                                    $wire.set('city', key);  // Đẩy mã $key chuẩn về Livewire để lưu DB
-                                    $wire.set('searchCity', name); // Cập nhật lại từ khóa tìm kiếm bằng chính tên vừa chọn
+                                selectItem(id, name) {
+                                    this.searchLabel = name;
+                                    this.open = false;
+                                    $wire.set('province_id', id);
+                                    $wire.set('searchProvince', name);
                                 }
                             }"
                             @click.away="open = false">
@@ -268,7 +268,7 @@ new class extends Component
 
                             <div class="relative">
                                 <input type="text"
-                                    wire:model.live.debounce.200ms="searchCity"
+                                    wire:model.live.debounce.200ms="searchProvince"
                                     x-model="searchLabel"
                                     @focus="open = true"
                                     @input="open = true"
@@ -282,19 +282,24 @@ new class extends Component
                                     style="display: none;">
 
                                     @php
-                                        $keyword = $searchCity ?? '';
+                                        $keyword = $searchProvince ?? '';
 
-                                        $filteredProvinces = empty($keyword) ? $allProvinces : array_filter($allProvinces, function($name) use ($keyword) {
-                                            return str_contains(mb_strtolower($name), mb_strtolower($keyword));
-                                        });
+                                        $filteredProvinces = Province::with('translations')
+                                            ->when($keyword, function($query) use ($keyword) {
+                                                $query->whereHas('translations', function($q) use ($keyword) {
+                                                    $q->where('name', 'like', '%' . $keyword . '%');
+                                                });
+                                            })
+                                            ->limit(50)
+                                            ->get();
                                     @endphp
 
-                                    @forelse($filteredProvinces as $key => $name)
+                                    @forelse($filteredProvinces as $province)
                                         <button type="button"
-                                                @mousedown="selectItem('{{ $key }}', '{{ __($name) }}')"
+                                                @mousedown="selectItem('{{ $province->id }}', '{{ $province->name }}')"
                                                 class="w-full flex items-center gap-3 px-4 py-3 hover:bg-rose-50 text-gray-700 rounded-xl transition-all group text-left">
                                             <i class="fa-solid fa-location-dot text-gray-400 group-hover:text-rose-500 transition-colors"></i>
-                                            <span class="font-medium text-sm">{{ __($name) }}</span>
+                                            <span class="font-medium text-sm">{{ $province->name }}</span>
                                         </button>
                                     @empty
                                         <div class="p-4 text-center text-sm text-gray-400 italic">

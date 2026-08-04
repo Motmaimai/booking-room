@@ -3,6 +3,7 @@
 use Livewire\Component;
 use App\Models\Place;
 use App\Models\Hotel;
+use App\Models\Province;
 use App\Models\PlaceComment;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
@@ -20,9 +21,9 @@ new class extends Component {
         $this->checkHasMore();
     }
 
-    public function selectProvince($provinceKey)
+    public function selectProvince($provinceId)
     {
-        $this->selectedProvince = $this->selectedProvince === $provinceKey ? null : $provinceKey;
+        $this->selectedProvince = $this->selectedProvince === $provinceId ? null : $provinceId;
         $this->perPage = 5;
         $this->checkHasMore();
     }
@@ -39,7 +40,7 @@ new class extends Component {
     {
         $query = Place::query()->where('is_published', true);
         if ($this->selectedProvince) {
-            $query->where('city', $this->selectedProvince);
+            $query->where('province_id', $this->selectedProvince);
         }
 
         $total = $query->count();
@@ -54,15 +55,15 @@ new class extends Component {
         }
         $seed = session()->get('homepage_random_seed');
 
-        $placesQuery = Place::with(['user', 'primaryImage', 'images', 'comments.user'])
+        $placesQuery = Place::with(['user', 'primaryImage', 'images', 'comments.user', 'province.translations'])
             ->where('is_published', true);
 
         $hotelsQuery = Hotel::with(['images', 'reviews'])
             ->where('is_active', true);
 
         if ($this->selectedProvince) {
-            $placesQuery->where('city', $this->selectedProvince)->inRandomOrder($seed);
-            $hotelsQuery->where('city', $this->selectedProvince)->inRandomOrder($seed);
+            $placesQuery->where('province_id', $this->selectedProvince)->inRandomOrder($seed);
+            $hotelsQuery->where('province_id', $this->selectedProvince)->inRandomOrder($seed);
         }
 
         $places = $placesQuery->take($this->perPage)->get();
@@ -85,7 +86,9 @@ new class extends Component {
             }
         }
 
-        $provinces = config('locations.vne_provinces', []);
+        $provinces = Province::with('translations')->get()->mapWithKeys(function ($province) {
+            return [$province->id => $province->name];
+        })->toArray();
 
         return [
             'feedItems' => $feedItems,
@@ -95,28 +98,32 @@ new class extends Component {
 
     public function getCityFromCoordinates($lat, $lng)
     {
-        $response = Http::get("https://nominatim.openstreetmap.org/reverse", [
-            'lat' => $lat,
-            'lon' => $lng,
-            'format' => 'json',
-            'accept-language' => 'vi'
-        ]);
+        try {
+            $response = Http::get("https://nominatim.openstreetmap.org/reverse", [
+                'lat' => $lat,
+                'lon' => $lng,
+                'format' => 'json',
+                'accept-language' => 'vi'
+            ]);
 
-        $data = $response->json();
+            $data = $response->json();
 
-        if (isset($data['address'])) {
-            $rawProvinceName = $data['address']['state'] ?? $data['address']['city'] ?? $data['address']['province'] ?? '';
+            if (isset($data['address'])) {
+                $rawProvinceName = $data['address']['state'] ?? $data['address']['city'] ?? $data['address']['province'] ?? '';
 
-            $allProvinces = config('locations.vne_provinces', []);
+                $provinces = Province::with('translations')->get();
 
-            foreach ($allProvinces as $key => $transKey) {
-                $provinceLabel = __($transKey);
-                if (mb_stripos(mb_strtolower($rawProvinceName), mb_strtolower(str_replace(['Tỉnh ', 'Thành phố '], '', $provinceLabel))) !== false) {
-                    $this->selectedProvince = $key;
-                    $this->checkHasMore();
-                    break;
+                foreach ($provinces as $province) {
+                    $provinceLabel = $province->name;
+                    if (mb_stripos(mb_strtolower($rawProvinceName), mb_strtolower(str_replace(['Tỉnh ', 'Thành phố '], '', $provinceLabel))) !== false) {
+                        $this->selectedProvince = $province->id;
+                        $this->checkHasMore();
+                        break;
+                    }
                 }
             }
+        } catch (\Exception $e) {
+            report($e);
         }
     }
 
@@ -184,7 +191,7 @@ new class extends Component {
 
                     @if($selectedProvince && isset($provinces[$selectedProvince]))
                         <span class="text-xs font-bold text-rose-500 bg-rose-50 px-2.5 py-1 rounded-lg border border-rose-100 animate-pulse">
-                            📍 {{ __($provinces[$selectedProvince]) }}
+                            📍 {{ $provinces[$selectedProvince] }}
                         </span>
                     @endif
                 </h3>
@@ -219,23 +226,23 @@ new class extends Component {
                 </button>
 
                 <div class="flex flex-row overflow-x-auto lg:flex-col gap-1.5 lg:max-h-[380px] lg:overflow-y-auto pb-2 lg:pb-0 pr-1 custom-scrollbar snap-x no-scrollbar">
-                    @foreach($provinces as $key => $name)
-                        <button wire:click="selectProvince('{{ $key }}')"
+                    @foreach($provinces as $id => $name)
+                        <button wire:click="selectProvince('{{ $id }}')"
                                 x-show="match('{{ $name }}')"
                                 x-transition:enter="transition ease-out duration-100"
                                 x-transition:enter-start="opacity-0 scale-95"
                                 x-transition:enter-end="opacity-100 scale-100"
                                 class="flex-shrink-0 snap-start text-left px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center justify-between border group whitespace-nowrap
-                                {{ $selectedProvince === $key
+                                {{ $selectedProvince === $id
                                     ? 'bg-rose-500/10 border-rose-500/30 text-rose-400 font-bold'
                                     : 'border-slate-800/60 lg:border-transparent text-slate-400 bg-slate-950/20 lg:bg-transparent hover:bg-slate-800/30 hover:text-slate-200' }}">
 
                             <span class="truncate flex items-center gap-2">
-                                <span class="opacity-60 group-hover:opacity-100 transition-opacity {{ $selectedProvince === $key ? 'opacity-100' : '' }}">📍</span>
-                                <span class="tracking-wide">{{ __($name) }}</span>
+                                <span class="opacity-60 group-hover:opacity-100 transition-opacity {{ $selectedProvince === $id ? 'opacity-100' : '' }}">📍</span>
+                                <span class="tracking-wide">{{ $name }}</span>
                             </span>
 
-                            @if($selectedProvince === $key)
+                            @if($selectedProvince === $id)
                                 <span class="text-[9px] bg-rose-500 text-white font-extrabold rounded-md px-1.5 py-0.5 shadow-sm uppercase tracking-wider ml-2 hidden lg:inline-block">Đang chọn</span>
                             @endif
                         </button>

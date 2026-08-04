@@ -6,6 +6,7 @@ use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use App\Models\Province;
 
 class SetUserLocationMiddleware
 {
@@ -45,15 +46,18 @@ class SetUserLocationMiddleware
             if (isset($data['address'])) {
                 $addr = $data['address'];
                 $rawProvinceName = $addr['state'] ?? $addr['city'] ?? $addr['province'] ?? '';
+                $cleanName = str_replace(['Tỉnh ', 'Thành phố '], '', $rawProvinceName);
 
-                // Dùng config để so khớp key tỉnh
-                $allProvinces = config('locations.vne_provinces', []);
+                // Lấy danh sách tỉnh kèm translations từ Model Province
+                $provinces = Province::with('translations')->get();
 
-                foreach ($allProvinces as $key => $transKey) {
-                    $provinceLabel = __($transKey);
+                foreach ($provinces as $province) {
+                    $provinceLabel = $province->name; // Sử dụng Accessor name từ model Province đã hỗ trợ đa ngôn ngữ
+                    $cleanProvinceLabel = str_replace(['Tỉnh ', 'Thành phố '], '', $provinceLabel);
+
                     // So khớp đơn giản
-                    if (mb_stripos($rawProvinceName, str_replace(['Tỉnh ', 'Thành phố '], '', $provinceLabel)) !== false) {
-                        session(['user_province' => $key]);
+                    if (mb_stripos($cleanName, $cleanProvinceLabel) !== false) {
+                        session(['user_province' => $province->slug]); // Hoặc $province->id tùy theo cách lưu trữ cột của bro
                         break;
                     }
                 }

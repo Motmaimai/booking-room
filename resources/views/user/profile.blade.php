@@ -35,7 +35,7 @@
                         </h2>
                     </div>
 
-                    <div class="bg-slate-900/50 backdrop-blur-xl border border-white/10 rounded-3xl flex flex-col relative overflow-hidden group/map min-h-[550px]">
+                    <div class="bg-slate-900/50 backdrop-blur-xl border border-white/10 rounded-3xl flex flex-col relative overflow-hidden group/map">
                         <livewire:travel-map :user="$user"/>
                     </div>
                 </div>

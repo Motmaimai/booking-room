@@ -2,6 +2,7 @@
 
 use Livewire\Component;
 use App\Models\Hotel;
+use App\Models\Province;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Http;
 use App\Traits\GeocodingTrait;
@@ -14,7 +15,7 @@ new class extends Component
 
     public string $name = '';
     public int $star_rating = 0;
-    public string $city = '';
+    public $province_id = null;
     public string $district = '';
     public string $address = '';
     public string $phone = '';
@@ -22,13 +23,12 @@ new class extends Component
     public string $lat = '';
     public string $lng = '';
 
-    public string $cityName = '';
+    public string $provinceName = '';
 
-    public function selectCity($key, $label)
+    public function selectProvince($id, $label)
     {
-        $this->city = $key;
-        $this->cityName = $label;
-        $this->showCityDropdown = false;
+        $this->province_id = $id;
+        $this->provinceName = $label;
     }
 
     public function mount(Hotel $hotel)
@@ -37,16 +37,19 @@ new class extends Component
 
         $this->name = $hotel->name ?? '';
         $this->star_rating = $hotel->star_rating ?? 0;
-        $this->city = $hotel->city ?? '';
+        $this->province_id = $hotel->province_id ?? null;
         $this->district = $hotel->district ?? '';
 
-        $allProvinces = config('locations.vne_provinces', []);
-
-        if (!empty($this->city) && isset($allProvinces[$this->city])) {
-            $this->cityName = __($allProvinces[$this->city]);
+        if (!empty($this->province_id)) {
+            $province = Province::with('translations')->find($this->province_id);
+            $this->provinceName = $province ? $province->name : '';
         } else {
-            $this->cityName = ''; // Hoặc để trống nếu chưa có
+            $this->provinceName = '';
         }
+        $this->lat = $hotel->lat ?? '';
+        $this->lng = $hotel->lng ?? '';
+
+        $this->district = $hotel->district ?? '';
 
         $this->address = $hotel->address ?? '';
         $this->phone = $hotel->phone ?? '';
@@ -58,7 +61,7 @@ new class extends Component
         $validated = $this->validate([
             'name' => 'required|string|max:255',
             'star_rating' => 'nullable|integer|min:0|max:5',
-            'city' => 'required|string|max:255',
+            'province_id' => 'required|exists:provinces,id',
             'district' => 'required|string|max:255',
             'address' => 'required|string|max:255',
             'phone' => 'nullable|string|max:20',
@@ -67,7 +70,7 @@ new class extends Component
             'lng' => 'nullable|numeric',
         ], [
             'name.required' => __('5272f78e-0250-4082-9d87-5032ead509bb'),
-            'city.required' => __('10a558e7-b58d-4c8a-a34b-c3e4c76a2798'),
+            'province_id.required' => __('10a558e7-b58d-4c8a-a34b-c3e4c76a2798'),
             'address.required' => __('71ddc5fc-a49d-4230-aeb5-8d3e62df6118'),
         ]);
 
@@ -75,8 +78,8 @@ new class extends Component
             $validated['slug'] = Str::slug($this->name) . '-' . Str::random(5);
         }
 
-        $validated['lat'] = $this->lat;
-        $validated['lng'] = $this->lng;
+        $validated['lat'] = !empty($this->lat) ? $this->lat : null;
+        $validated['lng'] = !empty($this->lng) ? $this->lng : null;
 
         $this->hotel->update($validated);
 
@@ -91,7 +94,7 @@ new class extends Component
 };
 ?>
 
-<div class="bg-white rounded-2xl shadow-sm border border-gray-200">
+<div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
     <div class="flex justify-between items-center mb-6 border-b pb-4">
         <h2 class="text-xl font-semibold text-gray-800">{{ __('640cf8b2-8968-41a0-86d5-705c4e44cf19') }}</h2>
         <div wire:loading wire:target="save" class="text-rose-500 text-sm italic">
@@ -115,7 +118,7 @@ new class extends Component
                 {{ __('52a8c2da-a0ea-4c32-bc13-b334748db245') }}
             </label>
 
-            <div class="flex items-center gap-2 px-4 py-2.5 border border-white/10 rounded-xl h-[44px]">
+            <div class="flex items-center gap-2 px-4 py-2.5 border border-gray-200 rounded-xl h-[44px]">
                 <button type="button"
                         @click="rating = 0"
                         class="text-xs font-medium text-rose-500 hover:text-rose-400 mr-2 transition-colors duration-200"
@@ -169,12 +172,18 @@ new class extends Component
                         alert('Trình duyệt không hỗ trợ truy cập vị trí.');
                     }
                 }
-            }">
+            }"
+            x-init="() => {
+                if (@js($lat) && @js($lng)) {
+                    getLocation();
+                }
+            }"
+            >
             <label class="text-xs font-black text-gray-400 uppercase tracking-[0.2em] ml-1">{{ __('dbeb59dd-cc29-44c9-86b5-0eaa8a11a13c') }}</label>
 
-            <div class="relative" x-data="{ open: false }">
+            <div class="relative mt-1" x-data="{ open: false }">
                 <input type="text"
-                    wire:model.live.debounce.200ms="cityName"
+                    wire:model.live.debounce.200ms="provinceName"
                     @focus="open = true"
                     @click.away="open = false"
                     placeholder="{{ __('7ade8832-4842-41f3-ba81-618a9f5563cf') }}"
@@ -185,18 +194,18 @@ new class extends Component
                     style="display: none;">
 
                     @php
-                        $allProvinces = config('locations.vne_provinces', []);
-                        $filtered = empty($cityName) ? $allProvinces : array_filter($allProvinces, function($val) use ($cityName) {
-                            return mb_stripos(__($val), $cityName) !== false;
+                        $provinces = Province::with('translations')->get();
+                        $filtered = empty($provinceName) ? $provinces : $provinces->filter(function($province) use ($provinceName) {
+                            return mb_stripos($province->name, $provinceName) !== false;
                         });
                     @endphp
 
-                    @forelse($filtered as $key => $label)
+                    @forelse($filtered as $province)
                         <button type="button"
                             @click="open = false"
-                            wire:click="selectCity('{{ $key }}', '{{ __($label) }}')"
+                            wire:click="selectProvince('{{ $province->id }}', '{{ $province->name }}')"
                             class="w-full flex items-center gap-3 px-4 py-3 hover:bg-rose-50 text-gray-700 rounded-xl text-left">
-                            <span class="font-medium text-sm">{{ __($label) }}</span>
+                            <span class="font-medium text-sm">{{ $province->name }}</span>
                         </button>
                     @empty
                         <div class="p-4 text-center text-sm text-gray-400 italic">
@@ -205,8 +214,9 @@ new class extends Component
                     @endforelse
                 </div>
             </div>
+            @error('province_id') <span class="text-red-500 text-[10px] mt-1">{{ $message }}</span> @enderror
 
-            <div>
+            <div class="mt-4">
                 <label class="text-xs font-black text-gray-400 uppercase tracking-[0.2em] ml-1">Quận / Huyện</label>
                 <input type="text" wire:model="district"
                     placeholder="Nhập quận/huyện..."

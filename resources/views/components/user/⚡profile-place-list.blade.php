@@ -37,7 +37,7 @@ new class extends Component {
 
     public function with(): array
     {
-        $places = Place::with(['primaryImage'])
+        $places = Place::with(['primaryImage','category','province'])
             ->withCount('likes')
             ->withCount('comments')
             ->where('user_id', $this->userId)
@@ -76,9 +76,9 @@ new class extends Component {
 
                         <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent"></div>
 
-                        @if($place->city)
+                        @if($place->province)
                             <span class="absolute top-3 left-3 px-2.5 py-1 bg-black/60 backdrop-blur-md text-white text-[10px] font-black uppercase tracking-widest rounded-lg">
-                                📍 {{ __(config('locations.vne_provinces.' . $place->city, $place->city)) }}
+                                📍 {{ $place->province->name }}
                             </span>
                         @endif
 
@@ -105,10 +105,12 @@ new class extends Component {
 
                     <div class="p-5 flex flex-col flex-1 justify-between">
                         <div class="space-y-1.5">
-                            <span class="text-[10px] font-black uppercase tracking-widest text-rose-500 bg-rose-50 px-2 py-0.5 rounded-md inline-block">
-                                {{ config('categories.checkin_types.' . $place->category . '.icon', config('categories.checkin_types.checkin.icon')) }}
-                                {{ __(config('categories.checkin_types.' . $place->category . '.label', config('categories.checkin_types.checkin.label'))) }}
-                            </span>
+                            @if($place->category)
+                                <span class="text-[10px] font-black uppercase tracking-widest text-rose-500 bg-rose-50 px-2 py-0.5 rounded-md inline-block">
+                                    {{ $place->category->icon }}
+                                    {{ $place->category->name }}
+                                </span>
+                            @endif
 
                             <h4 class="text-base font-black text-gray-900 tracking-tight line-clamp-1 group-hover:text-rose-500 transition-colors">
                                 <a href="{{ route('place.detail', $place->slug) }}">{{ $place->title }}</a>

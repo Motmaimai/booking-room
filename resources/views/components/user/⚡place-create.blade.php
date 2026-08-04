@@ -4,8 +4,9 @@ use Livewire\Component;
 use Livewire\WithFileUploads;
 use App\Models\Place;
 use App\Models\PlaceImage;
+use App\Models\Province;
+use App\Models\Category;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Http;
 use App\Traits\GeocodingTrait;
 
 new class extends Component
@@ -18,21 +19,19 @@ new class extends Component
     public $title = '';
     public $description = '';
     public $address = '';
-    public $city = '';
-    public $category = 'coffee';
+    public $province_id = '';
+    public $category_id = '';
     public $images = [];
 
-    public $searchCity = '';
+    public $searchProvince = '';
 
-    public $popularCities = [
-        'dalat'         => 'Đà Lạt',
-        'hanoi'         => 'Hà Nội',
-        'saigon'     => 'TP. Hồ Chí Minh',
-        'danang'        => 'Đà Nẵng',
-        'khanhhoa'      => 'Khánh Hòa (Nha Trang)',
-        'kiengiang'       => 'Phú Quốc',
-        'thanhhoa'      => 'Thanh Hóa',
-    ];
+    public function mount()
+    {
+        $firstCategory = Category::first();
+        if ($firstCategory) {
+            $this->category_id = $firstCategory->id;
+        }
+    }
 
     public function save()
     {
@@ -40,8 +39,8 @@ new class extends Component
             [
                 'title'       => 'required|min:5|max:255',
                 'address'     => 'required',
-                'city'        => 'required',
-                'category'    => 'required',
+                'province_id' => 'required',
+                'category_id' => 'required',
                 'images.*'    => 'image|max:5120',
                 'images'      => 'required|min:1|max:5',
             ],
@@ -53,9 +52,9 @@ new class extends Component
                 'description.min'      => __('b5419ebb-a128-4e53-b0f5-8c1de1b8f4b4'),
 
                 'address.required'     => __('f61c69c7-bdc6-42a4-9967-27dc68bc79de'),
-                'city.required'        => __('0faa7783-ef69-4571-86f2-c1e81041a991'),
+                'province_id.required' => __('0faa7783-ef69-4571-86f2-c1e81041a991'),
 
-                'category.required'    => __('9c68b2ba-ec48-43fa-91fb-ca4c091b8ce7'),
+                'category_id.required' => __('9c68b2ba-ec48-43fa-91fb-ca4c091b8ce7'),
 
                 'images.*.image'       => __('4b776782-42e2-4e39-bc3a-d73934a27ce5'),
                 'images.*.max'         => __('af0b1ad2-cc1a-4633-9dca-ed0c03c2656e'),
@@ -70,8 +69,8 @@ new class extends Component
             'title' => $this->title,
             'description' => $this->description,
             'address' => $this->address,
-            'city' => $this->city,
-            'category' => $this->category,
+            'province_id' => $this->province_id,
+            'category_id' => $this->category_id,
             'is_published' => true,
             'lat' => $this->lat,
             'lng' => $this->lng,
@@ -109,19 +108,9 @@ new class extends Component
         ]);
     }
 
-    public function with(): array
-    {
-        $allProvinces = config('locations.vne_provinces', []);
-
-        return [
-            'allProvinces' => $allProvinces,
-            'initialName' => ''
-        ];
-    }
-
     public function setCategory($value)
     {
-        $this->category = $value;
+        $this->category_id = $value;
     }
 
 };
@@ -254,29 +243,29 @@ new class extends Component
                 <div class="bg-white border border-slate-100 p-5 rounded-2xl shadow-sm space-y-3">
                     <label class="text-[11px] font-black text-slate-400 uppercase tracking-wider ml-1">{{ __('faa44736-54b3-4301-96de-77bd595388aa') }} <span class="text-rose-500">*</span></label>
                     <div class="flex flex-wrap gap-1.5 pt-0.5">
-                        @foreach(config('categories.checkin_types') as $key => $item)
+                        @php
+                            $categories = Category::with('translations')->get();
+                        @endphp
+                        @foreach($categories as $category)
                             <button type="button"
-                                wire:click="setCategory('{{ $key }}')"
+                                wire:click="setCategory('{{ $category->id }}')"
                                 wire:loading.attr="disabled"
                                 wire:target="setCategory"
                                 class="px-3 py-2 rounded-xl text-[11px] font-bold border transition-all transform active:scale-95 flex items-center gap-1
-                                {{ $category === $key
+                                {{ $category_id === $category->id
                                     ? 'bg-rose-500 text-white border-rose-500 shadow-sm shadow-rose-500/20'
                                     : 'bg-slate-50/60 text-slate-600 border-slate-200/60 hover:bg-slate-100 hover:text-slate-900'
                                 }}">
 
-                                <span wire:loading.remove wire:target="setCategory('{{ $key }}')">
-                                    {{ $item['icon'] }}
-                                </span>
-                                <span wire:loading wire:target="setCategory('{{ $key }}')">
-                                    <i class="fa-solid fa-circle-notch animate-spin"></i>
-                                </span>
+                                @if($category->icon)
+                                    <span>{{ $category->icon }}</span>
+                                @endif
 
-                                <span>{{ __($item['label']) }}</span>
+                                <span>{{ $category->name }}</span>
                             </button>
                         @endforeach
                     </div>
-                    @error('category') <span class="text-rose-500 text-[11px] font-bold block mt-1">⚠️ {{ $message }}</span> @enderror
+                    @error('category_id') <span class="text-rose-500 text-[11px] font-bold block mt-1">⚠️ {{ $message }}</span> @enderror
                 </div>
 
                 <div class="bg-white border border-slate-100 p-5 rounded-2xl shadow-sm space-y-4">
@@ -284,7 +273,7 @@ new class extends Component
                         <div class="bg-white border border-slate-100 p-5 rounded-2xl shadow-sm space-y-4"
                                 x-data="{
                                     open: false,
-                                    searchLabel: @entangle('searchCity'),
+                                    searchLabel: @entangle('searchProvince'),
 
                                     getLocation() {
                                         if (navigator.geolocation) {
@@ -294,21 +283,21 @@ new class extends Component
                                         }
                                     },
 
-                                    selectItem(key, name) {
+                                    selectItem(id, name) {
                                         this.searchLabel = name;
                                         this.open = false;
-                                        $wire.set('city', key);
-                                        $wire.set('searchCity', name);
+                                        $wire.set('province_id', id);
+                                        $wire.set('searchProvince', name);
                                     }
                                 }"
-                                x-init="if(!$wire.searchCity) getLocation()"
+                                x-init="getLocation()"
                             >
 
                             <label class="text-[11px] font-black text-slate-400 uppercase tracking-wider ml-1">{{ __('965a12c6-03c7-4ae0-9f4c-f1ac5211f359') }} <span class="text-rose-500">*</span></label>
 
                             <div class="relative">
                                 <input type="text"
-                                    wire:model.live.debounce.200ms="searchCity"
+                                    wire:model.live.debounce.200ms="searchProvince"
                                     x-model="searchLabel"
                                     @focus="open = true"
                                     @input="open = true"
@@ -321,18 +310,32 @@ new class extends Component
                                     style="display: none;">
 
                                     @php
-                                        $keyword = $searchCity ?? '';
-                                        $filteredProvinces = empty($keyword) ? $allProvinces : array_filter($allProvinces, function($name) use ($keyword) {
-                                            return str_contains(mb_strtolower($name), mb_strtolower($keyword));
-                                        });
+                                        $keyword = $searchProvince ?? '';
+                                        $currentLocale = app()->getLocale();
+
+                                        $filteredProvinces = Province::with(['translations' => function($query) use ($currentLocale) {
+                                                $query->where('locale', $currentLocale)
+                                                    ->orWhere('locale', 'vi');
+                                            }])
+                                            ->when($keyword, function($query) use ($keyword, $currentLocale) {
+                                                $query->whereHas('translations', function($q) use ($keyword, $currentLocale) {
+                                                    $q->where('name', 'like', '%' . $keyword . '%')
+                                                    ->where(function($subQ) use ($currentLocale) {
+                                                        $subQ->where('locale', $currentLocale)
+                                                            ->orWhere('locale', 'vi');
+                                                    });
+                                                });
+                                            })
+                                            ->limit(50)
+                                            ->get();
                                     @endphp
 
-                                    @forelse($filteredProvinces as $key => $name)
+                                    @forelse($filteredProvinces as $province)
                                         <button type="button"
-                                                @mousedown="selectItem('{{ $key }}', '{{ __($name) }}')"
+                                                @mousedown="selectItem('{{ $province->id }}', '{{ $province->name }}')"
                                                 class="w-full flex items-center gap-2 px-3 py-2 hover:bg-rose-50 hover:text-rose-600 rounded-lg transition-all text-left">
                                             <i class="fa-solid fa-location-dot text-slate-400 text-[10px]"></i>
-                                            <span class="font-bold text-xs">{{ __($name) }}</span>
+                                            <span class="font-bold text-xs">{{ $province->name }}</span>
                                         </button>
                                     @empty
                                         <div class="p-3 text-center text-xs text-slate-400 italic">
@@ -340,22 +343,11 @@ new class extends Component
                                         </div>
                                     @endforelse
                                 </div>
-
-                                <div class="flex flex-wrap gap-1 mt-2">
-                                    @foreach($popularCities as $key => $name)
-                                        <button type="button"
-                                                @click="selectItem('{{ $key }}', '{{ __($name) }}')"
-                                                class="text-[10px] font-bold px-2 py-1 rounded-md transition-colors"
-                                                :class="searchLabel === '{{ $name }}' ? 'bg-rose-500 text-white' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'">
-                                            {{ $name }}
-                                        </button>
-                                    @endforeach
-                                </div>
                             </div>
-                            @error('city') <span class="text-rose-500 text-[11px] font-bold block mt-1">⚠️ {{ $message }}</span> @enderror
+                            @error('province_id') <span class="text-rose-500 text-[11px] font-bold block mt-1">⚠️ {{ $message }}</span> @enderror
                         </div>
 
-                        <div class="space-y-1.5 md:col-span-7" x-data="{
+                        <div class="space-y-1.5 md:col-span-7 mt-4" x-data="{
                                 lat: @entangle('lat'),
                                 lng: @entangle('lng'),
                                 getLocation() {
@@ -412,7 +404,6 @@ new class extends Component
 
             </div>
 
-            <!-- Nút Submit Cố Định Dưới Đáy Màn Hình (Chỉ hiển thị trên Mobile) -->
             <div class="lg:hidden fixed bottom-0 left-0 right-0 p-4 bg-white/90 backdrop-blur-md border-t border-slate-100 z-40 shadow-lg">
                 <button type="submit" wire:loading.attr="disabled" wire:target="save"
                     class="w-full py-3.5 bg-gradient-to-r from-rose-500 to-pink-600 text-white rounded-xl font-black text-xs uppercase tracking-widest hover:from-rose-600 hover:to-pink-700 transition-all shadow-md shadow-rose-500/20 active:scale-[0.98] flex items-center justify-center gap-2">

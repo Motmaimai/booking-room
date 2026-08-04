@@ -8,7 +8,7 @@ new class extends Component {
     public function with(): array
     {
         return [
-            'trendingPlaces' => Place::query()
+            'trendingPlaces' => Place::with('category.translations')
                 ->where('is_published', true)
                 ->withCount('likes')
                 ->with(['user', 'primaryImage'])
@@ -78,9 +78,11 @@ new class extends Component {
                                     <span class="flex items-center gap-1 text-xs md:text-sm bg-white/10 backdrop-blur-sm px-2 py-1 rounded-lg">
                                         ❤️ {{ number_format($place->likes_count) }}
                                     </span>
+                                    @if ($place->province)
                                     <span class="text-white/80 text-xs md:text-sm">
-                                        📍 {{ __(config('locations.vne_provinces.' . $place->city, $place->city)) }}
+                                        📍 {{ $place->province->name }}
                                     </span>
+                                    @endif
                                 </div>
                             </div>
                         </a>

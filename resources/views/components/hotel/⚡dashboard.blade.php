@@ -48,7 +48,7 @@ new class extends Component {
     {
         $userId = Auth::id();
 
-        $hotel = Hotel::where('owner_id', $userId)->with(['roomTypes', 'reviews'])->first();
+        $hotel = Hotel::where('owner_id', $userId)->with(['roomTypes', 'reviews', 'province'])->first();
 
         $wallet = Wallet::where('user_id', $userId)
             ->where('type', Wallet::TYPE_HOTEL)
@@ -292,9 +292,11 @@ new class extends Component {
                         <div class="space-y-6 relative z-10">
                             <div>
                                 <p class="text-[9px] font-black text-gray-500 uppercase tracking-[0.2em] mb-1">{{ __('c16e76e8-5113-41a5-9d86-82848f4ff323') }}</p>
-                                <p class="text-sm font-bold leading-relaxed text-gray-200">
-                                    {{ $hotel->address }}, {{ $hotel->district }}, {{ __(config('locations.vne_provinces.' . $hotel->city, $hotel->city)) }}
-                                </p>
+                                @if ($hotel->province)
+                                    <p class="text-sm font-bold leading-relaxed text-gray-200">
+                                        {{ $hotel->address }}, {{ $hotel->district }}, {{ $hotel->province->name }}
+                                    </p>
+                                @endif
                             </div>
                             <div class="grid grid-cols-2 gap-4">
                                 <div>

@@ -4,6 +4,8 @@ use Livewire\Component;
 use App\Models\Place;
 use App\Models\PlaceLike;
 use App\Models\Notification;
+use App\Models\Province;
+use App\Models\Category;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Http\Request;
 use Livewire\WithPagination;
@@ -25,48 +27,34 @@ new class extends Component
         if (empty($this->searchCityLabel)) {
             $this->searchCityLabel = __('ae528168-40d4-4695-a29e-5bddd265ec18');
         }
-
-        if ($request->has('province')) {
-            $provinceKey = $request->query('province');
-            $provinces = config('locations.vne_provinces');
-
-            if (isset($provinces[$provinceKey])) {
-                $this->searchCity = $provinceKey;
-                $this->searchCityLabel = __($provinces[$provinceKey]);
-            }
-        }
     }
 
     public function with()
     {
-
-        $query = Place::with(['user', 'images', 'likes', 'comments'])
+        $query = Place::with(['user', 'images', 'likes', 'comments', 'category', 'province'])
             ->where('is_published', true);
 
         $priorityProvince = session('user_province') ?? $this->userCurrentProvince;
 
-        if ($this->search || $this->searchCity) {
+        if ($this->search) {
+            $query->where('title', 'like', '%' . $this->search . '%');
+        }
 
-            $query->where(function($q) {
-                $q->where('title', 'like', '%' . $this->search . '%')
-                ->where('city', 'like', '%' . $this->searchCity . '%');
-            });
-
+        if ($this->searchCity) {
+            $query->where('province_id', $this->searchCity);
         }
 
         if ($priorityProvince) {
-            $query->orderByRaw("CASE WHEN city = ? THEN 0 ELSE 1 END", [$priorityProvince]);
+            $query->orderByRaw("CASE WHEN province_id = ? THEN 0 ELSE 1 END", [$priorityProvince]);
         }
 
         if ($this->category) {
-            $query->where('category', $this->category);
+            $query->where('category_id', $this->category);
         }
-
-        $query->latest();
 
         return [
             'places'        => $query->latest()->paginate(50),
-            'allProvinces'  => config('locations.vne_provinces', [])
+            'allProvinces'  => Province::with('translations')->get()
         ];
     }
 
@@ -137,31 +125,39 @@ new class extends Component
 
     public function getCityFromCoordinates($lat, $lng)
     {
-        $response = Http::withHeaders([
-            'User-Agent' => 'CheckinNao/1.0'
-        ])->get("https://nominatim.openstreetmap.org/reverse", [
-            'lat' => $lat,
-            'lon' => $lng,
-            'format' => 'json',
-            'accept-language' => 'vi'
-        ]);
+        try {
+            $response = Http::withHeaders([
+                'User-Agent' => 'CheckinNao/1.0'
+            ])->get("https://nominatim.openstreetmap.org/reverse", [
+                'lat' => $lat,
+                'lon' => $lng,
+                'format' => 'json',
+                'accept-language' => 'vi'
+            ]);
 
-        $data = $response->json();
+            $data = $response->json();
 
-        if (isset($data['address'])) {
-            $rawProvinceName = $data['address']['state'] ?? $data['address']['city'] ?? $data['address']['province'] ?? '';
-            $allProvinces = config('locations.vne_provinces', []);
+            if (isset($data['address'])) {
+                $rawProvinceName = $data['address']['state'] ?? $data['address']['city'] ?? $data['address']['province'] ?? '';
 
-            foreach ($allProvinces as $key => $transKey) {
-                $provinceLabel = __($transKey);
-                if (mb_stripos(mb_strtolower($rawProvinceName), mb_strtolower(str_replace(['Tỉnh ', 'Thành phố '], '', $provinceLabel))) !== false) {
-                    $this->userCurrentProvince = $key;
-                    session(['user_province' => $key]);
-                    break;
+                $provinces = Province::with('translations')->get();
+
+                foreach ($provinces as $province) {
+                    $provinceLabel = $province->name; // Sử dụng Accessor name hỗ trợ đa ngôn ngữ từ model
+                    $cleanProvinceLabel = str_replace(['Tỉnh ', 'Thành phố '], '', $provinceLabel);
+
+                    if (mb_stripos(mb_strtolower($rawProvinceName), mb_strtolower($cleanProvinceLabel)) !== false) {
+                        $this->userCurrentProvince = $province->slug; // Hoặc $province->id tùy theo cách lưu trữ cột của bro
+                        session(['user_province' => $province->slug]); // Hoặc $province->id tương ứng
+                        break;
+                    }
                 }
             }
+        } catch (\Exception $e) {
+            report($e);
         }
     }
+
 };
 ?>
 
@@ -242,21 +238,22 @@ new class extends Component
                     </button>
 
                     @php
-                        $keyword = $searchCityLabel ?? '';
+                        $keyword = trim($searchCityLabel ?? '');
+                        $provincesList = $allProvinces ?? [];
 
                         $filteredProvinces = ($keyword === __('ae528168-40d4-4695-a29e-5bddd265ec18') || empty($keyword))
-                            ? $allProvinces
-                            : array_filter($allProvinces, function($name) use ($keyword) {
-                                return str_contains(mb_strtolower($name), mb_strtolower($keyword));
+                            ? $provincesList
+                            : $provincesList->filter(function($province) use ($keyword) {
+                                return mb_stripos($province->name, $keyword) !== false;
                             });
                     @endphp
 
-                    @forelse($filteredProvinces as $key => $name)
+                    @forelse($filteredProvinces as $province)
                         <button type="button"
-                                @mousedown="open = false; $wire.set('searchCity', '{{ $key }}'); $wire.set('searchCityLabel', '{{ __($name) }}');"
+                                @mousedown="open = false; $wire.set('searchCity', '{{ $province->id }}'); $wire.set('searchCityLabel', '{{ $province->name }}');"
                                 class="w-full flex items-center gap-3 px-4 py-3 hover:bg-rose-50 text-gray-700 rounded-xl transition-all group text-left">
                             <i class="fa-solid fa-location-dot text-gray-400 group-hover:text-rose-500 transition-colors"></i>
-                            <span class="font-medium text-sm">{{ __($name) }}</span>
+                            <span class="font-medium text-sm">{{ $province->name }}</span>
                         </button>
                     @empty
                         <div class="p-4 text-center text-xs text-gray-400 italic">
@@ -287,17 +284,19 @@ new class extends Component
             {{ __('000fdc2d-b1a1-4135-8027-0b025b7433db') }}
         </button>
 
-        @foreach(config('categories.checkin_types') as $id => $info)
-            <button wire:click="setCategory('{{ $id }}')"
+        @foreach(\App\Models\Category::all() as $cat)
+            <button wire:click="setCategory('{{ $cat->id }}')"
                 wire:loading.attr="disabled"
                 wire:target="setCategory"
                 class="flex items-center gap-2 px-5 py-2.5 rounded-xl border transition-all shrink-0 font-bold text-xs uppercase tracking-wider
-                {{ $category === $id ? 'bg-black text-white border-black' : 'bg-white text-gray-500 border-gray-100 hover:border-gray-300' }}">
+                {{ $category === $cat->id ? 'bg-black text-white border-black' : 'bg-white text-gray-500 border-gray-100 hover:border-gray-300' }}">
 
-                <i wire:loading wire:target="setCategory('{{ $id }}')" class="fa-solid fa-spinner fa-spin mr-1"></i>
+                <i wire:loading wire:target="setCategory('{{ $cat->id }}')" class="fa-solid fa-spinner fa-spin mr-1"></i>
 
-                <span>{{ $info['icon'] }}</span>
-                {{ __($info['label']) }}
+                @if($cat->icon)
+                    <span>{{ $cat->icon }}</span>
+                @endif
+                {{ $cat->name }}
             </button>
         @endforeach
     </div>
@@ -338,7 +337,7 @@ new class extends Component
                             </a>
 
                             <p class="text-[11px] font-medium text-gray-300 mt-1 flex items-center gap-1">
-                                <i class="fa-solid fa-location-dot text-[10px]"></i> {{ __(config('locations.vne_provinces.' . $place->city, $place->city)) }}
+                                <i class="fa-solid fa-location-dot text-[10px]"></i> {{ $place->province ? $place->province->name : '' }}
                             </p>
                         </div>
                         <button

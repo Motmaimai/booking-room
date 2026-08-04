@@ -5,6 +5,8 @@ namespace App\Livewire;
 use Livewire\Component;
 use App\Models\User;
 use App\Models\Place;
+use App\Models\Province;
+use App\Models\Category;
 use Illuminate\Support\Facades\Auth;
 use App\Traits\HasTravelRank;
 
@@ -21,6 +23,7 @@ new class extends Component {
     public $userLevel = 1;
     public $levelTitle = 'Sơ Cấp';
     public $rankTitle = 'Tân Thủ 📍';
+    public $visitedProvinces = [];
     public $categoryStats = [];
 
     public function mount(User $user)
@@ -28,7 +31,8 @@ new class extends Component {
         $this->user = $user;
 
         $this->rankTitle = __('d6acefed-2a8c-4d5d-8d53-9383c85afecf') . ' 📍';
-        $this->totalProvinces = count(config('locations.vne_provinces', []));
+
+        $this->totalProvinces = Province::count();
 
         $this->calculateProgress();
     }
@@ -37,12 +41,12 @@ new class extends Component {
     {
         $user = $this->user;
 
-        $userPlaces = Place::select('city', 'category')
+        $userPlaces = Place::select('province_id', 'category_id')
             ->where('user_id', $user->id)
             ->where('is_published', true)
             ->get();
 
-        $this->visitedProvinces = $userPlaces->whereNotNull('city')->pluck('city')->unique()->toArray();
+        $this->visitedProvinces = $userPlaces->whereNotNull('province_id')->pluck('province_id')->unique()->toArray();
         $this->visitedCount = count($this->visitedProvinces);
 
         if ($this->totalProvinces > 0) {
@@ -51,33 +55,13 @@ new class extends Component {
 
         $this->totalPlacesCount = $userPlaces->count();
 
-        $this->categoryStats = $userPlaces->groupBy('category')
+        $this->categoryStats = $userPlaces->groupBy('category_id')
             ->mapWithKeys(function ($group, $key) {
                 return [$key => $group->count()];
             })->toArray();
 
         $this->determineRank();
         $this->determineLevel();
-    }
-
-    public function calculateUserStats()
-    {
-        $userPlaces = Place::select('city')
-            ->where('user_id', $this->user->id)
-            ->where('is_published', true)
-            ->get();
-
-        $this->totalPlacesCount = $userPlaces->count();
-
-        $uniqueCities = $userPlaces->pluck('city')
-            ->map(fn($item) => trim(mb_strtolower($item)))
-            ->unique()
-            ->filter();
-
-        $this->visitedCount = $uniqueCities->count();
-
-        $this->levelTitle = $this->determineLevel($this->totalPlacesCount);
-        $this->rankTitle = $this->determineRank($this->visitedCount);
     }
 
     private function determineLevel()
@@ -106,10 +90,13 @@ new class extends Component {
         $this->isFollowing = !$this->isFollowing;
     }
 
-     public function with(): array
+    public function with(): array
     {
+        // Lấy danh sách categories kèm translations để hiển thị tên chuẩn đa ngôn ngữ và icon
+        $categories = Category::with('translations')->get();
+
         return [
-            'checkinTypes' => config('categories.checkin_types', [])
+            'categories' => $categories
         ];
     }
 }
@@ -182,19 +169,19 @@ new class extends Component {
         </div>
 
         <div class="px-6 border-t border-gray-100 flex overflow-x-auto scrollbar-none">
-            <div class="grid grid-cols-6 mt-4 mb-4">
-                @foreach($checkinTypes as $key => $type)
-                    <div class="m-1 bg-gradient-to-br from-rose-50/40 to-pink-50/10 border border-rose-100/40 rounded-2xl p-2.5 flex items-center gap-2.5 transition-all hover:scale-[1.02] hover:shadow-sm group/item">
+            <div class="grid grid-flow-col auto-cols-max gap-2 mt-4 mb-4">
+                @foreach($categories as $category)
+                    <div class="bg-gradient-to-br from-rose-50/40 to-pink-50/10 border border-rose-100/40 rounded-2xl p-2.5 flex items-center gap-2.5 transition-all hover:scale-[1.02] hover:shadow-sm group/item min-w-[150px]">
                         <div class="w-8 h-8 rounded-xl bg-white border border-rose-100/60 shadow-sm flex items-center justify-center text-sm shrink-0 group-hover/item:scale-110 transition-transform">
-                            {{ $type['icon'] ?? '📍' }}
+                            {{ $category->icon ?? '📍' }}
                         </div>
                         <div class="space-y-0.5 min-w-0">
-                            <p class="text-[9px] font-black text-gray-400 uppercase tracking-wider truncate" title="{{ $type['label'] }}">
-                                {{ __($type['label']) }}
+                            <p class="text-[9px] font-black text-gray-400 uppercase tracking-wider truncate" title="{{ $category->name }}">
+                                {{ $category->name }}
                             </p>
                             <p class="text-xs font-black text-gray-800 flex items-baseline gap-0.5">
                                 <span class="text-rose-500 text-[10px]">✓</span>
-                                <span>{{ $categoryStats[$key] ?? 0 }}</span>
+                                <span>{{ $categoryStats[$category->id] ?? 0 }}</span>
                                 <span class="text-[9px] text-gray-400 font-bold lowercase tracking-tighter">{{ __('6e831464-cf9d-4dac-abf9-97e3910c728e') }}</span>
                             </p>
                         </div>
