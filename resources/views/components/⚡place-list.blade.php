@@ -45,7 +45,9 @@ new class extends Component
         }
 
         if ($priorityProvince) {
-            $query->orderByRaw("CASE WHEN province_id = ? THEN 0 ELSE 1 END", [$priorityProvince]);
+            $query->leftJoin('provinces', 'places.province_id', '=', 'provinces.id')
+                  ->orderByRaw("CASE WHEN provinces.slug = ? THEN 0 ELSE 1 END", [$priorityProvince])
+                  ->select('places.*');
         }
 
         if ($this->category) {
@@ -143,12 +145,13 @@ new class extends Component
                 $provinces = Province::with('translations')->get();
 
                 foreach ($provinces as $province) {
-                    $provinceLabel = $province->name; // Sử dụng Accessor name hỗ trợ đa ngôn ngữ từ model
+                    $provinceLabel = $province->name;
                     $cleanProvinceLabel = str_replace(['Tỉnh ', 'Thành phố '], '', $provinceLabel);
+                    $cleanProvinceLocal = str_replace(['Tỉnh ', 'Thành phố '], '', $rawProvinceName);
 
-                    if (mb_stripos(mb_strtolower($rawProvinceName), mb_strtolower($cleanProvinceLabel)) !== false) {
-                        $this->userCurrentProvince = $province->slug; // Hoặc $province->id tùy theo cách lưu trữ cột của bro
-                        session(['user_province' => $province->slug]); // Hoặc $province->id tương ứng
+                    if (mb_stripos(mb_strtolower($cleanProvinceLocal), mb_strtolower($cleanProvinceLabel)) !== false) {
+                        $this->userCurrentProvince = $province->slug;
+                        session(['user_province' => $province->slug]);
                         break;
                     }
                 }

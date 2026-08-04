@@ -43,12 +43,12 @@ class PlaceInfolist
                             ->icon('heroicon-m-map-pin')
                             ->columnSpanFull(),
 
-                        TextEntry::make('city')
+                        TextEntry::make('province.name')
                             ->label('Thành phố')
                             ->badge()
                             ->color('info'),
 
-                        TextEntry::make('category')
+                        TextEntry::make('category.name')
                             ->label('Danh mục')
                             ->badge()
                             ->color('warning'),

@@ -60,8 +60,10 @@ class HotelInfolist
                                 TextEntry::make('country')
                                     ->placeholder('-'),
 
-                                TextEntry::make('city')
-                                    ->placeholder('-'),
+                                TextEntry::make('province.name')
+                                    ->label('Thành phố')
+                                    ->badge()
+                                    ->color('info'),
 
                                 TextEntry::make('district')
                                     ->placeholder('-'),

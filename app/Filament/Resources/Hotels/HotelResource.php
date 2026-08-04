@@ -50,7 +50,6 @@ class HotelResource extends Resource
     {
         return [
             'index' => ListHotels::route('/'),
-            'create' => CreateHotel::route('/create'),
             'view' => ViewHotel::route('/{record}'),
             'edit' => EditHotel::route('/{record}/edit'),
         ];

@@ -39,7 +39,7 @@ new class extends Component {
             <p class="text-[11px] text-slate-400 mt-0.5">Những vùng đất đã đặt chân đến</p>
         </div>
         <div class="inline-flex items-center px-2.5 py-1 rounded-full bg-rose-500/10 border border-rose-500/30 text-rose-400 text-[11px] font-semibold w-fit">
-            Đã check-in: <span class="font-bold ml-1" x-text="visited.length"></span> tỉnh thành
+            Đã check-in: <span class="font-bold ml-1 mr-1" x-text="visited.length"></span> tỉnh thành
         </div>
     </div>
 

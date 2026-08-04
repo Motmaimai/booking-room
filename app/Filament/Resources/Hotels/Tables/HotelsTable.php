@@ -48,7 +48,8 @@ class HotelsTable
                     ->searchable()
                     ->toggleable(isToggledHiddenByDefault: true),
 
-                TextColumn::make('city')
+                TextColumn::make('province.name')
+                    ->label('Thành phố')
                     ->searchable()
                     ->sortable(),
 

@@ -54,16 +54,19 @@ class PlacesTable
                     ->searchable()
                     ->toggleable(isToggledHiddenByDefault: true),
 
-                TextColumn::make('city')
+                TextColumn::make('province.name')
                     ->label('Thành phố')
                     ->badge() // Biến thành dạng badge cho đẹp mắt
                     ->color('info')
-                    ->searchable(),
+                    ->searchable()
+                    ->sortable(),
 
-                TextColumn::make('category')
+                TextColumn::make('category.name')
                     ->label('Danh mục')
                     ->badge()
-                    ->searchable(),
+                    ->color('warning') // Có thể tùy chỉnh màu cho danh mục nếu thích
+                    ->searchable()
+                    ->sortable(),
 
                 TextColumn::make('views')
                     ->label('Lượt xem')
