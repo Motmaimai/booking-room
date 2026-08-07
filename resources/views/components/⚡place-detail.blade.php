@@ -7,15 +7,20 @@ use App\Models\PlaceComment;
 use App\Models\Notification;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 
 new class extends Component {
     public $place;
     public $commentBody = '';
-    public $selectedImage = null;
+
+    public $lightboxImages = [];
+    public $lightboxIndex = null;
 
     public function mount(Place $place )
     {
         $this->place = $place;
+        $sortedImages = $place->images->sortByDesc('is_primary')->values();
+        $this->lightboxImages = $sortedImages->map(fn($img) => Storage::url($img->image))->toArray();
     }
 
     public function toggleLike()
@@ -61,12 +66,12 @@ new class extends Component {
 
         if ($this->place->user_id !== Auth::id()) {
             Notification::create([
-                'user_id'    => $this->place->user_id, // ID của chủ bài viết nhận thông báo
+                'user_id'    => $this->place->user_id,
                 'title'      => __('Thông báo mới'),
                 'content'    => Auth::user()->name . ' ' . __('đã bình luận về bài viết của bạn: ') . '"' . Str::limit($this->place->title, 30) . '"',
-                'icon'       => 'fa-regular fa-comment', // Hoặc icon tùy ý bro
+                'icon'       => 'fa-regular fa-comment',
                 'type'       => Notification::TYPE_INFO,
-                'action_url' => route('place.detail', $this->place->slug), // Đường dẫn khi click vào thông báo (điều chỉnh route cho khớp với hệ thống của bro)
+                'action_url' => route('place.detail', $this->place->slug),
             ]);
         }
 
@@ -74,14 +79,28 @@ new class extends Component {
         $this->place->load('comments.user');
     }
 
-    public function openLightbox($imagePath)
+    public function openLightbox($index)
     {
-        $this->selectedImage = $imagePath;
+        $this->lightboxIndex = $index;
     }
 
     public function closeLightbox()
     {
-        $this->selectedImage = null;
+        $this->lightboxIndex = null;
+    }
+
+    public function nextImage()
+    {
+        if (!empty($this->lightboxImages)) {
+            $this->lightboxIndex = ($this->lightboxIndex + 1) % count($this->lightboxImages);
+        }
+    }
+
+    public function prevImage()
+    {
+        if (!empty($this->lightboxImages)) {
+            $this->lightboxIndex = ($this->lightboxIndex - 1 + count($this->lightboxImages)) % count($this->lightboxImages);
+        }
     }
 };
 ?>
@@ -148,13 +167,13 @@ new class extends Component {
 
         <div class="grid grid-cols-2 gap-4">
             @php
-                $sortedImages = $place->images->sortByDesc('is_primary')->values();;
+                $sortedImages = $place->images->sortByDesc('is_primary')->values();
             @endphp
 
             @foreach($sortedImages as $index => $image)
                 <div class="{{ $index === 0 ? 'col-span-2 aspect-video' : 'aspect-square' }}
                             relative rounded-[2rem] overflow-hidden shadow-lg group cursor-zoom-in"
-                     wire:click="openLightbox('{{ Storage::url($image->image) }}')">
+                     wire:click="openLightbox({{ $index }})">
 
                     <img src="{{ Storage::url($image->image) }}"
                          class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
@@ -173,56 +192,57 @@ new class extends Component {
         </div>
     </div>
 
+
     <div class="border-t border-gray-100">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 py-4 px-4 sm:px-6 border-y border-gray-100 my-6 bg-slate-50/50 rounded-2xl">
 
-        <div class="flex items-center justify-between sm:justify-start gap-6 border-b sm:border-b-0 border-gray-200/60 pb-3 sm:pb-0">
-            <button wire:click="toggleLike" class="flex items-center gap-2 group transition-all">
-                <span class="w-9 h-9 rounded-full flex items-center justify-center transition-colors shadow-sm
-                    {{ $place->isLikedBy(Auth::user()) ? 'bg-rose-500 text-white' : 'bg-white text-gray-500 group-hover:bg-rose-50' }}">
-                    <i class="fa-{{ $place->isLikedBy(Auth::user()) ? 'solid' : 'regular' }} fa-heart text-sm {{ $place->isLikedBy(Auth::user()) ? 'animate-pulse' : 'group-hover:text-rose-500' }}"></i>
-                </span>
-                <span class="text-xs font-bold {{ $place->isLikedBy(Auth::user()) ? 'text-rose-600' : 'text-gray-600' }}">
-                    {{ number_format($place->likes->count()) }} {{ __('cae8fe84-1eaa-44a7-9eac-789987bfe2aa') }}
-                </span>
-            </button>
+            <div class="flex items-center justify-between sm:justify-start gap-6 border-b sm:border-b-0 border-gray-200/60 pb-3 sm:pb-0">
+                <button wire:click="toggleLike" class="flex items-center gap-2 group transition-all">
+                    <span class="w-9 h-9 rounded-full flex items-center justify-center transition-colors shadow-sm
+                        {{ $place->isLikedBy(Auth::user()) ? 'bg-rose-500 text-white' : 'bg-white text-gray-500 group-hover:bg-rose-50' }}">
+                        <i class="fa-{{ $place->isLikedBy(Auth::user()) ? 'solid' : 'regular' }} fa-heart text-sm {{ $place->isLikedBy(Auth::user()) ? 'animate-pulse' : 'group-hover:text-rose-500' }}"></i>
+                    </span>
+                    <span class="text-xs font-bold {{ $place->isLikedBy(Auth::user()) ? 'text-rose-600' : 'text-gray-600' }}">
+                        {{ number_format($place->likes->count()) }} {{ __('cae8fe84-1eaa-44a7-9eac-789987bfe2aa') }}
+                    </span>
+                </button>
 
-            <div class="flex items-center gap-2 text-gray-500">
-                <span class="w-9 h-9 rounded-full bg-white shadow-sm flex items-center justify-center">
-                    <i class="fa-regular fa-comment text-sm"></i>
+                <div class="flex items-center gap-2 text-gray-500">
+                    <span class="w-9 h-9 rounded-full bg-white shadow-sm flex items-center justify-center">
+                        <i class="fa-regular fa-comment text-sm"></i>
+                    </span>
+                    <span class="text-xs font-bold text-gray-600">
+                        {{ number_format($place->comments->count()) }} {{ __('9cbf673b-41e4-4dd3-bce4-e3260543005f') }}
+                    </span>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-2.5">
+                <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider mr-1 hidden sm:inline-block">
+                    {{ __('cfefd78a-10e5-45d9-b007-01544396ac2c') }}:
                 </span>
-                <span class="text-xs font-bold text-gray-600">
-                    {{ number_format($place->comments->count()) }} {{ __('9cbf673b-41e4-4dd3-bce4-e3260543005f') }}
-                </span>
+
+                <a href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode(request()->url()) }}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-2 sm:py-1.5 rounded-full bg-[#1877F2]/10 hover:bg-[#1877F2] text-[#1877F2] hover:text-white text-xs font-bold transition-all duration-300 shadow-sm"
+                title="Chia sẻ lên Facebook">
+                    <i class="fa-brands fa-facebook text-sm"></i>
+                    <span class="text-[11px]">Facebook</span>
+                </a>
+
+                <a href="https://zalo.me/share?url={{ urlencode(request()->url()) }}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-2 sm:py-1.5 rounded-full bg-[#0068FF]/10 hover:bg-[#0068FF] text-[#0068FF] hover:text-white text-xs font-bold transition-all duration-300 shadow-sm"
+                title="Chia sẻ qua Zalo">
+                    <span class="w-4 h-4 rounded bg-[#0068FF] group-hover/zalo:bg-white flex items-center justify-center text-white group-hover/zalo:text-[#0068FF] font-black text-[10px] leading-none transition-colors duration-300">
+                        Z
+                    </span>
+                    <span class="text-[11px]">Zalo</span>
+                </a>
             </div>
         </div>
-
-        <div class="flex items-center justify-end gap-2.5">
-            <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider mr-1 hidden sm:inline-block">
-                {{ __('cfefd78a-10e5-45d9-b007-01544396ac2c') }}:
-            </span>
-
-            <a href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode(request()->url()) }}"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-2 sm:py-1.5 rounded-full bg-[#1877F2]/10 hover:bg-[#1877F2] text-[#1877F2] hover:text-white text-xs font-bold transition-all duration-300 shadow-sm"
-            title="Chia sẻ lên Facebook">
-                <i class="fa-brands fa-facebook text-sm"></i>
-                <span class="text-[11px]">Facebook</span>
-            </a>
-
-            <a href="https://zalo.me/share?url={{ urlencode(request()->url()) }}"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-2 sm:py-1.5 rounded-full bg-[#0068FF]/10 hover:bg-[#0068FF] text-[#0068FF] hover:text-white text-xs font-bold transition-all duration-300 shadow-sm"
-            title="Chia sẻ qua Zalo">
-                <span class="w-4 h-4 rounded bg-[#0068FF] group-hover/zalo:bg-white flex items-center justify-center text-white group-hover/zalo:text-[#0068FF] font-black text-[10px] leading-none transition-colors duration-300">
-                    Z
-                </span>
-                <span class="text-[11px]">Zalo</span>
-            </a>
-        </div>
-    </div>
 
         <div class="bg-gray-50 rounded-[2rem] sm:rounded-[2.5rem] p-4 sm:p-8 mb-12">
             <h3 class="text-lg font-black mb-6 uppercase tracking-tight px-2 sm:px-0">{{ __('bc116787-acd2-4c80-a483-eb50fc783f62') }}</h3>
@@ -265,20 +285,54 @@ new class extends Component {
         </div>
     </div>
 
-    @if($selectedImage)
-        <div class="fixed inset-0 z-[100] flex items-center justify-center backdrop-blur-md transition-all animate-fade-in"
+    @if($lightboxIndex !== null && isset($lightboxImages[$lightboxIndex]))
+        <div class="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 backdrop-blur-md transition-all animate-fade-in"
              wire:click="closeLightbox">
 
-            <button class="absolute top-6 right-8 text-white/50 hover:text-white text-4xl font-light transition-colors z-[110]">
+            <button class="absolute top-6 right-8 text-white/70 hover:text-white text-4xl font-light transition-colors z-[110]">
                 &times;
             </button>
 
-            <div class="relative max-w-4xl max-h-[90vh] p-4" wire:click.stop>
-                <img src="{{ $selectedImage }}"
-                     class="w-full h-auto max-h-[85vh] rounded-2xl shadow-2xl object-contain animate-zoom-in">
+            <button wire:click.stop="prevImage" class="absolute left-4 md:left-8 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-xl transition-all z-[110]">
+                <i class="fa-solid fa-chevron-left"></i>
+            </button>
 
-                <div class="mt-4 text-center">
-                    <a href="{{ $selectedImage }}" download class="text-white/40 hover:text-rose-500 text-[10px] font-black uppercase tracking-widest transition-colors">
+            <button wire:click.stop="nextImage" class="absolute right-4 md:right-8 top-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-xl transition-all z-[110]">
+                <i class="fa-solid fa-chevron-right"></i>
+            </button>
+
+            <div class="relative max-w-4xl max-h-[90vh] p-4 flex flex-col items-center"
+                 wire:click.stop
+                 x-data="{
+                    startX: 0,
+                    endX: 0,
+                    handleTouchStart(e) { this.startX = e.touches[0].clientX; },
+                    handleTouchEnd(e) {
+                        this.endX = e.changedTouches[0].clientX;
+                        if (this.startX - this.endX > 50) { $wire.nextImage(); }
+                        else if (this.endX - this.startX > 50) { $wire.prevImage(); }
+                    },
+                    handleMouseDown(e) { this.startX = e.clientX; },
+                    handleMouseUp(e) {
+                        this.endX = e.clientX;
+                        if (this.startX - this.endX > 50) { $wire.nextImage(); }
+                        else if (this.endX - this.startX > 50) { $wire.prevImage(); }
+                    }
+                 }"
+                 @touchstart="handleTouchStart($event)"
+                 @touchend="handleTouchEnd($event)"
+                 @mousedown="handleMouseDown($event)"
+                 @mouseup="handleMouseUp($event)"
+                 style="cursor: grab;">
+
+                <img src="{{ $lightboxImages[$lightboxIndex] }}"
+                     class="w-full h-auto max-h-[80vh] rounded-2xl shadow-2xl object-contain select-none animate-zoom-in pointer-events-none">
+
+                <div class="mt-4 flex items-center justify-between w-full px-4">
+                    <span class="text-white/60 text-xs font-bold">
+                        {{ $lightboxIndex + 1 }} / {{ count($lightboxImages) }}
+                    </span>
+                    <a href="{{ $lightboxImages[$lightboxIndex] }}" download class="text-white/60 hover:text-rose-500 text-[10px] font-black uppercase tracking-widest transition-colors">
                         <i class="fa-solid fa-download mr-2"></i> {{ __('5118a6c3-9540-4ccc-ad2c-0d1900aae04c') }}
                     </a>
                 </div>

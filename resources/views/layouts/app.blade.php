@@ -50,10 +50,10 @@
         </div>
 
 
-        <div class="min-h-screen bg-white">
+        <div class="min-h-screen">
             @include('layouts.navigation')
 
-            <main class="px-4 py-4">
+            <main class="px-4 md:px-0 py-4">
                 {{ $slot }}
             </main>
 

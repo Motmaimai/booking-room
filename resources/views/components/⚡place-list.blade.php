@@ -18,7 +18,7 @@ new class extends Component
     public $search = '';
     public $searchCityLabel = '';
     public $searchCity = '';
-    public $category = '';
+    public $category = null;
     public $province = '';
     public $userCurrentProvince = null;
 
@@ -287,7 +287,7 @@ new class extends Component
             {{ __('000fdc2d-b1a1-4135-8027-0b025b7433db') }}
         </button>
 
-        @foreach(\App\Models\Category::all() as $cat)
+        @foreach(Category::all() as $cat)
             <button wire:click="setCategory('{{ $cat->id }}')"
                 wire:loading.attr="disabled"
                 wire:target="setCategory"

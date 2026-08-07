@@ -75,11 +75,9 @@ new class extends Component
 
             if ($files) {
                 $paths = [];
-                // Nếu người dùng chọn nhiều file, $files sẽ là 1 mảng các UploadedFile
                 foreach ($files as $file) {
                     $paths[] = $file->store('itineraries', 'public');
                 }
-                // Lưu mảng đường dẫn vào field 'thumbnail' (đổi từ string sang array)
                 $this->days[$dayIndex]['activities'][$actIndex]['thumbnail'] = $paths;
             }
         }
@@ -146,16 +144,24 @@ new class extends Component
     </div>
     <form wire:submit.prevent="save" class="space-y-6">
         <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+
             <div class="mb-4">
                 <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Ảnh bìa lịch trình</label>
                 <div class="flex items-center gap-4">
-                    <label class="w-32 h-32 flex flex-col items-center justify-center border-2 border-dashed border-slate-300 rounded-2xl cursor-pointer hover:border-rose-500 transition-all">
+                    <label class="w-32 h-32 flex flex-col items-center justify-center border-2 border-dashed border-slate-300 rounded-2xl cursor-pointer hover:border-rose-500 transition-all relative overflow-hidden bg-slate-50">
+
+                        <div wire:loading wire:target="thumbnail" class="absolute inset-0 bg-white/80 flex flex-col items-center justify-center z-10">
+                            <i class="fa-solid fa-spinner fa-spin text-rose-500 text-2xl mb-1"></i>
+                            <span class="text-[10px] font-bold text-rose-500">Đang tải...</span>
+                        </div>
+
                         @if($thumbnail)
                             <img src="{{ $thumbnail->temporaryUrl() }}" class="w-full h-full object-cover rounded-2xl">
                         @else
                             <i class="fa-solid fa-image text-slate-300 text-2xl mb-1"></i>
                             <span class="text-[10px] text-slate-400">Chọn ảnh</span>
                         @endif
+
                         <input type="file" wire:model="thumbnail" class="hidden">
                     </label>
                     <p class="text-[10px] text-slate-400">Định dạng: JPG, PNG. <br> Kích thước tối đa: 1MB.</p>
@@ -224,7 +230,13 @@ new class extends Component
                                 </div>
 
                                 <div class="col-span-5 flex items-center gap-2">
-                                    <label class="flex-1 cursor-pointer bg-slate-50 border border-dashed border-slate-300 rounded-lg p-2 text-center">
+                                    <label class="flex-1 cursor-pointer bg-slate-50 border border-dashed border-slate-300 rounded-lg p-2 text-center relative overflow-hidden block">
+
+                                        <div wire:loading wire:target="days.{{$index}}.activities.{{$actIndex}}.thumbnail_upload" class="absolute inset-0 bg-white/90 flex items-center justify-center gap-1.5 z-10">
+                                            <i class="fa-solid fa-spinner fa-spin text-rose-500 text-xs"></i>
+                                            <span class="text-[10px] font-bold text-rose-500">Đang tải...</span>
+                                        </div>
+
                                         <span class="text-[10px] text-slate-500">📷 Chọn nhiều ảnh</span>
                                         <input type="file" wire:model="days.{{$index}}.activities.{{$actIndex}}.thumbnail_upload" multiple class="hidden">
                                     </label>

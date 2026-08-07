@@ -29,6 +29,11 @@ Route::middleware(['auth', 'role:hotel_owner'])->group(function () {
 Route::get('/place/{slug}', [SiteController::class, 'placeDetail'])->name('place.detail');
 Route::get('/hotel/{slug}', [HotelController::class, 'detail'])->name('hotel.detail');
 
+Route::middleware('auth')->group(function () {
+    Route::post('/update-onesignal-id', [UserController::class, 'updateOneSignalId']);
+    Route::get('/user/notifications', [UserController::class, 'notifications'])->name('user.notifications');
+});
+
 Route::middleware(['auth','role:user'])->group(function () {
     Route::get('/hotel/booking/{id}', [HotelController::class, 'booking'])->name('hotel.booking');
     Route::get('/hotel/booking/success/{id}', [HotelController::class, 'bookingSuccess'])->name('hotel.booking.success');
@@ -37,12 +42,7 @@ Route::middleware(['auth','role:user'])->group(function () {
     Route::get('/user/places/create', [UserController::class, 'placesCreate'])->name('user.places.create');
     Route::get('/user/itinerary/create', [UserController::class, 'itineraryCreate'])->name('user.itinerary.create');
     Route::get('/user/my-bookings', [UserController::class, 'myBookings'])->name('user.my-bookings');
-    Route::get('/user/notifications', [UserController::class, 'notifications'])->name('user.notifications');
     Route::get('/user/{id}', [UserController::class, 'profile'])->name('user.profile');
-});
-
-Route::middleware('auth')->group(function () {
-    Route::post('/update-onesignal-id', [UserController::class, 'updateOneSignalId']);
 });
 
 Route::get('/profile/{id}', function ($id) {

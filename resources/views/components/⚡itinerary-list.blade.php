@@ -133,11 +133,20 @@ new class extends Component
             <h1 class="text-3xl font-black text-slate-900 uppercase tracking-tighter">Lịch trình gợi ý</h1>
             <p class="text-slate-400 font-medium text-sm">Khám phá những hành trình được cộng đồng chia sẻ.</p>
         </div>
-        <div class="relative w-full md:w-96">
-            <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
-            <input type="text" wire:model.live.debounce.300ms="search"
-                placeholder="Tìm kiếm lịch trình..."
-                class="w-full pl-11 pr-4 py-4 bg-white border border-slate-200 rounded-2xl focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 transition-all outline-none">
+
+        <div class="flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto">
+            <div class="relative w-full sm:w-80">
+                <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                <input type="text" wire:model.live.debounce.300ms="search"
+                    placeholder="Tìm kiếm lịch trình..."
+                    class="w-full pl-11 pr-4 py-4 bg-white border border-slate-200 rounded-2xl focus:ring-2 focus:ring-rose-500/20 focus:border-rose-500 transition-all outline-none">
+            </div>
+
+            <a href="{{ route('user.itinerary.create') }}"
+            class="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-4 bg-rose-500 hover:bg-rose-600 text-white font-semibold rounded-2xl shadow-lg shadow-rose-500/20 transition-all whitespace-nowrap">
+                <i class="fa-solid fa-plus"></i>
+                <span>Thêm lịch trình</span>
+            </a>
         </div>
     </div>
 
