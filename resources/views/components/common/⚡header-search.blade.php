@@ -2,6 +2,7 @@
 
 use Livewire\Component;
 use App\Models\Place;
+use App\Models\Hotel;
 use App\Models\Itinerary;
 
 new class extends Component
@@ -22,7 +23,12 @@ new class extends Component
             ->limit(5)
             ->get();
 
-        return ['places' => $places, 'itineraries' => $itineraries];
+        $hotels = Hotel::where('is_active', true)
+            ->where('name', 'like', '%' . $this->search . '%')
+            ->limit(5)
+            ->get();
+
+        return ['places' => $places, 'itineraries' => $itineraries, 'hotels' => $hotels];
     }
 }; ?>
 
@@ -103,6 +109,16 @@ new class extends Component
                                     <a href="{{ route('itinerary.detail', $itinerary->slug) }}" class="flex items-center gap-3 p-4 hover:bg-rose-50 rounded-2xl transition-all">
                                         <i class="fa-solid fa-map text-blue-400"></i>
                                         <span class="text-gray-700 font-medium">{{ $itinerary->title }}</span>
+                                    </a>
+                                @endforeach
+                            @endif
+
+                            @if($results['hotels']->isNotEmpty())
+                                <div class="px-4 text-xs font-bold text-gray-400 uppercase mt-4 mb-2">Khách sạn</div>
+                                @foreach($results['hotels'] as $hotel)
+                                    <a href="{{ route('hotel.detail', $hotel->slug) }}" class="flex items-center gap-3 p-4 hover:bg-rose-50 rounded-2xl transition-all">
+                                        <i class="fa-solid fa-hotel text-amber-500"></i>
+                                        <span class="text-gray-700 font-medium">{{ $hotel->name }}</span>
                                     </a>
                                 @endforeach
                             @endif

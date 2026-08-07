@@ -25,6 +25,8 @@ new class extends Component
 
     public string $provinceName = '';
 
+    public bool $useCurrentLocation = true;
+
     public function selectProvince($id, $label)
     {
         $this->province_id = $id;
@@ -224,15 +226,74 @@ new class extends Component
                 @error('district') <span class="text-red-500 text-[10px] mt-1">{{ $message }}</span> @enderror
             </div>
 
-            <div class="mt-4">
-                <label class="block text-xs font-bold text-gray-500 uppercase mb-2 tracking-wider">{{ __('1e2977fb-e1ad-46ff-b799-d9653f12b737') }}</label>
+            <div class="mt-4"
+                x-data="{
+                    lat: @entangle('lat'),
+                    lng: @entangle('lng'),
+                    useLocation: @entangle('useCurrentLocation'),
+
+                    init() {
+                        if (this.useLocation) {
+                            this.getLocation();
+                        }
+                    },
+
+                    getLocation() {
+                        if (!this.useLocation) return;
+
+                        if (navigator.geolocation) {
+                            navigator.geolocation.getCurrentPosition((position) => {
+                                $wire.call('getAddressFromCoordinates', position.coords.latitude, position.coords.longitude);
+                            }, (error) => {
+                                alert('Không thể lấy vị trí. Vui lòng cấp quyền truy cập vị trí hoặc chuyển sang chế độ tự nhập.');
+                            });
+                        } else {
+                            alert('Trình duyệt của bạn không hỗ trợ Geolocation.');
+                        }
+                    },
+
+                    toggleLocationMode() {
+                        this.useLocation = !this.useLocation;
+                        if (this.useLocation) {
+                            this.getLocation();
+                        } else {
+                            this.lat = null;
+                            this.lng = null;
+                        }
+                    }
+                }">
+
+                <div class="flex items-center justify-between mb-2">
+                    <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider">
+                        {{ __('1e2977fb-e1ad-46ff-b799-d9653f12b737') }}
+                    </label>
+
+                    <div class="flex items-center gap-2 cursor-pointer" @click="toggleLocationMode()">
+                        <span class="text-[10px] font-bold" :class="useLocation ? 'text-rose-500' : 'text-gray-400'"
+                            x-text="useLocation ? 'Đang dùng GPS' : 'Tự nhập thủ công'"></span>
+                        <div class="w-8 h-4 rounded-full transition-colors duration-300"
+                            :class="useLocation ? 'bg-rose-500' : 'bg-gray-300'">
+                            <div class="bg-white w-3 h-3 rounded-full mt-0.5 ml-0.5 transition-transform duration-300"
+                                :class="useLocation ? 'translate-x-4' : 'translate-x-0'"></div>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="relative">
-                    <input type="text" wire:model="address" placeholder="{{ __('89ce52d4-9a78-4a1c-95a2-b1eb9fc3269b') }}"
+                    <input type="text"
+                        wire:model.live.debounce.1000ms="address"
+                        :readonly="useLocation"
+                        :class="useLocation ? 'bg-gray-100 cursor-not-allowed' : 'bg-white'"
+                        placeholder="{{ __('89ce52d4-9a78-4a1c-95a2-b1eb9fc3269b') }}"
                         class="w-full border-gray-300 rounded-xl p-3 focus:ring-rose-500 focus:border-rose-500 transition-all">
-                    <button type="button" @click="getLocation()" class="absolute right-3 top-3 text-gray-400 hover:text-rose-500">
+
+                    <button type="button" @click="getLocation()"
+                            x-show="useLocation"
+                            class="absolute right-3 top-3 text-gray-400 hover:text-rose-500">
                         <i class="fa-solid fa-location-crosshairs"></i>
                     </button>
                 </div>
+
                 <div class="mt-4 overflow-hidden rounded-2xl border border-slate-200"
                     x-show="lat && lng"
                     x-cloak>

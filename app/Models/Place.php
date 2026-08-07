@@ -64,4 +64,15 @@ class Place extends Model
     {
         return $this->hasMany(PlaceComment::class)->latest();
     }
+
+    public function favoritePlaces()
+    {
+        return $this->hasMany(FavoritePlace::class, 'place_id');
+    }
+
+    public function isFavoritedBy($user)
+    {
+        if (!$user) return false;
+        return $this->favoritePlaces()->where('user_id', $user->id)->exists();
+    }
 }

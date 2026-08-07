@@ -34,6 +34,8 @@
                     @endif
                 </div>
 
+                <livewire:common.favorite-badge-icon />
+
                 <div class="hidden sm:flex sm:items-center" x-data="{ sidebarOpen: false }">
 
                     <livewire:common.avatar-notification-button />

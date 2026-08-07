@@ -25,6 +25,8 @@ new class extends Component
 
     public $searchProvince = '';
 
+    public $useCurrentLocation = true;
+
     public function mount()
     {
         $firstCategory = Category::first();
@@ -347,39 +349,86 @@ new class extends Component
                             @error('province_id') <span class="text-rose-500 text-[11px] font-bold block mt-1">⚠️ {{ $message }}</span> @enderror
                         </div>
 
-                        <div class="space-y-1.5 md:col-span-7 mt-4" x-data="{
+                        <div class="space-y-1.5 md:col-span-7 mt-4"
+                            x-data="{
                                 lat: @entangle('lat'),
                                 lng: @entangle('lng'),
+                                useLocation: @entangle('useCurrentLocation'),
+
+                                init() {
+                                    // Chỉ tự động lấy GPS khi người dùng bật công tắc từ đầu
+                                    if (this.useLocation) {
+                                        this.getLocation();
+                                    }
+                                },
+
                                 getLocation() {
+                                    if (!this.useLocation) return;
+
                                     if (navigator.geolocation) {
                                         navigator.geolocation.getCurrentPosition((position) => {
                                             $wire.call('getAddressFromCoordinates', position.coords.latitude, position.coords.longitude);
                                         }, (error) => {
-                                            alert('Không thể lấy vị trí. Vui lòng cấp quyền truy cập vị trí.');
+                                            alert('Không thể lấy vị trí. Vui lòng cấp quyền truy cập vị trí hoặc chuyển sang chế độ tự nhập.');
                                         });
                                     } else {
                                         alert('Trình duyệt của bạn không hỗ trợ Geolocation.');
                                     }
+                                },
+
+                                toggleLocationMode() {
+                                    this.useLocation = !this.useLocation;
+                                    if (this.useLocation) {
+                                        this.getLocation();
+                                    } else {
+                                        this.lat = null;
+                                        this.lng = null;
+                                    }
                                 }
                             }">
-                            <label class="text-[11px] font-black text-slate-400 uppercase tracking-wider ml-1">
-                                {{ __('66fd375d-e4a3-4d88-8d50-ea8aea0e7dca') }}
-                                <span class="text-rose-500">*</span>
-                            </label>
 
+                            <!-- Header kèm Switch UI -->
+                            <div class="flex items-center justify-between ml-1 mb-1">
+                                <label class="text-[11px] font-black text-slate-400 uppercase tracking-wider">
+                                    {{ __('66fd375d-e4a3-4d88-8d50-ea8aea0e7dca') }}
+                                    <span class="text-rose-500">*</span>
+                                </label>
+
+                                <!-- Switch Button -->
+                                <div class="flex items-center gap-2 cursor-pointer" @click="toggleLocationMode()">
+                                    <span class="text-[10px] font-bold" :class="useLocation ? 'text-rose-500' : 'text-slate-400'">
+                                        <span x-text="useLocation ? 'Đang dùng GPS' : 'Tự nhập địa chỉ'"></span>
+                                    </span>
+                                    <button type="button" class="w-8 h-4 flex items-center rounded-full p-1 transition-colors duration-300"
+                                        :class="useLocation ? 'bg-rose-500' : 'bg-slate-300'">
+                                        <div class="bg-white w-3 h-3 rounded-full shadow-md transform transition-transform duration-300"
+                                            :class="useLocation ? 'translate-x-4' : 'translate-x-0'"></div>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Ô Input nhập địa chỉ -->
                             <div class="relative">
                                 <input type="text"
                                     wire:model.live.debounce.1000ms="address"
-                                    x-on:blur="$wire.searchAddress($el.value)"
-                                    x-on:keydown.enter.prevent="$wire.searchAddress($el.value)"
+                                    x-on:blur="if(!useLocation) { $wire.searchAddress($el.value) }"
+                                    x-on:keydown.enter.prevent="if(!useLocation) { $wire.searchAddress($el.value) }"
+                                    :readonly="useLocation"
+                                    :class="useLocation ? 'bg-slate-100 text-slate-500 cursor-not-allowed' : 'bg-slate-50/60 text-slate-800'"
                                     placeholder="{{ __('7b10f84f-23c4-47bd-b32b-c46fbe29a7a0') }}"
-                                    class="w-full px-4 py-3 bg-slate-50/60 border border-slate-200/60 rounded-xl focus:outline-none focus:border-rose-400 focus:bg-white transition-all text-xs font-semibold text-slate-800 placeholder-slate-400 pr-10">
+                                    class="w-full px-4 py-3 border border-slate-200/60 rounded-xl focus:outline-none focus:border-rose-400 transition-all text-xs font-semibold placeholder-slate-400 pr-10">
 
-                                <button type="button" @click="getLocation()"
-                                        class="absolute right-3 top-3 text-slate-400 hover:text-rose-500 transition-colors">
+                                <button type="button" @click="getLocation()" x-show="useLocation"
+                                        class="absolute right-3 top-3 text-rose-500 hover:text-rose-600 transition-colors" title="Lấy lại vị trí hiện tại">
                                     <i class="fa-solid fa-location-crosshairs"></i>
                                 </button>
                             </div>
+
+                            <p class="text-[10px] text-slate-400 italic ml-1">
+                                <span x-show="useLocation">💡 Đang tự động lấy tọa độ GPS. Bật sang "Tự nhập địa chỉ" nếu vị trí chưa chính xác để tự gõ tay.</span>
+                                <span x-show="!useLocation">💡 Bạn đang ở chế độ tự nhập. Nhập địa chỉ xong bấm Enter hoặc click ra ngoài để hệ thống ghim bản đồ.</span>
+                            </p>
+
                             @error('address') <span class="text-rose-500 text-[11px] font-bold block mt-1">⚠️ {{ $message }}</span> @enderror
 
                             <div class="mt-4 overflow-hidden rounded-2xl border border-slate-200"

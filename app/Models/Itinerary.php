@@ -39,4 +39,15 @@ class Itinerary extends Model
         return $this->likes()->where('user_id', $user->id)->exists();
     }
 
+    public function favoriteItineraries(): HasMany
+    {
+        return $this->hasMany(FavoriteItinerary::class, 'itinerary_id');
+    }
+
+    public function isFavoritedBy($user)
+    {
+        if (!$user) return false;
+        return $this->favoriteItineraries()->where('user_id', $user->id)->exists();
+    }
+
 }

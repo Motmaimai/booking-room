@@ -40,6 +40,11 @@ class SiteController extends Controller
         return view('site.itineraries');
     }
 
+    public function favorites()
+    {
+        return view('site.favorites');
+    }
+
     public function itineraryDetail($slug)
     {
         // Tìm lịch trình theo slug, kèm theo các mối quan hệ cần thiết

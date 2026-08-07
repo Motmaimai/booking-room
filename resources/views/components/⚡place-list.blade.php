@@ -3,6 +3,7 @@
 use Livewire\Component;
 use App\Models\Place;
 use App\Models\PlaceLike;
+use App\Models\FavoritePlace;
 use App\Models\Notification;
 use App\Models\Province;
 use App\Models\Category;
@@ -27,6 +28,13 @@ new class extends Component
         if (empty($this->searchCityLabel)) {
             $this->searchCityLabel = __('ae528168-40d4-4695-a29e-5bddd265ec18');
         }
+    }
+
+    public function sharePlace($placeId)
+    {
+        $place = Place::findOrFail($placeId);
+        $url = route('place.detail', ['slug' => $place->slug]);
+        $this->dispatch('openShareModal', url: $url, title: $place->title);
     }
 
     public function with()
@@ -58,6 +66,73 @@ new class extends Component
             'places'        => $query->latest()->paginate(50),
             'allProvinces'  => Province::with('translations')->get()
         ];
+    }
+
+    public function toggleFavorite($placeId)
+    {
+        if (!Auth::check()) {
+            return $this->redirect(route('login'), navigate: true);
+        }
+
+        $userId = Auth::id();
+        $place = Place::with('user')->findOrFail($placeId);
+
+        $favorite = FavoritePlace::where('user_id', $userId)
+                                ->where('place_id', $placeId)
+                                ->first();
+
+        $actionUrl = route('place.detail', ['slug' => $place->slug]);
+
+        if ($favorite) {
+            if ($place->user_id && $place->user_id !== $userId) {
+                Notification::where('user_id', $place->user_id)
+                    ->where('action_url', $actionUrl)
+                    ->where('type', Notification::TYPE_INFO)
+                    ->where('content', 'like', '%' . Auth::user()->name . '%')
+                    ->where('title', 'like', '%Lưu địa điểm%')
+                    ->delete();
+            }
+
+            $favorite->delete();
+
+            $this->dispatch('notify', message: 'Đã xóa địa điểm checkin khỏi mục yêu thích 🗑️', type: 'info');
+        } else {
+            FavoritePlace::create([
+                'user_id' => $userId,
+                'place_id' => $placeId
+            ]);
+
+            if ($place->user_id && $place->user_id !== $userId) {
+                $actorName = Auth::user()->name;
+                $postTitle = Str::limit($place->title, 25);
+
+                $recentNotification = Notification::where('user_id', $place->user_id)
+                    ->where('action_url', $actionUrl)
+                    ->where('title', 'like', '%Lưu địa điểm%')
+                    ->where('created_at', '>=', now()->subHours(24))
+                    ->first();
+
+                if ($recentNotification) {
+                    $recentNotification->update([
+                        'content'    => "$actorName và những người khác đã lưu địa điểm của bạn: \"$postTitle\"",
+                        'created_at' => now(),
+                        'read_at'    => null
+                    ]);
+                } else {
+                    Notification::create([
+                        'user_id'    => $place->user_id,
+                        'title'      => 'Lưu địa điểm mới 📌',
+                        'content'    => "$actorName đã lưu địa điểm của bạn: \"$postTitle\"",
+                        'icon'       => 'fa-solid fa-bookmark text-amber-500',
+                        'type'       => Notification::TYPE_INFO,
+                        'action_url' => $actionUrl,
+                    ]);
+                }
+            }
+
+            $this->dispatch('notify', message: 'Đã thêm địa điểm checkin vào mục yêu thích 🎉', type: 'info');
+        }
+        $this->dispatch('favoriteUpdated');
     }
 
     public function toggleLike($placeId)
@@ -344,12 +419,28 @@ new class extends Component
                             </p>
                         </div>
                         <button
-                            wire:click.stop="toggleLike('{{ $place->id }}')"
-                            class="absolute top-4 right-4 px-3.5 py-2 backdrop-blur-md rounded-full flex items-center gap-1.5 transition-all z-25 shadow-lg transform active:scale-90
-                            {{ $place->isLikedBy(auth()->user()) ? 'bg-rose-500 text-white shadow-rose-500/40' : 'bg-black/40 text-white hover:bg-black/60 border border-white/10' }}">
-                            <i class="fa-solid fa-heart text-xs {{ $place->isLikedBy(auth()->user()) ? 'text-white animate-heartbeat' : 'text-rose-400' }}"></i>
-                            <span class="text-xs font-black tracking-wide">{{ $place->likes->count() }}</span>
+                            wire:click.stop="toggleFavorite('{{ $place->id }}')"
+                            class="absolute top-4 left-4 px-3.5 py-2 backdrop-blur-md rounded-full flex items-center gap-1.5 transition-all z-25 shadow-lg transform active:scale-90
+                            {{ $place->isFavoritedBy(auth()->user()) ? 'bg-amber-500 text-white shadow-amber-500/40' : 'bg-black/40 text-white hover:bg-black/60 border border-white/10' }}">
+                            <i class="fa-solid fa-bookmark text-xs {{ $place->isFavoritedBy(auth()->user()) ? 'text-white' : 'text-amber-400' }}"></i>
+                            <span class="text-xs font-black tracking-wide">{{ $place->favoritePlaces->count() }}</span>
                         </button>
+                        <div class="absolute top-4 right-4 flex items-center gap-2 z-25">
+                            <button
+                                wire:click.stop="toggleLike('{{ $place->id }}')"
+                                class="px-3.5 py-2 backdrop-blur-md rounded-full flex items-center gap-1.5 transition-all shadow-lg transform active:scale-90
+                                {{ $place->isLikedBy(auth()->user()) ? 'bg-rose-500 text-white shadow-rose-500/40' : 'bg-black/40 text-white hover:bg-black/60 border border-white/10' }}">
+                                <i class="fa-solid fa-heart text-xs {{ $place->isLikedBy(auth()->user()) ? 'text-white animate-heartbeat' : 'text-rose-400' }}"></i>
+                                <span class="text-xs font-black tracking-wide">{{ $place->likes->count() }}</span>
+                            </button>
+
+                            <button
+                                wire:click.stop="sharePlace('{{ $place->id }}')"
+                                class="w-9 h-9 backdrop-blur-md rounded-full flex items-center justify-center transition-all shadow-lg transform active:scale-90 bg-black/40 text-white hover:bg-black/60 border border-white/10"
+                                title="Chia sẻ địa điểm">
+                                <i class="fa-solid fa-share text-xs text-slate-200"></i>
+                            </button>
+                        </div>
                     </div>
 
                     <div class="flex items-center gap-4 mt-4 px-2">
@@ -379,6 +470,8 @@ new class extends Component
 
         </div>
     </div>
+
+    <livewire:common.share-modal />
 
     @if($places->isNotEmpty())
         <div class="p-8 border-t border-gray-50 bg-gray-50/30 flex justify-center">

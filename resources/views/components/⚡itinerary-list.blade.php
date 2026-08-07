@@ -3,6 +3,7 @@
 use Livewire\Component;
 use App\Models\Itinerary;
 use App\Models\ItineraryLike;
+use App\Models\FavoriteItinerary;
 use App\Models\Notification;
 use Illuminate\Support\Str;
 use Livewire\WithPagination;
@@ -26,6 +27,71 @@ new class extends Component
         return [
             'itineraries' => $query->latest()->paginate(24)
         ];
+    }
+
+    public function toggleFavorite($itineraryId)
+    {
+        if (!Auth::check()) {
+            return redirect()->route('login');
+        }
+
+        $userId = Auth::id();
+        $itinerary = Itinerary::with('user')->findOrFail($itineraryId);
+
+        $existingFavorite = FavoriteItinerary::where('user_id', $userId)
+            ->where('itinerary_id', $itineraryId)
+            ->first();
+
+        $actionUrl = route('itinerary.detail', $itinerary->slug);
+
+        if ($existingFavorite) {
+            if ($itinerary->user_id && $itinerary->user_id !== $userId) {
+                Notification::where('user_id', $itinerary->user_id)
+                    ->where('action_url', $actionUrl)
+                    ->where('type', Notification::TYPE_INFO)
+                    ->where('content', 'like', '%' . Auth::user()->name . '% đã lưu lịch trình%')
+                    ->delete();
+            }
+
+            $existingFavorite->delete();
+
+            $this->dispatch('notify', message: 'Đã xóa lịch trình khỏi mục yêu thích 🎉', type: 'info');
+        } else {
+            FavoriteItinerary::create([
+                'user_id' => $userId,
+                'itinerary_id' => $itineraryId,
+            ]);
+
+            if ($itinerary->user_id && $itinerary->user_id !== $userId) {
+                $actorName = Auth::user()->name;
+                $itineraryTitle = Str::limit($itinerary->title, 25);
+
+                $recentNotification = Notification::where('user_id', $itinerary->user_id)
+                    ->where('action_url', $actionUrl)
+                    ->where('created_at', '>=', now()->subHours(24))
+                    ->where('title', 'Lưu lịch trình 📌')
+                    ->first();
+
+                if ($recentNotification) {
+                    $recentNotification->update([
+                        'content'    => "$actorName và những người khác đã lưu lịch trình của bạn: \"$itineraryTitle\"",
+                        'created_at' => now(),
+                        'read_at'    => null
+                    ]);
+                } else {
+                    Notification::create([
+                        'user_id'    => $itinerary->user_id,
+                        'title'      => 'Lưu lịch trình 📌',
+                        'content'    => "$actorName đã lưu lịch trình của bạn: \"$itineraryTitle\"",
+                        'icon'       => 'fa-solid fa-bookmark text-amber-500',
+                        'type'       => Notification::TYPE_INFO,
+                        'action_url' => $actionUrl,
+                    ]);
+                }
+            }
+            $this->dispatch('notify', message: 'Đã thêm lịch trình vào mục yêu thích 🎉', type: 'success');
+        }
+        $this->dispatch('favoriteUpdated');
     }
 
     public function toggleLike($itineraryId)
@@ -75,7 +141,6 @@ new class extends Component
                         'read_at'    => null
                     ]);
                 } else {
-                    // Chưa có thì tạo mới hoàn toàn
                     Notification::create([
                         'user_id'    => $itinerary->user_id,
                         'title'      => 'Lượt thích lịch trình ❤️',
@@ -88,6 +153,14 @@ new class extends Component
             }
         }
     }
+
+    public function shareItinerary($itineraryId)
+    {
+        $itinerary = Itinerary::findOrFail($itineraryId);
+        $url = route('itinerary.detail', $itinerary->slug);
+        $this->dispatch('openShareModal', url: $url, title: $itinerary->title);
+    }
+
 };
 ?>
 
@@ -156,20 +229,39 @@ new class extends Component
                 <div class="block aspect-[16/10] overflow-hidden rounded-2xl mb-4 relative">
                     <a href="{{ route('itinerary.detail', $itinerary->slug) }}">
                         <img src="{{ $itinerary->thumbnail ? asset('storage/'.$itinerary->thumbnail) : 'https://picsum.photos/600/400' }}"
-                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                     </a>
 
-                    <div class="absolute top-3 left-3 bg-black/50 backdrop-blur text-white text-[10px] font-bold px-3 py-1 rounded-lg uppercase">
+                    <div class="absolute top-5 left-5 bg-black/50 backdrop-blur text-white text-[10px] font-bold px-3 py-1 rounded-lg uppercase">
                         {{ $itinerary->days->count() }} Ngày
                     </div>
 
-                    <button
-                        wire:click.stop="toggleLike('{{ $itinerary->id }}')"
-                        class="absolute top-4 right-4 px-3.5 py-2 backdrop-blur-md rounded-full flex items-center gap-1.5 transition-all z-25 shadow-lg transform active:scale-90
-                        {{ $itinerary->isLikedBy(auth()->user()) ? 'bg-rose-500 text-white shadow-rose-500/40' : 'bg-black/40 text-white hover:bg-black/60 border border-white/10' }}">
-                        <i class="fa-solid fa-heart text-xs {{ $itinerary->isLikedBy(auth()->user()) ? 'text-white animate-heartbeat' : 'text-rose-400' }}"></i>
-                        <span class="text-xs font-black tracking-wide">{{ $itinerary->likes->count() }}</span>
-                    </button>
+                    <div class="absolute top-4 right-4 flex items-center gap-2 z-25">
+                        <button
+                            wire:click.stop="toggleFavorite('{{ $itinerary->id }}')"
+                            class="px-3.5 py-2 backdrop-blur-md rounded-full flex items-center gap-1.5 transition-all shadow-lg transform active:scale-90
+                            {{ $itinerary->isFavoritedBy(auth()->user()) ? 'bg-amber-500 text-white shadow-amber-500/40' : 'bg-black/40 text-white hover:bg-black/60 border border-white/10' }}"
+                            title="Lưu lịch trình">
+                            <i class="fa-solid fa-bookmark text-xs {{ $itinerary->isFavoritedBy(auth()->user()) ? 'text-white' : 'text-amber-400' }}"></i>
+                            <span class="text-xs font-black tracking-wide">{{ $itinerary->favoriteItineraries->count() }}</span>
+                        </button>
+
+                        <button
+                            wire:click.stop="toggleLike('{{ $itinerary->id }}')"
+                            class="px-3.5 py-2 backdrop-blur-md rounded-full flex items-center gap-1.5 transition-all shadow-lg transform active:scale-90
+                            {{ $itinerary->isLikedBy(auth()->user()) ? 'bg-rose-500 text-white shadow-rose-500/40' : 'bg-black/40 text-white hover:bg-black/60 border border-white/10' }}"
+                            title="Thích lịch trình">
+                            <i class="fa-solid fa-heart text-xs {{ $itinerary->isLikedBy(auth()->user()) ? 'text-white animate-heartbeat' : 'text-rose-400' }}"></i>
+                            <span class="text-xs font-black tracking-wide">{{ $itinerary->likes->count() }}</span>
+                        </button>
+
+                        <button
+                            wire:click.stop="shareItinerary('{{ $itinerary->id }}')"
+                            class="w-9 h-9 backdrop-blur-md rounded-full flex items-center justify-center transition-all shadow-lg transform active:scale-90 bg-black/40 text-white hover:bg-black/60 border border-white/10"
+                            title="Chia sẻ lịch trình">
+                            <i class="fa-solid fa-share text-xs text-slate-200"></i>
+                        </button>
+                    </div>
                 </div>
 
                 <a href="{{ route('itinerary.detail', $itinerary->slug) }}" class="block">
@@ -213,4 +305,7 @@ new class extends Component
             {{ $itineraries->links('livewire.pagination.custom-pagination') }}
         </div>
     @endif
+
+    <livewire:common.share-modal />
+
 </div>

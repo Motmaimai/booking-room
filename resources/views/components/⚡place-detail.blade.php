@@ -102,6 +102,12 @@ new class extends Component {
             $this->lightboxIndex = ($this->lightboxIndex - 1 + count($this->lightboxImages)) % count($this->lightboxImages);
         }
     }
+
+    public function sharePlace()
+    {
+        $url = route('place.detail', $this->place->slug);
+        $this->dispatch('openShareModal', url: $url, title: $this->place->title);
+    }
 };
 ?>
 
@@ -218,29 +224,12 @@ new class extends Component {
             </div>
 
             <div class="flex items-center justify-end gap-2.5">
-                <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider mr-1 hidden sm:inline-block">
-                    {{ __('cfefd78a-10e5-45d9-b007-01544396ac2c') }}:
-                </span>
-
-                <a href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode(request()->url()) }}"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-2 sm:py-1.5 rounded-full bg-[#1877F2]/10 hover:bg-[#1877F2] text-[#1877F2] hover:text-white text-xs font-bold transition-all duration-300 shadow-sm"
-                title="Chia sẻ lên Facebook">
-                    <i class="fa-brands fa-facebook text-sm"></i>
-                    <span class="text-[11px]">Facebook</span>
-                </a>
-
-                <a href="https://zalo.me/share?url={{ urlencode(request()->url()) }}"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-2 sm:py-1.5 rounded-full bg-[#0068FF]/10 hover:bg-[#0068FF] text-[#0068FF] hover:text-white text-xs font-bold transition-all duration-300 shadow-sm"
-                title="Chia sẻ qua Zalo">
-                    <span class="w-4 h-4 rounded bg-[#0068FF] group-hover/zalo:bg-white flex items-center justify-center text-white group-hover/zalo:text-[#0068FF] font-black text-[10px] leading-none transition-colors duration-300">
-                        Z
-                    </span>
-                    <span class="text-[11px]">Zalo</span>
-                </a>
+                <button wire:click="sharePlace"
+                    class="flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 font-bold text-xs transition-all shadow-sm active:scale-95"
+                    title="Chia sẻ bài viết">
+                    <i class="fa-solid fa-share text-xs"></i>
+                    <span class="text-[11px]">{{ __('cfefd78a-10e5-45d9-b007-01544396ac2c') }}</span>
+                </button>
             </div>
         </div>
 
@@ -339,4 +328,6 @@ new class extends Component {
             </div>
         </div>
     @endif
+
+    <livewire:common.share-modal />
 </div>

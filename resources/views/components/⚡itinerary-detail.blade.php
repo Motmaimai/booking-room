@@ -67,6 +67,12 @@ new class extends Component
 
         $this->itinerary->load('likes');
     }
+
+    public function shareItinerary()
+    {
+        $url = route('itinerary.detail', $this->itinerary->slug);
+        $this->dispatch('openShareModal', url: $url, title: $this->itinerary->title);
+    }
 };
 ?>
 
@@ -83,30 +89,19 @@ new class extends Component
             </div>
 
             <div class="flex items-center gap-2 w-full sm:w-auto">
-                <a href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode(request()->url()) }}"
-                target="_blank" rel="noopener noreferrer"
-                class="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-full bg-[#1877F2]/10 hover:bg-[#1877F2] text-[#1877F2] hover:text-white text-xs font-bold transition-all duration-300 shadow-sm"
-                title="Chia sẻ lên Facebook">
-                    <i class="fa-brands fa-facebook text-sm"></i>
-                    <span class="text-[11px]">Facebook</span>
-                </a>
-
-                <a href="https://zalo.me/share?url={{ urlencode(request()->url()) }}"
-                target="_blank" rel="noopener noreferrer"
-                class="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 rounded-full bg-[#0068FF]/10 hover:bg-[#0068FF] text-[#0068FF] hover:text-white text-xs font-bold transition-all duration-300 shadow-sm"
-                title="Chia sẻ qua Zalo">
-                    <span class="w-4 h-4 rounded bg-[#0068FF] flex items-center justify-center text-white font-black text-[10px] leading-none transition-colors duration-300">
-                        Z
-                    </span>
-                    <span class="text-[11px]">Zalo</span>
-                </a>
-
                 <button wire:click="toggleLike"
                     class="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-2 sm:py-1.5 rounded-full transition-all duration-300 shadow-sm active:scale-95 font-bold text-xs
                     {{ $itinerary->isLikedBy(auth()->user()) ? 'bg-rose-500 text-white shadow-rose-500/30' : 'bg-rose-500/10 text-rose-500 hover:bg-rose-500 hover:text-white' }}"
                     title="Thích lịch trình này">
                     <i class="fa-solid fa-heart text-xs {{ $itinerary->isLikedBy(auth()->user()) ? 'animate-heartbeat text-white' : '' }}"></i>
                     <span class="text-[11px]">{{ $itinerary->likes->count() }}</span>
+                </button>
+
+                <button wire:click="shareItinerary"
+                    class="w-9 h-9 sm:w-auto sm:px-4 sm:py-2 backdrop-blur-md rounded-full flex items-center justify-center sm:justify-start gap-1.5 transition-all shadow-sm transform active:scale-95 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 font-bold text-xs"
+                    title="Chia sẻ lịch trình">
+                    <i class="fa-solid fa-share text-xs"></i>
+                    <span class="hidden sm:inline text-[11px]">Chia sẻ</span>
                 </button>
             </div>
         </div>
@@ -227,4 +222,5 @@ new class extends Component
         </div>
     </div>
 
+    <livewire:common.share-modal />
 </div>

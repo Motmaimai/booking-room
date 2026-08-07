@@ -43,7 +43,7 @@
         </script>
     @endpush
 
-    <div class="px-4 py-4 md:py-8 max-w-7xl mx-auto">
+    <div class="py-4 md:py-8 max-w-7xl mx-auto">
         <!-- Header thu gọn hơn trên mobile -->
         <div class="mb-4 md:mb-6 space-y-2 flex flex-col md:flex-row md:items-end md:justify-between border-b border-slate-200/60 pb-4 md:pb-5">
             <div>

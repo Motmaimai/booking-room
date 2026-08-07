@@ -3,6 +3,7 @@
 use Livewire\Component;
 use App\Models\Place;
 use App\Models\PlaceComment;
+use App\Models\FavoritePlace;
 use App\Models\Notification;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Auth;
@@ -18,6 +19,50 @@ new class extends Component
         $this->item = $item;
     }
 
+    public function sharePlace($placeId)
+    {
+        $place = Place::findOrFail($placeId);
+        $url = route('place.detail', ['slug' => $place->slug]);
+        $this->dispatch('openShareModal', url: $url, title: $place->title);
+    }
+
+    public function toggleFavorite($placeId)
+    {
+        if (!Auth::check()) {
+            $this->dispatch('notify', ['type' => 'error', 'message' => __('Vui lòng đăng nhập để lưu địa điểm')]);
+            return;
+        }
+
+        $user = Auth::user();
+        $favorite = FavoritePlace::where('user_id', $user->id)
+                                ->where('place_id', $placeId)
+                                ->first();
+
+        if ($favorite) {
+            $favorite->delete();
+            $this->dispatch('notify', ['message' => 'Đã xóa địa điểm checkin khỏi mục yêu thích 🗑️', 'type' => 'info']);
+        } else {
+            FavoritePlace::create([
+                'user_id' => $user->id,
+                'place_id' => $placeId
+            ]);
+
+            if ($this->item->user_id !== $user->id) {
+                Notification::create([
+                    'user_id'    => $this->item->user_id,
+                    'title'      => 'Lưu địa điểm mới 📌',
+                    'content'    => $user->name . ' đã lưu địa điểm của bạn: "' . Str::limit($this->item->title, 30) . '"',
+                    'icon'       => 'fa-solid fa-bookmark text-amber-500',
+                    'type'       => Notification::TYPE_INFO,
+                    'action_url' => route('place.detail', $this->item->slug),
+                ]);
+            }
+
+            $this->dispatch('notify', ['message' => 'Đã thêm địa điểm checkin vào mục yêu thích 🎉', 'type' => 'info']);
+        }
+        $this->dispatch('favoriteUpdated');
+    }
+
     public function toggleLike($placeId)
     {
         if (!Auth::check()) {
@@ -27,13 +72,51 @@ new class extends Component
 
         $place = Place::findOrFail($placeId);
         $user = Auth::user();
+        $actionUrl = route('place.detail', ['slug' => $place->slug]);
 
         if ($place->isLikedBy($user)) {
+            if ($place->user_id && $place->user_id !== $user->id) {
+                Notification::where('user_id', $place->user_id)
+                    ->where('action_url', $actionUrl)
+                    ->where('type', Notification::TYPE_INFO)
+                    ->where('content', 'like', '%' . $user->name . '%')
+                    ->where('title', 'like', '%Lượt thích mới%')
+                    ->delete();
+            }
+
             $place->likes()->where('user_id', $user->id)->delete();
         } else {
             $place->likes()->create([
                 'user_id' => $user->id
             ]);
+
+            if ($place->user_id && $place->user_id !== $user->id) {
+                $actorName = $user->name;
+                $postTitle = Str::limit($place->title, 25);
+
+                $recentNotification = Notification::where('user_id', $place->user_id)
+                    ->where('action_url', $actionUrl)
+                    ->where('title', 'like', '%Lượt thích mới%')
+                    ->where('created_at', '>=', now()->subHours(24))
+                    ->first();
+
+                if ($recentNotification) {
+                    $recentNotification->update([
+                        'content'    => "$actorName và những người khác đã thích bài viết của bạn: \"$postTitle\"",
+                        'created_at' => now(),
+                        'read_at'    => null
+                    ]);
+                } else {
+                    Notification::create([
+                        'user_id'    => $place->user_id,
+                        'title'      => 'Lượt thích mới ❤️',
+                        'content'    => "$actorName đã thích bài viết của bạn: \"$postTitle\"",
+                        'icon'       => 'fa-solid fa-heart text-rose-500',
+                        'type'       => Notification::TYPE_INFO,
+                        'action_url' => $actionUrl,
+                    ]);
+                }
+            }
         }
     }
 
@@ -63,12 +146,12 @@ new class extends Component
 
         if ($this->item->user_id !== Auth::id()) {
             Notification::create([
-                'user_id'    => $this->item->user_id, // ID của chủ bài viết nhận thông báo
+                'user_id'    => $this->item->user_id,
                 'title'      => __('Thông báo mới'),
                 'content'    => Auth::user()->name . ' ' . __('đã bình luận về bài viết của bạn: ') . '"' . Str::limit($this->item->title, 30) . '"',
-                'icon'       => 'fa-regular fa-comment', // Hoặc icon tùy ý bro
+                'icon'       => 'fa-regular fa-comment',
                 'type'       => Notification::TYPE_INFO,
-                'action_url' => route('place.detail', $this->item->slug), // Đường dẫn khi click vào thông báo (điều chỉnh route cho khớp với hệ thống của bro)
+                'action_url' => route('place.detail', $this->item->slug),
             ]);
         }
 
@@ -93,6 +176,16 @@ new class extends Component
         @endif
 
         <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
+
+        @php $isFavorited = Auth::check() && $item->isFavoritedBy(Auth::user()); @endphp
+        <button wire:click.stop.prevent="toggleFavorite('{{ $item->id }}')"
+            class="absolute top-4 right-4 px-3.5 py-2 backdrop-blur-md rounded-full flex items-center gap-1.5 transition-all duration-300 z-20 shadow-lg transform active:scale-90
+            {{ $isFavorited
+                ? 'bg-amber-500 text-white shadow-amber-500/40'
+                : 'bg-black/40 text-white hover:bg-black/60 border border-white/10' }}">
+            <i class="fa-solid fa-bookmark text-xs {{ $isFavorited ? 'text-white' : 'text-amber-400' }}"></i>
+            <span class="text-xs font-black tracking-wide">{{ $item->favoritePlaces->count() }}</span>
+        </button>
 
         <div class="absolute bottom-0 left-0 p-8 w-full">
             <div class="flex items-center gap-2 mb-2 text-white/90">
@@ -149,53 +242,63 @@ new class extends Component
                 </button>
             </div>
         </div>
+
         @php $isLiked = Auth::check() && $item->isLikedBy(Auth::user()); @endphp
-        <div class="grid grid-cols-2 gap-4">
+
+        <div class="grid grid-cols-[1fr_1fr_auto] gap-2">
             <button wire:click="toggleLike('{{ $item->id }}')"
                 wire:loading.attr="disabled"
-                class="relative flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl transition-all duration-300
+                class="relative flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl transition-all duration-300
                     active:scale-95 group overflow-hidden border
                     {{ $isLiked
                         ? 'bg-rose-50 border-rose-200 text-rose-600 shadow-sm'
                         : 'bg-slate-50 border-slate-100 text-slate-500 hover:bg-white hover:border-slate-200 hover:text-slate-900' }}">
 
-                <span wire:loading wire:target="toggleLike('{{ $item->id }}')" class="animate-spin">
+                <span wire:loading wire:target="toggleLike('{{ $item->id }}')" class="animate-spin text-xs">
                     <i class="fa-solid fa-spinner"></i>
                 </span>
 
-                <span wire:loading.remove wire:target="toggleLike('{{ $item->id }}')" class="flex items-center gap-2">
+                <span wire:loading.remove wire:target="toggleLike('{{ $item->id }}')" class="flex items-center gap-1.5">
                     @if($isLiked)
-                        <span class="text-base animate-heartbeat">❤️</span>
-                        <span class="font-black text-xs uppercase tracking-widest">{{ __('c6cdf45a-5263-47c1-b19f-c53a478f914f') }}</span>
+                        <span class="text-sm animate-heartbeat">❤️</span>
+                        <span class="font-black text-[11px] uppercase tracking-wider">Đã thích</span>
                     @else
-                        <span class="text-base group-hover:scale-110 transition-transform">👍</span>
-                        <span class="font-bold text-xs uppercase tracking-widest">{{ __('b829389d-f471-473f-a6bb-cf17fa5852c5') }}</span>
+                        <span class="text-sm group-hover:scale-110 transition-transform">👍</span>
+                        <span class="font-bold text-[11px] uppercase tracking-wider">Thích</span>
                     @endif
                 </span>
             </button>
 
-            <style>
-                @keyframes heartbeat {
-                    0% { transform: scale(1); }
-                    25% { transform: scale(1.3); }
-                    50% { transform: scale(1); }
-                    75% { transform: scale(1.2); }
-                    100% { transform: scale(1); }
-                }
-                .animate-heartbeat {
-                    animation: heartbeat 0.6s ease-in-out;
-                }
-            </style>
             <button wire:click="toggleComments('{{ $item->id }}')"
-                class="flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl transition-all duration-200 active:scale-95 shadow-lg
+                class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl transition-all duration-200 active:scale-95 shadow-sm border
                 {{ in_array($item->id, $activeCommentsForPlace)
-                    ? 'bg-rose-600 text-white shadow-rose-600/30'
-                    : 'bg-slate-100 text-slate-900 hover:bg-white' }}">
-
+                    ? 'bg-rose-600 border-rose-600 text-white shadow-rose-600/30'
+                    : 'bg-slate-50 border-slate-100 text-slate-700 hover:bg-white hover:border-slate-200' }}">
                 <span>💬</span>
-                <span class="font-black text-xs uppercase tracking-wider">{{ __('18dad48a-1229-4fa3-bd99-7014e9cace69') }}</span>
+                <span class="font-black text-[11px] uppercase tracking-wider">Bình luận</span>
             </button>
+
+
+            <button wire:click="sharePlace('{{ $item->id }}')"
+                class="flex items-center justify-center w-11 h-auto px-3.5 rounded-xl bg-slate-50 border border-slate-100 text-slate-600 hover:bg-slate-100 hover:border-slate-200 hover:text-rose-500 transition-all duration-200 active:scale-95 shadow-sm"
+                title="Chia sẻ bài viết">
+                <i class="fa-solid fa-share text-xs"></i>
+            </button>
+
         </div>
+
+        <style>
+            @keyframes heartbeat {
+                0% { transform: scale(1); }
+                25% { transform: scale(1.3); }
+                50% { transform: scale(1); }
+                75% { transform: scale(1.2); }
+                100% { transform: scale(1); }
+            }
+            .animate-heartbeat {
+                animation: heartbeat 0.6s ease-in-out;
+            }
+        </style>
 
         @if(in_array($item->id, $activeCommentsForPlace))
             <div class="mt-6 pt-6 border-t border-slate-100 space-y-4 animate-in fade-in duration-300">
@@ -228,4 +331,6 @@ new class extends Component
             </div>
         @endif
     </div>
+
+    <livewire:common.share-modal />
 </div>
