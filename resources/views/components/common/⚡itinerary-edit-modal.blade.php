@@ -123,7 +123,7 @@ new class extends Component
 <div>
     @if($showModal)
         <div class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-gray-900/60 backdrop-blur-sm">
-            <div class="bg-white w-full max-w-5xl rounded-[2.5rem] shadow-2xl max-h-[90vh] overflow-hidden flex flex-col border border-gray-100" @click.away="closeModal()">
+            <div class="bg-white w-full max-w-7xl rounded-[2.5rem] shadow-2xl max-h-[90vh] overflow-hidden flex flex-col border border-gray-100" @click.away="closeModal()">
 
                 <div class="px-8 py-6 border-b border-gray-100 flex justify-between items-center bg-gray-50/50">
                     <h3 class="text-xl font-black text-gray-900 uppercase tracking-tight">Chỉnh sửa lịch trình</h3>

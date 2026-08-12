@@ -14,7 +14,7 @@
         <meta name="twitter:card" content="summary_large_image">
         <meta name="twitter:title" content="Thiết lập Khách sạn & Phòng | CheckinNao">
     @endpush
-    <div class="min-h-screen bg-[#f7f7f7]">
+    <div class="min-h-screen ">
         <div class="max-w-5xl mx-auto px-6">
             <div class="flex justify-between items-end mb-8">
                 <div>

@@ -38,11 +38,11 @@ new class extends Component
 <button @click="sidebarOpen = true" class="relative flex items-center border border-slate-200 hover:border-rose-300 rounded-full p-1.5 pl-3.5 pr-1.5 gap-3 hover:shadow-lg hover:shadow-rose-500/5 transition-all duration-300 bg-white group select-none">
     <i class="fa-solid fa-bars text-slate-500 group-hover:text-rose-500 transition-colors duration-300 text-sm"></i>
 
-    <div class="relative bg-gradient-to-br from-slate-100 to-slate-200 text-slate-600 rounded-full w-8 h-8 flex items-center justify-center overflow-hidden border border-slate-100 shrink-0 shadow-inner">
+    <div class="relative bg-gradient-to-br from-slate-100 to-slate-200 text-slate-600 rounded-full w-8 h-8 flex items-center justify-center overflow-hidden border border-slate-100 shrink-0 shadow-inner group-hover:border-rose-200 transition-colors duration-300">
         @auth
             <img src="{{ auth()->user()->avatar_url }}" class="w-full h-full object-cover shrink-0 group-hover:scale-105 transition-transform duration-300">
         @else
-            <i class="fa-solid fa-user text-xs"></i>
+            <i class="fa-solid fa-user text-xs text-slate-400 group-hover:text-rose-500 transition-colors duration-300"></i>
         @endauth
     </div>
 

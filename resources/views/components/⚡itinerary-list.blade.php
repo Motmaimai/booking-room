@@ -305,7 +305,4 @@ new class extends Component
             {{ $itineraries->links('livewire.pagination.custom-pagination') }}
         </div>
     @endif
-
-    <livewire:common.share-modal />
-
 </div>

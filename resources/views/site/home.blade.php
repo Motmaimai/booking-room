@@ -44,7 +44,6 @@
     @endpush
 
     <div class="py-4 md:py-8 max-w-7xl mx-auto">
-        <!-- Header thu gọn hơn trên mobile -->
         <div class="mb-4 md:mb-6 space-y-2 flex flex-col md:flex-row md:items-end md:justify-between border-b border-slate-200/60 pb-4 md:pb-5">
             <div>
                 <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-rose-50 border border-rose-100 text-rose-600 text-xs font-semibold mb-1.5 md:mb-2">
@@ -154,5 +153,7 @@
         <livewire:new-places />
         <livewire:trending-places />
     </div>
+
+    <livewire:common.share-modal />
 
 </x-app-layout>

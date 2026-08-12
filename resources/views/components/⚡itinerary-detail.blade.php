@@ -222,5 +222,4 @@ new class extends Component
         </div>
     </div>
 
-    <livewire:common.share-modal />
 </div>

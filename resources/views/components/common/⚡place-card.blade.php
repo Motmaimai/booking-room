@@ -332,5 +332,4 @@ new class extends Component
         @endif
     </div>
 
-    <livewire:common.share-modal />
 </div>

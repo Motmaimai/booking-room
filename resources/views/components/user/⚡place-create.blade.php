@@ -233,7 +233,6 @@ new class extends Component
 
             <div class="lg:col-span-4 space-y-6">
 
-                <!-- Nút Submit trên Desktop (Ẩn đi trên Mobile) -->
                 <div class="hidden lg:block bg-white border border-slate-100 p-4 rounded-2xl shadow-sm">
                     <button type="submit" wire:loading.attr="disabled" wire:target="save"
                         class="w-full py-4 bg-gradient-to-r from-rose-500 to-pink-600 text-white rounded-xl font-black text-xs uppercase tracking-widest hover:from-rose-600 hover:to-pink-700 transition-all shadow-md shadow-rose-500/10 active:scale-[0.98] flex items-center justify-center gap-2">
@@ -356,7 +355,6 @@ new class extends Component
                                 useLocation: @entangle('useCurrentLocation'),
 
                                 init() {
-                                    // Chỉ tự động lấy GPS khi người dùng bật công tắc từ đầu
                                     if (this.useLocation) {
                                         this.getLocation();
                                     }
@@ -387,14 +385,12 @@ new class extends Component
                                 }
                             }">
 
-                            <!-- Header kèm Switch UI -->
                             <div class="flex items-center justify-between ml-1 mb-1">
                                 <label class="text-[11px] font-black text-slate-400 uppercase tracking-wider">
                                     {{ __('66fd375d-e4a3-4d88-8d50-ea8aea0e7dca') }}
                                     <span class="text-rose-500">*</span>
                                 </label>
 
-                                <!-- Switch Button -->
                                 <div class="flex items-center gap-2 cursor-pointer" @click="toggleLocationMode()">
                                     <span class="text-[10px] font-bold" :class="useLocation ? 'text-rose-500' : 'text-slate-400'">
                                         <span x-text="useLocation ? 'Đang dùng GPS' : 'Tự nhập địa chỉ'"></span>
@@ -407,7 +403,6 @@ new class extends Component
                                 </div>
                             </div>
 
-                            <!-- Ô Input nhập địa chỉ -->
                             <div class="relative">
                                 <input type="text"
                                     wire:model.live.debounce.1000ms="address"

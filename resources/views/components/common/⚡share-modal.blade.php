@@ -35,6 +35,11 @@ new class extends Component
                     <i class="fa-solid fa-xmark text-sm"></i>
                 </button>
 
+                <div wire:loading.flex class="absolute inset-0 z-10 bg-white/80 backdrop-blur-xs rounded-[2rem] items-center justify-center flex-col gap-3">
+                    <i class="fa-solid fa-spinner animate-spin text-2xl text-rose-500"></i>
+                    <span class="text-xs font-bold text-slate-500 animate-pulse">Đang tạo liên kết chia sẻ...</span>
+                </div>
+
                 <h3 class="text-lg font-black text-gray-900 mb-1">Chia sẻ tọa độ 🚀</h3>
                 <p class="text-xs text-gray-400 font-medium mb-6">Lan tỏa địa điểm thú vị này đến bạn bè ngay nhé!</p>
 

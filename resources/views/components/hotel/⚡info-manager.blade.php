@@ -96,7 +96,7 @@ new class extends Component
 };
 ?>
 
-<div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
+<div class="rounded-2xl shadow-sm border border-gray-200 p-6">
     <div class="flex justify-between items-center mb-6 border-b pb-4">
         <h2 class="text-xl font-semibold text-gray-800">{{ __('640cf8b2-8968-41a0-86d5-705c4e44cf19') }}</h2>
         <div wire:loading wire:target="save" class="text-rose-500 text-sm italic">

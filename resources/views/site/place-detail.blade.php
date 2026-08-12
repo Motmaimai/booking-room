@@ -43,4 +43,5 @@
         </script>
     @endpush
     <livewire:place-detail :place="$place" />
+    <livewire:common.share-modal />
 </x-app-layout>

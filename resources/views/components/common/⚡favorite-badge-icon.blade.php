@@ -35,7 +35,7 @@ new class extends Component
 
     @if($savedCount > 0)
         <span class="absolute -top-1 -right-1 bg-amber-500 text-white text-[10px] font-black h-5 min-w-[20px] px-1 rounded-full flex items-center justify-center shadow-md border-2 border-white animate-in zoom-in duration-200">
-            {{ $savedCount }}
+            {{ $savedCount > 9 ? '9+' : $savedCount }}
         </span>
     @endif
 </a>

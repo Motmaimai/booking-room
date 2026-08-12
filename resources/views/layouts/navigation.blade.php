@@ -33,8 +33,9 @@
                         </a>
                     @endif
                 </div>
-
+                @if(!auth()->check() || !auth()->user()->hasRole('hotel_owner'))
                 <livewire:common.favorite-badge-icon />
+                @endif
 
                 <div class="hidden sm:flex sm:items-center" x-data="{ sidebarOpen: false }">
 

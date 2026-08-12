@@ -46,6 +46,12 @@ new class extends Component {
         $this->placeIdBeingDeleted = $id;
         $this->confirmingPlaceDeletion = true;
     }
+
+    public function closeModal()
+    {
+        $this->confirmingPlaceDeletion = false;
+        $this->placeIdBeingDeleted = null;
+    }
 }; ?>
 
 <div class="min-h-screen bg-[#f8fafc]">

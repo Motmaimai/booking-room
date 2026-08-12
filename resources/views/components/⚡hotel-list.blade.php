@@ -221,66 +221,81 @@ new class extends Component
         </div>
     </div>
 
-    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-8">
-        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-x-6 gap-y-10">
+    <div class="max-w-[1600px] mx-auto px-4 py-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
 
             @foreach($hotels as $hotel)
-                <div class="flex flex-col gap-2 group cursor-pointer">
-                    <a href="{{ route('hotel.detail', ['slug' => $hotel['slug']]) }}" class="relative aspect-square overflow-hidden rounded-xl bg-gray-100">
-                        <img src="{{ $hotel['image_url'] }}"
-                            class="object-cover w-full h-full group-hover:scale-105 transition-transform duration-300"
-                            alt="{{ $hotel['name'] }}">
+                <div class="group bg-gradient-to-b from-white to-slate-50/80 rounded-2xl border border-slate-200/80 p-4 shadow-sm hover:shadow-xl hover:border-slate-300 transition-all duration-300 flex flex-col justify-between cursor-pointer -translate-y-0 hover:-translate-y-1">
+                    <div>
+                        <!-- Ảnh & Badge sao -->
+                        <a href="{{ route('hotel.detail', ['slug' => $hotel['slug']]) }}" class="relative block aspect-square overflow-hidden rounded-xl bg-slate-100 shadow-inner">
+                            <img src="{{ $hotel['image_url'] }}"
+                                class="object-cover w-full h-full group-hover:scale-105 transition-transform duration-500"
+                                alt="{{ $hotel['name'] }}">
 
-                        @if($hotel['star_rating'] > 0)
-                            <div class="absolute bottom-3 left-3 bg-white/90 backdrop-blur-sm px-2 py-0.5 rounded-md text-[10px] font-bold shadow-sm">
-                                {{ $hotel['star_rating'] }} SAO
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-60"></div>
+
+                            @if($hotel['star_rating'] > 0)
+                                <div class="absolute bottom-3 left-3 bg-white/95 backdrop-blur-md px-2.5 py-1 rounded-lg text-[10px] font-black text-slate-900 shadow-md flex items-center gap-1">
+                                    <i class="fa-solid fa-star text-amber-400 text-[9px]"></i>
+                                    <span>{{ $hotel['star_rating'] }} SAO</span>
+                                </div>
+                            @endif
+                        </a>
+
+                        <!-- Tên khách sạn & Rating góc phải -->
+                        <div class="flex justify-between items-start gap-2 pt-3">
+                            <a href="{{ route('hotel.detail', ['slug' => $hotel['slug']]) }}" class="font-bold text-[15px] text-slate-900 group-hover:text-rose-600 transition-colors line-clamp-1 flex-1" title="{{ $hotel['name'] }}">
+                                {{ $hotel['name'] }}
+                            </a>
+                            <div class="flex items-center gap-1 text-xs font-bold text-slate-700 bg-white px-2 py-0.5 rounded-lg shrink-0 border border-slate-200/60 shadow-sm">
+                                <i class="fa-solid fa-star text-[10px] text-amber-400"></i>
+                                <span>{{ $hotel['star_rating'] }}</span>
                             </div>
-                        @endif
-                    </a>
-
-                    <div class="flex justify-between items-start pt-1">
-                        <a href="{{ route('hotel.detail', ['slug' => $hotel['slug']]) }}" class="font-bold text-[15px] truncate pr-2">{{ $hotel['name'] }}</a>
-                        <div class="flex items-center gap-1 text-sm shrink-0">
-                            <i class="fa-solid fa-star text-[10px]"></i>
-                            <span>{{ $hotel['star_rating'] }}</span>
-                        </div>
-                    </div>
-                    <div class="flex flex-col gap-1">
-                        <div class="flex items-center gap-1.5 text-rose-600 font-medium">
-                            <svg class="w-4 h-4 text-rose-500 shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                                <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z" />
-                            </svg>
-                            <span class="text-sm truncate">{{ $hotel['province_name'] }}</span>
                         </div>
 
-                        <div class="flex items-start gap-1.5 text-gray-400">
-                            <svg class="w-4 h-4 mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                            </svg>
-                            <span class="text-[13px] leading-snug">{{ $hotel['address'] }}</span>
+                        <!-- Địa điểm & Địa chỉ chi tiết -->
+                        <div class="flex flex-col gap-1.5 mt-2">
+                            <div class="flex items-center gap-1.5 text-rose-600 font-semibold text-xs">
+                                <svg class="w-3.5 h-3.5 text-rose-500 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z" />
+                                </svg>
+                                <span class="truncate">{{ $hotel['province_name'] }}</span>
+                            </div>
+
+                            <div class="flex items-start gap-1.5 text-slate-400">
+                                <svg class="w-3.5 h-3.5 mt-0.5 shrink-0 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                                </svg>
+                                <span class="text-[12px] leading-relaxed line-clamp-2 text-slate-500 font-normal">{{ $hotel['address'] }}</span>
+                            </div>
                         </div>
                     </div>
 
-                    <p class="mt-1 text-[15px]">
-                        @if($hotel['price'] > 0)
-                            <span class="font-bold">₫{{ number_format($hotel['price'], 0, ',', '.') }}</span>
-                            <span class="text-gray-500 font-light text-sm">{{ __('20268958-71d2-47dc-8af3-4b1f879f79ee') }}</span>
-                        @else
-                            <span class="text-rose-500 font-medium text-sm">{{ __('0eaacd2e-c289-4e93-9b78-86a5772120a8') }}</span>
-                        @endif
-                    </p>
+                    <!-- Giá tiền -->
+                    <div class="mt-4 pt-3 border-t border-slate-200/60 flex items-baseline justify-between">
+                        <span class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">Mức giá</span>
+                        <p class="text-right">
+                            @if($hotel['price'] > 0)
+                                <span class="font-black text-rose-600 text-base">₫{{ number_format($hotel['price'], 0, ',', '.') }}</span>
+                                <span class="text-slate-400 font-normal text-[11px]">{{ __('20268958-71d2-47dc-8af3-4b1f879f79ee') }}</span>
+                            @else
+                                <span class="text-rose-500 font-semibold text-xs">{{ __('0eaacd2e-c289-4e93-9b78-86a5772120a8') }}</span>
+                            @endif
+                        </p>
+                    </div>
                 </div>
             @endforeach
 
             @if($hotels->isEmpty())
-                <div class="col-span-full py-20 text-center">
-                    <i class="fa-solid fa-hotel text-4xl text-gray-200 mb-4"></i>
-                    <p class="text-gray-500 mb-6">{{ __('7f369487-d22f-4b58-bf8b-4bcfd6897192') }}</p>
-                    <a href="{{ route('register') }}" class="inline-flex items-center gap-2 px-5 py-2.5 bg-rose-500 hover:bg-rose-600 text-white text-sm font-semibold rounded-xl shadow-sm hover:shadow-md transition-all duration-200 group">
+                <div class="col-span-full py-20 text-center bg-white rounded-3xl border border-slate-200 shadow-sm">
+                    <i class="fa-solid fa-hotel text-4xl text-slate-300 mb-4"></i>
+                    <p class="text-slate-500 mb-6 text-sm font-medium">{{ __('7f369487-d22f-4b58-bf8b-4bcfd6897192') }}</p>
+                    <a href="{{ route('register') }}" class="inline-flex items-center gap-2 px-5 py-2.5 bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold uppercase tracking-wider rounded-xl shadow-lg shadow-rose-500/20 transition-all duration-200 group">
                         <i class="fa-solid fa-handshake group-hover:scale-110 transition-transform"></i>
                         <span>{{ __('9003d8ca-095a-45a0-a109-0d0ca3073757') }}</span>
-                        <i class="fa-solid fa-arrow-right text-xs opacity-70 group-hover:translate-x-1 transition-transform"></i>
+                        <i class="fa-solid fa-arrow-right text-[10px] opacity-70 group-hover:translate-x-1 transition-transform"></i>
                     </a>
                 </div>
             @endif

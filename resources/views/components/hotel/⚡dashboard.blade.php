@@ -95,7 +95,7 @@ new class extends Component {
     }
 }; ?>
 
-<div class="min-h-screen bg-[#fdfdfd]"
+<div class="min-h-screen"
     x-data="{ showReportModal: false, showTransactionModal: false, showWithdrawModal: false  }"
     x-on:close-withdraw-modal.window="showWithdrawModal = false"
 >
@@ -141,7 +141,7 @@ new class extends Component {
                     <a href="{{ route('hotel.info') }}" class="px-6 py-3 bg-white border border-gray-100 text-gray-900 rounded-xl font-bold text-xs uppercase tracking-widest shadow-sm hover:bg-gray-50 transition-all">
                         {{ __('5a9c5b20-ca29-403a-9f72-e9b7bc38d326') }}
                     </a>
-                    <button @click="showTransactionModal = true"
+                    <button @click="$dispatch('openTransactionModal' , { wallet: @js($wallet) })"
                             class="px-6 py-3 bg-emerald-600 text-white rounded-xl font-bold text-xs uppercase tracking-widest shadow-lg shadow-emerald-100 hover:bg-emerald-700 transition-all">
                         Giao dịch
                     </button>
@@ -378,24 +378,7 @@ new class extends Component {
         </div>
     </div>
 
-
-    <div x-show="showTransactionModal"
-        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/50 backdrop-blur-sm"
-        x-transition>
-
-        <div @click.away="showTransactionModal = false"
-            class="bg-white w-full max-w-7xl rounded-[2.5rem] p-8 shadow-2xl overflow-y-auto max-h-[80vh]">
-
-            <div class="flex justify-between items-center mb-6">
-                <h3 class="text-xl font-black uppercase tracking-tighter">Lịch sử giao dịch khách sạn</h3>
-                <button @click="showTransactionModal = false" class="text-gray-400 hover:text-gray-900">
-                    <i class="fa-solid fa-xmark text-xl"></i>
-                </button>
-            </div>
-
-            <livewire:hotel.transaction-history :wallet="$wallet" />
-        </div>
-    </div>
+    <livewire:common.transaction-modal/>
 
     <div x-show="showWithdrawModal"
         class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/40 backdrop-blur-sm"

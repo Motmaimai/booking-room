@@ -44,4 +44,5 @@
     @endpush
 
     <livewire:itinerary-detail :itinerary="$itinerary" />
+    <livewire:common.share-modal />
 </x-app-layout>
