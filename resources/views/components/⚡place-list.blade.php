@@ -278,7 +278,7 @@ new class extends Component
         }
         </script>
     @endpush
-    <div class="flex flex-col lg:flex-row items-center gap-4 mb-8">
+    <div class="flex flex-col lg:flex-row items-center gap-4 my-4">
         <div class="flex flex-col sm:flex-row items-center gap-4 w-full">
             <div class="relative w-full sm:flex-1 lg:max-w-[300px]"
                 x-data="{ open: false }"

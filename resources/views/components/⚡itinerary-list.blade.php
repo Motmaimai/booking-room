@@ -164,7 +164,7 @@ new class extends Component
 };
 ?>
 
-<div class="max-w-[1600px] mx-auto">
+<div class="max-w-[1600px] mx-auto my-4">
     @push('meta_seo')
         <title>Lịch trình du lịch gợi ý - Cẩm nang khám phá từ cộng đồng | CheckinNao</title>
         <meta name="description" content="Khám phá hàng ngàn lịch trình du lịch chi tiết, lộ trình sống ảo và kinh nghiệm đi lại cực chất từ cộng đồng xê dịch tại CheckinNao. Lên kế hoạch cho chuyến đi ngay!">

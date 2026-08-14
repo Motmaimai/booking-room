@@ -31,7 +31,6 @@ new class extends Component {
     public function mount()
     {
         $this->rankTitle = __('d6acefed-2a8c-4d5d-8d53-9383c85afecf') . ' 📍';
-        // Đếm tổng số tỉnh thành từ bảng provinces thay vì config cũ
         $this->totalProvinces = Province::count();
         $this->calculateProgress();
     }
@@ -44,13 +43,11 @@ new class extends Component {
 
         $user = Auth::user();
 
-        // Lấy các Place kèm theo khóa ngoại province_id và category_id
         $userPlaces = Place::select('province_id', 'category_id')
             ->where('user_id', $user->id)
             ->where('is_published', true)
             ->get();
 
-        // Lấy danh sách các tỉnh thành đã check-in duy nhất
         $this->visitedProvinces = $userPlaces->whereNotNull('province_id')->pluck('province_id')->unique()->toArray();
         $this->visitedCount = count($this->visitedProvinces);
 
@@ -60,7 +57,6 @@ new class extends Component {
 
         $this->totalPlacesCount = $userPlaces->count();
 
-        // Thống kê theo category_id
         $this->categoryStats = $userPlaces->groupBy('category_id')
             ->mapWithKeys(function ($group, $key) {
                 return [$key => $group->count()];
@@ -162,7 +158,7 @@ new class extends Component {
     }
 }; ?>
 
-<div class="min-h-screen bg-[#f6f8fa] antialiased">
+<div class="min-h-screen antialiased">
 
     <div class="relative bg-slate-950 h-64 overflow-hidden shadow-inner group/cover">
 
@@ -242,28 +238,73 @@ new class extends Component {
 
             <div class="lg:col-span-8 space-y-8">
 
-                <div class="grid grid-cols-4 gap-4">
-                    <button type="button" wire:click="setActiveTab('places')" class="bg-white border border-slate-100 p-5 rounded-2xl shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow relative overflow-hidden group w-full text-left">
-                        <div class="absolute -right-2 -bottom-2 text-rose-50 text-5xl font-black group-hover:scale-110 transition-transform"><i class="fa-solid fa-map-location-dot"></i></div>
-                        <span class="text-[10px] font-black text-rose-400 uppercase tracking-wider relative z-10">{{ __('bdc12464-b1d1-4743-b75a-eecf8ca9b7e7') }}</span>
-                        <span class="text-2xl font-black text-slate-800 tracking-tight mt-2 relative z-10">{{ $totalPlaces }}</span>
-                    </button>
+                <div class="space-y-4 mt-4">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="bg-gradient-to-br from-slate-900 via-slate-900 to-slate-950 p-5 rounded-3xl border border-slate-800 shadow-lg relative overflow-hidden group">
+                            <div class="absolute -right-4 -bottom-4 text-sky-500/10 text-6xl font-black group-hover:scale-110 transition-transform duration-300">
+                                <i class="fa-solid fa-eye"></i>
+                            </div>
+                            <div class="flex items-center justify-between mb-2 relative z-10">
+                                <span class="text-[10px] font-black text-sky-400 uppercase tracking-widest">
+                                    {{ __('eb95082d-9a28-4b9c-b5da-2b94607fb4c1') }}
+                                </span>
+                                <div class="w-7 h-7 rounded-xl bg-sky-500/15 text-sky-400 flex items-center justify-center border border-sky-500/20 shadow-inner">
+                                    <i class="fa-solid fa-eye text-xs"></i>
+                                </div>
+                            </div>
+                            <span class="text-2xl sm:text-3xl font-black text-white tracking-tight relative z-10">{{ number_format($totalViews) }}</span>
+                        </div>
 
-                    <button type="button" wire:click="setActiveTab('itineraries')" class="bg-white border border-slate-100 p-5 rounded-2xl shadow-sm flex flex-col justify-between hover:shadow-rose-100 hover:border-rose-200 transition-all relative overflow-hidden group w-full text-left">
-                        <div class="absolute -right-2 -bottom-2 text-rose-50 text-5xl font-black group-hover:scale-110 transition-transform"><i class="fa-solid fa-calendar-days"></i></div>
-                        <span class="text-[10px] font-black text-rose-400 uppercase tracking-wider relative z-10">Lịch trình</span>
-                        <span class="text-2xl font-black text-slate-800 tracking-tight mt-2 relative z-10">{{ $totalItineraries }}</span>
-                    </button>
-
-                    <div class="bg-white border border-slate-100 p-5 rounded-2xl shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow relative overflow-hidden group">
-                        <div class="absolute -right-2 -bottom-2 text-slate-50 text-5xl font-black group-hover:scale-110 transition-transform"><i class="fa-solid fa-eye"></i></div>
-                        <span class="text-[10px] font-black text-slate-400 uppercase tracking-wider relative z-10">{{ __('eb95082d-9a28-4b9c-b5da-2b94607fb4c1') }}</span>
-                        <span class="text-2xl font-black text-slate-800 tracking-tight mt-2 relative z-10">{{ number_format($totalViews) }}</span>
+                        <div class="bg-gradient-to-br from-slate-900 via-slate-900 to-slate-950 p-5 rounded-3xl border border-slate-800 shadow-lg relative overflow-hidden group">
+                            <div class="absolute -right-4 -bottom-4 text-rose-500/10 text-6xl font-black group-hover:scale-110 transition-transform duration-300">
+                                <i class="fa-solid fa-heart"></i>
+                            </div>
+                            <div class="flex items-center justify-between mb-2 relative z-10">
+                                <span class="text-[10px] font-black text-rose-400 uppercase tracking-widest">
+                                    {{ __('36c7f0b1-3435-4158-8fda-3c881990329f') }}
+                                </span>
+                                <div class="w-7 h-7 rounded-xl bg-rose-500/15 text-rose-400 flex items-center justify-center border border-rose-500/20 shadow-inner">
+                                    <i class="fa-solid fa-heart text-xs"></i>
+                                </div>
+                            </div>
+                            <span class="text-2xl sm:text-3xl font-black text-white tracking-tight relative z-10">{{ $totalLikes }}</span>
+                        </div>
                     </div>
-                    <div class="bg-white border border-slate-100 p-5 rounded-2xl shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow relative overflow-hidden group">
-                        <div class="absolute -right-2 -bottom-2 text-slate-50 text-5xl font-black group-hover:scale-110 transition-transform"><i class="fa-solid fa-heart"></i></div>
-                        <span class="text-[10px] font-black text-slate-400 uppercase tracking-wider relative z-10">{{ __('36c7f0b1-3435-4158-8fda-3c881990329f') }}</span>
-                        <span class="text-2xl font-black text-slate-800 tracking-tight mt-2 relative z-10">{{ $totalLikes }}</span>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <button type="button" wire:click="setActiveTab('places')"
+                            class="p-5 rounded-3xl border-2 transition-all duration-300 relative overflow-hidden group text-left shadow-md
+                            {{ $activeTab === 'places'
+                                ? 'border-rose-500 bg-rose-50/70 shadow-rose-200/50 ring-4 ring-rose-500/10'
+                                : 'border-slate-200/90 bg-white hover:border-slate-300 hover:shadow-lg' }}">
+
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-[10px] font-black uppercase tracking-widest {{ $activeTab === 'places' ? 'text-rose-600' : 'text-slate-500' }}">
+                                    {{ __('bdc12464-b1d1-4743-b75a-eecf8ca9b7e7') }}
+                                </span>
+                                <div class="w-7 h-7 rounded-xl flex items-center justify-center transition-transform group-hover:scale-110 {{ $activeTab === 'places' ? 'bg-rose-500 text-white shadow-md shadow-rose-500/30' : 'bg-slate-100 text-slate-600' }}">
+                                    <i class="fa-solid fa-arrow-right text-xs"></i>
+                                </div>
+                            </div>
+                            <span class="text-3xl font-black text-slate-900 tracking-tight">{{ $totalPlaces }}</span>
+                        </button>
+
+                        <button type="button" wire:click="setActiveTab('itineraries')"
+                            class="p-5 rounded-3xl border-2 transition-all duration-300 relative overflow-hidden group text-left shadow-md
+                            {{ $activeTab === 'itineraries'
+                                ? 'border-rose-500 bg-rose-50/70 shadow-rose-200/50 ring-4 ring-rose-500/10'
+                                : 'border-slate-200/90 bg-white hover:border-slate-300 hover:shadow-lg' }}">
+
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-[10px] font-black uppercase tracking-widest {{ $activeTab === 'itineraries' ? 'text-rose-600' : 'text-slate-500' }}">
+                                    Lịch trình
+                                </span>
+                                <div class="w-7 h-7 rounded-xl flex items-center justify-center transition-transform group-hover:scale-110 {{ $activeTab === 'itineraries' ? 'bg-rose-500 text-white shadow-md shadow-rose-500/30' : 'bg-slate-100 text-slate-600' }}">
+                                    <i class="fa-solid fa-arrow-right text-xs"></i>
+                                </div>
+                            </div>
+                            <span class="text-3xl font-black text-slate-900 tracking-tight">{{ $totalItineraries }}</span>
+                        </button>
                     </div>
                 </div>
 
@@ -279,7 +320,7 @@ new class extends Component {
 
             <div class="lg:col-span-4 space-y-6">
 
-                <div class="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm space-y-4">
+                <div class="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm space-y-4 mt-4">
                     <div class="flex items-center gap-3 border-b border-slate-50 pb-3">
                         <div class="w-8 h-8 rounded-xl bg-amber-50 text-amber-500 flex items-center justify-center text-sm shadow-inner">
                             <i class="fa-solid fa-trophy"></i>

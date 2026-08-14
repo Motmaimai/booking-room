@@ -40,7 +40,7 @@ new class extends Component
 };
 ?>
 
-<div class="max-w-7xl mx-auto px-4 py-8">
+<div class="max-w-7xl mx-auto">
     @if(!Auth::check())
         <div class="text-center py-20 bg-white rounded-[2rem] border border-slate-100 shadow-sm">
             <p class="text-slate-500 font-bold mb-4">Vui lòng đăng nhập để xem các lịch trình đã lưu của bro.</p>

@@ -133,7 +133,7 @@ new class extends Component {
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
 
         <div class="lg:col-span-2 space-y-6 order-2 lg:order-1">
-            <h2 class="text-2xl font-black uppercase tracking-wider text-rose-500 mb-6 flex items-center gap-2">
+            <h2 class="text-lg md:text-2xl font-black uppercase tracking-wider text-rose-500 mb-4 md:mb-6 flex items-center gap-2">
                 <span>📰</span> {{ __('609adc3e-30e3-461f-bda7-f87acfe6d1d0') }}
             </h2>
 
@@ -181,65 +181,65 @@ new class extends Component {
                         return name.toLowerCase().normalize('NFC').includes(this.searchQuery.toLowerCase().normalize('NFC'));
                     }
                 }"
-                class="bg-white/[0.03] border border-white/[0.08] rounded-3xl p-5 backdrop-blur-2xl shadow-2xl shadow-rose-950/20 relative overflow-hidden">
+                class="bg-white/[0.03] border border-white/[0.08] rounded-2xl md:rounded-3xl p-3.5 md:p-5 backdrop-blur-2xl shadow-xl shadow-rose-950/20 relative overflow-hidden">
 
-                <h3 class="text-sm font-black uppercase tracking-widest text-slate-800 border-b border-slate-100 pb-3 mb-4 flex items-center justify-between">
+                <h3 class="text-xs md:text-sm font-black uppercase tracking-widest text-slate-800 border-b border-slate-100 pb-2.5 mb-3 flex items-center justify-between">
                     <div class="flex items-center gap-2">
-                        <span class="flex items-center justify-center w-6 h-6 rounded-lg bg-rose-50 text-xs shadow-sm shadow-rose-500/5">🗺️</span>
+                        <span class="flex items-center justify-center w-5 h-5 md:w-6 md:h-6 rounded-lg bg-rose-50 text-[11px] md:text-xs shadow-sm shadow-rose-500/5">🗺️</span>
                         <span class="tracking-wide">{{ __('9f406c1e-9d22-4bd0-ab7e-391625e5518e') }}</span>
                     </div>
 
                     @if($selectedProvince && isset($provinces[$selectedProvince]))
-                        <span class="text-xs font-bold text-rose-500 bg-rose-50 px-2.5 py-1 rounded-lg border border-rose-100 animate-pulse">
+                        <span class="text-[11px] md:text-xs font-bold text-rose-500 bg-rose-50 px-2.5 py-0.5 md:py-1 rounded-lg border border-rose-100 animate-pulse">
                             📍 {{ $provinces[$selectedProvince] }}
                         </span>
                     @endif
                 </h3>
 
-               <div class="relative mb-4 group">
-                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-rose-400/60 group-focus-within:text-rose-500 transition-colors">🔍</span>
+                <div class="relative mb-3 group">
+                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs md:text-sm text-rose-400/60 group-focus-within:text-rose-500 transition-colors">🔍</span>
 
                     <input type="text"
                         x-model="searchQuery"
                         placeholder="{{ __('771e9ec1-3361-468f-a0a8-194de88761e3') }}"
-                        class="w-full bg-slate-50/80 border border-slate-200 focus:border-rose-400 focus:ring-4 focus:ring-rose-500/10 text-slate-700 placeholder-slate-400 rounded-xl pl-10 pr-9 py-2.5 text-xs outline-none transition-all shadow-sm group-hover:bg-white">
+                        class="w-full bg-slate-50/80 border border-slate-200 focus:border-rose-400 focus:ring-4 focus:ring-rose-500/10 text-slate-700 placeholder-slate-400 rounded-xl pl-9 pr-8 py-2 text-xs outline-none transition-all shadow-sm group-hover:bg-white">
 
                     <button x-show="searchQuery"
                         @click="searchQuery = ''"
-                        class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-rose-500 hover:bg-rose-50 transition-all rounded-lg w-6 h-6 flex items-center justify-center"
+                        class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-rose-500 hover:bg-rose-50 transition-all rounded-lg w-5 h-5 flex items-center justify-center"
                         style="display: none;">
                         <span class="text-[10px] font-bold">✕</span>
                     </button>
                 </div>
 
-                <button wire:click="selectProvince(null)"
-                        class="w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold transition-all mb-2 flex items-center justify-between group flex-shrink-0
-                        {{ is_null($selectedProvince)
-                            ? 'bg-gradient-to-r from-rose-500 to-pink-600 text-white shadow-md shadow-rose-500/20'
-                            : 'text-slate-300 hover:bg-slate-800/40 hover:text-white' }}">
-                    <span class="flex items-center gap-2 whitespace-nowrap">
-                        <span class="text-sm">🌏</span> {{ __('9384fdf4-5ae4-4455-85b0-e02b4f9c3ad6') }}
-                    </span>
-                    @if(is_null($selectedProvince))
-                        <span class="text-[10px] bg-white/20 px-1.5 py-0.5 rounded-md">✓</span>
-                    @endif
-                </button>
+                <div class="flex flex-row lg:flex-col overflow-x-auto lg:overflow-x-visible gap-2 lg:max-h-[380px] lg:overflow-y-auto pb-2 lg:pb-0 pr-1 custom-scrollbar snap-x no-scrollbar">
+                    <button wire:click="selectProvince(null)"
+                            class="flex-shrink-0 snap-start text-left px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-between group whitespace-nowrap border
+                            {{ is_null($selectedProvince)
+                                ? 'bg-gradient-to-r from-rose-500 to-pink-600 border-transparent text-white shadow-md shadow-rose-500/25'
+                                : 'border-slate-200 lg:border-slate-100 text-slate-700 lg:text-slate-800 bg-slate-50 lg:bg-white hover:bg-rose-50/80 hover:border-rose-200 hover:text-rose-600 shadow-xs' }}">
+                        <span class="flex items-center gap-2">
+                            <span class="text-sm">🌏</span> {{ __('9384fdf4-5ae4-4455-85b0-e02b4f9c3ad6') }}
+                        </span>
+                        @if(is_null($selectedProvince))
+                            <span class="text-[10px] bg-white/20 px-1.5 py-0.5 rounded-md ml-2">✓</span>
+                        @endif
+                    </button>
 
-                <div class="flex flex-row overflow-x-auto lg:flex-col gap-1.5 lg:max-h-[380px] lg:overflow-y-auto pb-2 lg:pb-0 pr-1 custom-scrollbar snap-x no-scrollbar">
                     @foreach($provinces as $id => $name)
                         <button wire:click="selectProvince('{{ $id }}')"
                                 x-show="match('{{ $name }}')"
                                 x-transition:enter="transition ease-out duration-100"
                                 x-transition:enter-start="opacity-0 scale-95"
                                 x-transition:enter-end="opacity-100 scale-100"
-                                class="flex-shrink-0 snap-start text-left px-3 py-2 rounded-xl text-xs font-medium transition-all flex items-center justify-between border group whitespace-nowrap
+                                class="flex-shrink-0 snap-start text-left px-3.5 py-2.5 rounded-xl text-xs font-medium transition-all flex items-center justify-between border group whitespace-nowrap
                                 {{ $selectedProvince === $id
-                                    ? 'bg-rose-500/10 border-rose-500/30 text-rose-400 font-bold'
-                                    : 'border-slate-800/60 lg:border-transparent text-slate-400 bg-slate-950/20 lg:bg-transparent hover:bg-slate-800/30 hover:text-slate-200' }}">
+                                    ? 'bg-rose-50 border-rose-300 text-rose-600 font-bold shadow-xs'
+                                    : 'border-slate-200 lg:border-slate-100 text-slate-700 lg:text-slate-800 bg-slate-50 lg:bg-white hover:bg-rose-50/60 hover:border-rose-200 hover:text-rose-600 shadow-xs' }}">
 
                             <span class="truncate flex items-center gap-2">
-                                <span class="opacity-60 group-hover:opacity-100 transition-opacity {{ $selectedProvince === $id ? 'opacity-100' : '' }}">📍</span>
-                                <span class="tracking-wide">{{ $name }}</span>
+                                <span class="text-rose-400 group-hover:text-rose-500 transition-colors {{ $selectedProvince === $id ? 'text-rose-500' : '' }}">📍</span>
+                                <span class="tracking-wide font-semibold">{{ $name }}</span>
                             </span>
 
                             @if($selectedProvince === $id)
@@ -249,41 +249,35 @@ new class extends Component {
                     @endforeach
 
                     <div x-show="Object.values(provinces).filter(name => match(name)).length === 0"
-                        class="text-center py-4 lg:py-8 text-xs text-slate-500 font-semibold whitespace-nowrap px-4 w-full"
+                        class="text-center py-4 text-xs text-slate-500 font-semibold whitespace-nowrap px-4 w-full"
                         style="display: none;">
                         🚫 {{ __('38dae0d8-1279-4311-9264-49862aaba19a') }}
                     </div>
                 </div>
 
-                <div class="mt-8 pt-6 border-t border-white/[0.06]">
-                    <div class="relative overflow-hidden bg-gradient-to-br from-rose-500/[0.15] via-pink-500/[0.05] to-transparent p-5 rounded-2xl border border-rose-500/30 shadow-xl shadow-rose-950/20 group">
+                <div class="mt-4 pt-4 border-t border-slate-100 lg:border-white/[0.06]">
+                    <div class="relative overflow-hidden bg-gradient-to-br from-rose-500/[0.1] via-pink-500/[0.03] to-transparent p-3.5 md:p-5 rounded-2xl border border-rose-500/20 shadow-lg group">
 
-                        <div class="absolute -bottom-6 -left-6 w-20 h-20 bg-rose-500/20 rounded-full blur-2xl group-hover:bg-rose-500/30 transition-all duration-500"></div>
-                        <div class="absolute top-2 right-2 flex h-2 w-2">
-                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
-                            <span class="relative inline-flex rounded-full h-2 w-2 bg-rose-500"></span>
-                        </div>
-
-                        <div class="flex items-start gap-3 mb-3">
-                            <div class="p-2.5 bg-gradient-to-br from-rose-500 to-pink-600 rounded-xl text-lg text-white shadow-md shadow-rose-500/20 transform group-hover:rotate-6 transition-transform">
+                        <div class="flex items-center lg:items-start gap-3 mb-2.5">
+                            <div class="p-2 bg-gradient-to-br from-rose-500 to-pink-600 rounded-xl text-sm md:text-lg text-white shadow-md shadow-rose-500/20 shrink-0">
                                 📸
                             </div>
-                            <div class="flex-1">
-                                <h4 class="text-xs font-black uppercase tracking-wider text-rose-400">
+                            <div class="flex-1 min-w-0">
+                                <h4 class="text-[11px] md:text-xs font-black uppercase tracking-wider text-rose-500 truncate">
                                     {{ __('fa30488a-2926-4706-8bad-4460f375ff82') }}
                                 </h4>
-                                <p class="text-[10px] text-slate-500 font-bold mt-0.5">
+                                <p class="text-[10px] text-slate-500 font-bold truncate">
                                     {{ __('28a216e2-be46-47a8-b99b-9f2a4ad3b852') }}
                                 </p>
                             </div>
                         </div>
 
-                        <p class="text-xs text-slate-300 leading-relaxed font-medium mb-4">
+                        <p class="text-[11px] md:text-xs text-slate-600 lg:text-slate-300 leading-relaxed font-medium mb-3">
                             {{ __('c94c14e8-c29e-46b9-9e53-fc631592b4e9') }} 🚀
                         </p>
 
                         <a href="{{ route('user.dashboard') }}"
-                        class="block w-full text-center py-3 bg-gradient-to-r from-rose-500 to-pink-600 text-white text-xs font-black uppercase tracking-wider rounded-xl transition-all duration-300 transform active:scale-98 hover:brightness-110 shadow-lg shadow-rose-500/20 hover:shadow-rose-500/40 border border-white/10">
+                        class="block w-full text-center py-2.5 bg-gradient-to-r from-rose-500 to-pink-600 text-white text-[11px] md:text-xs font-black uppercase tracking-wider rounded-xl transition-all duration-300 transform active:scale-98 hover:brightness-110 shadow-md shadow-rose-500/20">
                             {{ __('d88e9ff7-a662-41bd-bda7-7faa6051eb7b') }} 🌟
                         </a>
 

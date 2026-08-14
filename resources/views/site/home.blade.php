@@ -44,47 +44,24 @@
     @endpush
 
     <div class="py-4 md:py-8 max-w-7xl mx-auto">
-        <div class="mb-4 md:mb-6 space-y-2 flex flex-col md:flex-row md:items-end md:justify-between border-b border-slate-200/60 pb-4 md:pb-5">
-            <div>
-                <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-rose-50 border border-rose-100 text-rose-600 text-xs font-semibold mb-1.5 md:mb-2">
+        <div class="mb-4 md:mb-6 space-y-3 flex flex-col md:flex-row md:items-end md:justify-between border-b border-slate-200/60 pb-4 md:pb-5">
+            <div class="space-y-2">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-50 border border-rose-100 text-rose-600 text-[11px] md:text-xs font-semibold shadow-2xs">
                     <span class="flex h-2 w-2 relative">
                         <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
                         <span class="relative inline-flex rounded-full h-2 w-2 bg-rose-500"></span>
                     </span>
                     {{ __('5f5de211-d59a-40c9-9f7c-66910aa24dcc') }}
                 </div>
-                <h1 class="text-xl md:text-4xl font-black tracking-tight uppercase italic text-slate-950 leading-tight md:leading-snug text-center md:text-left">
+                <h1 class="text-xl sm:text-2xl md:text-4xl font-black tracking-tight uppercase italic text-slate-950 leading-tight md:leading-snug text-left">
                     <span class="block">
                         {{ __('f3bb45ab-f516-42ac-8037-11243f76628d') }} <span class="text-transparent bg-clip-text bg-gradient-to-r from-rose-500 to-pink-600">{{ __('8b3b619d-2f50-4817-a62c-ae1099063416') }}</span>
                     </span>
                 </h1>
             </div>
-            <div class="text-xs text-slate-500 font-medium pt-1 md:pt-0">
-                <div x-data="{
-                        onlineCount: 1204,
-                        init() {
-                            setInterval(() => {
-                                let change = Math.floor(Math.random() * 8) - 3;
-                                this.onlineCount += change;
-                                if (this.onlineCount < 999) this.onlineCount = 999;
-                                if (this.onlineCount > 1999) this.onlineCount = 1999;
-                            }, Math.floor(Math.random() * 3000) + 4000);
-                        }
-                    }"
-                    class="inline-flex items-center gap-2.5 px-3 py-1.5 md:px-4 md:py-2 bg-emerald-500/10 border border-emerald-500/20 rounded-full backdrop-blur-md select-none">
 
-                    <span class="relative flex h-2 w-2">
-                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                        <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-                    </span>
-
-                    <p class="text-xs md:text-sm text-emerald-700 font-medium tracking-wide">
-                        <span class="font-bold text-emerald-600">
-                            <span x-text="onlineCount.toLocaleString('en-US')">1,204</span> {{ __('629473ed-37eb-4714-bd15-fc0cb6795086') }}
-                        </span>
-                        {{ __('2cb91417-b580-44ea-a2fb-fda296a5d8d0') }}
-                    </p>
-                </div>
+            <div class="w-full md:w-auto flex justify-start md:justify-end pt-1">
+                <livewire:common.online-counter />
             </div>
         </div>
 
@@ -108,7 +85,6 @@
                         <livewire:hotel.room-occupancy />
                     </div>
                 </div>
-
             @else
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
 

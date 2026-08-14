@@ -111,7 +111,7 @@ new class extends Component {
 };
 ?>
 
-<div class="max-w-5xl mx-auto">
+<div class="max-w-5xl mx-auto my-4">
     <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
         <div class="space-y-4">
             <a href="{{ route('user.profile', ['id' => $place->user->id]) }}" class="flex items-center gap-3 mb-4">

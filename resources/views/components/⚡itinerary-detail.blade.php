@@ -76,7 +76,7 @@ new class extends Component
 };
 ?>
 
-<div class="max-w-4xl mx-auto">
+<div class="max-w-4xl mx-auto my-4">
     <div class="mb-8">
         <h1 class="text-3xl sm:text-4xl font-black text-slate-900 mb-4">{{ $itinerary->title }}</h1>
 

@@ -1,4 +1,4 @@
-<nav x-data="{ open: false }" class="bg-white border-b border-gray-100 sticky top-0 z-50">
+<nav x-data="{ open: false, sidebarOpen: false }" class="bg-white border-b border-gray-100 sticky top-0 z-50">
     <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-16">
         <div class="flex justify-between h-16 lg:h-20">
             <div class="flex items-center">
@@ -160,54 +160,91 @@
                     </template>
                 </div>
 
-                <!-- Hamburger Button (Mobile) -->
                 <div class="flex items-center sm:hidden">
                     <button @click="open = ! open" class="inline-flex items-center justify-center p-2 rounded-full text-gray-500 bg-gray-100 hover:bg-rose-500 hover:text-white transition-colors">
-                        <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
-                            <path :class="{'hidden': open, 'inline-flex': ! open }" class="inline-flex" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-                            <path :class="{'hidden': ! open, 'inline-flex': open }" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                        </svg>
+                        <i class="fa-solid fa-bars text-lg w-6 h-6 flex items-center justify-center"></i>
                     </button>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Mobile Responsive Menu -->
     <div x-show="open"
          x-transition:enter="transition ease-out duration-200"
          x-transition:enter-start="opacity-0 -translate-y-2"
          x-transition:enter-end="opacity-100 translate-y-0"
-         class="sm:hidden bg-white border-t border-gray-100 pb-6 shadow-xl">
+         @click.away="open = false"
+         class="sm:hidden absolute top-16 left-0 right-0 bg-white border-b border-gray-100 pb-6 shadow-xl z-50">
 
-        <livewire:common.header-search-mobile />
+        <div class="p-4">
+            <livewire:common.header-search-mobile />
+        </div>
 
         <div class="px-2 space-y-1">
             <x-responsive-nav-link :href="route('place.index')" class="flex items-center gap-3 py-3">
-                <i class="fa-solid fa-map-location-dot w-5"></i> {{ __('cfd5cc57-e98d-47f7-b2ba-bc280f93ecec') }}
+                <i class="fa-solid fa-map-location-dot w-5 text-rose-500"></i> {{ __('cfd5cc57-e98d-47f7-b2ba-bc280f93ecec') }}
             </x-responsive-nav-link>
             <x-responsive-nav-link :href="route('itinerary.index')" class="flex items-center gap-3 py-3">
-                <i class="fa-solid fa-calendar-days w-5"></i> Lịch trình du lịch
+                <i class="fa-solid fa-calendar-days w-5 text-rose-500"></i> Lịch trình du lịch
             </x-responsive-nav-link>
             <x-responsive-nav-link :href="route('hotel.index')" class="flex items-center gap-3 py-3">
-                <i class="fa-solid fa-hotel w-5"></i> {{ __('2eabda72-0bb7-40c0-91b8-ccd12b28bef7') }}
+                <i class="fa-solid fa-hotel w-5 text-rose-500"></i> {{ __('2eabda72-0bb7-40c0-91b8-ccd12b28bef7') }}
             </x-responsive-nav-link>
         </div>
-
-        <livewire:common.mobile-user-menu />
 
         <div class="pt-4 mt-4 border-t border-gray-100 px-4">
             <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider block mb-2">Ngôn ngữ / Language</span>
             @if(app()->getLocale() == 'en')
-                <a href="{{ route('change-language', 'vi') }}" class="flex items-center gap-3 py-2.5 px-3 rounded-xl bg-gray-50 border border-gray-200 text-sm font-medium text-gray-700 active:bg-gray-100">
+                <a href="{{ route('change-language', 'vi') }}" class="flex items-center gap-3 py-2.5 px-3 rounded-xl bg-gray-50 border border-gray-200 text-sm font-medium text-gray-700">
                     <span>🇻🇳</span> Tiếng Việt (VI)
                 </a>
             @else
-                <a href="{{ route('change-language', 'en') }}" class="flex items-center gap-3 py-2.5 px-3 rounded-xl bg-gray-50 border border-gray-200 text-sm font-medium text-gray-700 active:bg-gray-100">
+                <a href="{{ route('change-language', 'en') }}" class="flex items-center gap-3 py-2.5 px-3 rounded-xl bg-gray-50 border border-gray-200 text-sm font-medium text-gray-700">
                     <span>🇬🇧</span> English (EN)
                 </a>
             @endif
         </div>
-
     </div>
 </nav>
+
+<!-- ========================================== -->
+<!-- MOBILE APP-LIKE BOTTOM NAVIGATION BAR      -->
+<!-- ========================================== -->
+<div class="sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-gray-200 shadow-[0_-4px_20px_rgba(0,0,0,0.06)] px-3 py-2">
+    <div class="flex items-center justify-around relative">
+
+        <a href="/" class="flex flex-col items-center justify-center w-12 py-1 text-gray-500 hover:text-rose-500 transition-colors {{ request()->routeIs('home') ? 'text-rose-500 font-bold' : '' }}">
+            <i class="fa-solid fa-house text-lg mb-1"></i>
+            <span class="text-[10px] tracking-tight">Trang chủ</span>
+        </a>
+
+        <a href="{{ route('place.index') }}" class="flex flex-col items-center justify-center w-12 py-1 text-gray-500 hover:text-rose-500 transition-colors {{ request()->routeIs('place.*') ? 'text-rose-500 font-bold' : '' }}">
+            <i class="fa-solid fa-compass text-lg mb-1"></i>
+            <span class="text-[10px] tracking-tight">Khám phá</span>
+        </a>
+
+        <div class="flex items-center justify-center -mt-6">
+            <a href="{{ route('user.places.create') }}" class="flex items-center justify-center w-14 h-14 rounded-full bg-gradient-to-tr from-rose-600 to-pink-500 text-white shadow-lg shadow-rose-500/40 hover:scale-105 active:scale-95 transition-all duration-200 border-4 border-white">
+                <i class="fa-solid fa-plus text-xl"></i>
+            </a>
+        </div>
+
+        <a href="{{ route('itinerary.index') }}" class="flex flex-col items-center justify-center w-12 py-1 text-gray-500 hover:text-rose-500 transition-colors {{ request()->routeIs('itinerary.*') ? 'text-rose-500 font-bold' : '' }}">
+            <i class="fa-solid fa-calendar-days text-lg mb-1"></i>
+            <span class="text-[10px] tracking-tight">Lịch trình</span>
+        </a>
+
+        @auth
+            <a href="{{ route(Auth::user()->hasRole('hotel_owner') ? 'hotel.dashboard' : 'user.dashboard') }}" class="flex flex-col items-center justify-center w-12 py-1 text-gray-500 hover:text-rose-500 transition-colors">
+                <img src="{{ auth()->user()->avatar_url }}" class="w-5 h-5 rounded-full object-cover mb-1 border border-gray-200">
+                <span class="text-[10px] tracking-tight">Cá nhân</span>
+            </a>
+        @else
+            <a href="{{ route('login') }}" class="flex flex-col items-center justify-center w-12 py-1 text-gray-500 hover:text-rose-500 transition-colors">
+                <i class="fa-solid fa-user text-lg mb-1"></i>
+                <span class="text-[10px] tracking-tight">Đăng nhập</span>
+            </a>
+        @endauth
+
+    </div>
+</div>

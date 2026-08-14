@@ -68,64 +68,64 @@ new class extends Component
 };
 ?>
 
-<div class="p-6 w-full bg-white dark:bg-neutral-900 rounded-2xl shadow-xl border border-rose-100 dark:border-rose-900/30 max-w-sm mx-auto text-center transition-all duration-300">
-    <div class="inline-flex items-center gap-2 px-3 py-1 mb-4 bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800/50 rounded-full shadow-xs">
+<div class="p-4 md:p-6 w-full bg-white dark:bg-neutral-900 rounded-2xl md:rounded-3xl shadow-xl border border-rose-100 dark:border-rose-900/30 max-w-sm mx-auto text-center transition-all duration-300">
+    <div class="inline-flex items-center gap-1.5 px-3 py-1 mb-3 bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800/50 rounded-full shadow-2xs">
         <span class="flex h-2 w-2 rounded-full bg-rose-500 animate-ping"></span>
-        <h3 class="text-xs font-bold uppercase tracking-wider text-rose-600 dark:text-rose-300">Vibe Thời Tiết Hôm Nay</h3>
+        <h3 class="text-[11px] md:text-xs font-bold uppercase tracking-wider text-rose-600 dark:text-rose-300">Vibe Thời Tiết Hôm Nay</h3>
     </div>
 
     @if ($errorMessage)
-        <div class="py-6 flex flex-col items-center justify-center gap-4 min-h-[240px]">
-            <div class="relative flex items-center justify-center w-60 h-60">
+        <div class="py-4 flex flex-col items-center justify-center gap-3 min-h-[200px]">
+            <div class="relative flex items-center justify-center w-40 h-40 md:w-48 md:h-48">
                 <div class="absolute inset-2 rounded-full bg-rose-500/15 animate-ping"></div>
                 <div class="absolute inset-0 rounded-full bg-rose-500/10 animate-pulse"></div>
 
-                <img src="./images/default/error-weather.png" alt="Error AI Agent" class="relative w-50 h-50 object-contain filter drop-shadow-lg animate-bounce">
+                <img src="./images/default/error-weather.png" alt="Error AI Agent" class="relative w-32 h-32 md:w-40 md:h-40 object-contain filter drop-shadow-lg animate-bounce">
             </div>
 
-            <div class="flex flex-col items-center gap-1.5">
-                <span class="text-xs font-bold tracking-widest text-rose-500 uppercase">AI System Error</span>
+            <div class="flex flex-col items-center gap-1">
+                <span class="text-[11px] font-bold tracking-widest text-rose-500 uppercase">AI System Error</span>
                 <p class="text-rose-500 text-xs font-medium text-center px-4">{{ $errorMessage }}</p>
             </div>
         </div>
     @else
-        <div x-show="!$wire.weatherData" class="py-6 flex flex-col items-center justify-center gap-4 min-h-[240px]">
-            <div class="relative flex items-center justify-center w-60 h-60">
+        <div x-show="!$wire.weatherData" class="py-4 flex flex-col items-center justify-center gap-3 min-h-[200px]">
+            <div class="relative flex items-center justify-center w-40 h-40 md:w-48 md:h-48">
                 <div class="absolute inset-2 rounded-full bg-rose-500/15 animate-ping"></div>
                 <div class="absolute inset-0 rounded-full bg-rose-500/10 animate-pulse"></div>
 
-                <img src="./images/default/loading-weather.png" alt="Loading AI Agent" class="relative w-50 h-50 object-contain filter drop-shadow-lg animate-bounce">
+                <img src="./images/default/loading-weather.png" alt="Loading AI Agent" class="relative w-32 h-32 md:w-40 md:h-40 object-contain filter drop-shadow-lg animate-bounce">
             </div>
 
             <div class="flex flex-col items-center gap-1">
-                <span class="text-xs font-bold tracking-widest text-rose-500 uppercase">AI System</span>
+                <span class="text-[11px] font-bold tracking-widest text-rose-500 uppercase">AI System</span>
                 <div id="weather-status">
-                    <p class="text-neutral-500 dark:text-neutral-400 text-xs italic animate-pulse">Đang định vị vệ tinh và dò tọa độ cực nhanh...</p>
+                    <p class="text-neutral-500 dark:text-neutral-400 text-xs italic animate-pulse">Đang định vị vệ tinh và dò tọa độ...</p>
                 </div>
             </div>
         </div>
     @endif
 
     @if ($weatherData)
-        <div class="mt-2">
+        <div class="mt-1">
             @if ($interactiveMessage)
-                <div class="mb-4 p-3 bg-rose-50/80 dark:bg-rose-950/40 border border-rose-100 dark:border-rose-900/50 rounded-xl text-rose-700 dark:text-rose-200 text-sm font-medium shadow-xs">
+                <div class="mb-3.5 p-3 bg-rose-50/80 dark:bg-rose-950/40 border border-rose-100 dark:border-rose-900/50 rounded-xl text-rose-700 dark:text-rose-200 text-xs md:text-sm font-medium shadow-2xs leading-relaxed">
                     💬 "{{ $interactiveMessage }}"
                 </div>
             @endif
 
-            <h4 class="text-xl font-extrabold text-neutral-800 dark:text-neutral-100 tracking-tight">{{ $cityName ?? $weatherData['name'] }}</h4>
+            <h4 class="text-lg md:text-xl font-extrabold text-neutral-800 dark:text-neutral-100 tracking-tight">{{ $cityName ?? $weatherData['name'] }}</h4>
 
-            <div class="flex justify-center items-center my-2">
-                <img src="https://openweathermap.org/img/wn/{{ $weatherData['weather'][0]['icon'] }}@2x.png" alt="Icon thời tiết" class="drop-shadow-md">
-                <span class="text-3xl font-black text-rose-600 dark:text-rose-400">{{ round($weatherData['main']['temp']) }}°C</span>
+            <div class="flex justify-center items-center my-1.5">
+                <img src="https://openweathermap.org/img/wn/{{ $weatherData['weather'][0]['icon'] }}@2x.png" alt="Icon thời tiết" class="w-14 h-14 md:w-16 md:h-16 drop-shadow-md">
+                <span class="text-2xl md:text-3xl font-black text-rose-600 dark:text-rose-400">{{ round($weatherData['main']['temp']) }}°C</span>
             </div>
 
-            <p class="capitalize text-neutral-600 dark:text-neutral-400 text-sm font-medium">{{ $weatherData['weather'][0]['description'] }}</p>
+            <p class="capitalize text-neutral-600 dark:text-neutral-400 text-xs md:text-sm font-medium">{{ $weatherData['weather'][0]['description'] }}</p>
 
-            <div class="flex justify-around mt-5 pt-4 border-t border-neutral-100 dark:border-neutral-800 text-xs font-semibold text-neutral-500 dark:text-neutral-400">
-                <span class="bg-neutral-50 dark:bg-neutral-800 px-3 py-1.5 rounded-lg">💧 Độ ẩm: {{ $weatherData['main']['humidity'] }}%</span>
-                <span class="bg-neutral-50 dark:bg-neutral-800 px-3 py-1.5 rounded-lg">💨 Gió: {{ $weatherData['wind']['speed'] }} m/s</span>
+            <div class="grid grid-cols-2 gap-2 mt-4 pt-3.5 border-t border-neutral-100 dark:border-neutral-800 text-[11px] md:text-xs font-semibold text-neutral-500 dark:text-neutral-400">
+                <span class="bg-neutral-50 dark:bg-neutral-800/60 py-2 rounded-xl border border-neutral-100 dark:border-neutral-800">💧 Độ ẩm: {{ $weatherData['main']['humidity'] }}%</span>
+                <span class="bg-neutral-50 dark:bg-neutral-800/60 py-2 rounded-xl border border-neutral-100 dark:border-neutral-800">💨 Gió: {{ $weatherData['wind']['speed'] }} m/s</span>
             </div>
         </div>
     @endif
@@ -142,13 +142,13 @@ new class extends Component
                 }, function (error) {
                     const statusEl = document.getElementById('weather-status');
                     if(statusEl) {
-                        statusEl.innerHTML = '<p class="text-rose-500 text-sm">Bạn đã từ chối quyền truy cập vị trí mất tiêu rồi.</p>';
+                        statusEl.innerHTML = '<p class="text-rose-500 text-xs">Bạn đã từ chối quyền truy cập vị trí.</p>';
                     }
                 });
             } else {
                 const statusEl = document.getElementById('weather-status');
                 if(statusEl) {
-                    statusEl.innerHTML = '<p class="text-rose-500 text-sm">Trình duyệt không hỗ trợ Geolocation.</p>';
+                    statusEl.innerHTML = '<p class="text-rose-500 text-xs">Trình duyệt không hỗ trợ Geolocation.</p>';
                 }
             }
         });
