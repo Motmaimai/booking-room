@@ -174,7 +174,7 @@
          x-transition:enter-start="opacity-0 -translate-y-2"
          x-transition:enter-end="opacity-100 translate-y-0"
          @click.away="open = false"
-         class="sm:hidden absolute top-16 left-0 right-0 bg-white border-b border-gray-100 pb-6 shadow-xl z-50">
+         class="sm:hidden absolute top-16 left-0 right-0 bg-white border-b border-gray-100 pb-6 shadow-xl z-50 max-h-[calc(100vh-4rem)] overflow-y-auto">
 
         <div class="p-4">
             <livewire:common.header-search-mobile />
@@ -192,6 +192,32 @@
             </x-responsive-nav-link>
         </div>
 
+        @auth
+            <div class="pt-4 mt-4 border-t border-gray-100 px-4">
+                <div class="p-3 bg-gradient-to-br from-slate-900 to-slate-950 text-white rounded-xl shadow-md flex items-center gap-3 mb-3">
+                    <img src="{{ auth()->user()->avatar_url }}" class="w-10 h-10 rounded-lg object-cover border border-white/10">
+                    <div class="overflow-hidden">
+                        <div class="text-[10px] font-black uppercase text-rose-400 tracking-wider">Tài khoản</div>
+                        <div class="text-xs font-black truncate text-slate-100">{{ Auth::user()->name }}</div>
+                    </div>
+                </div>
+
+                <div class="space-y-1">
+                    <a href="{{ route(Auth::user()->hasRole('hotel_owner') ? 'hotel.dashboard' : 'user.dashboard') }}" class="flex items-center gap-3 py-2.5 px-3 rounded-xl text-xs font-bold text-slate-600 hover:bg-rose-50 hover:text-rose-600">
+                        <i class="fa-solid fa-chart-pie w-5 text-slate-400"></i> {{ __('4524adcc-452f-4540-b8a8-b8e10e8208bb') }}
+                    </a>
+                    @if (Auth::user()->hasRole('user'))
+                    <a href="{{ route('user.my-bookings') }}" class="flex items-center gap-3 py-2.5 px-3 rounded-xl text-xs font-bold text-slate-600 hover:bg-rose-50 hover:text-rose-600">
+                        <i class="fa-solid fa-suitcase-rolling w-5 text-slate-400"></i> {{ __('682d8e2e-6d41-45d4-97b8-4efd9f3b2458') }}
+                    </a>
+                    @endif
+                    <a href="{{ route('profile.edit') }}" class="flex items-center gap-3 py-2.5 px-3 rounded-xl text-xs font-bold text-slate-600 hover:bg-rose-50 hover:text-rose-600">
+                        <i class="fa-solid fa-circle-user w-5 text-slate-400"></i> {{ __('e40283f3-cd60-4d32-927b-710fc3046492') }}
+                    </a>
+                </div>
+            </div>
+        @endauth
+
         <div class="pt-4 mt-4 border-t border-gray-100 px-4">
             <span class="text-xs font-semibold text-gray-400 uppercase tracking-wider block mb-2">Ngôn ngữ / Language</span>
             @if(app()->getLocale() == 'en')
@@ -204,6 +230,28 @@
                 </a>
             @endif
         </div>
+
+        @auth
+            <div class="pt-4 mt-4 border-t border-gray-100 px-4">
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit" onclick="event.preventDefault(); this.closest('form').submit();"
+                            class="w-full flex items-center justify-center gap-2 py-3 px-4 bg-rose-50 border border-rose-100 text-rose-600 rounded-xl font-black text-xs uppercase tracking-wider transition-all shadow-2xs">
+                        <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                        <span>{{ __('32a25118-6576-4744-bbb4-a5169b8c88eb') }}</span>
+                    </button>
+                </form>
+            </div>
+        @else
+            <div class="pt-4 mt-4 border-t border-gray-100 px-4 grid grid-cols-2 gap-2">
+                <a href="{{ route('login') }}" class="flex justify-center items-center py-3 bg-slate-900 text-white rounded-xl font-black text-xs uppercase tracking-wider shadow-sm">
+                    {{ __('503e15b0-e293-4079-b82c-49990b3ca255') }}
+                </a>
+                <a href="{{ route('register') }}" class="flex justify-center items-center py-3 bg-white border border-slate-200 text-slate-700 rounded-xl font-bold text-xs uppercase tracking-wider">
+                    {{ __('0c549285-8430-4a63-ab96-0c6be136e938') }}
+                </a>
+            </div>
+        @endauth
     </div>
 </nav>
 
@@ -240,7 +288,7 @@
                 <span class="text-[10px] tracking-tight">Cá nhân</span>
             </a>
         @else
-            <a href="{{ route('login') }}" class="flex flex-col items-center justify-center w-12 py-1 text-gray-500 hover:text-rose-500 transition-colors">
+            <a href="{{ route('login') }}" class="flex flex-col items-center justify-center w-14 py-1 text-gray-500 hover:text-rose-500 transition-colors">
                 <i class="fa-solid fa-user text-lg mb-1"></i>
                 <span class="text-[10px] tracking-tight">Đăng nhập</span>
             </a>
