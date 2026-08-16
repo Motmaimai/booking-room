@@ -75,7 +75,7 @@ new class extends Component
 
                 <div class="flex items-center gap-2 p-1.5 bg-white border-2 border-gray-100 hover:border-gray-200 rounded-2xl transition-all shadow-sm">
                     <input type="text" readonly value="{{ $url }}"
-                           class="outline-none border-none w-full bg-transparent px-3 text-xs font-semibold text-gray-600 select-all">
+                        class="outline-none border-none focus:outline-none focus:ring-0 w-full bg-transparent px-3 text-xs font-semibold text-gray-600 select-all">
                     <button type="button"
                             onclick="navigator.clipboard.writeText('{{ $url }}'); alert('Đã sao chép liên kết vào bộ nhớ tạm! 📋');"
                             class="px-4 py-2.5 bg-rose-500 hover:bg-rose-600 text-white rounded-xl text-xs font-black uppercase tracking-wider transition-all shrink-0 shadow-md shadow-rose-500/20 active:scale-95 cursor-pointer">
