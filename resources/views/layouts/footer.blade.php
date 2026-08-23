@@ -1,4 +1,4 @@
-<footer class="border-t border-gray-100 bg-[#f7f7f7] py-6">
+<footer class="border-t border-gray-100 bg-[#f7f7f7] py-6 mt-4">
     <div class="max-w-[1600px] mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-gray-500">
 
         <div class="flex flex-col md:flex-row items-center gap-2 md:gap-4 text-center md:text-left">
