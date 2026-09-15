@@ -19,7 +19,6 @@ Route::get('/places', [SiteController::class, 'places'])->name('place.index');
 Route::get('/itineraries', [SiteController::class, 'itineraries'])->name('itinerary.index');
 Route::get('/itinerary/{slug}', [SiteController::class, 'itineraryDetail'])->name('itinerary.detail');
 
-
 Route::middleware(['auth', 'role:hotel_owner'])->group(function () {
     Route::get('/hotel/dashboard', [HotelController::class, 'dashboard'])->name('hotel.dashboard');
     Route::get('/hotel/info', [HotelController::class, 'info'])->name('hotel.info');
