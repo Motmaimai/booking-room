@@ -14,7 +14,7 @@
         <meta name="twitter:card" content="summary_large_image">
         <meta name="twitter:title" content="Nhập thông tin đặt phòng | CheckinNao">
     @endpush
-    <div class="max-w-7xl mx-auto px-4 lg:px-8">
+    <div class="ck-paper -mx-4 md:mx-0 -mt-4 min-h-screen px-4 md:px-6 lg:px-8 pt-6 md:pt-10 pb-14">
         <livewire:booking-room :hotel="$hotel" :roomType="$roomType" />
     </div>
 </x-app-layout>
