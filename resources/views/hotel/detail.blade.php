@@ -1,7 +1,7 @@
 <x-app-layout>
     @push('meta_seo')
         @php
-            $seoHotelImage = Storage::url($hotel->primaryImage->image);
+            $seoHotelImage = $hotel->primaryImage ? asset(Storage::url($hotel->primaryImage->image)) : asset('og-image.png');
 
             $seoHotelDescription = Str::limit(strip_tags($hotel->description), 150, '...');
 
@@ -45,21 +45,31 @@
         }
         </script>
     @endpush
-    <div class="max-w-[1200px] mx-auto px-6">
+    <div class="ck-paper -mx-4 md:mx-0 -mt-4 min-h-screen px-4 md:px-6 lg:px-8 pt-6 md:pt-10 pb-14">
 
         <livewire:hotel-detail :hotel="$hotel" />
 
-        <livewire:hotel-room-type-list :hotel="$hotel" />
+        <div class="max-w-7xl mx-auto">
+            <livewire:hotel-room-type-list :hotel="$hotel" />
 
-        <section id="review-section" class="mt-16 border-t pt-16">
-            <div class="max-w-7xl mx-auto">
-                <h2 class="text-3xl font-bold mb-8">{{ __('4d2db870-4aae-46fc-b8fa-2ce6c6af4aec') }}</h2>
-                <livewire:hotel-reviews :hotel="$hotel" />
-
-                <div class="mt-20">
-                    <livewire:hotel-reviews-list :hotel="$hotel" />
+            <section id="review-section" aria-labelledby="hd-reviews-title" class="mt-14 md:mt-20 scroll-mt-24">
+                <div class="mb-8 max-w-2xl space-y-2">
+                    <span class="ck-eyebrow">{{ __('681adc5e-2bba-4a12-9ea1-ff7d29e96bba') }}</span>
+                    <h2 id="hd-reviews-title" class="ck-heading text-2xl md:text-4xl">{{ __('4d2db870-4aae-46fc-b8fa-2ce6c6af4aec') }}</h2>
+                    <p class="text-sm leading-relaxed text-ink/60">{{ __('3c80eb28-44a6-421f-8f3f-b4e861b1ef2c') }}</p>
                 </div>
-            </div>
-        </section>
+
+                <div class="grid grid-cols-1 gap-10 lg:grid-cols-5 lg:gap-12">
+                    <div class="lg:col-span-3">
+                        <livewire:hotel-reviews-list :hotel="$hotel" />
+                    </div>
+                    <div class="lg:col-span-2">
+                        <div class="lg:sticky lg:top-24">
+                            <livewire:hotel-reviews :hotel="$hotel" />
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
     </div>
 </x-app-layout>

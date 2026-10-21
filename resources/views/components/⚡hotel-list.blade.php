@@ -63,7 +63,7 @@ new class extends Component
                     'province_name' => $hotel->province ? $hotel->province->name : null,
                     'address' => $hotel->address,
                     'star_rating' => $hotel->star_rating,
-                    'image_url' => $primaryImage ? Storage::url($primaryImage) : 'https://picsum.photos/600/600',
+                    'image_url' => $primaryImage ? Storage::url($primaryImage) : null,
                     'price' => $minPrice,
                 ];
             }),
@@ -73,7 +73,18 @@ new class extends Component
 };
 ?>
 
-<div>
+@php
+    $sorts = [
+        'latest' => '883d0b8e-761a-4852-9624-a1a32ea66e86',
+        'rating' => '2c54a0fb-fa2c-48f5-a0dd-a3354497f460',
+        'price_asc' => 'c90cd82e-5e5d-4688-9b6e-6d785701bb0b',
+    ];
+    $hasFilters = $sort !== 'latest' || $maxPrice < 10000000 || filled($selectedCity);
+    $selectedProvinceName = $selectedCity ? optional($allProvinces->firstWhere('id', $selectedCity))->name : null;
+    $budgetLabel = $maxPrice >= 10000000 ? __('bb1e073b-11b4-4d70-ae86-bb25dca0341b') : __('c6ae12c7-b31d-4ca8-8102-ecf6f5c79013', ['p' => number_format($maxPrice / 1000, 0, ',', '.') . 'k']);
+@endphp
+
+<div class="ck-paper -mx-4 md:mx-0 -mt-4 min-h-screen px-4 md:px-6 lg:px-8 pt-6 md:pt-10 pb-14" x-data="{ filtersOpen: false }">
     @push('meta_seo')
         <title>Đặt Phòng Khách Sạn, Homestay Giá Tốt & Uy Tín Nhất - CheckinNao</title>
         <meta name="description" content="Khám phá và đặt phòng khách sạn, homestay, resort chất lượng với giá ưu đãi tốt nhất tại CheckinNao. Hệ thống đặt phòng nhanh chóng, an toàn, hỗ trợ 24/7.">
@@ -107,7 +118,7 @@ new class extends Component
                     "position": {{ $index + 1 }},
                     "name": "{{ addslashes($hotel['name']) }}",
                     "url": "{{ route('hotel.detail', ['slug' => $hotel['slug']]) }}",
-                    "image": "{{ asset($hotel['image_url']) }}"
+                    "image": "{{ asset($hotel['image_url'] ?? 'og-image.png') }}"
                 }{{ !$loop->last ? ',' : '' }}
                 @endforeach
             ]
@@ -116,190 +127,216 @@ new class extends Component
         </script>
     @endpush
 
-    <div class="sticky top-[80px] z-40 bg-white border-b border-gray-100 py-3 shadow-sm">
-        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 flex flex-col md:flex-row items-center justify-between gap-3">
+    <div class="max-w-[1500px] mx-auto">
 
-            <div class="flex items-center bg-gray-100 p-1 rounded-xl w-full md:w-auto overflow-x-auto no-scrollbar">
-                <button wire:click="$set('sort', 'latest')"
-                    class="flex-1 md:flex-none px-3 sm:px-4 py-2 text-xs font-bold rounded-lg transition-all whitespace-nowrap {{ $sort == 'latest' ? 'bg-white shadow-sm text-black' : 'text-gray-500 hover:text-black' }}">
-                    {{ __('883d0b8e-761a-4852-9624-a1a32ea66e86') }}
-                </button>
-                <button wire:click="$set('sort', 'rating')"
-                    class="flex-1 md:flex-none px-3 sm:px-4 py-2 text-xs font-bold rounded-lg transition-all whitespace-nowrap {{ $sort == 'rating' ? 'bg-white shadow-sm text-black' : 'text-gray-500 hover:text-black' }}">
-                    {{ __('2c54a0fb-fa2c-48f5-a0dd-a3354497f460') }}
-                </button>
-                <button wire:click="$set('sort', 'price_asc')"
-                    class="flex-1 md:flex-none px-3 sm:px-4 py-2 text-xs font-bold rounded-lg transition-all whitespace-nowrap {{ $sort == 'price_asc' ? 'bg-white shadow-sm text-black' : 'text-gray-500 hover:text-black' }}">
-                    {{ __('c90cd82e-5e5d-4688-9b6e-6d785701bb0b') }}
-                </button>
+        {{-- ============ ĐẦU TRANG ============ --}}
+        <header class="mb-6 md:mb-8 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+            <div class="max-w-2xl space-y-2">
+                <span class="ck-eyebrow">{{ __('6b580641-912c-4c6a-8477-57380f3bc063') }}</span>
+                <h1 class="ck-heading text-3xl sm:text-4xl lg:text-5xl">{{ __('0495563d-c754-4619-b3df-3406114184df') }}</h1>
+                <p class="text-sm md:text-base text-ink/60">{{ __('33e74fe5-5dd4-4631-99c7-f2b302cfecd3') }}</p>
             </div>
+            <span class="ck-postmark h-20 w-20 shrink-0 self-start border-amber-500 bg-white/70 text-amber-600 lg:self-end" aria-hidden="true">
+                <span class="font-display text-2xl normal-case tabular-nums">{{ $hotels->count() }}</span>
+                <span class="text-[7px] tracking-widest">{{ __('0528216a-34b3-4c3f-886a-4755708f72ea') }}</span>
+            </span>
+        </header>
 
-            <div class="flex items-center justify-between md:justify-end gap-3 w-full md:w-auto">
-                <div class="hidden md:flex flex-col min-w-[200px]">
-                    <div class="flex justify-between items-center mb-2">
-                        <span class="text-[11px] font-black uppercase tracking-wider text-gray-400">{{ __('76b9979d-5d3e-4003-a609-0150de18ccd9') }}</span>
-                        <span class="text-xs font-bold text-black">
-                            {{ $maxPrice >= 10000000 ? __('bb1e073b-11b4-4d70-ae86-bb25dca0341b') : '< ' . number_format($maxPrice/1000, 0) . 'k' }}
+        {{-- ============ BẢNG LỌC ============ --}}
+        <div class="relative z-30 mb-8 rounded-3xl bg-white p-2.5 shadow-[0_18px_40px_-24px_rgba(20,33,61,0.35)] ring-1 ring-ink/5 md:p-3">
+            <div class="flex flex-col gap-2.5 lg:flex-row lg:items-center">
+
+                {{-- thành phố --}}
+                <div class="relative lg:w-72" x-data="{ open: @entangle('showCityDropdown') }" @keydown.escape="open = false">
+                    <button type="button" @click="open = !open" :aria-expanded="open.toString()" aria-haspopup="listbox" aria-controls="hotel-city-list"
+                        class="ck-focus flex w-full items-center justify-between gap-2 rounded-2xl border px-4 py-3 text-sm font-semibold transition
+                        {{ $selectedCity ? 'border-rose-300 bg-rose-50 text-rose-700' : 'border-paper-300 bg-paper-50 text-ink hover:border-rose-300' }}">
+                        <span class="flex min-w-0 items-center gap-2">
+                            <i class="fa-solid fa-location-dot text-rose-500" aria-hidden="true"></i>
+                            <span class="truncate">{{ $selectedProvinceName ?? __('142cbae4-c5ad-453e-90b0-ca524b84ffe5') }}</span>
                         </span>
-                    </div>
-                    <input type="range"
-                        wire:model.live.debounce.400ms="maxPrice"
-                        min="500000" max="10000000" step="500000"
-                        class="w-full h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-black hover:accent-gray-800">
-                </div>
-
-                <div class="relative flex-1 md:flex-none" x-data="{ open: @entangle('showCityDropdown') }">
-                    <button @click="open = !open"
-                        class="w-full md:w-auto flex items-center justify-between md:justify-start gap-2 px-4 py-2.5 border rounded-xl transition-all text-sm font-medium
-                        {{ $selectedCity ? 'border-black bg-black text-white' : 'border-gray-200 hover:border-black' }}">
-                        <div class="flex items-center gap-2 truncate">
-                            <i class="fa-solid fa-location-dot"></i>
-                            <span class="truncate">
-                                @php
-                                    $selectedProvinceName = $selectedCity ? optional($allProvinces->firstWhere('id', $selectedCity))->name : null;
-                                @endphp
-                                {{ $selectedProvinceName ?? __('Chọn thành phố') }}
-                            </span>
-                        </div>
-                        <i class="fa-solid fa-chevron-down text-[10px] ml-1 shrink-0"></i>
+                        <i class="fa-solid fa-chevron-down text-[10px] text-ink/40 transition" :class="open && 'rotate-180'" aria-hidden="true"></i>
                     </button>
 
-                    <div x-show="open"
-                        @click.outside="open = false"
-                        class="absolute top-full mt-2 left-0 right-0 md:right-auto md:w-72 bg-white border border-gray-100 rounded-2xl shadow-2xl z-50 p-3"
+                    <div x-show="open" @click.outside="open = false" x-transition
+                        class="absolute left-0 right-0 top-full z-50 mt-2 rounded-2xl bg-white p-2.5 shadow-2xl ring-1 ring-ink/10 lg:w-80"
                         style="display: none;">
-
                         <div class="relative mb-2">
-                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-gray-400 text-xs"></i>
-                            <input type="text"
+                            <label for="hotel-city-search" class="sr-only">{{ __('c463c8f1-e7d9-4476-81e2-d24cabadf30f') }}</label>
+                            <i class="fa-solid fa-magnifying-glass pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs text-ink/30" aria-hidden="true"></i>
+                            <input id="hotel-city-search" type="text" autocomplete="off"
                                 wire:model.live.debounce.300ms="searchCity"
-                                placeholder="Tìm thành phố..."
-                                class="w-full pl-9 pr-3 py-2 text-sm border border-gray-200 rounded-xl focus:ring-1 focus:ring-black outline-none">
+                                placeholder="{{ __('c463c8f1-e7d9-4476-81e2-d24cabadf30f') }}"
+                                class="w-full rounded-xl border-paper-300 bg-paper-50 py-2 pl-9 pr-3 text-sm focus:border-rose-400 focus:ring-4 focus:ring-rose-500/10">
                         </div>
-
-                        <div class="max-h-60 overflow-y-auto custom-scrollbar">
-                            <button wire:click="$set('selectedCity', ''); $set('showCityDropdown', false)"
-                                class="w-full text-left px-3 py-2 rounded-lg text-sm hover:bg-gray-50 {{ empty($selectedCity) ? 'bg-rose-50 text-rose-600 font-bold' : '' }}">
-                                {{ __('0384ac87-6f28-42b8-a969-a7150315d2ff') }}
+                        <div id="hotel-city-list" role="listbox" aria-label="{{ __('4959cb26-5198-42c5-a47a-19143de10480') }}" class="custom-scrollbar max-h-64 overflow-y-auto">
+                            <button type="button" role="option" aria-selected="{{ empty($selectedCity) ? 'true' : 'false' }}" wire:click="selectCity('')"
+                                class="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm transition hover:bg-paper-100 {{ empty($selectedCity) ? 'bg-rose-50 font-bold text-rose-600' : 'text-ink/80' }}">
+                                <i class="fa-solid fa-earth-asia text-xs text-ink/40" aria-hidden="true"></i> {{ __('0384ac87-6f28-42b8-a969-a7150315d2ff') }}
                             </button>
-
                             @php
                                 $filteredProvinces = $allProvinces->filter(function($province) {
                                     return empty($this->searchCity) || str_contains(mb_strtolower($province->name), mb_strtolower($this->searchCity));
                                 });
                             @endphp
-
                             @forelse($filteredProvinces as $province)
-                                <button wire:click="$set('selectedCity', '{{ $province->id }}'); $set('showCityDropdown', false)"
-                                    class="w-full text-left px-3 py-2 rounded-lg text-sm hover:bg-gray-50 {{ $selectedCity == $province->id ? 'bg-rose-50 text-rose-600 font-bold' : '' }}">
-                                    {{ $province->name }}
+                                <button type="button" role="option" aria-selected="{{ $selectedCity == $province->id ? 'true' : 'false' }}" wire:click="selectCity('{{ $province->id }}')"
+                                    class="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm transition hover:bg-paper-100 {{ $selectedCity == $province->id ? 'bg-rose-50 font-bold text-rose-600' : 'text-ink/80' }}">
+                                    <i class="fa-solid fa-location-dot text-xs text-ink/30" aria-hidden="true"></i> {{ $province->name }}
                                 </button>
                             @empty
-                                <div class="px-3 py-2 text-xs text-gray-400 italic">{{ __('942dc024-7933-49f7-a9ea-c740b1b54ea6') }}</div>
+                                <p class="px-3 py-3 text-center text-xs italic text-ink/40">{{ __('942dc024-7933-49f7-a9ea-c740b1b54ea6') }}</p>
                             @endforelse
                         </div>
                     </div>
                 </div>
 
-                <div class="hidden md:block h-8 w-[1px] bg-gray-200"></div>
+                {{-- sắp xếp --}}
+                <div role="radiogroup" aria-label="{{ __('64f30964-81f8-4b6a-a79d-e01260cac3f2') }}" class="no-scrollbar flex gap-1 overflow-x-auto rounded-2xl bg-paper-100 p-1">
+                    @foreach($sorts as $value => $labelKey)
+                        <button type="button" role="radio" aria-checked="{{ $sort == $value ? 'true' : 'false' }}" wire:click="$set('sort', '{{ $value }}')"
+                            class="ck-focus flex-1 whitespace-nowrap rounded-xl px-4 py-2.5 text-xs font-bold capitalize transition lg:flex-none
+                            {{ $sort == $value ? 'bg-ink text-white shadow' : 'text-ink/60 hover:text-ink' }}">
+                            {{ mb_convert_case(__($labelKey), MB_CASE_TITLE, 'UTF-8') }}
+                        </button>
+                    @endforeach
+                </div>
 
-                <div class="flex items-center gap-2 shrink-0">
-                    <button class="flex items-center gap-2 px-4 py-2.5 border border-gray-200 rounded-xl hover:border-black transition-all text-sm font-medium">
-                        <i class="fa-solid fa-sliders text-xs"></i>
-                        <span class="hidden sm:inline">{{ __('41c1b01c-1a78-4dc5-9633-a2572f5ab50e') }}</span>
+                <div class="flex items-center gap-2 lg:ml-auto">
+                    {{-- ngân sách (desktop) --}}
+                    <div class="hidden min-w-[230px] rounded-2xl bg-paper-50 px-4 py-2 ring-1 ring-paper-300 md:block">
+                        <div class="mb-1 flex items-center justify-between gap-3">
+                            <label for="hotel-budget" class="text-[11px] font-bold text-ink/50">{{ __('b5d16dc1-3906-4b52-9d58-f452be82ff39') }}</label>
+                            <span class="text-xs font-bold text-rose-600">{{ $budgetLabel }}</span>
+                        </div>
+                        <input id="hotel-budget" type="range" wire:model.live.debounce.400ms="maxPrice" min="500000" max="10000000" step="500000"
+                            aria-valuetext="{{ $budgetLabel }}" class="w-full cursor-pointer accent-rose-500">
+                    </div>
+
+                    {{-- nút bộ lọc (mobile mở bảng ngân sách) --}}
+                    <button type="button" @click="filtersOpen = !filtersOpen" :aria-expanded="filtersOpen.toString()" aria-controls="hotel-budget-panel"
+                        class="ck-focus flex flex-1 items-center justify-center gap-2 rounded-2xl border border-paper-300 bg-paper-50 px-4 py-3 text-sm font-semibold text-ink transition hover:border-rose-300 md:hidden">
+                        <i class="fa-solid fa-sliders text-xs" aria-hidden="true"></i> {{ __('41c1b01c-1a78-4dc5-9633-a2572f5ab50e') }}
+                        @if($maxPrice < 10000000)<span class="h-2 w-2 rounded-full bg-rose-500" aria-hidden="true"></span>@endif
                     </button>
 
-                    @if($sort !== 'latest' || $maxPrice < 10000000)
-                        <button wire:click="$set('maxPrice', 10000000); $set('sort', 'latest')"
-                            class="p-2.5 text-gray-400 hover:text-rose-500 transition-colors" title="Xóa lọc">
-                            <i class="fa-solid fa-circle-xmark text-lg"></i>
+                    @if($hasFilters)
+                        <button type="button" wire:click="$set('maxPrice', 10000000); $set('sort', 'latest'); $set('selectedCity', '')"
+                            class="ck-focus inline-flex items-center gap-1.5 rounded-2xl px-3 py-3 text-xs font-bold text-ink/50 transition hover:bg-rose-50 hover:text-rose-600">
+                            <i class="fa-solid fa-rotate-left" aria-hidden="true"></i> <span>{{ __('9d6177ed-2b0a-4b69-83d1-e46d1469493d') }}</span>
                         </button>
                     @endif
                 </div>
             </div>
 
-        </div>
-    </div>
-
-    <div class="max-w-[1600px] mx-auto px-4 py-4">
-        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-
-            @foreach($hotels as $hotel)
-                <div class="group bg-gradient-to-b from-white to-slate-50/80 rounded-2xl border border-slate-200/80 p-4 shadow-sm hover:shadow-xl hover:border-slate-300 transition-all duration-300 flex flex-col justify-between cursor-pointer -translate-y-0 hover:-translate-y-1">
-                    <div>
-                        <!-- Ảnh & Badge sao -->
-                        <a href="{{ route('hotel.detail', ['slug' => $hotel['slug']]) }}" class="relative block aspect-square overflow-hidden rounded-xl bg-slate-100 shadow-inner">
-                            <img src="{{ $hotel['image_url'] }}"
-                                class="object-cover w-full h-full group-hover:scale-105 transition-transform duration-500"
-                                alt="{{ $hotel['name'] }}">
-
-                            <div class="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-60"></div>
-
-                            @if($hotel['star_rating'] > 0)
-                                <div class="absolute bottom-3 left-3 bg-white/95 backdrop-blur-md px-2.5 py-1 rounded-lg text-[10px] font-black text-slate-900 shadow-md flex items-center gap-1">
-                                    <i class="fa-solid fa-star text-amber-400 text-[9px]"></i>
-                                    <span>{{ $hotel['star_rating'] }} SAO</span>
-                                </div>
-                            @endif
-                        </a>
-
-                        <!-- Tên khách sạn & Rating góc phải -->
-                        <div class="flex justify-between items-start gap-2 pt-3">
-                            <a href="{{ route('hotel.detail', ['slug' => $hotel['slug']]) }}" class="font-bold text-[15px] text-slate-900 group-hover:text-rose-600 transition-colors line-clamp-1 flex-1" title="{{ $hotel['name'] }}">
-                                {{ $hotel['name'] }}
-                            </a>
-                            <div class="flex items-center gap-1 text-xs font-bold text-slate-700 bg-white px-2 py-0.5 rounded-lg shrink-0 border border-slate-200/60 shadow-sm">
-                                <i class="fa-solid fa-star text-[10px] text-amber-400"></i>
-                                <span>{{ $hotel['star_rating'] }}</span>
-                            </div>
-                        </div>
-
-                        <!-- Địa điểm & Địa chỉ chi tiết -->
-                        <div class="flex flex-col gap-1.5 mt-2">
-                            <div class="flex items-center gap-1.5 text-rose-600 font-semibold text-xs">
-                                <svg class="w-3.5 h-3.5 text-rose-500 shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                                    <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z" />
-                                </svg>
-                                <span class="truncate">{{ $hotel['province_name'] }}</span>
-                            </div>
-
-                            <div class="flex items-start gap-1.5 text-slate-400">
-                                <svg class="w-3.5 h-3.5 mt-0.5 shrink-0 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                                </svg>
-                                <span class="text-[12px] leading-relaxed line-clamp-2 text-slate-500 font-normal">{{ $hotel['address'] }}</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Giá tiền -->
-                    <div class="mt-4 pt-3 border-t border-slate-200/60 flex items-baseline justify-between">
-                        <span class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">Mức giá</span>
-                        <p class="text-right">
-                            @if($hotel['price'] > 0)
-                                <span class="font-black text-rose-600 text-base">₫{{ number_format($hotel['price'], 0, ',', '.') }}</span>
-                                <span class="text-slate-400 font-normal text-[11px]">{{ __('20268958-71d2-47dc-8af3-4b1f879f79ee') }}</span>
-                            @else
-                                <span class="text-rose-500 font-semibold text-xs">{{ __('0eaacd2e-c289-4e93-9b78-86a5772120a8') }}</span>
-                            @endif
-                        </p>
-                    </div>
+            <div id="hotel-budget-panel" x-show="filtersOpen" x-transition style="display: none;" class="mt-2.5 rounded-2xl bg-paper-50 px-4 py-3 ring-1 ring-paper-300 md:hidden">
+                <div class="mb-1 flex items-center justify-between gap-3">
+                    <label for="hotel-budget-mobile" class="text-[11px] font-bold text-ink/50">{{ __('b5d16dc1-3906-4b52-9d58-f452be82ff39') }}</label>
+                    <span class="text-xs font-bold text-rose-600">{{ $budgetLabel }}</span>
                 </div>
-            @endforeach
+                <input id="hotel-budget-mobile" type="range" wire:model.live.debounce.400ms="maxPrice" min="500000" max="10000000" step="500000"
+                    aria-valuetext="{{ $budgetLabel }}" class="w-full cursor-pointer accent-rose-500">
+            </div>
+        </div>
 
-            @if($hotels->isEmpty())
-                <div class="col-span-full py-20 text-center bg-white rounded-3xl border border-slate-200 shadow-sm">
-                    <i class="fa-solid fa-hotel text-4xl text-slate-300 mb-4"></i>
-                    <p class="text-slate-500 mb-6 text-sm font-medium">{{ __('7f369487-d22f-4b58-bf8b-4bcfd6897192') }}</p>
-                    <a href="{{ route('register') }}" class="inline-flex items-center gap-2 px-5 py-2.5 bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold uppercase tracking-wider rounded-xl shadow-lg shadow-rose-500/20 transition-all duration-200 group">
-                        <i class="fa-solid fa-handshake group-hover:scale-110 transition-transform"></i>
-                        <span>{{ __('9003d8ca-095a-45a0-a109-0d0ca3073757') }}</span>
-                        <i class="fa-solid fa-arrow-right text-[10px] opacity-70 group-hover:translate-x-1 transition-transform"></i>
-                    </a>
+        {{-- ============ DANH SÁCH VÉ CHỖ NGHỈ ============ --}}
+        <section class="relative" aria-live="polite">
+            <div wire:loading.flex wire:target="sort, maxPrice, selectedCity, selectCity" class="absolute inset-0 z-20 items-start justify-center rounded-[2rem] bg-paper/70 pt-24 backdrop-blur-[1px]">
+                <span class="flex items-center gap-2 font-hand text-2xl text-ink/70" role="status">
+                    <i class="fa-solid fa-suitcase-rolling text-xl text-rose-500 motion-safe:animate-bounce" aria-hidden="true"></i>{{ __('9eb83a5d-ba02-4cef-9d1a-a3ca9a6d5321') }}
+                </span>
+            </div>
+
+            @if($hotels->isNotEmpty())
+                <ul class="grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                    @foreach($hotels as $hotel)
+                        <li wire:key="hotel-{{ $hotel['id'] }}" class="drop-shadow-[0_16px_24px_rgba(20,33,61,0.14)] transition duration-300 hover:-translate-y-1">
+                            <article class="ck-ticket group relative flex h-full flex-col rounded-[1.75rem] bg-white" style="--ck-notch: calc(100% - 4.5rem)">
+                                {{-- ảnh --}}
+                                <div class="relative m-2.5 mb-0 aspect-[4/3] overflow-hidden rounded-[1.3rem] bg-paper-200">
+                                    <span class="absolute inset-0 flex items-center justify-center text-ink/20" aria-hidden="true"><i class="fa-solid fa-hotel text-4xl"></i></span>
+                                    @if($hotel['image_url'])
+                                        <img src="{{ $hotel['image_url'] }}" alt="" loading="lazy" onerror="this.remove()"
+                                             class="relative h-full w-full object-cover transition-transform duration-700 group-hover:scale-105">
+                                    @endif
+                                    @if($hotel['province_name'])
+                                        <span class="absolute left-2.5 top-2.5 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-ink shadow-sm backdrop-blur">
+                                            <i class="fa-solid fa-location-dot mr-0.5 text-rose-500" aria-hidden="true"></i>{{ $hotel['province_name'] }}
+                                        </span>
+                                    @endif
+                                    @if($hotel['star_rating'] > 0)
+                                        <span class="ck-postmark absolute bottom-2.5 right-2.5 h-16 w-16 border-amber-400 bg-white/90 text-amber-600" aria-hidden="true">
+                                            <span class="font-display text-lg normal-case leading-none">{{ $hotel['star_rating'] }}<i class="fa-solid fa-star ml-0.5 text-[10px]"></i></span>
+                                            <span class="text-[6px] tracking-widest">Hotel</span>
+                                        </span>
+                                    @endif
+                                </div>
+
+                                {{-- thông tin --}}
+                                <div class="flex flex-1 flex-col px-4 pb-3 pt-3">
+                                    <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-rose-500"><i class="fa-solid fa-bed mr-1" aria-hidden="true"></i>{{ __('3ce321d5-886e-4d8d-ba5a-b4592b2cc506') }}</p>
+                                    <h2 class="mt-0.5 font-display text-xl font-semibold leading-tight text-ink line-clamp-2">
+                                        <a href="{{ route('hotel.detail', ['slug' => $hotel['slug']]) }}" class="after:absolute after:inset-0 after:rounded-[1.75rem] hover:text-rose-600 focus:outline-none focus-visible:underline">{{ $hotel['name'] }}</a>
+                                    </h2>
+                                    @if($hotel['star_rating'] > 0)
+                                        <p class="mt-1 text-xs text-amber-500" aria-label="{{ __('5150a687-e7b6-41a2-8b23-c2304efaf210', ['n' => $hotel['star_rating']]) }}">
+                                            @for($i = 1; $i <= 5; $i++)<i class="{{ $i <= $hotel['star_rating'] ? 'fa-solid' : 'fa-regular' }} fa-star" aria-hidden="true"></i>@endfor
+                                        </p>
+                                    @endif
+                                    @if($hotel['address'])
+                                        <p class="mt-1.5 flex items-start gap-1.5 text-xs text-ink/55">
+                                            <i class="fa-regular fa-map mt-0.5 text-ink/35" aria-hidden="true"></i>
+                                            <span class="line-clamp-2">{{ $hotel['address'] }}</span>
+                                        </p>
+                                    @endif
+                                </div>
+
+                                {{-- cuống vé --}}
+                                <div class="ck-perforation mx-5" aria-hidden="true"></div>
+                                <div class="flex h-[4.5rem] items-center justify-between gap-3 px-4">
+                                    <div class="min-w-0">
+                                        @if($hotel['price'] > 0)
+                                            <p class="text-[10px] font-bold uppercase tracking-wider text-ink/40">{{ __('92ef9901-65ba-4c0d-9f74-912bd09a620e') }}</p>
+                                            <p class="truncate">
+                                                <span class="font-display text-xl font-semibold text-ink tabular-nums">₫{{ number_format($hotel['price'], 0, ',', '.') }}</span>
+                                                <span class="text-[11px] text-ink/45">{{ __('e8746e2d-3821-4862-8666-f999457fc77d') }}</span>
+                                            </p>
+                                        @else
+                                            <p class="text-xs font-semibold text-rose-600">{{ __('0eaacd2e-c289-4e93-9b78-86a5772120a8') }}</p>
+                                        @endif
+                                    </div>
+                                    <span class="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-ink px-3.5 py-2 text-xs font-bold text-white transition group-hover:bg-rose-500" aria-hidden="true">
+                                        {{ __('9bbe45f9-7fd0-4b7b-90fa-92c57f117b57') }} <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                                    </span>
+                                </div>
+                            </article>
+                        </li>
+                    @endforeach
+                </ul>
+            @else
+                <div class="flex flex-col items-center gap-4 rounded-3xl border-2 border-dashed border-paper-300 bg-white/60 px-6 py-14 text-center">
+                    <span class="ck-postmark h-20 w-20 border-ink/20 text-ink/30 text-2xl" aria-hidden="true"><i class="fa-solid fa-suitcase-rolling"></i></span>
+                    <p class="max-w-md text-sm font-medium text-ink/60">
+                        {{ $hasFilters ? __('f0276e40-9150-4d58-967b-d20ddf455806') : __('7f369487-d22f-4b58-bf8b-4bcfd6897192') }}
+                    </p>
+                    <div class="flex flex-wrap justify-center gap-2">
+                        @if($hasFilters)
+                            <button type="button" wire:click="$set('maxPrice', 10000000); $set('sort', 'latest'); $set('selectedCity', '')"
+                                class="ck-focus inline-flex items-center gap-2 rounded-full border border-ink/15 bg-white px-4 py-2 text-xs font-bold text-ink transition hover:border-ink">
+                                <i class="fa-solid fa-rotate-left" aria-hidden="true"></i> {{ __('9d6177ed-2b0a-4b69-83d1-e46d1469493d') }}
+                            </button>
+                        @endif
+                        <a href="{{ route('register') }}" class="ck-focus inline-flex items-center gap-2 rounded-full bg-rose-500 px-4 py-2 text-xs font-bold text-white transition hover:bg-rose-600">
+                            <i class="fa-solid fa-handshake" aria-hidden="true"></i> {{ __('9003d8ca-095a-45a0-a109-0d0ca3073757') }}
+                        </a>
+                    </div>
                 </div>
             @endif
-
-        </div>
+        </section>
     </div>
+
+    <style>
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
 </div>

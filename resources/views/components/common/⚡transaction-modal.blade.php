@@ -39,104 +39,87 @@ new class extends Component
 ?>
 
 <div x-data="{ show: @entangle('showModal') }"
-     x-show="show"
-     class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gray-900/50 backdrop-blur-sm"
-     x-transition>
+     x-show="show" style="display: none;"
+     x-on:keydown.escape.window="show = false"
+     x-effect="if (show) $nextTick(() => $refs.txClose?.focus())"
+     class="fixed inset-0 z-50 flex items-end justify-center bg-ink/60 backdrop-blur-sm sm:items-center sm:p-4"
+     role="dialog" aria-modal="true" aria-labelledby="tx-modal-title"
+     x-transition.opacity>
 
-    <div @click.away="show = false"
-         class="bg-white w-full max-w-7xl rounded-[2.5rem] p-8 shadow-2xl">
+    <div x-on:click.outside="show = false"
+         class="flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-t-[2rem] bg-paper shadow-2xl sm:rounded-[2rem]">
 
-        <div class="flex justify-between items-center mb-6">
-            <h3 class="text-xl font-black uppercase tracking-tighter">Lịch sử giao dịch khách sạn</h3>
-            <button @click="show = false" class="text-gray-400 hover:text-gray-900">
-                <i class="fa-solid fa-xmark text-xl"></i>
+        <div class="flex items-start justify-between gap-4 px-5 pb-4 pt-6 sm:px-8">
+            <div class="space-y-1">
+                <span class="ck-eyebrow">{{ __('a9d24105-c66b-44e7-ad43-ce3b7bc5c52e') }}</span>
+                <h3 id="tx-modal-title" class="ck-heading text-2xl">{{ __('898027ad-086c-49c2-8c4c-2229cce7bd80') }}</h3>
+            </div>
+            <button type="button" x-ref="txClose" x-on:click="show = false" aria-label="{{ __('f7e49856-a1fe-4f86-8b98-a77a040e5bcc') }}"
+                class="ck-focus flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-ink/60 shadow-sm ring-1 ring-paper-300 transition hover:bg-rose-500 hover:text-white">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
             </button>
         </div>
 
-        @if($showModal)
-            <div class="bg-white rounded-[2.5rem] border border-gray-100 shadow-sm p-6">
-                <h2 class="text-xl font-black text-gray-900 uppercase tracking-tighter mb-6">{{ __('898027ad-086c-49c2-8c4c-2229cce7bd80') }}</h2>
+        <div class="min-h-0 flex-1 overflow-y-auto px-5 pb-6 sm:px-8">
+            @if($showModal)
+                @php
+                    $txStatus = [
+                        'success' => ['bg-emerald-50 text-emerald-700 ring-emerald-200', __('f238f832-389f-48b2-acf2-548cec457383')],
+                        'pending' => ['bg-amber-50 text-amber-700 ring-amber-200', __('7813d7e4-d7f8-4bda-94f9-c12e147aebb8')],
+                        'failed' => ['bg-rose-50 text-rose-600 ring-rose-200', __('3a523105-b97f-4934-88e3-455b47318ec3')],
+                    ];
+                @endphp
 
-                <!-- Đưa scroll và max-height vào đây để cuộn bên trong khung -->
-                <div class="overflow-x-auto overflow-y-auto max-h-[60vh] pr-2">
-                    <table class="w-full text-left">
-                        <thead>
-                            <tr class="text-[9px] font-black text-gray-400 uppercase tracking-widest border-b border-gray-100 sticky top-0 bg-white z-10">
-                                <th class="pb-4">ID</th>
-                                <th class="pb-4">{{ __('8b9c667b-ef5e-48f1-9af9-f74eeaef4bba') }}</th>
-                                <th class="pb-4">{{ __('4b56270a-eccd-4934-9637-91c9f5339dc6') }}</th>
-                                <th class="pb-4">{{ __('0b173379-db68-48ef-b5fb-76142b5c3b3a') }}</th>
-                                <th class="pb-4">{{ __('34680e06-3bb9-4a96-9235-69c883a6bfa6') }}</th>
-                                <th class="pb-4">{{ __('aba908a4-bb65-4b06-a573-9a0025753f16') }}</th>
-                                <th class="pb-4">{{ __('36104447-17f8-4e4d-a8b8-0c84d537fc24') }}</th>
-                            </tr>
-                        </thead>
-
-                        <tbody class="text-xs font-bold text-gray-600">
-                            @forelse($this->transactions as $tx)
-                            <tr class="border-b border-gray-50 last:border-0 hover:bg-gray-50 transition-colors">
-                                <td class="py-4 text-gray-400 font-mono text-[10px]">
-                                    {{ substr($tx->id, 0, 8) }}...
-                                </td>
-
-                                <td class="py-4">
-                                    <p class="text-gray-900">
-                                        #{{ $tx->booking->booking_code ?? '---' }}
+                @if($this->transactions->isEmpty())
+                    <div class="flex flex-col items-center gap-2 rounded-[1.5rem] border-2 border-dashed border-paper-300 bg-white/60 px-6 py-14 text-center">
+                        <i class="fa-solid fa-receipt text-3xl text-ink/25" aria-hidden="true"></i>
+                        <p class="font-display text-lg font-semibold text-ink">{{ __('a0e28172-b4d4-4e06-8507-94ef12c16649') }}</p>
+                    </div>
+                @else
+                    <ul class="space-y-3" wire:loading.class="opacity-50">
+                        @foreach($this->transactions as $tx)
+                            @php
+                                $isOut = $tx->direction === 'out';
+                                $fee = ($tx->fee_amount ?? 0) + ($tx->tax_amount ?? 0);
+                                [$tone, $label] = $txStatus[$tx->status] ?? ['bg-paper-100 text-ink/60 ring-paper-300', $tx->status];
+                            @endphp
+                            <li wire:key="tx-{{ $tx->id }}" class="flex flex-col gap-3 rounded-2xl bg-white px-4 py-4 shadow-sm ring-1 ring-paper-300 sm:flex-row sm:items-center sm:gap-5 sm:px-5">
+                                <span class="hidden h-11 w-11 shrink-0 items-center justify-center rounded-xl sm:flex {{ $isOut ? 'bg-rose-50 text-rose-500' : 'bg-emerald-50 text-emerald-600' }}" aria-hidden="true">
+                                    <i class="fa-solid {{ $isOut ? 'fa-arrow-up-from-bracket' : 'fa-arrow-down' }}"></i>
+                                </span>
+                                <div class="min-w-0 flex-1">
+                                    <p class="flex flex-wrap items-center gap-2 text-sm font-semibold text-ink">
+                                        {{ $tx->booking?->booking_code ? '#' . $tx->booking->booking_code : ($tx->reference_code ?? '—') }}
+                                        <span class="rounded-full bg-paper-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-ink/50">{{ str_replace('_', ' ', $tx->type) }}</span>
                                     </p>
-                                    <p class="text-[9px] text-gray-400 uppercase">
-                                        {{ str_replace('_', ' ', $tx->type) }}
+                                    <p class="mt-0.5 text-[11px] text-ink/40">
+                                        <span class="font-mono">{{ substr($tx->id, 0, 8) }}</span> · <time datetime="{{ $tx->created_at->toIso8601String() }}">{{ $tx->created_at->format('H:i d/m/Y') }}</time>
                                     </p>
-                                </td>
+                                </div>
+                                <dl class="grid grid-cols-3 gap-3 text-right text-xs sm:w-[22rem] sm:shrink-0">
+                                    <div>
+                                        <dt class="text-[10px] font-bold uppercase tracking-wider text-ink/40">{{ __('4b56270a-eccd-4934-9637-91c9f5339dc6') }}</dt>
+                                        <dd class="mt-0.5 font-semibold tabular-nums text-ink/70">{{ $tx->gross_amount ? number_format($tx->gross_amount, 0, ',', '.') . 'đ' : '—' }}</dd>
+                                    </div>
+                                    <div>
+                                        <dt class="text-[10px] font-bold uppercase tracking-wider text-ink/40">{{ __('0b173379-db68-48ef-b5fb-76142b5c3b3a') }}</dt>
+                                        <dd class="mt-0.5 font-semibold tabular-nums text-rose-500">{{ $fee > 0 ? '-' . number_format($fee, 0, ',', '.') . 'đ' : '—' }}</dd>
+                                    </div>
+                                    <div>
+                                        <dt class="text-[10px] font-bold uppercase tracking-wider text-ink/40">{{ __('34680e06-3bb9-4a96-9235-69c883a6bfa6') }}</dt>
+                                        <dd class="mt-0.5 font-display text-sm font-semibold tabular-nums {{ $isOut ? 'text-rose-600' : 'text-emerald-600' }}">{{ $isOut ? '-' : '+' }}{{ number_format($tx->net_amount ?? 0, 0, ',', '.') }}đ</dd>
+                                    </div>
+                                </dl>
+                                <span class="inline-flex w-fit shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold ring-1 {{ $tone }}">{{ $label }}</span>
+                            </li>
+                        @endforeach
+                    </ul>
 
-                                <td class="py-4 text-gray-900">
-                                    {{ number_format($tx->gross_amount ?? 0, 0, ',', '.') }}đ
-                                </td>
-
-                                <td class="py-4 text-rose-500">
-                                    @php
-                                        $fee = ($tx->fee_amount ?? 0) + ($tx->tax_amount ?? 0);
-                                    @endphp
-
-                                    {{ $fee > 0 ? '-' . number_format($fee, 0, ',', '.') . 'đ' : '-' }}
-                                </td>
-
-                                <td class="py-4 font-semibold text-emerald-600">
-                                    {{ number_format($tx->net_amount ?? 0, 0, ',', '.') }}đ
-                                </td>
-
-                                <td class="py-4">
-                                    <span class="px-2 py-1 rounded-lg text-[9px] uppercase
-                                        {{ $tx->status === 'success'
-                                            ? 'bg-emerald-100 text-emerald-600'
-                                            : ($tx->status === 'pending'
-                                                ? 'bg-yellow-100 text-yellow-600'
-                                                : 'bg-gray-100 text-gray-600') }}">
-                                        {{ $tx->status }}
-                                    </span>
-                                </td>
-
-                                <td class="py-4 text-gray-400">
-                                    {{ $tx->created_at->format('H:i d/m/Y') }}
-                                </td>
-
-                            </tr>
-                            @empty
-                            <tr>
-                                <td colspan="7" class="py-10 text-center text-gray-400 italic">
-                                    {{ __('No transactions') }}
-                                </td>
-                            </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
-
-                @if($this->transactions->isNotEmpty())
                     <div class="mt-6">
                         {{ $this->transactions->links('livewire.pagination.custom-pagination') }}
                     </div>
                 @endif
-            </div>
-        @endif
+            @endif
+        </div>
     </div>
 </div>
