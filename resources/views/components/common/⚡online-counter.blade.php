@@ -34,15 +34,15 @@ new class extends Component
                 }, Math.floor(Math.random() * 3000) + 4000);
             }
         }"
-        class="inline-flex items-center gap-2.5 px-3 py-1.5 md:px-4 md:py-2 bg-emerald-500/10 border border-emerald-500/20 rounded-full backdrop-blur-md select-none">
+        class="inline-flex items-center gap-2.5 px-3 py-1.5 md:px-4 md:py-2 bg-white/80 ring-1 ring-ink/5 shadow-sm rounded-full backdrop-blur-md select-none">
 
         <span class="relative flex h-2 w-2">
             <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
             <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
         </span>
 
-        <p class="text-xs md:text-sm text-emerald-700 font-medium tracking-wide">
-            <span class="font-bold text-emerald-600">
+        <p class="text-xs md:text-sm text-ink/60 font-medium tracking-wide" aria-live="off">
+            <span class="font-bold text-emerald-600 tabular-nums">
                 <span x-text="onlineCount.toLocaleString('en-US')">1,204</span> {{ __('629473ed-37eb-4714-bd15-fc0cb6795086') }}
             </span>
             {{ __('2cb91417-b580-44ea-a2fb-fda296a5d8d0') }}

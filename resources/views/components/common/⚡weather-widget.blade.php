@@ -68,89 +68,72 @@ new class extends Component
 };
 ?>
 
-<div class="p-4 md:p-6 w-full bg-white dark:bg-neutral-900 rounded-2xl md:rounded-3xl shadow-xl border border-rose-100 dark:border-rose-900/30 max-w-sm mx-auto text-center transition-all duration-300">
-    <div class="inline-flex items-center gap-1.5 px-3 py-1 mb-3 bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800/50 rounded-full shadow-2xs">
-        <span class="flex h-2 w-2 rounded-full bg-rose-500 animate-ping"></span>
-        <h3 class="text-[11px] md:text-xs font-bold uppercase tracking-wider text-rose-600 dark:text-rose-300">Vibe Thời Tiết Hôm Nay</h3>
+<div x-data="{
+        geoError: '',
+        init() {
+            if (!navigator.geolocation) {
+                this.geoError = 'Trình duyệt không hỗ trợ Geolocation.';
+                return;
+            }
+            navigator.geolocation.getCurrentPosition(
+                (position) => $wire.call('getWeather', position.coords.latitude, position.coords.longitude),
+                () => { this.geoError = 'Bạn đã từ chối quyền truy cập vị trí.'; }
+            );
+        }
+    }"
+    class="relative flex w-full flex-col overflow-hidden rounded-3xl bg-white text-left shadow-[0_18px_40px_-22px_rgba(20,33,61,0.35)] ring-1 ring-ink/5">
+
+    {{-- cuống vé --}}
+    <div class="flex items-center justify-between gap-3 bg-gradient-to-r from-sky-500 to-stamp-teal px-5 py-3.5 text-white">
+        <p class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em]">
+            <i class="fa-solid fa-cloud-sun" aria-hidden="true"></i> Vibe Thời Tiết Hôm Nay
+        </p>
+        <span class="text-[10px] font-mono opacity-80">{{ now()->format('d.m.Y') }}</span>
     </div>
+    <div class="ck-perforation" aria-hidden="true"></div>
 
-    @if ($errorMessage)
-        <div class="py-4 flex flex-col items-center justify-center gap-3 min-h-[200px]">
-            <div class="relative flex items-center justify-center w-40 h-40 md:w-48 md:h-48">
-                <div class="absolute inset-2 rounded-full bg-rose-500/15 animate-ping"></div>
-                <div class="absolute inset-0 rounded-full bg-rose-500/10 animate-pulse"></div>
-
-                <img src="./images/default/error-weather.png" alt="Error AI Agent" class="relative w-32 h-32 md:w-40 md:h-40 object-contain filter drop-shadow-lg animate-bounce">
+    <div class="flex flex-1 flex-col p-5" aria-live="polite">
+        @if ($errorMessage)
+            <div class="flex flex-1 flex-col items-center justify-center gap-3 py-4 text-center">
+                <img src="{{ asset('images/default/error-weather.png') }}" alt="" class="h-28 w-28 object-contain drop-shadow-lg">
+                <p class="text-[11px] font-bold uppercase tracking-widest text-rose-500">AI System Error</p>
+                <p class="text-xs font-medium text-rose-500">{{ $errorMessage }}</p>
             </div>
-
-            <div class="flex flex-col items-center gap-1">
-                <span class="text-[11px] font-bold tracking-widest text-rose-500 uppercase">AI System Error</span>
-                <p class="text-rose-500 text-xs font-medium text-center px-4">{{ $errorMessage }}</p>
+        @elseif (!$weatherData)
+            <div class="flex flex-1 flex-col items-center justify-center gap-3 py-4 text-center">
+                <div class="relative flex h-32 w-32 items-center justify-center">
+                    <div x-show="!geoError" class="absolute inset-3 rounded-full bg-sky-400/15 motion-safe:animate-ping"></div>
+                    <img src="{{ asset('images/default/loading-weather.png') }}" alt=""
+                         class="relative h-28 w-28 object-contain drop-shadow-lg"
+                         :class="geoError ? 'grayscale opacity-70' : 'motion-safe:animate-bounce'">
+                </div>
+                <p class="text-[11px] font-bold uppercase tracking-widest text-stamp-teal">AI System</p>
+                <p x-show="!geoError" class="text-xs italic text-ink/50 motion-safe:animate-pulse">Đang định vị vệ tinh và dò tọa độ...</p>
+                <p x-show="geoError" x-cloak class="flex items-center gap-1.5 text-xs font-medium text-rose-500" style="display: none;">
+                    <i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i> <span x-text="geoError"></span>
+                </p>
             </div>
-        </div>
-    @else
-        <div x-show="!$wire.weatherData" class="py-4 flex flex-col items-center justify-center gap-3 min-h-[200px]">
-            <div class="relative flex items-center justify-center w-40 h-40 md:w-48 md:h-48">
-                <div class="absolute inset-2 rounded-full bg-rose-500/15 animate-ping"></div>
-                <div class="absolute inset-0 rounded-full bg-rose-500/10 animate-pulse"></div>
-
-                <img src="./images/default/loading-weather.png" alt="Loading AI Agent" class="relative w-32 h-32 md:w-40 md:h-40 object-contain filter drop-shadow-lg animate-bounce">
-            </div>
-
-            <div class="flex flex-col items-center gap-1">
-                <span class="text-[11px] font-bold tracking-widest text-rose-500 uppercase">AI System</span>
-                <div id="weather-status">
-                    <p class="text-neutral-500 dark:text-neutral-400 text-xs italic animate-pulse">Đang định vị vệ tinh và dò tọa độ...</p>
+        @else
+            <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                    <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-ink/40">{{ __('f2602de7-2dfe-4965-a616-e7ef33d490de') }}</p>
+                    <h3 class="font-display text-2xl font-semibold text-ink truncate">{{ $cityName ?? $weatherData['name'] }}</h3>
+                    <p class="text-xs font-medium capitalize text-ink/60">{{ $weatherData['weather'][0]['description'] }}</p>
+                </div>
+                <div class="flex items-center">
+                    <img src="https://openweathermap.org/img/wn/{{ $weatherData['weather'][0]['icon'] }}@2x.png" alt="{{ $weatherData['weather'][0]['description'] }}" class="h-14 w-14 drop-shadow-md">
+                    <span class="font-display text-4xl font-semibold text-ink">{{ round($weatherData['main']['temp']) }}°</span>
                 </div>
             </div>
-        </div>
-    @endif
 
-    @if ($weatherData)
-        <div class="mt-1">
             @if ($interactiveMessage)
-                <div class="mb-3.5 p-3 bg-rose-50/80 dark:bg-rose-950/40 border border-rose-100 dark:border-rose-900/50 rounded-xl text-rose-700 dark:text-rose-200 text-xs md:text-sm font-medium shadow-2xs leading-relaxed">
-                    💬 "{{ $interactiveMessage }}"
-                </div>
+                <p class="mt-4 font-hand text-xl leading-snug text-rose-600">“{{ $interactiveMessage }}”</p>
             @endif
 
-            <h4 class="text-lg md:text-xl font-extrabold text-neutral-800 dark:text-neutral-100 tracking-tight">{{ $cityName ?? $weatherData['name'] }}</h4>
-
-            <div class="flex justify-center items-center my-1.5">
-                <img src="https://openweathermap.org/img/wn/{{ $weatherData['weather'][0]['icon'] }}@2x.png" alt="Icon thời tiết" class="w-14 h-14 md:w-16 md:h-16 drop-shadow-md">
-                <span class="text-2xl md:text-3xl font-black text-rose-600 dark:text-rose-400">{{ round($weatherData['main']['temp']) }}°C</span>
+            <div class="mt-auto grid grid-cols-2 gap-2 pt-5 text-xs font-semibold text-ink/60">
+                <span class="rounded-xl bg-paper-100 px-3 py-2">💧 Độ ẩm: {{ $weatherData['main']['humidity'] }}%</span>
+                <span class="rounded-xl bg-paper-100 px-3 py-2">💨 Gió: {{ $weatherData['wind']['speed'] }} m/s</span>
             </div>
-
-            <p class="capitalize text-neutral-600 dark:text-neutral-400 text-xs md:text-sm font-medium">{{ $weatherData['weather'][0]['description'] }}</p>
-
-            <div class="grid grid-cols-2 gap-2 mt-4 pt-3.5 border-t border-neutral-100 dark:border-neutral-800 text-[11px] md:text-xs font-semibold text-neutral-500 dark:text-neutral-400">
-                <span class="bg-neutral-50 dark:bg-neutral-800/60 py-2 rounded-xl border border-neutral-100 dark:border-neutral-800">💧 Độ ẩm: {{ $weatherData['main']['humidity'] }}%</span>
-                <span class="bg-neutral-50 dark:bg-neutral-800/60 py-2 rounded-xl border border-neutral-100 dark:border-neutral-800">💨 Gió: {{ $weatherData['wind']['speed'] }} m/s</span>
-            </div>
-        </div>
-    @endif
-
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            if (navigator.geolocation) {
-                navigator.geolocation.getCurrentPosition(function (position) {
-                    const lat = position.coords.latitude;
-                    const lon = position.coords.longitude;
-
-                    @this.call('getWeather', lat, lon);
-
-                }, function (error) {
-                    const statusEl = document.getElementById('weather-status');
-                    if(statusEl) {
-                        statusEl.innerHTML = '<p class="text-rose-500 text-xs">Bạn đã từ chối quyền truy cập vị trí.</p>';
-                    }
-                });
-            } else {
-                const statusEl = document.getElementById('weather-status');
-                if(statusEl) {
-                    statusEl.innerHTML = '<p class="text-rose-500 text-xs">Trình duyệt không hỗ trợ Geolocation.</p>';
-                }
-            }
-        });
-    </script>
+        @endif
+    </div>
 </div>

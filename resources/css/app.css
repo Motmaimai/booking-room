@@ -76,3 +76,81 @@
     background: #fff1f2 !important; /* Rose-50 */
     border-radius: 0.75rem !important;
 }
+
+/* ==========================================================================
+   Bộ nhận diện "Hộ chiếu xê dịch" (trang chủ)
+   Tem, dấu bưu điện, vé lên máy bay, polaroid… tạo chất riêng cho CheckinNao
+   ========================================================================== */
+@layer components {
+    /* Nền giấy kraft chấm hạt */
+    .ck-paper {
+        background-color: theme('colors.paper.DEFAULT');
+        background-image: theme('backgroundImage.paper-grain');
+        background-size: 18px 18px;
+    }
+
+    /* Nhãn mục kiểu sổ tay hành trình: "01 — Khởi hành" */
+    .ck-eyebrow {
+        @apply inline-flex items-center gap-2 text-[11px] md:text-xs font-bold uppercase tracking-[0.2em] text-ink/60;
+    }
+    .ck-eyebrow::before {
+        content: '';
+        @apply inline-block h-px w-6 bg-rose-500;
+    }
+
+    .ck-heading {
+        @apply font-display font-semibold tracking-tight text-ink leading-[1.1];
+    }
+
+    /* Vé có 2 khấc hai bên */
+    .ck-ticket {
+        -webkit-mask:
+            radial-gradient(circle 12px at left var(--ck-notch, 50%), transparent 98%, #000) left / 51% 100% no-repeat,
+            radial-gradient(circle 12px at right var(--ck-notch, 50%), transparent 98%, #000) right / 51% 100% no-repeat;
+        mask:
+            radial-gradient(circle 12px at left var(--ck-notch, 50%), transparent 98%, #000) left / 51% 100% no-repeat,
+            radial-gradient(circle 12px at right var(--ck-notch, 50%), transparent 98%, #000) right / 51% 100% no-repeat;
+    }
+
+    /* Đường xé vé */
+    .ck-perforation {
+        background-image: linear-gradient(to right, theme('colors.paper.300') 55%, transparent 0);
+        background-size: 10px 2px;
+        background-repeat: repeat-x;
+        height: 2px;
+    }
+    .ck-perforation-y {
+        background-image: linear-gradient(to bottom, theme('colors.paper.300') 55%, transparent 0);
+        background-size: 2px 10px;
+        background-repeat: repeat-y;
+        width: 2px;
+    }
+
+    /* Dấu bưu điện tròn */
+    .ck-postmark {
+        @apply inline-flex flex-col items-center justify-center rounded-full border-2 border-dashed text-center font-bold uppercase leading-none;
+        transform: rotate(-12deg);
+    }
+
+    /* Ảnh polaroid + băng dính */
+    .ck-polaroid {
+        @apply relative bg-white p-2 pb-11 shadow-[0_10px_25px_-12px_rgba(20,33,61,0.45)] ring-1 ring-ink/5;
+    }
+    .ck-tape::before {
+        content: '';
+        @apply absolute -top-2.5 left-1/2 z-10 h-5 w-14 -translate-x-1/2 rotate-[-4deg] bg-paper-200/90 shadow-sm;
+    }
+
+    /* Focus rõ ràng cho bàn phím */
+    .ck-focus {
+        @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2 focus-visible:ring-offset-paper;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ck-motion-safe,
+    .ck-motion-safe * {
+        animation: none !important;
+        transition: none !important;
+    }
+}

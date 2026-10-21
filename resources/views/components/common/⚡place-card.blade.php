@@ -165,126 +165,113 @@ new class extends Component
 };
 ?>
 
-<div class="bg-white rounded-[2rem] shadow-xl overflow-hidden border border-slate-100 transition-all hover:shadow-2xl">
+@php
+    $isFavorited = Auth::check() && $item->isFavoritedBy(Auth::user());
+    $isLiked = Auth::check() && $item->isLikedBy(Auth::user());
+    $likesCount = $item->likes()->count();
+    $commentsOpen = in_array($item->id, $activeCommentsForPlace);
+    $coverImage = $item->images->first();
+@endphp
 
-    <a href="{{ route('place.detail', $item->slug) }}"
-    class="block relative w-full h-[350px] md:h-[450px] overflow-hidden group cursor-pointer">
+<article class="group/card rounded-[1.75rem] bg-white p-2.5 shadow-[0_18px_40px_-24px_rgba(20,33,61,0.4)] ring-1 ring-ink/5 transition-shadow duration-300 hover:shadow-[0_24px_50px_-22px_rgba(20,33,61,0.5)]">
 
-        @if($item->images->count() > 0)
-            <img src="{{ asset('storage/' . $item->images->first()->image) }}"
-                class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
+    {{-- Mặt ảnh của bưu thiếp --}}
+    <div class="relative">
+        <a href="{{ route('place.detail', $item->slug) }}" class="ck-focus block overflow-hidden rounded-[1.3rem] bg-paper-200 aspect-[4/3]">
+            @if($coverImage)
+                <img src="{{ asset('storage/' . $coverImage->image) }}" alt="{{ $item->title }}" loading="lazy"
+                     class="h-full w-full object-cover transition-transform duration-700 group-hover/card:scale-105">
+            @else
+                <span class="flex h-full w-full items-center justify-center text-ink/25">
+                    <i class="fa-solid fa-mountain-sun text-4xl" aria-hidden="true"></i>
+                </span>
+            @endif
+        </a>
+
+        @if($item->category)
+            <span class="pointer-events-none absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-ink shadow-sm backdrop-blur">
+                {{ $item->category->name }}
+            </span>
         @endif
 
-        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
-
-        @php $isFavorited = Auth::check() && $item->isFavoritedBy(Auth::user()); @endphp
-        <button wire:click.stop.prevent="toggleFavorite('{{ $item->id }}')"
-            class="absolute top-4 right-4 px-3.5 py-2 backdrop-blur-md rounded-full flex items-center gap-1.5 transition-all duration-300 z-20 shadow-lg transform active:scale-90
-            {{ $isFavorited
-                ? 'bg-amber-500 text-white shadow-amber-500/40'
-                : 'bg-black/40 text-white hover:bg-black/60 border border-white/10' }}">
-            <i class="fa-solid fa-bookmark text-xs {{ $isFavorited ? 'text-white' : 'text-amber-400' }}"></i>
-            <span class="text-xs font-black tracking-wide">{{ $item->favoritePlaces->count() }}</span>
+        <button type="button" wire:click.stop.prevent="toggleFavorite('{{ $item->id }}')"
+            aria-pressed="{{ $isFavorited ? 'true' : 'false' }}"
+            aria-label="{{ __('81f9caf3-0462-49b1-98e9-6bf4bd7a1fbc') }}"
+            title="{{ __('81f9caf3-0462-49b1-98e9-6bf4bd7a1fbc') }}"
+            class="absolute right-3 top-3 z-10 flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold shadow-md backdrop-blur-md transition active:scale-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-white
+            {{ $isFavorited ? 'bg-amber-500 text-white' : 'bg-ink/50 text-white hover:bg-ink/70' }}">
+            <i class="{{ $isFavorited ? 'fa-solid' : 'fa-regular' }} fa-bookmark text-[11px]" aria-hidden="true"></i>
+            <span>{{ $item->favoritePlaces->count() }}</span>
         </button>
 
-        <div class="absolute bottom-0 left-0 p-8 w-full">
-            <div class="flex items-center gap-2 mb-2 text-white/90">
-                @if($item->category)
-                    <span class="bg-rose-500 text-[10px] font-black uppercase px-2 py-1 rounded-lg">
-                        {{ $item->category->name }}
-                    </span>
+        {{-- Dấu bưu điện tỉnh thành --}}
+        @if($item->province)
+            <span class="ck-postmark pointer-events-none absolute -bottom-5 right-4 h-[70px] w-[70px] border-rose-400 bg-white/95 p-1 text-rose-500 shadow-sm">
+                <span class="text-[6px] tracking-[0.2em] opacity-70">Việt Nam</span>
+                <span class="my-0.5 line-clamp-2 text-[9px] leading-tight normal-case">{{ $item->province->name }}</span>
+                <span class="text-[6px] tracking-[0.2em] opacity-70">{{ $item->created_at->format('m·Y') }}</span>
+            </span>
+        @endif
+    </div>
+
+    {{-- Mặt chữ của bưu thiếp --}}
+    <div class="px-2.5 pb-1 pt-4">
+        <h3 class="pr-16 font-display text-xl font-semibold leading-snug text-ink line-clamp-2">
+            <a href="{{ route('place.detail', $item->slug) }}" class="hover:text-rose-600 focus:outline-none focus-visible:underline">{{ $item->title }}</a>
+        </h3>
+        @if($item->description)
+            <p class="mt-1.5 text-sm leading-relaxed text-ink/60 line-clamp-2">{{ $item->description }}</p>
+        @endif
+
+        <a href="{{ route('user.profile', $item->user->id) }}" class="ck-focus group/author mt-4 flex items-center gap-2.5 rounded-xl">
+            <img src="{{ $item->user->avatar_url }}" alt="" class="h-8 w-8 rounded-full object-cover ring-2 ring-paper-200">
+            <span class="min-w-0 text-xs leading-tight">
+                <span class="text-ink/40">{{ __('84becada-ecdd-4daf-b8fc-30dbed390f4c') }}</span>
+                <span class="font-bold text-ink group-hover/author:text-rose-600">{{ $item->user->name }}</span>
+                @if($item->user->is_verified)
+                    <i class="fa-solid fa-circle-check text-[10px] text-rose-500" title="Đã xác thực" aria-label="Đã xác thực"></i>
                 @endif
+                <span class="block text-[11px] text-ink/40">{{ $item->created_at->diffForHumans() }}</span>
+            </span>
+        </a>
 
-                @if($item->province)
-                    <span class="text-xs font-bold tracking-widest uppercase">📍 {{ $item->province->name }}</span>
-                @endif
-            </div>
-            <h3 class="text-2xl font-black text-white leading-tight mb-2">{{ $item->title }}</h3>
-            <p class="text-white/70 text-sm line-clamp-2">{{ $item->description }}</p>
-        </div>
-    </a>
+        <div class="ck-perforation my-3" aria-hidden="true"></div>
 
-    <div class="p-6">
-        <div class="flex items-center justify-between p-4 mb-6 bg-slate-50/50 rounded-2xl border border-slate-100">
-            <a href="{{ route('user.profile', $item->user->id) }}" class="flex items-center gap-3 group">
-                <div class="relative">
-                    <img src="{{ $item->user->avatar_url }}" class="w-10 h-10 rounded-full border border-slate-200 shadow-sm transition-transform group-hover:scale-105">
-                    <div class="absolute -bottom-1 -right-1 w-3 h-3 bg-emerald-400 border-2 border-slate-50 rounded-full"></div>
-                </div>
-                <div>
-                    <div class="flex items-center gap-1">
-                        <p class="text-sm font-black text-slate-900 group-hover:text-rose-500 transition-colors">
-                            {{ $item->user->name }}
-                        </p>
-
-                        @if($item->user->is_verified)
-                            <i class="fa-solid fa-circle-check text-rose-500 text-xs" title="Đã xác thực"></i>
-                        @endif
-                    </div>
-                    <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wide">{{ $item->created_at->diffForHumans() }}</p>
-                </div>
-            </a>
-
-            <div class="flex flex-col items-end gap-1.5">
-                <div class="flex items-center gap-2">
-                    @if($item->likes()->count() > 0)
-                        <span class="flex items-center gap-1.5 px-2 py-1 bg-rose-50 rounded-lg text-rose-500 text-[10px] font-bold">
-                            ❤️ {{ $item->likes()->count() }}
-                        </span>
-                    @else
-                        <span class="text-[10px] text-slate-400 italic">{{ __('216fd25c-2a91-4584-8a88-981fe899eea8') }}</span>
-                    @endif
-                </div>
-
-                <button wire:click="toggleComments('{{ $item->id }}')"
-                        class="flex items-center gap-1.5 text-[10px] font-bold text-slate-600 hover:text-rose-500 transition-colors">
-                    <span class="text-slate-400">💬</span> {{ $item->comments->count() }} {{ __('049567c3-f57c-4ae8-8d70-19235e769c3f') }}
-                </button>
-            </div>
-        </div>
-
-        @php $isLiked = Auth::check() && $item->isLikedBy(Auth::user()); @endphp
-
-        <div class="grid grid-cols-[1fr_1fr_auto] gap-2">
-            <button wire:click="toggleLike('{{ $item->id }}')"
+        <div class="flex items-center gap-1.5">
+            <button type="button" wire:click="toggleLike('{{ $item->id }}')"
                 wire:loading.attr="disabled"
-                class="relative flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl transition-all duration-300
-                    active:scale-95 group overflow-hidden border
-                    {{ $isLiked
-                        ? 'bg-rose-50 border-rose-200 text-rose-600 shadow-sm'
-                        : 'bg-slate-50 border-slate-100 text-slate-500 hover:bg-white hover:border-slate-200 hover:text-slate-900' }}">
-
-                <span wire:loading wire:target="toggleLike('{{ $item->id }}')" class="animate-spin text-xs">
+                aria-pressed="{{ $isLiked ? 'true' : 'false' }}"
+                class="ck-focus flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition active:scale-95
+                {{ $isLiked ? 'bg-rose-50 text-rose-600' : 'text-ink/60 hover:bg-paper-100 hover:text-ink' }}">
+                <span wire:loading wire:target="toggleLike('{{ $item->id }}')" class="animate-spin" aria-hidden="true">
                     <i class="fa-solid fa-spinner"></i>
                 </span>
-
                 <span wire:loading.remove wire:target="toggleLike('{{ $item->id }}')" class="flex items-center gap-1.5">
-                    @if($isLiked)
-                        <span class="text-sm animate-heartbeat">❤️</span>
-                        <span class="font-black text-[11px] uppercase tracking-wider">Đã thích</span>
-                    @else
-                        <span class="text-sm group-hover:scale-110 transition-transform">👍</span>
-                        <span class="font-bold text-[11px] uppercase tracking-wider">Thích</span>
+                    <i class="{{ $isLiked ? 'fa-solid animate-heartbeat' : 'fa-regular' }} fa-heart" aria-hidden="true"></i>
+                    <span>{{ $isLiked ? __('81362154-a889-499e-aea4-5cde1aadb339') : __('6c953ff5-10b9-4513-a8cc-036d8d0cae46') }}</span>
+                    @if($likesCount > 0)
+                        <span class="rounded-md bg-white/70 px-1 text-[10px] tabular-nums">{{ $likesCount }}</span>
                     @endif
                 </span>
             </button>
 
-            <button wire:click="toggleComments('{{ $item->id }}')"
-                class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl transition-all duration-200 active:scale-95 shadow-sm border
-                {{ in_array($item->id, $activeCommentsForPlace)
-                    ? 'bg-rose-600 border-rose-600 text-white shadow-rose-600/30'
-                    : 'bg-slate-50 border-slate-100 text-slate-700 hover:bg-white hover:border-slate-200' }}">
-                <span>💬</span>
-                <span class="font-black text-[11px] uppercase tracking-wider">Bình luận</span>
+            <button type="button" wire:click="toggleComments('{{ $item->id }}')"
+                aria-expanded="{{ $commentsOpen ? 'true' : 'false' }}"
+                class="ck-focus flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition active:scale-95
+                {{ $commentsOpen ? 'bg-ink text-white' : 'text-ink/60 hover:bg-paper-100 hover:text-ink' }}">
+                <i class="fa-regular fa-comment" aria-hidden="true"></i>
+                <span>{{ __('85a774a8-098e-48ae-986b-e071d335d8ab') }}</span>
+                @if($item->comments->count() > 0)
+                    <span class="rounded-md px-1 text-[10px] tabular-nums {{ $commentsOpen ? 'bg-white/20' : 'bg-paper-100' }}">{{ $item->comments->count() }}</span>
+                @endif
             </button>
 
-
-            <button wire:click="sharePlace('{{ $item->id }}')"
-                class="flex items-center justify-center w-11 h-auto px-3.5 rounded-xl bg-slate-50 border border-slate-100 text-slate-600 hover:bg-slate-100 hover:border-slate-200 hover:text-rose-500 transition-all duration-200 active:scale-95 shadow-sm"
-                title="Chia sẻ bài viết">
-                <i class="fa-solid fa-share text-xs"></i>
+            <button type="button" wire:click="sharePlace('{{ $item->id }}')"
+                aria-label="{{ __('181393c6-f893-49a7-8a31-9581eec1ea0e') }}"
+                title="{{ __('181393c6-f893-49a7-8a31-9581eec1ea0e') }}"
+                class="ck-focus flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-ink/60 transition hover:bg-paper-100 hover:text-rose-500 active:scale-95">
+                <i class="fa-solid fa-share-nodes text-sm" aria-hidden="true"></i>
             </button>
-
         </div>
 
         <style>
@@ -300,36 +287,34 @@ new class extends Component
             }
         </style>
 
-        @if(in_array($item->id, $activeCommentsForPlace))
-            <div class="mt-6 pt-6 border-t border-slate-100 space-y-4 animate-in fade-in duration-300">
+        @if($commentsOpen)
+            <div class="mt-3 space-y-3 border-t border-paper-200 pt-3">
                 <form wire:submit.prevent="addComment('{{ $item->id }}')" class="flex gap-2">
-                    <input type="text"
+                    <label for="comment-{{ $item->id }}" class="sr-only">{{ __('44f01566-10c2-4391-8e32-9460560ac3e2') }}</label>
+                    <input id="comment-{{ $item->id }}" type="text"
                         wire:model.defer="newCommentContent.{{ $item->id }}"
                         placeholder="{{ __('44f01566-10c2-4391-8e32-9460560ac3e2') }}"
-                        class="w-full bg-slate-50 border-none rounded-2xl px-4 py-3 text-sm font-bold text-slate-900 placeholder:text-slate-400 focus:ring-2 focus:ring-rose-500/20 transition-all" />
-                    <button type="submit" class="bg-slate-900 text-white px-6 rounded-2xl text-xs font-black uppercase">{{ __('6b728fc1-fc73-4d86-b78a-891bb75f838f') }}</button>
+                        class="w-full rounded-xl border-paper-300 bg-paper-50 px-3.5 py-2 text-sm text-ink placeholder:text-ink/40 focus:border-rose-400 focus:ring-2 focus:ring-rose-500/20" />
+                    <button type="submit" class="ck-focus shrink-0 rounded-xl bg-ink px-4 text-xs font-bold uppercase text-white transition hover:bg-ink-700">
+                        {{ __('6b728fc1-fc73-4d86-b78a-891bb75f838f') }}
+                    </button>
                 </form>
 
-                <div class="space-y-4">
+                <ul class="max-h-72 space-y-3 overflow-y-auto pr-1">
                     @foreach($item->comments as $comment)
-                        <div class="flex gap-3 group animate-in fade-in slide-in-from-left-2 duration-300">
-                            <img src="{{ $comment->user->avatar_url }}"
-                                class="w-9 h-9 rounded-full border border-slate-200 shadow-sm mt-0.5">
-
-                            <div class="bg-white px-4 py-3 rounded-2xl rounded-tl-none border border-slate-100 shadow-sm hover:shadow-md transition-shadow flex-1">
-                                <div class="flex items-center justify-between mb-1">
-                                    <p class="font-black text-xs text-slate-800">{{ $comment->user->name }}</p>
-                                    <span class="text-[9px] text-slate-400 font-medium italic">
-                                        {{ $comment->created_at->diffForHumans() }}
-                                    </span>
+                        <li class="flex gap-2.5">
+                            <img src="{{ $comment->user->avatar_url }}" alt="" class="mt-0.5 h-8 w-8 shrink-0 rounded-full object-cover ring-1 ring-paper-300">
+                            <div class="flex-1 rounded-2xl rounded-tl-none bg-paper-100 px-3.5 py-2.5">
+                                <div class="mb-0.5 flex items-center justify-between gap-2">
+                                    <p class="text-xs font-bold text-ink">{{ $comment->user->name }}</p>
+                                    <span class="text-[10px] text-ink/40">{{ $comment->created_at->diffForHumans() }}</span>
                                 </div>
-                                <p class="text-sm text-slate-600 leading-relaxed">{{ $comment->content }}</p>
+                                <p class="text-sm leading-relaxed text-ink/70 break-words">{{ $comment->content }}</p>
                             </div>
-                        </div>
+                        </li>
                     @endforeach
-                </div>
+                </ul>
             </div>
         @endif
     </div>
-
-</div>
+</article>
