@@ -51,97 +51,107 @@ new class extends Component
 
 ?>
 
-<div class="max-w-7xl mx-auto">
-    <div class="flex justify-between items-center mb-8">
-        <div class="flex items-center gap-4">
-            <div>
-                <h1 class="text-3xl font-black tracking-tight text-gray-900 uppercase">Lịch trình của bạn</h1>
-                <p class="text-gray-500 text-sm font-bold mt-1">Khám phá và quản lý các hành trình bạn đã tạo.</p>
-            </div>
+<div>
+    <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
+        <div>
+            <h2 class="ck-heading text-2xl">{{ __('d7fc76df-1674-4b9d-93d0-b50fcbf4f89d') }}</h2>
+            <p class="text-sm text-ink/50">{{ __('253a6c81-f5d0-441b-9eb2-e9afc04244cb') }}</p>
         </div>
+        <a href="{{ route('user.itinerary.create') }}" class="ck-focus inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2 text-xs font-bold text-white transition hover:bg-ink-700">
+            <i class="fa-solid fa-plus" aria-hidden="true"></i> {{ __('90485abc-fce3-4232-938e-6e12eb7ecabe') }}
+        </a>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6" x-data="{ showModal: false }" @open-edit-modal.window="showModal = true">
-        @forelse($itineraries as $item)
-            <div class="group bg-white p-5 rounded-[2rem] border border-slate-100 shadow-sm hover:border-rose-200 transition-all hover:shadow-xl hover:shadow-rose-500/5">
-                <div class="aspect-video w-full overflow-hidden rounded-xl mb-4 bg-slate-100">
-                    @if($item->thumbnail)
-                        <img src="{{ asset('storage/' . $item->thumbnail) }}"
-                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                    @else
-                        <div class="w-full h-full flex items-center justify-center text-slate-300">
-                            <i class="fa-solid fa-image text-2xl"></i>
+    <div class="relative">
+        <div wire:loading.flex wire:target="gotoPage, nextPage, previousPage" class="absolute inset-0 z-10 items-start justify-center bg-paper/60 pt-20" role="status">
+            <i class="fa-solid fa-spinner fa-spin text-2xl text-rose-500" aria-hidden="true"></i>
+        </div>
+
+        @if($itineraries->isNotEmpty())
+            <ul class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                @foreach($itineraries as $item)
+                    <li wire:key="my-itin-{{ $item->id }}"
+                        class="group relative flex flex-col overflow-hidden rounded-r-[1.5rem] rounded-l-lg bg-white pl-5 shadow-[0_14px_30px_-16px_rgba(20,33,61,0.45)] ring-1 ring-ink/5 transition hover:-translate-y-0.5">
+                        <span class="ck-spiral absolute inset-y-0 left-0 w-5" aria-hidden="true"></span>
+                        <a href="{{ route('itinerary.detail', $item->slug) }}" class="relative block aspect-[16/9] overflow-hidden bg-paper-200" tabindex="-1" aria-hidden="true">
+                            <span class="absolute inset-0 flex items-center justify-center text-ink/20"><i class="fa-solid fa-map-location-dot text-3xl"></i></span>
+                            @if($item->thumbnail)
+                                <img src="{{ asset('storage/' . $item->thumbnail) }}" alt="" loading="lazy" onerror="this.remove()"
+                                     class="relative h-full w-full object-cover transition-transform duration-500 group-hover:scale-105">
+                            @endif
+                        </a>
+                        <div class="relative -mt-5 ml-3 w-fit -rotate-3 rounded-lg bg-white px-3 py-1 pl-6 shadow-md ring-1 ring-ink/10">
+                            <span class="absolute left-2 top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-paper ring-1 ring-ink/20" aria-hidden="true"></span>
+                            <span class="font-display text-lg font-semibold leading-none text-ink">{{ $item->total_days }}</span>
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-ink/50">{{ __('553d899f-0160-4220-ad83-d572b4bc5eab') }}</span>
                         </div>
-                    @endif
-                </div>
-
-                <div class="flex justify-between items-start mb-4">
-                    <span class="bg-rose-50 text-rose-600 text-[10px] font-black px-2 py-1 rounded-md uppercase">
-                        {{ $item->total_days }} Ngày
-                    </span>
-                    <span class="text-[10px] text-slate-400 font-bold">
-                        {{ $item->created_at->format('d/m/Y') }}
-                    </span>
-                </div>
-
-                <h3 class="font-bold text-slate-800 mb-2 group-hover:text-rose-600 transition-colors line-clamp-1 text-lg">
-                    {{ $item->title }}
-                </h3>
-                <p class="text-slate-400 text-xs line-clamp-2 h-8 mb-4">
-                    {{ $item->description }}
-                </p>
-
-                <!-- Nút Chỉnh sửa và Xóa giống place-list -->
-                <div class="pt-4 border-t border-slate-50 flex items-center justify-between">
-                    <button wire:click="$dispatch('openItineraryEditModal', { id: '{{ $item->id }}' })"
-                            class="text-xs font-black uppercase tracking-[0.2em] text-[#fb7185] hover:text-rose-700 transition-colors">
-                        Chỉnh sửa
-                    </button>
-                    <button wire:click="confirmDelete('{{ $item->id }}')"
-                            class="w-10 h-10 flex items-center justify-center rounded-xl bg-rose-50 text-rose-500 hover:bg-[#fb7185] hover:text-white transition-all">
-                        <i class="fa-solid fa-trash-can text-sm"></i>
-                    </button>
-                </div>
-            </div>
-        @empty
-            <div class="col-span-full py-12 text-center bg-white rounded-2xl border border-dashed border-slate-200">
-                <i class="fa-solid fa-map text-slate-300 text-3xl mb-3"></i>
-                <p class="text-slate-500 font-bold">Bạn chưa có lịch trình nào.</p>
-                <a href="{{ route('user.itinerary.create') }}" class="text-rose-500 font-bold text-sm hover:underline">Hãy bắt đầu tạo ngay!</a>
-            </div>
-        @endforelse
-
-        @if($confirmingItineraryDeletion)
-            <div class="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-gray-900/60 backdrop-blur-sm animate-fade-in">
-                <div class="bg-white rounded-[2.5rem] shadow-2xl w-full max-w-sm overflow-hidden border border-gray-100 transform transition-all scale-100">
-                    <div class="p-8 text-center">
-                        <div class="w-20 h-20 bg-rose-50 text-[#fb7185] rounded-3xl flex items-center justify-center mx-auto mb-6">
-                            <i class="fa-solid fa-circle-exclamation text-3xl"></i>
+                        <div class="ck-ruled flex flex-1 flex-col px-4 pb-4 pt-2">
+                            <h3 class="font-hand text-2xl leading-tight text-ink line-clamp-1">
+                                <a href="{{ route('itinerary.detail', $item->slug) }}" class="hover:text-rose-600 focus:outline-none focus-visible:underline">{{ $item->title }}</a>
+                            </h3>
+                            @if($item->description)
+                                <p class="mt-1 text-xs leading-relaxed text-ink/55 line-clamp-2">{{ $item->description }}</p>
+                            @endif
+                            <p class="mt-2 text-[11px] text-ink/40">{{ $item->created_at->format('d/m/Y') }}</p>
+                            <div class="mt-auto flex items-center gap-2 pt-3">
+                                <button type="button" wire:click="$dispatch('openItineraryEditModal', { id: '{{ $item->id }}' })"
+                                    class="ck-focus inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-ink px-4 py-2.5 text-xs font-bold text-white transition hover:bg-ink-700">
+                                    <i class="fa-solid fa-pen" aria-hidden="true"></i> {{ __('4a89c22c-3fa0-4b78-9953-db3b0468297d') }}
+                                </button>
+                                <button type="button" wire:click="confirmDelete('{{ $item->id }}')"
+                                    aria-label="{{ __('2ebcdeb5-005c-4f59-ae7b-872a74b2b0d2') }}: {{ $item->title }}" title="{{ __('2ebcdeb5-005c-4f59-ae7b-872a74b2b0d2') }}"
+                                    class="ck-focus flex h-10 w-10 items-center justify-center rounded-xl bg-rose-50 text-rose-500 transition hover:bg-rose-500 hover:text-white">
+                                    <i class="fa-regular fa-trash-can text-sm" aria-hidden="true"></i>
+                                </button>
+                            </div>
                         </div>
+                    </li>
+                @endforeach
+            </ul>
 
-                        <h3 class="text-2xl font-black text-gray-900 uppercase tracking-tight mb-2">Xác nhận xóa?</h3>
-                        <p class="text-gray-500 text-sm font-medium leading-relaxed">
-                            Hành động này không thể hoàn tác. Bạn chắc chắn muốn gỡ bỏ lịch trình này chứ?
-                        </p>
-                    </div>
-
-                    <div class="p-6 bg-gray-50/50 flex gap-3">
-                        <button wire:click="closeModal" class="flex-1 py-4 text-xs font-black uppercase tracking-widest text-gray-400 hover:text-gray-600 transition-all">
-                            Suy nghĩ lại
-                        </button>
-                        <button wire:click="deleteItinerary" class="flex-1 py-4 text-xs font-black uppercase tracking-widest text-white bg-[#fb7185] rounded-2xl shadow-lg shadow-rose-200 hover:bg-rose-600 transition-all">
-                            Xóa luôn bro
-                        </button>
-                    </div>
-                </div>
+            <div class="mt-10">
+                {{ $itineraries->links('livewire.pagination.custom-pagination') }}
+            </div>
+        @else
+            <div class="flex flex-col items-center gap-4 rounded-3xl border-2 border-dashed border-paper-300 bg-white/60 px-6 py-14 text-center">
+                <span class="relative block h-28 w-24 -rotate-3 overflow-hidden rounded-r-lg bg-white pl-3 shadow-md" aria-hidden="true">
+                    <span class="ck-spiral absolute inset-y-0 left-0 w-3"></span>
+                    <span class="ck-ruled block h-full w-full"></span>
+                </span>
+                <p class="text-sm font-medium text-ink/60">{{ __('fd2d3ee5-7f63-4481-8f2d-b787feb5840a') }}</p>
+                <a href="{{ route('user.itinerary.create') }}" class="ck-focus inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-xs font-bold text-white transition hover:bg-ink-700">
+                    <i class="fa-solid fa-pen-nib" aria-hidden="true"></i> {{ __('56048d8c-cc33-4430-923b-4807a1dffc4d') }}
+                </a>
             </div>
         @endif
+    </div>
 
-        <livewire:common.itinerary-edit-modal />
-    </div>
-    @if($itineraries->isNotEmpty())
-    <div class="mt-8">
-        {{ $itineraries->links('livewire.pagination.custom-pagination') }}
-    </div>
+    @if($confirmingItineraryDeletion)
+        <div class="fixed inset-0 z-[60] flex items-center justify-center bg-ink/60 p-4 backdrop-blur-sm"
+             role="alertdialog" aria-modal="true" aria-labelledby="del-title" aria-describedby="del-desc"
+             x-data x-init="$nextTick(() => $refs.keep.focus())" @keydown.escape.window="$wire.closeModal()">
+            <div class="w-full max-w-sm overflow-hidden rounded-3xl bg-white shadow-2xl ring-1 ring-ink/5" @click.outside="$wire.closeModal()">
+                <div class="px-7 pb-5 pt-8 text-center">
+                    <span class="ck-postmark mx-auto mb-4 h-20 w-20 border-rose-400 text-rose-500" aria-hidden="true">
+                        <i class="fa-regular fa-trash-can text-2xl"></i>
+                    </span>
+                    <h3 id="del-title" class="font-display text-2xl font-semibold text-ink">{{ __('d195356a-d68c-46c9-ae8f-d0eae2277be9') }}</h3>
+                    <p id="del-desc" class="mt-2 text-sm leading-relaxed text-ink/60">{{ __('5ea1fbfb-d260-4137-9d60-6b27601995d0') }}</p>
+                </div>
+                <div class="flex gap-2 bg-paper-50 p-4">
+                    <button type="button" x-ref="keep" wire:click="closeModal"
+                        class="ck-focus flex-1 rounded-2xl bg-white py-3 text-sm font-bold text-ink ring-1 ring-ink/10 transition hover:bg-paper-100">
+                        {{ __('cd8e3f2c-e278-463f-b560-c536633f779b') }}
+                    </button>
+                    <button type="button" wire:click="deleteItinerary" wire:loading.attr="disabled" wire:target="deleteItinerary"
+                        class="ck-focus flex flex-1 items-center justify-center gap-2 rounded-2xl bg-rose-500 py-3 text-sm font-bold text-white shadow-lg shadow-rose-500/25 transition hover:bg-rose-600 disabled:opacity-70">
+                        <i wire:loading wire:target="deleteItinerary" class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
+                        {{ __('3a61eca7-ed21-43a0-a637-2319a3b0bd98') }}
+                    </button>
+                </div>
+            </div>
+        </div>
     @endif
+
+    <livewire:common.itinerary-edit-modal />
 </div>

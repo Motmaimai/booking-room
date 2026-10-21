@@ -122,13 +122,16 @@ new class extends Component
 
 <div>
     @if($showModal)
-        <div class="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-gray-950/70 backdrop-blur-sm animate-fade-in">
-            <div class="bg-white w-full max-w-7xl rounded-[2rem] sm:rounded-[2.5rem] shadow-2xl max-h-[90vh] overflow-hidden flex flex-col border border-gray-100 relative" @click.away="closeModal()">
+        <div class="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-ink/70 backdrop-blur-sm"
+             role="dialog" aria-modal="true" aria-labelledby="itin-edit-title"
+             x-data x-init="$nextTick(() => document.getElementById('itin-edit-name')?.focus())"
+             @keydown.escape.window="$wire.closeModal()">
+            <div class="relative flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-[1.75rem] bg-white shadow-2xl ring-1 ring-ink/5" @click.away="$wire.closeModal()">
 
                 <!-- Modal Header -->
-                <div class="px-6 py-4 sm:px-8 sm:py-6 border-b border-gray-100 flex justify-between items-center bg-gray-50/80 shrink-0">
-                    <h3 class="text-lg sm:text-xl font-black text-gray-900 uppercase tracking-tight">Chỉnh sửa lịch trình</h3>
-                    <button wire:click="closeModal" class="w-9 h-9 flex items-center justify-center rounded-full bg-gray-200/60 hover:bg-gray-200 text-gray-600 hover:text-gray-900 transition-colors text-xl font-bold">&times;</button>
+                <div class="ck-paper flex shrink-0 items-center justify-between border-b-2 border-dashed border-paper-300 px-5 py-4 sm:px-8">
+                    <h3 id="itin-edit-title" class="ck-heading text-xl sm:text-2xl"><i class="fa-solid fa-book-open mr-2 text-rose-500" aria-hidden="true"></i>{{ __('16c0a4b0-8b4f-4d80-8582-145d1a95ffd1') }}</h3>
+                    <button type="button" wire:click="closeModal" aria-label="{{ __('b4640c3f-6f8a-4043-b9df-eda1749f1ae1') }}" class="ck-focus flex h-10 w-10 items-center justify-center rounded-full bg-white text-ink/60 shadow-sm ring-1 ring-ink/10 transition hover:text-rose-600"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
                 </div>
 
                 <!-- Modal Body (Scrollable) -->
@@ -137,26 +140,29 @@ new class extends Component
                     <!-- General Info Section -->
                     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
                         <div class="lg:col-span-1">
-                            <label class="block text-[11px] font-black text-gray-400 uppercase tracking-[0.2em] mb-2 sm:mb-3 ml-1">Ảnh bìa</label>
-                            <label class="w-full aspect-video flex flex-col items-center justify-center border-2 border-dashed border-gray-200 rounded-2xl cursor-pointer hover:border-rose-400 hover:bg-rose-50 transition-all overflow-hidden relative shadow-sm">
-                                @if($tempThumbnail)
-                                    <img src="{{ $tempThumbnail->temporaryUrl() }}" class="w-full h-full object-cover">
+                            <p class="mb-2 ml-1 text-xs font-bold text-ink/60">Ảnh bìa</p>
+                            @php try { $tempCoverUrl = $tempThumbnail ? $tempThumbnail->temporaryUrl() : null; } catch (\Throwable $e) { $tempCoverUrl = null; } @endphp
+                            <label class="relative flex aspect-video w-full cursor-pointer flex-col items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-paper-300 bg-paper-50 shadow-sm transition hover:border-rose-400 focus-within:ring-2 focus-within:ring-rose-500">
+                                <span wire:loading.flex wire:target="tempThumbnail" class="absolute inset-0 z-10 items-center justify-center bg-white/80" role="status"><i class="fa-solid fa-spinner fa-spin text-xl text-rose-500" aria-hidden="true"></i></span>
+                                <span class="sr-only">{{ __('01273208-3d99-47e8-8453-e70d52e6c18b') }}</span>
+                                @if($tempCoverUrl)
+                                    <img src="{{ $tempCoverUrl }}" alt="" class="w-full h-full object-cover">
                                 @elseif(!empty($selectedItinerary['thumbnail']))
                                     <img src="{{ asset('storage/' . $selectedItinerary['thumbnail']) }}" class="w-full h-full object-cover">
                                 @else
                                     <i class="fa-solid fa-image text-gray-300 text-2xl"></i>
                                 @endif
-                                <input type="file" wire:model="tempThumbnail" class="hidden">
+                                <input type="file" wire:model="tempThumbnail" class="sr-only" accept=".jpg,.jpeg,.png,.webp,.gif">
                             </label>
                         </div>
                         <div class="lg:col-span-2 space-y-4">
                             <div>
-                                <label class="text-[11px] font-black text-gray-400 uppercase tracking-[0.2em] ml-1">Tiêu đề</label>
-                                <input type="text" wire:model="selectedItinerary.title" class="w-full mt-1 px-4 py-3 sm:px-6 sm:py-4 bg-gray-50 border border-gray-200/60 rounded-2xl text-gray-900 font-bold focus:ring-2 focus:ring-rose-500/20 text-xs sm:text-sm">
+                                <label for="itin-edit-name" class="ml-1 text-xs font-bold text-ink/60">Tiêu đề</label>
+                                <input id="itin-edit-name" type="text" wire:model="selectedItinerary.title" class="mt-1 w-full rounded-2xl border-paper-300 bg-paper-50 px-4 py-3 font-display text-lg font-semibold text-ink transition focus:border-rose-400 focus:bg-white focus:ring-4 focus:ring-rose-500/10">
                             </div>
                             <div>
-                                <label class="text-[11px] font-black text-gray-400 uppercase tracking-[0.2em] ml-1">Mô tả</label>
-                                <textarea wire:model="selectedItinerary.description" rows="3" class="w-full mt-1 px-4 py-3 sm:px-6 sm:py-4 bg-gray-50 border border-gray-200/60 rounded-2xl text-gray-700 font-medium focus:ring-2 focus:ring-rose-500/20 resize-none text-xs sm:text-sm"></textarea>
+                                <label for="itin-edit-desc" class="ml-1 text-xs font-bold text-ink/60">Mô tả</label>
+                                <textarea id="itin-edit-desc" wire:model="selectedItinerary.description" rows="3" class="w-full mt-1 px-4 py-3 sm:px-6 sm:py-4 bg-gray-50 border border-gray-200/60 rounded-2xl text-gray-700 font-medium focus:ring-2 focus:ring-rose-500/20 resize-none text-xs sm:text-sm"></textarea>
                             </div>
                         </div>
                     </div>
@@ -164,13 +170,17 @@ new class extends Component
                     <!-- Days List Section -->
                     <div class="space-y-6">
                         @foreach($selectedItinerary['days'] ?? [] as $index => $day)
-                            <div class="bg-gray-50/60 p-4 sm:p-6 rounded-3xl border border-gray-200/60 relative group shadow-sm">
-                                <button type="button" wire:click="deleteDay({{ $index }})" class="absolute top-4 right-4 sm:top-6 sm:right-6 w-8 h-8 rounded-full bg-white shadow-sm flex items-center justify-center text-gray-400 hover:text-rose-500 hover:bg-rose-50 transition-all">
-                                    <i class="fa-solid fa-trash text-xs"></i>
+                            <div wire:key="edit-day-{{ $index }}" class="relative rounded-3xl bg-paper-50 p-4 shadow-sm ring-1 ring-paper-200 sm:p-6">
+                                <button type="button" wire:click="deleteDay({{ $index }})"
+                                    @if(!empty($day['activities'])) wire:confirm="{{ __('4731be16-30e3-4fd2-b622-bb1196ba2525') }}" @endif
+                                    aria-label="{{ __('a96f27e0-18ed-4a42-9915-55d594dfa086', ['n' => $day['day_number']]) }}"
+                                    class="absolute top-4 right-4 sm:top-6 sm:right-6 w-9 h-9 rounded-full bg-white shadow-sm flex items-center justify-center text-ink/40 hover:text-rose-500 hover:bg-rose-50 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">
+                                    <i class="fa-regular fa-trash-can text-xs" aria-hidden="true"></i>
                                 </button>
 
-                                <h4 class="text-xs sm:text-sm font-black text-gray-800 uppercase mb-3 tracking-wider">Ngày {{ $day['day_number'] }}</h4>
-                                <input type="text" wire:model="selectedItinerary.days.{{$index}}.title" placeholder="Tiêu đề ngày..." class="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl mb-4 text-xs sm:text-sm font-semibold shadow-sm">
+                                <h4 class="mb-3 flex items-baseline gap-2 text-ink"><span class="text-[10px] font-bold uppercase tracking-[0.25em] text-ink/40">Ngày</span><span class="font-display text-3xl font-semibold text-rose-500 tabular-nums">{{ str_pad($day['day_number'], 2, '0', STR_PAD_LEFT) }}</span></h4>
+                                <label for="itin-edit-day-{{ $index }}" class="sr-only">{{ __('853fe1df-fbde-47ca-9044-a84a2743a15c', ['n' => $day['day_number']]) }}</label>
+                                <input id="itin-edit-day-{{ $index }}" type="text" wire:model="selectedItinerary.days.{{$index}}.title" placeholder="Tiêu đề ngày..." class="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl mb-4 text-xs sm:text-sm font-semibold shadow-sm">
 
                                 <div class="space-y-3">
                                     @foreach($day['activities'] ?? [] as $actIndex => $activity)
@@ -179,42 +189,22 @@ new class extends Component
                                             <!-- Mobile Responsive Activity Controls Row -->
                                             <div class="flex flex-col sm:grid sm:grid-cols-12 gap-2.5 items-stretch sm:items-center">
                                                 <div class="flex gap-2 sm:contents">
-                                                    <input type="text" wire:model="selectedItinerary.days.{{$index}}.activities.{{$actIndex}}.time" placeholder="08:00" class="w-24 sm:w-auto sm:col-span-3 border-slate-200 rounded-xl text-xs font-bold px-3 py-2 bg-slate-50">
+                                                    <input type="time" aria-label="{{ __('71442b08-32fd-4de5-a8bd-af01863fc47e') }}" wire:model="selectedItinerary.days.{{$index}}.activities.{{$actIndex}}.time" class="w-[8.75rem] sm:w-auto sm:col-span-3 border-paper-300 rounded-xl font-mono text-sm font-bold px-3 py-2 bg-white">
 
-                                                    <div class="flex-1 sm:col-span-5 relative"
-                                                        x-data="{
-                                                            open: false,
-                                                            selected: '{{ $selectedItinerary['days'][$index]['activities'][$actIndex]['activity_type'] ?? 'sightseeing' }}'
-                                                        }">
-
-                                                        <button type="button" @click="open = !open"
-                                                            class="w-full flex items-center justify-between px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium hover:border-rose-400 transition-all">
-                                                            <span class="truncate">
-                                                                {{ config('activities.types')[$selectedItinerary['days'][$index]['activities'][$actIndex]['activity_type']]['label'] ?? 'Chọn loại' }}
-                                                            </span>
-                                                            <i class="fa-solid fa-chevron-down text-[10px] text-slate-400"></i>
-                                                        </button>
-
-                                                        <div x-show="open" @click.outside="open = false"
-                                                            class="absolute z-50 w-full mt-1 bg-white border border-slate-100 rounded-xl shadow-xl py-1 max-h-48 overflow-y-auto"
-                                                            style="display: none;">
-                                                            @foreach(config('activities.types') as $value => $info)
-                                                                <div @click="selected = '{{ $value }}'; open = false; $wire.set('selectedItinerary.days.{{$index}}.activities.{{$actIndex}}.activity_type', '{{ $value }}')"
-                                                                    class="px-3 py-2 text-xs cursor-pointer hover:bg-rose-50 hover:text-rose-600 flex items-center gap-2">
-                                                                    <i class="fa-solid {{ $info['icon'] }} w-4 text-center"></i>
-                                                                    <span class="font-medium">{{ __($info['label']) }}</span>
-                                                                </div>
-                                                            @endforeach
-                                                        </div>
-                                                    </div>
+                                                    <select aria-label="{{ __('2db0e107-af3a-4cf1-bb22-93e6b4ecb9bf') }}" wire:model.live="selectedItinerary.days.{{$index}}.activities.{{$actIndex}}.activity_type"
+                                                        class="flex-1 sm:col-span-5 rounded-xl border-paper-300 bg-white px-3 py-2 text-sm font-semibold text-ink focus:border-rose-400 focus:ring-4 focus:ring-rose-500/10">
+                                                        @foreach(config('activities.types') as $value => $info)
+                                                            <option value="{{ $value }}">{{ __($info['label']) }}</option>
+                                                        @endforeach
+                                                    </select>
                                                 </div>
 
-                                                <button type="button" wire:click="deleteActivity({{$index}}, {{$actIndex}})" class="self-end sm:self-center sm:col-span-4 text-[11px] text-rose-500 hover:text-rose-700 font-bold flex items-center gap-1.5 px-2 py-1 bg-rose-50/60 sm:bg-transparent rounded-lg">
-                                                    <i class="fa-solid fa-trash"></i> <span>Xóa hoạt động</span>
+                                                <button type="button" wire:click="deleteActivity({{$index}}, {{$actIndex}})" aria-label="{{ __('b9fde1d2-1484-4204-95dd-85854df6d535', ['n' => $actIndex + 1]) }}" class="self-end sm:self-center sm:col-span-4 text-[11px] text-rose-500 hover:text-rose-700 font-bold flex items-center gap-1.5 px-2 py-1 bg-rose-50/60 sm:bg-transparent rounded-lg">
+                                                    <i class="fa-solid fa-trash" aria-hidden="true"></i> <span aria-hidden="true">Xóa hoạt động</span>
                                                 </button>
                                             </div>
 
-                                            <textarea wire:model="selectedItinerary.days.{{$index}}.activities.{{$actIndex}}.content"
+                                            <textarea aria-label="{{ __('3a10e9a4-2cb8-4082-907b-a91cc62a66b0') }}" wire:model="selectedItinerary.days.{{$index}}.activities.{{$actIndex}}.content"
                                                     placeholder="Mô tả chi tiết hoạt động..."
                                                     class="w-full border-slate-200 bg-slate-50/50 rounded-xl text-xs p-3 focus:bg-white transition-all" rows="2"></textarea>
 
@@ -227,7 +217,8 @@ new class extends Component
                                                     <input
                                                         type="file"
                                                         multiple
-                                                        class="hidden"
+                                                        accept=".jpg,.jpeg,.png,.webp,.gif"
+                                                        class="sr-only"
                                                         x-on:change="
                                                             $wire.uploadMultiple('tempActivityUpload', $event.target.files, (uploadedFilename) => {
                                                                 $wire.handleFileUpload({{ $index }}, {{ $actIndex }})
@@ -243,9 +234,10 @@ new class extends Component
                                                     @if(!empty($thumbnails) && is_array($thumbnails))
                                                         @foreach($thumbnails as $item)
                                                             @if($item instanceof \Livewire\Features\SupportFileUploads\TemporaryUploadedFile)
-                                                                <img src="{{ $item->temporaryUrl() }}" class="w-12 h-12 object-cover rounded-xl border shadow-xs">
+                                                                @php try { $actPreview = $item->temporaryUrl(); } catch (\Throwable $e) { $actPreview = null; } @endphp
+                                                                @if($actPreview)<img src="{{ $actPreview }}" alt="" class="w-12 h-12 object-cover rounded-xl border shadow-xs">@endif
                                                             @elseif(is_string($item))
-                                                                <img src="{{ asset('storage/' . $item) }}" class="w-12 h-12 object-cover rounded-xl border shadow-xs">
+                                                                <img src="{{ asset('storage/' . $item) }}" alt="" onerror="this.remove()" class="w-12 h-12 object-cover rounded-xl border shadow-xs">
                                                             @endif
                                                         @endforeach
                                                     @endif
@@ -266,9 +258,14 @@ new class extends Component
                 </div>
 
                 <!-- Modal Footer Actions -->
-                <div class="px-6 py-4 sm:px-8 sm:py-5 border-t border-gray-100 flex items-center justify-end gap-3 bg-gray-50/80 shrink-0">
-                    <button wire:click="closeModal" class="flex-1 sm:flex-none px-6 py-3 text-xs font-black uppercase tracking-widest text-gray-400 hover:text-gray-900 bg-white border border-gray-200/80 rounded-xl transition-all">Hủy</button>
-                    <button wire:click="saveChanges" class="flex-1 sm:flex-none px-8 py-3 bg-rose-500 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-rose-600 shadow-lg shadow-rose-200 transition-all active:scale-95">Lưu Thay Đổi</button>
+                <div class="flex shrink-0 items-center justify-end gap-3 border-t border-paper-300 bg-paper-50 px-5 py-4 sm:px-8">
+                    <button type="button" wire:click="closeModal" class="ck-focus flex-1 rounded-xl bg-white px-6 py-3 text-sm font-bold text-ink/60 ring-1 ring-ink/10 transition hover:text-ink sm:flex-none">Hủy</button>
+                    <button type="button" wire:click="saveChanges" wire:loading.attr="disabled" wire:target="saveChanges, tempThumbnail"
+                        class="ck-focus inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-rose-500 px-8 py-3 text-sm font-bold text-white shadow-lg shadow-rose-500/25 transition hover:bg-rose-600 active:scale-95 disabled:opacity-70 sm:flex-none">
+                        <i wire:loading wire:target="saveChanges" class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
+                        <span wire:loading.remove wire:target="saveChanges">Lưu thay đổi</span>
+                        <span wire:loading wire:target="saveChanges">{{ __('4ff51369-a35c-487f-a477-928135363866') }}</span>
+                    </button>
                 </div>
             </div>
         </div>

@@ -158,213 +158,279 @@ new class extends Component {
     }
 }; ?>
 
-<div class="min-h-screen antialiased pb-24 sm:pb-12">
+@php
+    // Ước tính cột mốc cấp kế tiếp từ chính quy tắc trong HasTravelRank
+    $levelStartAt = 0;
+    for ($n = $totalPlacesCount; $n >= 0; $n--) {
+        if ($this->getLevelData($n)['level'] != $userLevel) { $levelStartAt = $n + 1; break; }
+    }
+    $nextLevelAt = null;
+    for ($n = $totalPlacesCount + 1; $n <= $totalPlacesCount + 200; $n++) {
+        if ($this->getLevelData($n)['level'] != $userLevel) { $nextLevelAt = $n; break; }
+    }
+    $levelPercent = $nextLevelAt
+        ? round((($totalPlacesCount - $levelStartAt) / max(1, $nextLevelAt - $levelStartAt)) * 100)
+        : 100;
 
-    <div class="relative bg-slate-950 h-auto sm:h-80 overflow-hidden shadow-inner group/cover pb-6 sm:pb-0 rounded-b-3xl">
-        @if($user->cover_photo)
-            <img src="{{ $coverPhoto ? $coverPhoto->temporaryUrl() :  $user->cover_photo_url }}"
-                wire:loading.class="opacity-50" wire:target="coverPhoto"
-                class="absolute inset-0 w-full h-full object-cover transition-opacity duration-300">
-        @else
-            <div class="absolute inset-0 bg-gradient-to-r from-slate-900 to-indigo-950"></div>
-        @endif
-        <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/60 to-slate-950/40"></div>
+    $categoryNames = Category::with('translations')->whereIn('id', array_keys($categoryStats))->get()->keyBy('id');
+    $coverUrl = null;
+    try { $coverUrl = $coverPhoto ? $coverPhoto->temporaryUrl() : null; } catch (\Throwable $e) { $coverUrl = null; }
+    $coverUrl = $coverUrl ?: ($user->cover_photo ? $user->cover_photo_url : null);
+    $avatarUrl = null;
+    try { $avatarUrl = $avatar ? $avatar->temporaryUrl() : null; } catch (\Throwable $e) { $avatarUrl = null; }
+    $avatarUrl = $avatarUrl ?: $user->avatar_url;
+    $tabs = [
+        'places' => ['label' => __('14ab1aae-be95-414b-a236-8e9a376e0c44'), 'count' => $totalPlaces, 'icon' => 'fa-camera-retro'],
+        'itineraries' => ['label' => __('d7fc76df-1674-4b9d-93d0-b50fcbf4f89d'), 'count' => $totalItineraries, 'icon' => 'fa-book-open'],
+    ];
+@endphp
 
-        <label class="absolute top-3 right-3 sm:top-4 sm:right-4 bg-black/60 hover:bg-black/80 text-white text-[11px] font-bold px-3 py-1.5 sm:py-2 rounded-2xl cursor-pointer backdrop-blur-md transition-all shadow-lg flex items-center gap-2 opacity-100 sm:opacity-0 sm:group-hover/cover:opacity-100 transform sm:translate-y-1 sm:group-hover/cover:translate-y-0 duration-200 z-20 select-none">
-            <span wire:loading.remove wire:target="coverPhoto"><i class="fa-solid fa-camera"></i> <span class="hidden sm:inline">{{ __('1eb31088-5aac-461b-afcd-35c142c14a47') }}</span></span>
-            <span wire:loading wire:target="coverPhoto"><i class="fa-solid fa-spinner animate-spin"></i></span>
-            <input type="file" wire:model="coverPhoto" class="hidden" accept=".jpg,.jpeg,.png,.webp">
-        </label>
+<div class="ck-paper -mx-4 md:mx-0 -mt-4 min-h-screen px-4 md:px-6 lg:px-8 pt-4 md:pt-6 pb-24 sm:pb-12">
+    <div class="max-w-7xl mx-auto">
 
-        <div class="max-w-7xl mx-auto h-full px-4 md:px-8 pt-10 sm:pt-16 pb-4 relative z-10">
-            <div class="flex flex-col items-center justify-between w-full gap-4">
+        {{-- ============ ẢNH BÌA ============ --}}
+        <div class="relative h-44 sm:h-60 md:h-72 overflow-hidden rounded-[2rem] bg-ink">
+            @if($coverUrl)
+                <img src="{{ $coverUrl }}" alt="" onerror="this.remove()"
+                     wire:loading.class="opacity-50" wire:target="coverPhoto"
+                     class="absolute inset-0 h-full w-full object-cover transition-opacity duration-300">
+            @else
+                <div class="absolute inset-0 opacity-[0.12]" aria-hidden="true"
+                     style="background-image: repeating-radial-gradient(circle at 0 100%, #fff 0 1px, transparent 1px 16px);"></div>
+                <div class="absolute -right-10 -top-10 h-56 w-56 rounded-full bg-rose-500/30 blur-3xl" aria-hidden="true"></div>
+            @endif
+            <div class="absolute inset-0 bg-gradient-to-t from-ink/70 via-ink/10 to-transparent" aria-hidden="true"></div>
 
-                <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl bg-white p-1 shadow-2xl border border-white/20 relative group/avatar shrink-0 z-20 mt-4 sm:mt-0">
-                    <img src="{{ $avatar ? $avatar->temporaryUrl() : $user->avatar_url }}"
-                        wire:loading.class="opacity-40" wire:target="avatar"
-                        class="w-full h-full rounded-[1.3rem] object-cover transition-all">
+            <label for="dashboard-cover-input"
+                class="absolute right-3 top-3 z-20 inline-flex cursor-pointer items-center gap-2 rounded-full bg-ink/60 px-3.5 py-2 text-xs font-bold text-white shadow-lg backdrop-blur-md transition hover:bg-ink/80 focus-within:ring-2 focus-within:ring-white sm:right-4 sm:top-4">
+                <span wire:loading.remove wire:target="coverPhoto"><i class="fa-solid fa-image mr-1" aria-hidden="true"></i>{{ __('d910fb11-869e-4967-86e7-ac8ef83bcc02') }}</span>
+                <span wire:loading wire:target="coverPhoto" role="status"><i class="fa-solid fa-spinner fa-spin mr-1" aria-hidden="true"></i>{{ __('5d75d530-e3be-44ba-a650-0cf43889f1bc') }}</span>
+                <input id="dashboard-cover-input" type="file" wire:model="coverPhoto" class="sr-only" accept=".jpg,.jpeg,.png,.webp"
+                       @error('coverPhoto') aria-invalid="true" @enderror>
+            </label>
+        </div>
 
-                    <label class="absolute inset-1 rounded-[1.3rem] bg-black/50 opacity-100 sm:opacity-0 sm:group-hover/avatar:opacity-100 flex flex-col items-center justify-center text-white text-[9px] font-black uppercase tracking-wider cursor-pointer transition-opacity duration-200 select-none">
-                        <span wire:loading.remove wire:target="avatar" class="flex flex-col items-center gap-1">
-                            <i class="fa-solid fa-camera text-sm"></i>
-                            <span class="hidden sm:inline">{{ __('8ee246f0-3b4b-4bb0-a028-3595e8634752') }}</span>
-                        </span>
-                        <span wire:loading wire:target="avatar">
-                            <i class="fa-solid fa-spinner animate-spin text-sm"></i>
-                        </span>
-                        <input type="file" wire:model="avatar" class="hidden" accept=".jpg,.jpeg,.png,.webp">
+        {{-- ============ THẺ HỘ CHIẾU ============ --}}
+        <section aria-labelledby="checker-name"
+                 class="relative z-10 mx-2 -mt-16 rounded-[1.75rem] bg-white p-5 shadow-[0_24px_50px_-26px_rgba(20,33,61,0.5)] ring-1 ring-ink/5 sm:mx-6 sm:-mt-20 sm:p-7 md:mx-10">
+            <div class="flex flex-col items-center gap-5 text-center md:flex-row md:items-end md:text-left">
+
+                {{-- ảnh đại diện polaroid --}}
+                <div class="relative -mt-16 shrink-0 -rotate-3 bg-white p-2 pb-3 shadow-[3px_10px_22px_-8px_rgba(20,33,61,0.55)] ring-1 ring-ink/5 sm:-mt-20 md:-mt-24">
+                    <span class="absolute -top-2.5 left-1/2 z-10 h-5 w-14 -translate-x-1/2 -rotate-3 bg-paper-200/90 shadow-sm" aria-hidden="true"></span>
+                    <img src="{{ $avatarUrl }}" alt="{{ $user->name }}"
+                         wire:loading.class="opacity-40" wire:target="avatar"
+                         class="h-28 w-28 object-cover transition sm:h-32 sm:w-32">
+                    <span wire:loading.flex wire:target="avatar" class="absolute inset-2 bottom-3 items-center justify-center bg-white/60" role="status">
+                        <i class="fa-solid fa-spinner fa-spin text-rose-500" aria-hidden="true"></i>
+                        <span class="sr-only">{{ __('5d75d530-e3be-44ba-a650-0cf43889f1bc') }}</span>
+                    </span>
+                    <label for="dashboard-avatar-input" title="{{ __('96ed73ae-251e-4b8e-ae0f-2e1cb758104d') }}"
+                        class="absolute -bottom-2 -right-2 z-10 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-rose-500 text-white shadow-lg ring-4 ring-white transition hover:bg-rose-600 focus-within:ring-rose-200">
+                        <i class="fa-solid fa-camera text-sm" aria-hidden="true"></i>
+                        <span class="sr-only">{{ __('96ed73ae-251e-4b8e-ae0f-2e1cb758104d') }}</span>
+                        <input id="dashboard-avatar-input" type="file" wire:model="avatar" class="sr-only" accept=".jpg,.jpeg,.png,.webp"
+                               @error('avatar') aria-invalid="true" @enderror>
                     </label>
                 </div>
 
-                <div class="text-center w-full space-y-1.5">
-                    <h1 class="text-xl sm:text-2xl font-black text-white tracking-tight drop-shadow-sm flex items-center gap-2 justify-center">
-                        <span class="truncate max-w-[260px] sm:max-w-none">{{ $user->name }}</span>
+                <div class="min-w-0 flex-1 space-y-2">
+                    <p class="text-[10px] font-bold uppercase tracking-[0.3em] text-rose-500">
+                        <i class="fa-solid fa-passport mr-1" aria-hidden="true"></i>{{ __('34472c02-20e0-49d8-9ad8-849e89a37e00') }}
+                        <span class="ml-1 font-mono tracking-normal text-ink/30">· VNM {{ strtoupper(substr((string) $user->id, -6)) }}</span>
+                    </p>
+                    <h1 id="checker-name" class="ck-heading flex flex-wrap items-center justify-center gap-2 text-2xl sm:text-3xl md:justify-start">
+                        <span class="break-words">{{ $user->name }}</span>
                         @if($user->is_verified)
-                            <i class="fa-solid fa-circle-check text-rose-500 text-base sm:text-lg shrink-0"></i>
+                            <i class="fa-solid fa-circle-check text-lg text-rose-500" title="Đã xác thực" aria-label="Đã xác thực"></i>
                         @endif
                     </h1>
-                    <div class="flex items-center justify-center gap-2">
-                        <span class="text-[10px] sm:text-xs bg-amber-400/90 text-slate-900 px-3 py-0.5 rounded-full font-black uppercase tracking-wider shadow-sm">
-                            {{ $rankTitle }}
+                    <div class="flex flex-wrap items-center justify-center gap-2 md:justify-start">
+                        <span class="rounded-full bg-stamp-gold px-3 py-1 text-[11px] font-bold text-ink">{{ $rankTitle }}</span>
+                        <span class="rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-700">{{ $levelTitle }} · Lv.{{ $userLevel }}</span>
+                        <span class="text-[11px] text-ink/40">{{ __('2187f76e-3528-4303-befc-5b9be0fd034a', ['date' => $user->created_at?->format('m/Y')]) }}</span>
+                    </div>
+                    <p class="font-hand text-xl text-ink/60">{{ __('59a47d18-03ba-4f80-acd6-0ae257b48a8f') }}</p>
+                </div>
+
+                <div class="flex w-full flex-col gap-2 sm:flex-row md:w-auto md:flex-col lg:flex-row">
+                    <a href="{{ route('user.places.create') }}"
+                       class="ck-focus inline-flex items-center justify-center gap-2 rounded-2xl bg-rose-500 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-rose-500/25 transition hover:bg-rose-600 active:scale-95">
+                        <i class="fa-solid fa-camera-retro" aria-hidden="true"></i> {{ __('9193ef61-95fa-4440-96be-7f2bdf9eedbd') }}
+                    </a>
+                    <a href="{{ route('user.itinerary.create') }}"
+                       class="ck-focus inline-flex items-center justify-center gap-2 rounded-2xl bg-ink px-5 py-3 text-sm font-bold text-white transition hover:bg-ink-700 active:scale-95">
+                        <i class="fa-solid fa-pen-nib" aria-hidden="true"></i> {{ __('90485abc-fce3-4232-938e-6e12eb7ecabe') }}
+                    </a>
+                </div>
+            </div>
+
+            @if($errors->has('avatar') || $errors->has('coverPhoto'))
+                <div role="alert" class="mt-4 space-y-1 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-semibold text-rose-700">
+                    @error('avatar') <p><i class="fa-solid fa-triangle-exclamation mr-1" aria-hidden="true"></i>{{ $message }}</p> @enderror
+                    @error('coverPhoto') <p><i class="fa-solid fa-triangle-exclamation mr-1" aria-hidden="true"></i>{{ $message }}</p> @enderror
+                </div>
+            @endif
+
+            {{-- số liệu --}}
+            <dl aria-label="{{ __('3c927c92-94ca-4624-bce8-ad4488c00e29') }}" class="mt-6 grid grid-cols-2 gap-3 border-t-2 border-dashed border-paper-300 pt-5 sm:grid-cols-4">
+                @foreach([
+                    ['label' => __('eb95082d-9a28-4b9c-b5da-2b94607fb4c1'), 'value' => number_format($totalViews), 'icon' => 'fa-eye', 'tone' => 'text-sky-600 bg-sky-50'],
+                    ['label' => __('36c7f0b1-3435-4158-8fda-3c881990329f'), 'value' => number_format($totalLikes), 'icon' => 'fa-heart', 'tone' => 'text-rose-600 bg-rose-50'],
+                    ['label' => __('bdc12464-b1d1-4743-b75a-eecf8ca9b7e7'), 'value' => number_format($totalPlaces), 'icon' => 'fa-location-dot', 'tone' => 'text-amber-700 bg-amber-50'],
+                    ['label' => __('d7fc76df-1674-4b9d-93d0-b50fcbf4f89d'), 'value' => number_format($totalItineraries), 'icon' => 'fa-book-open', 'tone' => 'text-teal-700 bg-teal-50'],
+                ] as $stat)
+                    <div class="flex items-center gap-3 rounded-2xl bg-paper-50 px-3 py-3 ring-1 ring-paper-200">
+                        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl {{ $stat['tone'] }}" aria-hidden="true">
+                            <i class="fa-solid {{ $stat['icon'] }}"></i>
+                        </span>
+                        <div class="min-w-0">
+                            <dt class="text-[10px] font-bold uppercase leading-tight tracking-wider text-ink/50">{{ $stat['label'] }}</dt>
+                            <dd class="font-display text-2xl font-semibold leading-tight text-ink tabular-nums">{{ $stat['value'] }}</dd>
+                        </div>
+                    </div>
+                @endforeach
+            </dl>
+        </section>
+
+        <div class="mt-8 md:mt-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+            {{-- ============ BÀI ĐÃ ĐĂNG (TAB) ============ --}}
+            <div class="lg:col-span-8 min-w-0">
+                <div role="tablist" aria-label="{{ __('56f4b804-26f6-4fb9-8cf7-41e8d2f18293') }}" class="mb-6 inline-flex w-full gap-1 rounded-2xl bg-white p-1.5 shadow-sm ring-1 ring-ink/5 sm:w-auto">
+                    @foreach($tabs as $key => $tab)
+                        @php $selected = $activeTab === $key; @endphp
+                        <button type="button" role="tab" id="tab-{{ $key }}" aria-controls="dashboard-tabpanel"
+                            aria-selected="{{ $selected ? 'true' : 'false' }}" tabindex="{{ $selected ? '0' : '-1' }}"
+                            wire:click="setActiveTab('{{ $key }}')"
+                            @keydown.arrow-right.prevent="$el.nextElementSibling?.click(); $nextTick(() => $el.nextElementSibling?.focus())"
+                            @keydown.arrow-left.prevent="$el.previousElementSibling?.click(); $nextTick(() => $el.previousElementSibling?.focus())"
+                            class="ck-focus flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition sm:flex-none
+                            {{ $selected ? 'bg-ink text-white shadow' : 'text-ink/60 hover:bg-paper-100 hover:text-ink' }}">
+                            <i class="fa-solid {{ $tab['icon'] }}" aria-hidden="true"></i>
+                            <span>{{ $tab['label'] }}</span>
+                            <span class="rounded-full px-2 py-0.5 text-[11px] tabular-nums {{ $selected ? 'bg-white/15' : 'bg-paper-100' }}">{{ $tab['count'] }}</span>
+                        </button>
+                    @endforeach
+                </div>
+
+                <div id="dashboard-tabpanel" role="tabpanel" aria-labelledby="tab-{{ $activeTab }}" class="relative">
+                    <div wire:loading.flex wire:target="setActiveTab" class="absolute inset-0 z-20 items-start justify-center rounded-3xl bg-paper/70 pt-24 backdrop-blur-[1px]">
+                        <span class="flex items-center gap-2 font-hand text-2xl text-ink/70" role="status">
+                            <i class="fa-solid fa-spinner fa-spin text-lg text-rose-500" aria-hidden="true"></i>{{ __('0612d2c7-28c8-4704-b555-8da2f2820e26') }}
                         </span>
                     </div>
-                    <p class="text-slate-300 font-medium text-[11px] sm:text-xs hidden sm:block">
-                        {{ __('59a47d18-03ba-4f80-acd6-0ae257b48a8f') }}
-                    </p>
-                </div>
-
-                <div class="flex flex-col sm:flex-row items-center gap-2.5 w-full max-w-md justify-center pt-2">
-                    <a href="{{ route('user.itinerary.create') }}" class="w-full sm:flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 bg-slate-900/90 hover:bg-slate-900 backdrop-blur text-white rounded-2xl font-bold text-xs uppercase tracking-wider transition-all shadow-lg active:scale-95 border border-white/10">
-                        <i class="fa-solid fa-map-location-dot"></i>
-                        <span>{{ __('Tạo lịch trình') }}</span>
-                    </a>
-                    <a href="{{ route('user.places.create') }}" class="w-full sm:flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 bg-rose-500 hover:bg-rose-600 text-white rounded-2xl font-bold text-xs uppercase tracking-wider transition-all shadow-lg active:scale-95">
-                        <i class="fa-solid fa-circle-plus"></i>
-                        <span>{{ __('9193ef61-95fa-4440-96be-7f2bdf9eedbd') }}</span>
-                    </a>
-                </div>
-
-            </div>
-        </div>
-    </div>
-
-    <div class="max-w-7xl mx-auto px-4 md:px-8 mt-3">
-        @error('avatar') <div class="bg-rose-50 text-rose-600 text-xs font-bold px-4 py-2.5 rounded-xl border border-rose-100">⚠️ {{ $message }}</div> @enderror
-        @error('coverPhoto') <div class="bg-rose-50 text-rose-600 text-xs font-bold px-4 py-2.5 rounded-xl border border-rose-100 mt-2">⚠️ {{ $message }}</div> @enderror
-    </div>
-
-    <div class="max-w-7xl mx-auto px-4 md:px-8 -mt-2 sm:-mt-4">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8">
-
-            <div class="lg:col-span-8 space-y-6 sm:space-y-8">
-
-                <div class="space-y-4 mt-4">
-                    <div class="grid grid-cols-2 gap-3 sm:gap-4">
-                        <div class="bg-gradient-to-br from-slate-900 via-slate-900 to-slate-950 p-4 sm:p-5 rounded-2xl sm:rounded-3xl border border-slate-800 shadow-lg relative overflow-hidden group">
-                            <div class="absolute -right-4 -bottom-4 text-sky-500/10 text-5xl sm:text-6xl font-black group-hover:scale-110 transition-transform duration-300">
-                                <i class="fa-solid fa-eye"></i>
-                            </div>
-                            <div class="flex items-center justify-between mb-2 relative z-10">
-                                <span class="text-[10px] font-black text-sky-400 uppercase tracking-widest truncate pr-2">
-                                    {{ __('eb95082d-9a28-4b9c-b5da-2b94607fb4c1') }}
-                                </span>
-                                <div class="w-6 h-6 sm:w-7 sm:h-7 rounded-xl bg-sky-500/15 text-sky-400 flex items-center justify-center border border-sky-500/20 shadow-inner shrink-0">
-                                    <i class="fa-solid fa-eye text-[10px] sm:text-xs"></i>
-                                </div>
-                            </div>
-                            <span class="text-xl sm:text-3xl font-black text-white tracking-tight relative z-10">{{ number_format($totalViews) }}</span>
-                        </div>
-
-                        <div class="bg-gradient-to-br from-slate-900 via-slate-900 to-slate-950 p-4 sm:p-5 rounded-2xl sm:rounded-3xl border border-slate-800 shadow-lg relative overflow-hidden group">
-                            <div class="absolute -right-4 -bottom-4 text-rose-500/10 text-5xl sm:text-6xl font-black group-hover:scale-110 transition-transform duration-300">
-                                <i class="fa-solid fa-heart"></i>
-                            </div>
-                            <div class="flex items-center justify-between mb-2 relative z-10">
-                                <span class="text-[10px] font-black text-rose-400 uppercase tracking-widest truncate pr-2">
-                                    {{ __('36c7f0b1-3435-4158-8fda-3c881990329f') }}
-                                </span>
-                                <div class="w-6 h-6 sm:w-7 sm:h-7 rounded-xl bg-rose-500/15 text-rose-400 flex items-center justify-center border border-rose-500/20 shadow-inner shrink-0">
-                                    <i class="fa-solid fa-heart text-[10px] sm:text-xs"></i>
-                                </div>
-                            </div>
-                            <span class="text-xl sm:text-3xl font-black text-white tracking-tight relative z-10">{{ $totalLikes }}</span>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-3 sm:gap-4">
-                        <button type="button" wire:click="setActiveTab('places')"
-                            class="p-4 sm:p-5 rounded-2xl sm:rounded-3xl border-2 transition-all duration-300 relative overflow-hidden group text-left shadow-md
-                            {{ $activeTab === 'places'
-                                ? 'border-rose-500 bg-rose-50/70 shadow-rose-200/50 ring-4 ring-rose-500/10'
-                                : 'border-slate-200/90 bg-white hover:border-slate-300 hover:shadow-lg' }}">
-
-                            <div class="flex justify-between items-center mb-2">
-                                <span class="text-[10px] font-black uppercase tracking-widest {{ $activeTab === 'places' ? 'text-rose-600' : 'text-slate-500' }}">
-                                    {{ __('bdc12464-b1d1-4743-b75a-eecf8ca9b7e7') }}
-                                </span>
-                                <div class="w-6 h-6 sm:w-7 sm:h-7 rounded-xl flex items-center justify-center transition-transform group-hover:scale-110 {{ $activeTab === 'places' ? 'bg-rose-500 text-white shadow-md shadow-rose-500/30' : 'bg-slate-100 text-slate-600' }}">
-                                    <i class="fa-solid fa-arrow-right text-[10px] sm:text-xs"></i>
-                                </div>
-                            </div>
-                            <span class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">{{ $totalPlaces }}</span>
-                        </button>
-
-                        <button type="button" wire:click="setActiveTab('itineraries')"
-                            class="p-4 sm:p-5 rounded-2xl sm:rounded-3xl border-2 transition-all duration-300 relative overflow-hidden group text-left shadow-md
-                            {{ $activeTab === 'itineraries'
-                                ? 'border-rose-500 bg-rose-50/70 shadow-rose-200/50 ring-4 ring-rose-500/10'
-                                : 'border-slate-200/90 bg-white hover:border-slate-300 hover:shadow-lg' }}">
-
-                            <div class="flex justify-between items-center mb-2">
-                                <span class="text-[10px] font-black uppercase tracking-widest {{ $activeTab === 'itineraries' ? 'text-rose-600' : 'text-slate-500' }}">
-                                    Lịch trình
-                                </span>
-                                <div class="w-6 h-6 sm:w-7 sm:h-7 rounded-xl flex items-center justify-center transition-transform group-hover:scale-110 {{ $activeTab === 'itineraries' ? 'bg-rose-500 text-white shadow-md shadow-rose-500/30' : 'bg-slate-100 text-slate-600' }}">
-                                    <i class="fa-solid fa-arrow-right text-[10px] sm:text-xs"></i>
-                                </div>
-                            </div>
-                            <span class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">{{ $totalItineraries }}</span>
-                        </button>
-                    </div>
-                </div>
-
-                <div>
                     @if($activeTab === 'places')
                         <livewire:user.place-list />
                     @else
                         <livewire:user.itinerary-list />
                     @endif
                 </div>
-
             </div>
 
-            <div class="lg:col-span-4 space-y-6">
+            {{-- ============ CỘT PHẢI ============ --}}
+            <aside class="lg:col-span-4 space-y-6 lg:sticky lg:top-24">
 
-                <div class="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm space-y-4">
-                    <div class="flex items-center gap-3 border-b border-slate-50 pb-3">
-                        <div class="w-8 h-8 rounded-xl bg-amber-50 text-amber-500 flex items-center justify-center text-sm shadow-inner shrink-0">
-                            <i class="fa-solid fa-trophy"></i>
+                {{-- cột mốc --}}
+                <section aria-labelledby="milestone-title" class="relative overflow-hidden rounded-3xl bg-ink p-5 text-white shadow-[0_25px_50px_-25px_rgba(14,24,48,0.6)] sm:p-6">
+                    <div class="pointer-events-none absolute inset-0 opacity-[0.07]" aria-hidden="true"
+                         style="background-image: repeating-radial-gradient(circle at 100% 0, #fff 0 1px, transparent 1px 14px);"></div>
+                    <div class="relative flex items-start justify-between gap-3">
+                        <div>
+                            <p class="text-[10px] font-bold uppercase tracking-[0.25em] text-stamp-gold">{{ __('e9c6cd8d-036d-4846-94af-f67aadbb793d') }}</p>
+                            <h2 id="milestone-title" class="mt-1 font-display text-xl font-semibold">{{ __('9bbd8ac3-685a-4049-9f0a-c9b7f6965acb') }}</h2>
+                        </div>
+                        <span class="ck-postmark h-20 w-20 shrink-0 border-stamp-gold/80 text-stamp-gold" aria-hidden="true">
+                            <span class="font-display text-xl normal-case tabular-nums">{{ $progressPercentage }}%</span>
+                            <span class="mt-0.5 text-[6px] tracking-widest">VIỆT NAM</span>
+                        </span>
+                    </div>
+
+                    <div class="relative mt-5 space-y-4">
+                        <div>
+                            <div class="mb-1.5 flex justify-between text-[11px] font-semibold text-white/70">
+                                <span>{{ __('a7c0390d-5718-4d49-aaa0-f006ac33762a') }}</span>
+                                <span class="tabular-nums">{{ $visitedCount }}/{{ $totalProvinces }} {{ __('64d1955a-d341-481a-9102-2beb997aba7f') }}</span>
+                            </div>
+                            <div class="h-2.5 rounded-full bg-white/10 p-0.5" role="progressbar" aria-label="{{ __('a7c0390d-5718-4d49-aaa0-f006ac33762a') }}"
+                                 aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $progressPercentage }}">
+                                <div class="h-full rounded-full bg-gradient-to-r from-rose-500 to-stamp-gold" style="width: {{ max($progressPercentage, 2) }}%"></div>
+                            </div>
                         </div>
                         <div>
-                            <h4 class="text-xs font-black text-slate-800 uppercase tracking-tight">{{ __('e9c6cd8d-036d-4846-94af-f67aadbb793d') }}</h4>
-                            <p class="text-[10px] text-slate-400 font-medium">{{ __('9bbd8ac3-685a-4049-9f0a-c9b7f6965acb') }}</p>
+                            <div class="mb-1.5 flex justify-between text-[11px] font-semibold text-white/70">
+                                <span>{{ __('21228a1e-6842-44f3-a053-7fa4a6306666') }} · {{ $levelTitle }}</span>
+                                <span>Lv.{{ $userLevel }}</span>
+                            </div>
+                            <div class="h-2.5 rounded-full bg-white/10 p-0.5" role="progressbar" aria-label="{{ __('21228a1e-6842-44f3-a053-7fa4a6306666') }}"
+                                 aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $levelPercent }}">
+                                <div class="h-full rounded-full bg-emerald-400" style="width: {{ max($levelPercent, 2) }}%"></div>
+                            </div>
+                            <p class="mt-2 font-hand text-lg text-white/80">
+                                {{ $nextLevelAt ? __('04544e0e-86f6-48e5-8459-ac37acfc5730', ['n' => $nextLevelAt - $totalPlacesCount]) : __('65ce1c50-7cf0-4b60-a737-bf2930973d41') }}
+                            </p>
                         </div>
                     </div>
 
-                    <div class="space-y-1.5">
-                        <div class="flex justify-between text-[11px] font-bold text-slate-500">
-                            <span>{{ $levelTitle }}</span>
-                            <span>Level {{ $userLevel }}</span>
+                    @if(count($categoryStats))
+                        <div class="relative mt-5 border-t border-dashed border-white/15 pt-4">
+                            <p class="mb-2 text-[11px] font-semibold text-white/60">{{ __('30b3c77a-77c7-4243-8d11-df1be74bc698') }}</p>
+                            <ul class="flex flex-wrap gap-1.5">
+                                @foreach(collect($categoryStats)->sortDesc() as $catId => $count)
+                                    @php $cat = $categoryNames[$catId] ?? null; @endphp
+                                    @if($cat)
+                                        <li class="rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-semibold">
+                                            @if($cat->icon)<span aria-hidden="true">{{ $cat->icon }}</span>@endif
+                                            {{ $cat->name }} <span class="font-bold text-stamp-gold">{{ $count }}</span>
+                                        </li>
+                                    @endif
+                                @endforeach
+                            </ul>
                         </div>
-                        <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
-                            <div class="bg-gradient-to-r from-rose-400 to-rose-500 h-full rounded-full" style="width: {{ $progressPercentage }}%"></div>
-                        </div>
-                        <p class="text-[10px] text-slate-400 italic font-medium pt-1">{{ __('732d7c58-543d-4024-93bd-8a9673afc939') }}</p>
-                    </div>
-                </div>
+                    @endif
+                </section>
 
-                <div class="bg-slate-900 rounded-2xl p-5 sm:p-6 text-white relative overflow-hidden shadow-xl shadow-slate-950/10">
-                    <div class="absolute -right-6 -top-6 w-24 h-24 bg-rose-500/20 rounded-full blur-2xl"></div>
-                    <div class="absolute -left-6 -bottom-6 w-20 h-20 bg-amber-500/10 rounded-full blur-xl"></div>
+                {{-- mới ghim gần đây --}}
+                <section aria-labelledby="recent-title" class="rounded-3xl bg-white p-5 shadow-[0_18px_40px_-26px_rgba(20,33,61,0.35)] ring-1 ring-ink/5">
+                    <h2 id="recent-title" class="mb-4 font-hand text-2xl leading-none text-ink">{{ __('021b2f57-bce2-45b2-8692-94167fb75682') }}</h2>
+                    @if($recentPlaces->isNotEmpty())
+                        <ul class="grid grid-cols-2 gap-x-3 gap-y-4">
+                            @foreach($recentPlaces as $recent)
+                                <li>
+                                    <a href="{{ route('place.detail', $recent->slug) }}"
+                                       class="ck-focus group block bg-white p-1.5 pb-2 shadow-[2px_6px_14px_-6px_rgba(20,33,61,0.5)] ring-1 ring-ink/5 transition hover:rotate-0 {{ $loop->odd ? '-rotate-2' : 'rotate-2' }}">
+                                        <span class="relative block aspect-square overflow-hidden bg-paper-200">
+                                            <span class="absolute inset-0 flex items-center justify-center text-ink/20" aria-hidden="true"><i class="fa-regular fa-image"></i></span>
+                                            @if($recent->primaryImage)
+                                                <img src="{{ asset('storage/' . $recent->primaryImage->image) }}" alt="" loading="lazy" onerror="this.remove()"
+                                                     class="relative h-full w-full object-cover transition-transform duration-500 group-hover:scale-105">
+                                            @endif
+                                        </span>
+                                        <span class="mt-1 block truncate font-hand text-base text-ink/80">{{ $recent->title }}</span>
+                                    </a>
+                                </li>
+                            @endforeach
+                        </ul>
+                    @else
+                        <p class="rounded-2xl border-2 border-dashed border-paper-300 bg-paper-50 px-4 py-5 text-center text-sm text-ink/50">{{ __('d47a5693-a25a-4211-9a6e-1ce4d8c784ba') }}</p>
+                    @endif
+                </section>
 
-                    <div class="relative z-10 space-y-3">
-                        <div class="flex items-center gap-2">
-                            <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-                            <span class="text-[9px] font-black uppercase tracking-[0.2em] text-slate-400">{{ __('a8abf430-4cd6-41b3-97df-310b0a6349bf') }}</span>
-                        </div>
-                        <p class="text-xs font-medium leading-relaxed text-slate-300">
-                            {{ __('5c882006-dcb3-40fd-becd-7d5439237c01') }} <span class="text-white font-black italic">{{ __('af750c14-a940-4fa7-b7ba-83af5cae9d64') }}</span> {{ __('86bc2c61-1898-4ad1-b7c8-2ff40444fb7d') }} <span class="text-amber-400 font-bold">{{ __('e8148477-4be9-4886-895f-327a701a58ae') }}</span> {{ __(('2035fd31-289d-44a9-a901-ff0027f481d8')) }}
-                        </p>
-                    </div>
-                </div>
+                {{-- mẹo --}}
+                <section class="relative -rotate-1 bg-amber-100 px-5 py-4 shadow-md">
+                    <span class="ck-pin text-rose-500" aria-hidden="true"></span>
+                    <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-amber-700"><i class="fa-solid fa-lightbulb mr-1" aria-hidden="true"></i>{{ __('a8abf430-4cd6-41b3-97df-310b0a6349bf') }}</p>
+                    <p class="mt-1 font-hand text-xl leading-snug text-ink/80">
+                        {{ __('5c882006-dcb3-40fd-becd-7d5439237c01') }} <strong class="text-rose-600">{{ __('af750c14-a940-4fa7-b7ba-83af5cae9d64') }}</strong> {{ __('86bc2c61-1898-4ad1-b7c8-2ff40444fb7d') }} <strong class="text-rose-600">{{ __('e8148477-4be9-4886-895f-327a701a58ae') }}</strong> {{ __('2035fd31-289d-44a9-a901-ff0027f481d8') }}
+                    </p>
+                </section>
 
                 @if(Auth::user()->hasRole('user'))
-                    <div class="bg-slate-900 rounded-2xl overflow-hidden shadow-lg">
+                    <div class="overflow-hidden rounded-3xl bg-ink shadow-lg">
                         <livewire:travel-map :user="Auth::user()" />
                     </div>
                 @endif
-            </div>
-
+            </aside>
         </div>
     </div>
 </div>
