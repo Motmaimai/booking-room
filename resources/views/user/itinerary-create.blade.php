@@ -1,6 +1,6 @@
 <x-app-layout>
     @push('meta_seo')
-        <title>Tạo địa điểm mới | CheckinNao</title>
+        <title>{{ __('d4dcbff9-d945-4ba8-a735-516f7f9b17b5') }}</title>
 
         <meta name="robots" content="noindex, nofollow">
 
@@ -12,7 +12,7 @@
         <meta property="og:site_name" content="CheckinNao">
 
         <meta name="twitter:card" content="summary_large_image">
-        <meta name="twitter:title" content="Tạo địa điểm mới | CheckinNao">
+        <meta name="twitter:title" content="{{ __('d4dcbff9-d945-4ba8-a735-516f7f9b17b5') }}">
     @endpush
 
     <livewire:user.itinerary-create />
