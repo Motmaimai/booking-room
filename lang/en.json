@@ -933,5 +933,22 @@
     "d2dd220b-de5c-4a31-be8d-49450783b8a8": "Written on",
     "97fcd769-455a-4f22-926e-45ab5789e3dc": "View photo",
     "c9ea9c79-6526-4587-932f-46a47cdc221c": "Close",
-    "83652117-4acc-4b67-a39f-54fffd3a1631": "activities"
+    "83652117-4acc-4b67-a39f-54fffd3a1631": "activities",
+    "7b9b7618-e534-4ea0-b0df-e1e7f2d804aa": "Check-in album",
+    "8609814c-937b-479f-aac5-7294d25b95b7": "The memory wall",
+    "9f88a6ac-0981-4d4d-ba67-f95d13f20303": "Tap a photo to enlarge",
+    "731dd920-af4a-4591-b4b8-9de532d625ea": "photos",
+    "feb31bff-922e-4af8-a299-e95519476c79": "No photos have been pinned yet.",
+    "f18aed2f-0067-4508-bffa-468d20164e24": "The checker's memory",
+    "21a5c73d-d6c2-4adc-9818-0d7b4adeb325": "The checker hasn't written a memory yet.",
+    "c0c62471-bd9a-4eeb-90d8-f1f650a218f7": "Location on the map",
+    "08130e04-5a55-4260-9bec-51eb905f961c": "Directions on Google Maps",
+    "23e2231f-7f3a-4927-85a0-eb2a708d4863": "Notes on the wall",
+    "06931624-7d66-488f-a6dc-8897f44d8623": "No notes yet — pin the first one!",
+    "0333c9c1-d227-44a1-8dd4-762713132510": "Photo :n",
+    "504b901b-4c89-4568-b0f9-bc61e2826ba8": "Previous photo",
+    "446737da-e24d-4c9c-883d-67039c3f276f": "Next photo",
+    "b168a162-b24d-4158-a9ae-c3847e4ea0c1": "Close",
+    "4c060343-f43f-4f04-bc46-a6953729e415": "views",
+    "c585d9e5-e122-4f10-9e78-20f4f9c3096d": "Map of :name"
 }

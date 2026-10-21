@@ -1,7 +1,7 @@
 <x-app-layout>
     @push('meta_seo')
         @php
-            $seoImage = url(Storage::url($place->primaryImage->image));
+            $seoImage = $place->primaryImage ? url(Storage::url($place->primaryImage->image)) : url('og-image.png');
             $seoDescription = Str::limit(strip_tags($place->description), 150, '...');
             $cityName = $place->province ? $place->province->name : '';
         @endphp
@@ -16,7 +16,7 @@
         <meta property="og:description" content="{{ $seoDescription }}">
         <meta property="og:image" content="{{ $seoImage }}">
         <meta property="og:url" content="{{ url()->current() }}">
-        <meta property="article:section" content="{{ $place->category ?? 'Địa điểm du lịch' }}">
+        <meta property="article:section" content="{{ $place->category?->name ?? 'Địa điểm du lịch' }}">
         @if($place->updated_at)
             <meta property="article:modified_time" content="{{ $place->updated_at->toIso8601String() }}">
         @endif
