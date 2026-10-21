@@ -129,26 +129,141 @@ new class extends Component {
 
 }; ?>
 
-<div class="max-w-7xl mx-auto font-sans text-slate-100 min-h-screen">
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+<section aria-labelledby="home-feed-title" class="max-w-7xl mx-auto font-sans text-ink">
+    <div class="mb-6 md:mb-10 flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
+        <div class="max-w-2xl space-y-2">
+            <span class="ck-eyebrow">03 — {{ __('609adc3e-30e3-461f-bda7-f87acfe6d1d0') }}</span>
+            <h2 id="home-feed-title" class="ck-heading text-2xl md:text-4xl">{{ __('a8aac660-07c0-4e3a-a2c7-1ea297dedca2') }}</h2>
+            <p class="text-sm text-ink/60 leading-relaxed">{{ __('d63d6b3f-6011-4993-92bb-81a9b2625c58') }}</p>
+        </div>
+        <a href="{{ route('place.index') }}" class="ck-focus inline-flex w-fit items-center gap-2 rounded-full border border-ink/15 bg-white px-4 py-2 text-xs font-bold text-ink transition hover:border-rose-300 hover:text-rose-600">
+            {{ __('3a9d2531-19e1-4282-8f5e-b7e91ad76e12') }} <i class="fa-solid fa-arrow-right text-[10px]" aria-hidden="true"></i>
+        </a>
+    </div>
 
-        <div class="lg:col-span-2 space-y-6 order-2 lg:order-1">
-            <h2 class="text-lg md:text-2xl font-black uppercase tracking-wider text-rose-500 mb-4 md:mb-6 flex items-center gap-2">
-                <span>📰</span> {{ __('609adc3e-30e3-461f-bda7-f87acfe6d1d0') }}
-            </h2>
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
 
-            @forelse($feedItems as $item)
-                @if($item instanceof \App\Models\Place)
-                    <livewire:common.place-card :item="$item" :key="$item->id" />
-                @elseif($item instanceof \App\Models\Hotel)
-                    <livewire:common.hotel-card :item="$item" :key="$item->id" />
-                @endif
-            @empty
-                <div class="text-center py-12 bg-slate-900/40 rounded-2xl border border-white/[0.06]">
-                    <span class="text-4xl">🏝️</span>
-                    <p class="mt-2 text-white/80 ">{{ __('0153275f-e562-463a-bf4e-98a320e08610') }}</p>
+        {{-- ===== Bộ lọc tỉnh thành dạng thẻ hành lý ===== --}}
+        <aside class="lg:col-span-4 xl:col-span-3 space-y-4 lg:sticky lg:top-24">
+            <div x-data="{
+                    searchQuery: '',
+                    provinces: @js($provinces),
+                    match(name) {
+                        if (!this.searchQuery) return true;
+                        return name.toLowerCase().normalize('NFC').includes(this.searchQuery.toLowerCase().normalize('NFC'));
+                    }
+                }"
+                class="relative rounded-3xl bg-white p-4 md:p-5 shadow-[0_18px_40px_-24px_rgba(20,33,61,0.35)] ring-1 ring-ink/5">
+
+                {{-- lỗ xỏ dây của thẻ hành lý --}}
+                <span class="absolute right-5 top-5 hidden lg:block h-3 w-3 rounded-full bg-paper ring-2 ring-paper-300" aria-hidden="true"></span>
+
+                <div class="mb-3 flex items-center justify-between gap-2">
+                    <h3 class="flex items-center gap-2 text-sm font-bold text-ink">
+                        <i class="fa-solid fa-map-location-dot text-rose-500" aria-hidden="true"></i>
+                        {{ __('9f406c1e-9d22-4bd0-ab7e-391625e5518e') }}
+                    </h3>
+                    @if($selectedProvince && isset($provinces[$selectedProvince]))
+                        <span class="lg:hidden max-w-[50%] truncate rounded-full bg-rose-50 px-2.5 py-0.5 text-[11px] font-bold text-rose-600">
+                            📍 {{ $provinces[$selectedProvince] }}
+                        </span>
+                    @endif
                 </div>
-            @endforelse
+                <p class="mb-3 hidden lg:block text-[11px] text-ink/50">{{ __('97d3d6c9-42cc-4844-b0de-fc34fdd3444e') }}</p>
+
+                <div class="relative mb-3">
+                    <label for="province-search" class="sr-only">{{ __('771e9ec1-3361-468f-a0a8-194de88761e3') }}</label>
+                    <i class="fa-solid fa-magnifying-glass pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs text-ink/30" aria-hidden="true"></i>
+                    <input id="province-search" type="text"
+                        x-model="searchQuery"
+                        placeholder="{{ __('771e9ec1-3361-468f-a0a8-194de88761e3') }}"
+                        class="w-full rounded-xl border-paper-300 bg-paper-50 py-2 pl-9 pr-8 text-sm text-ink placeholder-ink/40 transition focus:border-rose-400 focus:ring-4 focus:ring-rose-500/10">
+                    <button type="button" x-show="searchQuery" @click="searchQuery = ''"
+                        aria-label="Xoá"
+                        class="absolute right-2 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-lg text-ink/40 transition hover:bg-rose-50 hover:text-rose-500"
+                        style="display: none;">
+                        <i class="fa-solid fa-xmark text-xs" aria-hidden="true"></i>
+                    </button>
+                </div>
+
+                <div class="no-scrollbar -mx-1 flex snap-x gap-2 overflow-x-auto px-1 pb-1 lg:mx-0 lg:max-h-[360px] lg:flex-col lg:gap-1 lg:overflow-x-visible lg:overflow-y-auto lg:px-0 lg:pr-1 custom-scrollbar"
+                     role="group" aria-label="{{ __('9f406c1e-9d22-4bd0-ab7e-391625e5518e') }}">
+                    <button type="button" wire:click="selectProvince(null)"
+                            aria-pressed="{{ is_null($selectedProvince) ? 'true' : 'false' }}"
+                            class="ck-focus flex shrink-0 snap-start items-center justify-between gap-2 whitespace-nowrap rounded-full lg:rounded-xl border px-3.5 py-2 text-xs font-bold transition
+                            {{ is_null($selectedProvince)
+                                ? 'border-ink bg-ink text-white'
+                                : 'border-paper-300 bg-paper-50 text-ink/70 hover:border-rose-200 hover:text-rose-600' }}">
+                        <span class="flex items-center gap-2"><i class="fa-solid fa-earth-asia" aria-hidden="true"></i> {{ __('9384fdf4-5ae4-4455-85b0-e02b4f9c3ad6') }}</span>
+                        @if(is_null($selectedProvince))
+                            <i class="fa-solid fa-check hidden lg:inline text-[10px]" aria-hidden="true"></i>
+                        @endif
+                    </button>
+
+                    @foreach($provinces as $id => $name)
+                        <button type="button" wire:click="selectProvince('{{ $id }}')"
+                                x-show="match(@js($name))"
+                                aria-pressed="{{ $selectedProvince == $id ? 'true' : 'false' }}"
+                                class="ck-focus flex shrink-0 snap-start items-center justify-between gap-2 whitespace-nowrap rounded-full lg:rounded-xl border px-3.5 py-2 text-xs transition
+                                {{ $selectedProvince == $id
+                                    ? 'border-rose-500 bg-rose-500 font-bold text-white shadow-md shadow-rose-500/25'
+                                    : 'border-paper-300 lg:border-transparent bg-paper-50 lg:bg-transparent font-medium text-ink/70 hover:bg-rose-50 hover:text-rose-600' }}">
+                            <span class="flex items-center gap-2 truncate">
+                                <i class="fa-solid fa-location-dot {{ $selectedProvince == $id ? 'text-white' : 'text-rose-400' }}" aria-hidden="true"></i>
+                                <span class="truncate">{{ $name }}</span>
+                            </span>
+                            @if($selectedProvince == $id)
+                                <span class="hidden lg:inline rounded bg-white/20 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider">{{ __('3327a344-071e-4b25-b8b0-7c8042996f30') }}</span>
+                            @endif
+                        </button>
+                    @endforeach
+
+                    <div x-show="Object.values(provinces).filter(name => match(name)).length === 0"
+                        class="w-full whitespace-nowrap px-4 py-4 text-center text-xs font-semibold text-ink/40"
+                        style="display: none;">
+                        🚫 {{ __('38dae0d8-1279-4311-9264-49862aaba19a') }}
+                    </div>
+                </div>
+            </div>
+
+            {{-- Lời mời gửi bưu thiếp --}}
+            <div class="relative hidden lg:block overflow-hidden rounded-3xl bg-rose-500 p-5 text-white shadow-lg shadow-rose-500/25">
+                <span class="ck-postmark absolute -right-4 -top-4 h-24 w-24 border-white/40 text-white/60 text-[9px]" aria-hidden="true">
+                    CheckinNao<span class="mt-1 text-lg">✈</span>
+                </span>
+                <p class="font-hand text-2xl leading-none">{{ __('fa30488a-2926-4706-8bad-4460f375ff82') }}</p>
+                <p class="mt-1 text-[11px] font-semibold uppercase tracking-wider text-white/70">{{ __('28a216e2-be46-47a8-b99b-9f2a4ad3b852') }}</p>
+                <p class="mt-3 text-xs leading-relaxed text-white/90">{{ __('c94c14e8-c29e-46b9-9e53-fc631592b4e9') }}</p>
+                <a href="{{ route('user.dashboard') }}"
+                   class="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-white py-2.5 text-xs font-bold uppercase tracking-wider text-rose-600 transition hover:bg-paper-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-rose-500">
+                    <i class="fa-solid fa-camera-retro" aria-hidden="true"></i> {{ __('d88e9ff7-a662-41bd-bda7-7faa6051eb7b') }}
+                </a>
+            </div>
+        </aside>
+
+        {{-- ===== Lưới bưu thiếp ===== --}}
+        <div class="lg:col-span-8 xl:col-span-9">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start" wire:loading.class="opacity-60" wire:target="selectProvince">
+                @forelse($feedItems as $item)
+                    @if($item instanceof \App\Models\Place)
+                        <livewire:common.place-card :item="$item" :key="'place-'.$item->id" />
+                    @elseif($item instanceof \App\Models\Hotel)
+                        <div class="md:col-span-2">
+                            <livewire:common.hotel-card :item="$item" :key="'hotel-'.$item->id" />
+                        </div>
+                    @endif
+                @empty
+                    <div class="md:col-span-2 flex flex-col items-center gap-3 rounded-3xl border-2 border-dashed border-paper-300 bg-white/60 px-6 py-14 text-center">
+                        <span class="ck-postmark h-20 w-20 border-ink/20 text-ink/30 text-2xl" aria-hidden="true">🏝️</span>
+                        <p class="max-w-sm text-sm font-medium text-ink/60">{{ __('0153275f-e562-463a-bf4e-98a320e08610') }}</p>
+                        @if($selectedProvince)
+                            <button type="button" wire:click="selectProvince(null)" class="ck-focus rounded-full bg-ink px-4 py-2 text-xs font-bold text-white transition hover:bg-ink-700">
+                                <i class="fa-solid fa-earth-asia mr-1" aria-hidden="true"></i> {{ __('9384fdf4-5ae4-4455-85b0-e02b4f9c3ad6') }}
+                            </button>
+                        @endif
+                    </div>
+                @endforelse
+            </div>
 
             @if($hasMorePages)
                 <div x-data="{
@@ -160,131 +275,19 @@ new class extends Component {
                         }, { threshold: 0.5 });
                         observer.observe($el);
                     }
-                }" class="flex justify-center py-6">
-                    <div class="animate-spin rounded-full h-6 w-6 border-2 border-rose-500 border-t-transparent"></div>
+                }" class="flex items-center justify-center gap-3 py-8 text-xs font-semibold text-ink/50" role="status">
+                    <span class="h-5 w-5 animate-spin rounded-full border-2 border-rose-500 border-t-transparent" aria-hidden="true"></span>
+                    {{ __('2f28343f-7579-40ab-b986-9b7f4065ffec') }}
                 </div>
             @else
                 @if(count($feedItems) > 0)
-                    <div class="text-center text-xs text-slate-500 font-bold py-6 uppercase tracking-wider">
-                        ✨ {{ __('010a395c-0335-4ea1-8435-30ffbb14714e') }} ✨
+                    <div class="flex items-center gap-4 py-10 text-[11px] font-bold uppercase tracking-[0.2em] text-ink/40">
+                        <span class="ck-perforation flex-1" aria-hidden="true"></span>
+                        ✈ {{ __('010a395c-0335-4ea1-8435-30ffbb14714e') }}
+                        <span class="ck-perforation flex-1" aria-hidden="true"></span>
                     </div>
                 @endif
             @endif
-        </div>
-
-        <div class="space-y-4 order-1 lg:order-2 lg:sticky lg:top-6">
-            <div x-data="{
-                    searchQuery: '',
-                    provinces: @js($provinces),
-                    match(name) {
-                        if (!this.searchQuery) return true;
-                        return name.toLowerCase().normalize('NFC').includes(this.searchQuery.toLowerCase().normalize('NFC'));
-                    }
-                }"
-                class="bg-white/[0.03] border border-white/[0.08] rounded-2xl md:rounded-3xl p-3.5 md:p-5 backdrop-blur-2xl shadow-xl shadow-rose-950/20 relative overflow-hidden">
-
-                <h3 class="text-xs md:text-sm font-black uppercase tracking-widest text-slate-800 border-b border-slate-100 pb-2.5 mb-3 flex items-center justify-between">
-                    <div class="flex items-center gap-2">
-                        <span class="flex items-center justify-center w-5 h-5 md:w-6 md:h-6 rounded-lg bg-rose-50 text-[11px] md:text-xs shadow-sm shadow-rose-500/5">🗺️</span>
-                        <span class="tracking-wide">{{ __('9f406c1e-9d22-4bd0-ab7e-391625e5518e') }}</span>
-                    </div>
-
-                    @if($selectedProvince && isset($provinces[$selectedProvince]))
-                        <span class="text-[11px] md:text-xs font-bold text-rose-500 bg-rose-50 px-2.5 py-0.5 md:py-1 rounded-lg border border-rose-100 animate-pulse">
-                            📍 {{ $provinces[$selectedProvince] }}
-                        </span>
-                    @endif
-                </h3>
-
-                <div class="relative mb-3 group">
-                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-xs md:text-sm text-rose-400/60 group-focus-within:text-rose-500 transition-colors">🔍</span>
-
-                    <input type="text"
-                        x-model="searchQuery"
-                        placeholder="{{ __('771e9ec1-3361-468f-a0a8-194de88761e3') }}"
-                        class="w-full bg-slate-50/80 border border-slate-200 focus:border-rose-400 focus:ring-4 focus:ring-rose-500/10 text-slate-700 placeholder-slate-400 rounded-xl pl-9 pr-8 py-2 text-xs outline-none transition-all shadow-sm group-hover:bg-white">
-
-                    <button x-show="searchQuery"
-                        @click="searchQuery = ''"
-                        class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-rose-500 hover:bg-rose-50 transition-all rounded-lg w-5 h-5 flex items-center justify-center"
-                        style="display: none;">
-                        <span class="text-[10px] font-bold">✕</span>
-                    </button>
-                </div>
-
-                <div class="flex flex-row lg:flex-col overflow-x-auto lg:overflow-x-visible gap-2 lg:max-h-[380px] lg:overflow-y-auto pb-2 lg:pb-0 pr-1 custom-scrollbar snap-x no-scrollbar">
-                    <button wire:click="selectProvince(null)"
-                            class="flex-shrink-0 snap-start text-left px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-between group whitespace-nowrap border
-                            {{ is_null($selectedProvince)
-                                ? 'bg-gradient-to-r from-rose-500 to-pink-600 border-transparent text-white shadow-md shadow-rose-500/25'
-                                : 'border-slate-200 lg:border-slate-100 text-slate-700 lg:text-slate-800 bg-slate-50 lg:bg-white hover:bg-rose-50/80 hover:border-rose-200 hover:text-rose-600 shadow-xs' }}">
-                        <span class="flex items-center gap-2">
-                            <span class="text-sm">🌏</span> {{ __('9384fdf4-5ae4-4455-85b0-e02b4f9c3ad6') }}
-                        </span>
-                        @if(is_null($selectedProvince))
-                            <span class="text-[10px] bg-white/20 px-1.5 py-0.5 rounded-md ml-2">✓</span>
-                        @endif
-                    </button>
-
-                    @foreach($provinces as $id => $name)
-                        <button wire:click="selectProvince('{{ $id }}')"
-                                x-show="match('{{ $name }}')"
-                                x-transition:enter="transition ease-out duration-100"
-                                x-transition:enter-start="opacity-0 scale-95"
-                                x-transition:enter-end="opacity-100 scale-100"
-                                class="flex-shrink-0 snap-start text-left px-3.5 py-2.5 rounded-xl text-xs font-medium transition-all flex items-center justify-between border group whitespace-nowrap
-                                {{ $selectedProvince === $id
-                                    ? 'bg-rose-50 border-rose-300 text-rose-600 font-bold shadow-xs'
-                                    : 'border-slate-200 lg:border-slate-100 text-slate-700 lg:text-slate-800 bg-slate-50 lg:bg-white hover:bg-rose-50/60 hover:border-rose-200 hover:text-rose-600 shadow-xs' }}">
-
-                            <span class="truncate flex items-center gap-2">
-                                <span class="text-rose-400 group-hover:text-rose-500 transition-colors {{ $selectedProvince === $id ? 'text-rose-500' : '' }}">📍</span>
-                                <span class="tracking-wide font-semibold">{{ $name }}</span>
-                            </span>
-
-                            @if($selectedProvince === $id)
-                                <span class="text-[9px] bg-rose-500 text-white font-extrabold rounded-md px-1.5 py-0.5 shadow-sm uppercase tracking-wider ml-2 hidden lg:inline-block">Đang chọn</span>
-                            @endif
-                        </button>
-                    @endforeach
-
-                    <div x-show="Object.values(provinces).filter(name => match(name)).length === 0"
-                        class="text-center py-4 text-xs text-slate-500 font-semibold whitespace-nowrap px-4 w-full"
-                        style="display: none;">
-                        🚫 {{ __('38dae0d8-1279-4311-9264-49862aaba19a') }}
-                    </div>
-                </div>
-
-                <div class="mt-4 pt-4 border-t border-slate-100 lg:border-white/[0.06]">
-                    <div class="relative overflow-hidden bg-gradient-to-br from-rose-500/[0.1] via-pink-500/[0.03] to-transparent p-3.5 md:p-5 rounded-2xl border border-rose-500/20 shadow-lg group">
-
-                        <div class="flex items-center lg:items-start gap-3 mb-2.5">
-                            <div class="p-2 bg-gradient-to-br from-rose-500 to-pink-600 rounded-xl text-sm md:text-lg text-white shadow-md shadow-rose-500/20 shrink-0">
-                                📸
-                            </div>
-                            <div class="flex-1 min-w-0">
-                                <h4 class="text-[11px] md:text-xs font-black uppercase tracking-wider text-rose-500 truncate">
-                                    {{ __('fa30488a-2926-4706-8bad-4460f375ff82') }}
-                                </h4>
-                                <p class="text-[10px] text-slate-500 font-bold truncate">
-                                    {{ __('28a216e2-be46-47a8-b99b-9f2a4ad3b852') }}
-                                </p>
-                            </div>
-                        </div>
-
-                        <p class="text-[11px] md:text-xs text-slate-600 lg:text-slate-300 leading-relaxed font-medium mb-3">
-                            {{ __('c94c14e8-c29e-46b9-9e53-fc631592b4e9') }} 🚀
-                        </p>
-
-                        <a href="{{ route('user.dashboard') }}"
-                        class="block w-full text-center py-2.5 bg-gradient-to-r from-rose-500 to-pink-600 text-white text-[11px] md:text-xs font-black uppercase tracking-wider rounded-xl transition-all duration-300 transform active:scale-98 hover:brightness-110 shadow-md shadow-rose-500/20">
-                            {{ __('d88e9ff7-a662-41bd-bda7-7faa6051eb7b') }} 🌟
-                        </a>
-
-                    </div>
-                </div>
-
-            </div>
         </div>
 
     </div>
@@ -297,21 +300,19 @@ new class extends Component {
             -ms-overflow-style: none;
             scrollbar-width: none;
         }
-
-        .custom-scrollbar::-webkit-scrollbar {
-            width: 5px;
-            height: 5px;
-        }
-        .custom-scrollbar::-webkit-scrollbar-track {
-            background: rgba(15, 23, 42, 0.3);
-            border-radius: 10px;
-        }
-        .custom-scrollbar::-webkit-scrollbar-thumb {
-            background: rgba(244, 63, 94, 0.2);
-            border-radius: 10px;
-        }
-        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-            background: rgba(244, 63, 94, 0.4);
+        @media (min-width: 1024px) {
+            .custom-scrollbar::-webkit-scrollbar {
+                display: block;
+                width: 5px;
+            }
+            .custom-scrollbar {
+                scrollbar-width: thin;
+                scrollbar-color: rgba(244, 63, 94, 0.3) transparent;
+            }
+            .custom-scrollbar::-webkit-scrollbar-thumb {
+                background: rgba(244, 63, 94, 0.3);
+                border-radius: 10px;
+            }
         }
     </style>
     @push('scripts')
@@ -325,4 +326,4 @@ new class extends Component {
         });
     </script>
     @endpush
-</div>
+</section>

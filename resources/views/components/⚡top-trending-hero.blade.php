@@ -27,7 +27,7 @@ new class extends Component
                 'province' => $place->province->name ?? null,
                 'category' => $place->category->name ?? null,
                 'likes_count' => $place->likes_count,
-                'image' => $place->primaryImage->image,
+                'image' => $place->primaryImage?->image,
             ];
         });
 
@@ -44,7 +44,8 @@ new class extends Component
 }
 ?>
 
-<div class="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-3 lg:gap-4 relative h-[300px] sm:h-[400px] lg:h-[400px] overflow-hidden rounded-2xl border border-slate-100 bg-slate-50/50 p-1.5 lg:p-2">
+<div class="ck-motion-safe w-full grid grid-cols-2 gap-3 lg:gap-4 relative h-[340px] sm:h-[420px] lg:h-[480px] overflow-hidden px-1"
+     aria-label="{{ __('34f70454-82e7-43ea-b724-e4eef44a64b1') }}">
 
     <style>
         @keyframes scrollUp {
@@ -52,40 +53,35 @@ new class extends Component
             100% { transform: translateY(-50%); }
         }
         .animate-scroll-up {
-            animation: scrollUp 20s linear infinite;
+            animation: scrollUp 28s linear infinite;
         }
         .animate-scroll-up-delayed {
-            animation: scrollUp 25s linear infinite;
+            animation: scrollUp 34s linear infinite;
         }
     </style>
 
-    <div class="absolute inset-x-0 top-0 h-10 lg:h-16 bg-gradient-to-b from-white to-transparent z-20 pointer-events-none"></div>
-    <div class="absolute inset-x-0 bottom-0 h-10 lg:h-16 bg-gradient-to-t from-white to-transparent z-20 pointer-events-none"></div>
+    {{-- làm mờ hai đầu cho cảm giác cuộn vô tận trên nền giấy --}}
+    <div class="absolute inset-x-0 top-0 h-12 lg:h-16 bg-gradient-to-b from-paper to-transparent z-20 pointer-events-none"></div>
+    <div class="absolute inset-x-0 bottom-0 h-12 lg:h-16 bg-gradient-to-t from-paper to-transparent z-20 pointer-events-none"></div>
 
-    <div class="relative h-full overflow-hidden group/left">
-        <div class="space-y-3 lg:space-y-4 animate-scroll-up group-hover/left:[animation-play-state:paused] cursor-pointer origin-top">
-            @foreach($leftColPlaces as $item)
-                <div class="transform scale-95 sm:scale-100 transition-transform origin-top">
-                    @include('livewire.partials.hero-card', ['item' => $item])
-                </div>
-            @endforeach
-            @foreach($leftColPlaces as $item)
-                <div class="transform scale-95 sm:scale-100 transition-transform origin-top">
-                    @include('livewire.partials.hero-card', ['item' => $item])
-                </div>
-            @endforeach
+    @if($leftColPlaces->isEmpty())
+        <div class="col-span-2 flex flex-col items-center justify-center gap-2 text-center text-ink/50">
+            <i class="fa-regular fa-images text-3xl" aria-hidden="true"></i>
+            <p class="text-sm font-medium">{{ __('0153275f-e562-463a-bf4e-98a320e08610') }}</p>
         </div>
-    </div>
-
-    <div class="relative h-full overflow-hidden hidden sm:block group/right pt-6 lg:pt-12">
-        <div class="space-y-3 lg:space-y-4 animate-scroll-up-delayed group-hover/right:[animation-play-state:paused] cursor-pointer origin-top">
-            @foreach($rightColPlaces as $item)
-                @include('livewire.partials.hero-card', ['item' => $item])
-            @endforeach
-            @foreach($rightColPlaces as $item)
-                @include('livewire.partials.hero-card', ['item' => $item])
-            @endforeach
-        </div>
-    </div>
+    @else
+        @foreach([[$leftColPlaces, 'animate-scroll-up', 'pt-2'], [$rightColPlaces, 'animate-scroll-up-delayed', 'pt-16']] as [$column, $animation, $offset])
+            <div class="relative h-full overflow-hidden group/col {{ $offset }}">
+                <div class="space-y-6 {{ $animation }} group-hover/col:[animation-play-state:paused] group-focus-within/col:[animation-play-state:paused]">
+                    {{-- Lặp 2 lần để chạy vòng liền mạch; bản lặp bị ẩn khỏi trình đọc màn hình & tab --}}
+                    @foreach([false, true] as $isClone)
+                        @foreach($column as $item)
+                            @include('livewire.partials.hero-card', ['item' => $item, 'isClone' => $isClone])
+                        @endforeach
+                    @endforeach
+                </div>
+            </div>
+        @endforeach
+    @endif
 
 </div>

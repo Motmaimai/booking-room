@@ -122,157 +122,158 @@ new class extends Component {
 };
 ?>
 
-<div class="max-w-7xl mx-auto">
+@php
+    $stampTones = [
+        'border-rose-400/80 text-rose-300',
+        'border-stamp-gold/80 text-stamp-gold',
+        'border-teal-300/70 text-teal-200',
+        'border-sky-300/70 text-sky-200',
+    ];
+    $stampTilts = ['-rotate-12', 'rotate-6', '-rotate-3', 'rotate-12', 'rotate-3', '-rotate-6'];
+@endphp
+
+<div class="h-full">
     @auth
-        <div class="grid grid-cols-1 gap-6 items-stretch">
+        <article class="relative h-full overflow-hidden rounded-3xl bg-ink text-white shadow-[0_25px_50px_-20px_rgba(14,24,48,0.6)]">
+            {{-- hoa văn guilloche mờ của trang hộ chiếu --}}
+            <div class="pointer-events-none absolute inset-0 opacity-[0.07]" aria-hidden="true"
+                 style="background-image: repeating-radial-gradient(circle at 0 100%, #fff 0 1px, transparent 1px 14px);"></div>
 
-            <div class="col-span-1 flex flex-col gap-6">
+            <div class="relative grid grid-cols-1 lg:grid-cols-2">
 
-                <div class="relative group overflow-hidden bg-[#1e293b]/60 backdrop-blur-xl border border-white/10 rounded-3xl p-6 md:p-8 shadow-2xl flex flex-col justify-between flex-1">
-                    <div class="absolute -top-10 -left-10 w-40 h-40 bg-rose-500/10 rounded-full blur-3xl group-hover:bg-rose-500/20 transition-all duration-700"></div>
-
-                    <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-800/60">
-                        <div class="space-y-1">
-                            <span class="inline-block px-2.5 py-0.5 rounded-full bg-rose-500/10 border border-rose-500/20 text-rose-400 text-[10px] font-bold uppercase tracking-wider">
-                                {{ __('57a00acf-7933-4bda-a1f6-df9e49155441') }}
-                            </span>
-                            <h3 class="text-xl font-extrabold text-white tracking-tight flex items-center gap-2">
-                                <span class="w-2 h-2 rounded-full bg-green-400 shadow-[0_0_8px_#4ade80]"></span>
-                                {{ Auth::user()->name ?? 'Nguyễn Văn A' }}
-                            </h3>
-                        </div>
-
-                        <div class="self-start sm:self-center inline-flex items-center gap-2 px-3.5 py-1.5 bg-gradient-to-r from-rose-500/10 to-pink-500/10 border border-rose-500/20 rounded-xl">
-                            <span class="text-[11px] text-slate-300 font-medium">{{ __('ead36fe7-ff95-4c80-a7a5-2b7bb025d3cc') }}</span>
-                            <span class="text-xs text-yellow-400 font-bold uppercase tracking-wide">{{ $rankTitle }}</span>
-                        </div>
+                {{-- Trang trái: danh tính & tiến độ --}}
+                <div class="p-5 md:p-8 space-y-6 lg:border-r lg:border-dashed lg:border-white/15">
+                    <div class="flex items-center justify-between gap-3">
+                        <p class="min-w-0 truncate text-[10px] font-bold uppercase tracking-[0.3em] text-stamp-gold">
+                            <i class="fa-solid fa-passport mr-1" aria-hidden="true"></i> {{ __('57a00acf-7933-4bda-a1f6-df9e49155441') }}
+                        </p>
+                        <span class="shrink-0 text-[10px] font-mono text-white/40">VNM · {{ strtoupper(substr(str_pad((string) Auth::id(), 6, '0', STR_PAD_LEFT), -6)) }}</span>
                     </div>
 
-                    <div class="relative z-10 grid grid-cols-1 md:grid-cols-3 gap-6 my-6 items-center">
-                        <div class="text-center md:text-left md:border-r md:border-slate-800/80 md:pr-4">
-                            <span class="text-5xl font-black tracking-tighter text-transparent bg-clip-text bg-gradient-to-r from-rose-400 via-pink-500 to-rose-600 drop-shadow-[0_4px_12px_rgba(244,63,94,0.2)]">
-                                {{ $progressPercentage }}%
-                            </span>
-                            <p class="text-[11px] text-slate-300 font-medium mt-1 uppercase tracking-wider">{{ __('a8f37de3-977d-48d8-8800-486686b83eab') }}</p>
-                        </div>
-
-                        <div class="md:col-span-2 grid grid-cols-2 gap-3">
-                            <div class="bg-slate-950/40 border border-white/5 rounded-2xl p-3 flex items-center gap-3 transition-all hover:border-slate-700/50">
-                                <div class="w-9 h-9 rounded-xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-400 text-sm">
-                                    🗺️
-                                </div>
-                                <div class="space-y-0.5">
-                                    <p class="text-[10px] font-bold text-slate-300 uppercase tracking-wide">{{ __('461a480e-429e-4391-832b-dee72e19e63b') }}</p>
-                                    <p class="text-sm font-extrabold text-white">✓ {{ $visitedCount }}/{{ $totalProvinces }} <span class="text-[10px] text-slate-400 font-normal">tỉnh</span></p>
-                                </div>
-                            </div>
-
-                            <div class="bg-slate-950/40 border border-white/5 rounded-2xl p-3 flex items-center gap-3 transition-all hover:border-slate-700/50">
-                                <div class="w-9 h-9 rounded-xl bg-pink-500/10 border border-pink-500/20 flex items-center justify-center text-pink-400 text-sm">
-                                    📸
-                                </div>
-                                <div class="space-y-0.5">
-                                    <p class="text-[10px] font-bold text-slate-300 uppercase tracking-wide">{{ __('cce91598-a9b6-4118-ba60-218690e7c568') }}</p>
-                                    <p class="text-sm font-extrabold text-white">✓ {{ $visitedCount }} <span class="text-[10px] text-slate-400 font-normal"> {{ __('c4337ee6-77d1-407a-a35e-6c81169c2ddf') }}</span></p>
-                                </div>
-                            </div>
-
-                            @foreach(array_slice($checkinTypes, 0, 3, true) as $key => $type)
-                                <div class="bg-slate-950/40 border border-white/5 rounded-2xl p-3 flex items-center gap-3 transition-all hover:border-slate-700/50 group/item">
-                                    <div class="w-9 h-9 rounded-xl bg-slate-800/60 border border-white/5 flex items-center justify-center text-base group-hover/item:scale-105 transition-transform">
-                                        {{ $type['icon'] ?? '📍' }}
-                                    </div>
-                                    <div class="space-y-0.5">
-                                        <p class="text-[10px] font-bold text-slate-300 uppercase tracking-wide">
-                                            {{ __($type['label']) }}
-                                        </p>
-                                        <p class="text-sm font-extrabold text-white">
-                                            ✓ {{ $categoryStats[$key] ?? 0 }} <span class="text-[10px] text-slate-400 font-normal">nơi</span>
-                                        </p>
-                                    </div>
-                                </div>
-                            @endforeach
-
-                            <div class="bg-slate-950/40 border border-white/5 rounded-2xl p-3 flex items-center gap-3 transition-all hover:border-slate-700/50">
-                                <div class="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 text-sm">
-                                    ⚡
-                                </div>
-                                <div class="space-y-0.5">
-                                    <p class="text-[10px] font-bold text-slate-300 uppercase tracking-wide">{{ __('3f5c49c3-d8c2-48eb-bd0b-9ab3c09a7b09') }}</p>
-                                    <p class="text-sm font-extrabold text-emerald-400">
-                                        {{ $levelTitle }} <span class="text-white">Lv.{{ $userLevel }}</span>
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="relative z-10 space-y-2 pt-2 border-t border-slate-800/40">
-                        <div class="flex justify-between items-center text-[11px]">
-                            <span class="text-slate-300 font-medium">{{ __('674f0f69-bcb4-4147-a74c-d1638056403e') }}</span>
-                            <span class="text-slate-300 font-bold tracking-wide">{{ $visitedCount }} / {{ $totalProvinces }} {{ __('b341740a-7948-4b84-b1ea-cb753168c555') }}</span>
-                        </div>
-                        <div class="w-full bg-slate-950/80 rounded-full h-2.5 p-0.5 overflow-hidden border border-slate-800">
-                            <div class="bg-gradient-to-r from-rose-500 via-rose-400 to-pink-600 h-full rounded-full transition-all duration-1000 ease-out shadow-[0_0_8px_rgba(244,63,94,0.4)]"
-                                style="width: {{ $progressPercentage }}%"></div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="bg-slate-900/50 backdrop-blur-xl border border-white/10 rounded-3xl flex flex-col relative overflow-hidden group/map min-h-[180px]">
-                    <livewire:travel-map :user="Auth::user()"/>
-                </div>
-
-                <a href="{{ route('user.places.create') }}" class="group/box relative overflow-hidden bg-gradient-to-br from-rose-500/10 to-pink-600/10 hover:from-rose-500/20 hover:to-pink-600/20 border border-rose-500/20 hover:border-rose-500/40 rounded-3xl p-5 h-[84px] flex items-center justify-between shadow-lg shadow-rose-500/5 transition-all duration-300">
-                    <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent -translate-x-full group-hover/box:animate-shimmer"></div>
-
-                    <div class="flex items-center gap-3 relative z-10">
-                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-500 to-pink-600 flex items-center justify-center text-lg shadow-md shadow-rose-500/30 transform group-hover/box:scale-105 transition-transform duration-300">
-                            📸
-                        </div>
-                        <div class="space-y-0.5">
-                            <h4 class="text-sm font-bold uppercase tracking-wider text-rose-300">
-                                {{ __('bc400b52-66da-4c71-8f4f-ab7fb95d5816') }}
-                            </h4>
-                            <p class="text-[11px] text-slate-300 font-medium">
-                                {{ __('1873307e-85a1-4804-9f6e-ffb7917b6120') }}
+                    <div class="flex items-center gap-4">
+                        <img src="{{ Auth::user()->avatar_url }}" alt="{{ Auth::user()->name }}"
+                             class="h-16 w-16 md:h-20 md:w-20 rounded-2xl object-cover ring-2 ring-stamp-gold/60 shadow-lg">
+                        <div class="min-w-0 space-y-1">
+                            <h3 class="font-display text-xl md:text-2xl font-semibold truncate">{{ Auth::user()->name }}</h3>
+                            <p class="text-xs text-white/60">
+                                {{ __('ead36fe7-ff95-4c80-a7a5-2b7bb025d3cc') }}
+                                <span class="font-bold text-stamp-gold">{{ $rankTitle }}</span>
+                            </p>
+                            <p class="text-xs text-white/60">
+                                {{ __('3f5c49c3-d8c2-48eb-bd0b-9ab3c09a7b09') }}
+                                <span class="font-bold text-emerald-300">{{ $levelTitle }}</span>
+                                <span class="font-bold">· Lv.{{ $userLevel }}</span>
                             </p>
                         </div>
                     </div>
-                    <div class="text-rose-400 group-hover/box:text-rose-300 transform group-hover/box:translate-x-1 transition-transform duration-300">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-5 h-5">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-                        </svg>
-                    </div>
-                </a>
-            </div>
 
-        </div>
-    @else
-        <div class="relative overflow-hidden bg-gradient-to-br from-[#1e293b]/40 to-[#0f172a]/90 backdrop-blur-md border border-white/5 rounded-3xl p-8 text-center shadow-xl">
-            <div class="absolute -right-16 -bottom-16 w-48 h-48 bg-pink-500/10 rounded-full blur-3xl"></div>
-            <div class="max-w-md mx-auto space-y-4 relative z-10">
-                <div class="text-4xl">🗺️</div>
-                <h3 class="text-xl font-bold text-white">{{ __('8247ceb0-9698-4f33-a8f9-b2fc12703725') }}</h3>
-                <p class="text-sm text-slate-300">
-                    {{ __('881e60b1-8514-497c-9069-9c71d437f312') }}
-                </p>
-                <div class="pt-2">
-                    <a href="{{ route('login') }}" class="inline-block bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 text-white text-sm font-bold px-6 py-2.5 rounded-xl shadow-lg shadow-rose-500/20 transition-transform transform active:scale-95">
-                        {{ __('9d408e1c-f5dd-4041-bbc8-b60007218614') }}
+                    <div class="flex items-end gap-4">
+                        <span class="font-display text-5xl md:text-6xl font-semibold leading-none text-white">
+                            {{ $progressPercentage }}<span class="text-2xl text-rose-400">%</span>
+                        </span>
+                        <span class="pb-1 text-[11px] font-semibold uppercase tracking-wider text-white/50">{{ __('a8f37de3-977d-48d8-8800-486686b83eab') }}</span>
+                    </div>
+
+                    <div class="space-y-2">
+                        <div class="flex justify-between text-[11px] text-white/60">
+                            <span>{{ __('674f0f69-bcb4-4147-a74c-d1638056403e') }}</span>
+                            <span class="font-bold text-white/80">{{ $visitedCount }} / {{ $totalProvinces }} {{ __('b341740a-7948-4b84-b1ea-cb753168c555') }}</span>
+                        </div>
+                        <div class="h-2.5 w-full rounded-full bg-white/10 p-0.5" role="progressbar"
+                             aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $progressPercentage }}"
+                             aria-label="{{ __('a8f37de3-977d-48d8-8800-486686b83eab') }}">
+                            <div class="h-full rounded-full bg-gradient-to-r from-rose-500 to-stamp-gold transition-all duration-1000 ease-out"
+                                 style="width: {{ $progressPercentage }}%"></div>
+                        </div>
+                    </div>
+
+                    <dl class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                        <div class="rounded-2xl bg-white/5 px-3 py-2.5">
+                            <dt class="text-[10px] font-bold uppercase tracking-wide text-white/50">{{ __('461a480e-429e-4391-832b-dee72e19e63b') }}</dt>
+                            <dd class="text-sm font-bold">🗺️ {{ $visitedCount }}/{{ $totalProvinces }}</dd>
+                        </div>
+                        <div class="rounded-2xl bg-white/5 px-3 py-2.5">
+                            <dt class="text-[10px] font-bold uppercase tracking-wide text-white/50">{{ __('cce91598-a9b6-4118-ba60-218690e7c568') }}</dt>
+                            <dd class="text-sm font-bold">📸 {{ $totalPlacesCount }} <span class="text-[10px] font-normal text-white/50">{{ __('c4337ee6-77d1-407a-a35e-6c81169c2ddf') }}</span></dd>
+                        </div>
+                        @foreach(array_slice($checkinTypes, 0, 4, true) as $key => $type)
+                            <div class="rounded-2xl bg-white/5 px-3 py-2.5">
+                                <dt class="text-[10px] font-bold uppercase tracking-wide text-white/50 truncate">{{ __($type['label']) }}</dt>
+                                <dd class="text-sm font-bold">{{ $type['icon'] ?? '📍' }} {{ $categoryStats[$type['label']] ?? 0 }}</dd>
+                            </div>
+                        @endforeach
+                    </dl>
+                </div>
+
+                {{-- Trang phải: các con dấu tỉnh thành --}}
+                <div class="p-5 md:p-8 flex flex-col gap-5 bg-white/[0.03]">
+                    <div class="flex items-center justify-between gap-3">
+                        <p class="text-[10px] font-bold uppercase tracking-[0.3em] text-white/50">Visa · Stamps</p>
+                        <span class="rounded-full border border-rose-400/40 px-2.5 py-0.5 text-[11px] font-semibold text-rose-300">
+                            {{ $visitedCount }} {{ __('b341740a-7948-4b84-b1ea-cb753168c555') }}
+                        </span>
+                    </div>
+
+                    @if(count($visitedProvinces) > 0)
+                        <ul class="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-3 xl:grid-cols-4 gap-3 max-h-[300px] overflow-y-auto pr-1 [scrollbar-width:thin]">
+                            @foreach($visitedProvinces as $i => $provinceName)
+                                <li class="flex justify-center py-1">
+                                    <span class="ck-postmark h-[76px] w-[76px] p-1.5 {{ $stampTones[$i % 4] }} {{ $stampTilts[$i % 6] }}" title="{{ $provinceName }}">
+                                        <span class="text-[7px] tracking-widest opacity-70">Check-in</span>
+                                        <span class="my-0.5 line-clamp-2 text-[10px] leading-tight normal-case">{{ $provinceName }}</span>
+                                        <span class="text-[8px]">✓</span>
+                                    </span>
+                                </li>
+                            @endforeach
+                        </ul>
+                    @else
+                        <div class="flex flex-1 flex-col items-center justify-center gap-4 py-6 text-center">
+                            <div class="flex gap-3" aria-hidden="true">
+                                @for($i = 0; $i < 3; $i++)
+                                    <span class="ck-postmark h-16 w-16 border-white/20 text-white/20 {{ $stampTilts[$i] }}">
+                                        <i class="fa-solid fa-location-dot"></i>
+                                    </span>
+                                @endfor
+                            </div>
+                            <p class="max-w-xs text-xs text-white/60">{{ __('1873307e-85a1-4804-9f6e-ffb7917b6120') }}</p>
+                        </div>
+                    @endif
+
+                    <a href="{{ route('user.places.create') }}"
+                       class="mt-auto group/box flex items-center justify-between gap-3 rounded-2xl bg-rose-500 px-4 py-3 font-semibold text-white shadow-lg shadow-rose-500/30 transition hover:bg-rose-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-white">
+                        <span class="flex items-center gap-3">
+                            <i class="fa-solid fa-stamp text-lg" aria-hidden="true"></i>
+                            <span>
+                                <span class="block text-sm">{{ __('bc400b52-66da-4c71-8f4f-ab7fb95d5816') }}</span>
+                                <span class="block text-[11px] font-normal text-white/80">{{ __('1873307e-85a1-4804-9f6e-ffb7917b6120') }}</span>
+                            </span>
+                        </span>
+                        <i class="fa-solid fa-arrow-right transition-transform group-hover/box:translate-x-1" aria-hidden="true"></i>
                     </a>
                 </div>
             </div>
-        </div>
+        </article>
+    @else
+        {{-- Bìa hộ chiếu (chưa đăng nhập) --}}
+        <article class="relative h-full overflow-hidden rounded-3xl bg-ink px-6 py-10 md:px-12 md:py-14 text-white shadow-[0_25px_50px_-20px_rgba(14,24,48,0.6)]">
+            <div class="pointer-events-none absolute inset-0 opacity-[0.07]" aria-hidden="true"
+                 style="background-image: repeating-radial-gradient(circle at 100% 0, #fff 0 1px, transparent 1px 14px);"></div>
+            <div class="pointer-events-none absolute -right-4 -bottom-6 hidden sm:flex gap-3 opacity-80" aria-hidden="true">
+                <span class="ck-postmark h-24 w-24 border-rose-400/70 text-rose-300 text-[9px]">Hà Giang<span class="text-[7px] mt-1">✓</span></span>
+                <span class="ck-postmark h-24 w-24 border-stamp-gold/70 text-stamp-gold text-[9px] rotate-6">Đà Lạt<span class="text-[7px] mt-1">✓</span></span>
+            </div>
+
+            <div class="relative max-w-lg space-y-5">
+                <div class="flex h-14 w-14 items-center justify-center rounded-full border-2 border-stamp-gold text-stamp-gold">
+                    <i class="fa-solid fa-earth-asia text-2xl" aria-hidden="true"></i>
+                </div>
+                <h3 class="font-display text-2xl md:text-3xl font-semibold leading-tight">{{ __('8247ceb0-9698-4f33-a8f9-b2fc12703725') }}</h3>
+                <p class="text-sm leading-relaxed text-white/70">{{ __('881e60b1-8514-497c-9069-9c71d437f312') }}</p>
+                <a href="{{ route('login') }}"
+                   class="inline-flex items-center gap-2 rounded-xl bg-stamp-gold px-6 py-3 text-sm font-bold text-ink shadow-lg shadow-black/20 transition hover:brightness-110 active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-white">
+                    <i class="fa-solid fa-passport" aria-hidden="true"></i> {{ __('9d408e1c-f5dd-4041-bbc8-b60007218614') }}
+                </a>
+            </div>
+        </article>
     @endauth
-
-    <style>
-        .scrollbar-thin::-webkit-scrollbar { width: 4px; }
-        .scrollbar-thin::-webkit-scrollbar-track { bg: transparent; }
-        .scrollbar-thin::-webkit-scrollbar-thumb { background: #334155; border-radius: 99px; }
-        .scrollbar-thin::-webkit-scrollbar-thumb:hover { background: #f43f5e; }
-
-        @keyframes shimmer { 100% { transform: translateX(100%); } }
-        .animate-shimmer { animation: shimmer 1.5s infinite; }
-    </style>
 </div>
