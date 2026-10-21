@@ -141,6 +141,26 @@
         @apply absolute -top-2.5 left-1/2 z-10 h-5 w-14 -translate-x-1/2 rotate-[-4deg] bg-paper-200/90 shadow-sm;
     }
 
+    /* Giấy kẻ dòng của sổ tay */
+    .ck-ruled {
+        background-color: #fff;
+        background-image: repeating-linear-gradient(to bottom, transparent 0 27px, rgba(20, 33, 61, 0.07) 27px 28px);
+    }
+
+    /* Gáy lò xo: dải màu mực đục lỗ */
+    .ck-spiral {
+        background-color: theme('colors.ink.DEFAULT');
+        background-image: radial-gradient(circle at 50% 50%, theme('colors.paper.DEFAULT') 0 3.5px, transparent 4px);
+        background-size: 100% 18px;
+        background-repeat: repeat-y;
+        background-position: center 6px;
+    }
+
+    /* Dải ruy-băng đánh dấu trang */
+    .ck-ribbon {
+        clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+    }
+
     /* Focus rõ ràng cho bàn phím */
     .ck-focus {
         @apply focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:ring-offset-2 focus-visible:ring-offset-paper;
