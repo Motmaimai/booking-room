@@ -41,9 +41,6 @@
             "description": "Nền tảng đặt phòng khách sạn và khám phá địa điểm du lịch, check-in sống ảo tại Việt Nam."
         }
         </script>
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet">
     @endpush
 
     @php $isHotelOwner = auth()->check() && auth()->user()->hasRole('hotel_owner'); @endphp
