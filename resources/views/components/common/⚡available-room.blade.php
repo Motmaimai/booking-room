@@ -31,106 +31,114 @@ new class extends Component
 };
 ?>
 
-<div class="group flex flex-col md:flex-row bg-white border border-gray-100 rounded-[2rem] overflow-hidden hover:shadow-xl transition-all duration-500">
+@php
+    $roomImg = $room->images->where('is_primary', true)->first() ?? $room->images->first();
+    $photoCount = $room->images->count();
+    $user = auth()->user();
+    $canBook = $user && $user->hasRole('user');
+    $fewLeft = $room->available_count < 3;
+@endphp
 
-    <div class="md:w-1/3 aspect-[4/3] md:aspect-auto relative overflow-hidden cursor-zoom-in"
-        wire:click="openRoomSlider('{{ $room->id }}')">
-        @php $roomImg = $room->images->where('is_primary', true)->first() ?? $room->images->first(); @endphp
-        <img src="{{ $roomImg ? Storage::url($roomImg->image) : 'https://picsum.photos/seed/'.$room->id.'/400/300' }}"
-                class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
-
-        <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2 text-white font-black text-xs uppercase tracking-widest">
-            <i class="fa-solid fa-images text-lg animate-pulse"></i>
-            {{ __('6001170d-1b14-47aa-baa3-86b20a59649d') }} ({{ $room->images->count() }})
-        </div>
-    </div>
-
-    <div class="p-8 flex-1 flex flex-col justify-between">
-        <div>
-            <div class="flex justify-between items-start mb-2">
-                <h3 class="text-xl font-black uppercase tracking-tighter">{{ $room->name }}</h3>
-                <span class="text-rose-500 font-black text-lg">₫{{ number_format($room->base_price, 0, ',', '.') }} <span class="text-xs text-gray-400 font-bold tracking-widest">{{ __('8f0c02c2-6c93-4483-b5ee-95f2c777114d') }}</span></span>
-            </div>
-
-            <div class="flex gap-4 text-[10px] font-black uppercase text-gray-400 tracking-widest mb-4 items-center">
-                <span><i class="fa-solid fa-user-group mr-1 text-rose-400"></i> {{ $room->max_adults }} {{ __('425c98a9-79f0-4814-b8af-808a9ec51a17') }}</span>
-                <span><i class="fa-solid fa-bed mr-1 text-rose-400"></i> {{ $room->beds }} {{ __('fb0a3ca2-6691-42a4-bbb1-b31ff06acc88') }}</span>
-                <span><i class="fa-solid fa-bath w-5 text-rose-400"></i> {{ $room->bathrooms }} {{ __('23001977-6810-43aa-beca-1de7a2790041') }}</span>
-                <span><i class="fa-solid fa-maximize mr-1 text-rose-400"></i> {{ $room->room_size }} m²</span>
-
-                <span class="flex items-center px-2 py-1 rounded-md {{ $room->available_count < 3 ? 'bg-rose-50 text-rose-600 animate-pulse' : 'bg-green-50 text-green-600' }}">
-                    <i class="fa-solid fa-door-open mr-1"></i>
+<article class="group drop-shadow-[0_16px_26px_rgba(20,33,61,0.12)]">
+    <div class="ck-ticket flex flex-col rounded-[1.75rem] bg-white" style="--ck-notch: calc(100% - 4.75rem)">
+        <div class="flex flex-col md:flex-row">
+            <button type="button" wire:click="openRoomSlider" @disabled($photoCount === 0)
+                class="ck-focus relative m-2.5 aspect-[4/3] shrink-0 overflow-hidden rounded-[1.25rem] bg-paper-100 enabled:cursor-zoom-in md:mr-0 md:aspect-auto md:w-2/5 md:min-h-[15rem]"
+                aria-label="{{ __('6001170d-1b14-47aa-baa3-86b20a59649d') }}: {{ $room->name }} ({{ $photoCount }})">
+                @if($roomImg)
+                    <img src="{{ Storage::url($roomImg->image) }}" alt="{{ $room->name }}" loading="lazy"
+                        class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" onerror="this.remove()">
+                @else
+                    <span class="absolute inset-0 flex items-center justify-center text-4xl text-ink/15" aria-hidden="true"><i class="fa-solid fa-bed"></i></span>
+                @endif
+                <span class="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold shadow-sm {{ $fewLeft ? 'bg-rose-500 text-white' : 'bg-white/95 text-emerald-700' }}">
+                    <i class="fa-solid fa-door-open text-[10px]" aria-hidden="true"></i>
                     {{ __('a8c58b05-7dd7-40d5-9a80-ba9258dc9dd8') }} {{ $room->available_count }} {{ __('25cb0fe5-e045-4bbf-aea6-2209fa423950') }}
                 </span>
-            </div>
-            <div class="flex gap-1.5 mt-2">
-                @foreach(['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'] as $dIndex => $dayLabel)
-                    @php
-                        $price = $room->prices->firstWhere('day_of_week', $dIndex);
-                        $isWeekend = ($dIndex === 0 || $dIndex === 6);
-                    @endphp
+                @if($photoCount > 0)
+                    <span class="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-ink/70 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur">
+                        <i class="fa-solid fa-images text-[10px]" aria-hidden="true"></i> {{ $photoCount }}
+                    </span>
+                @endif
+            </button>
 
-                    <div class="flex-1 text-[9px] text-center border rounded-lg p-1 transition-colors
-                        {{ $isWeekend
-                            ? 'border-rose-300 bg-rose-100'
-                            : ($price ? 'border-gray-200 bg-white' : 'border-gray-100 bg-gray-50')
-                        }}">
-                        <span class="block font-bold {{ $isWeekend ? 'text-rose-700' : 'text-gray-400' }}">
-                            {{ $dayLabel }}
-                        </span>
-                        <span class="block font-bold {{ $isWeekend ? 'text-rose-600' : 'text-gray-600' }}">
-                            {{ $price ? number_format($price->price/1000, 0) : number_format($room->base_price/1000, 0) }}k
-                        </span>
-                    </div>
-                @endforeach
-            </div>
-            @if($room->amenities->isNotEmpty())
-                <label class="block text-[9px] font-bold text-gray-400 uppercase tracking-widest mt-2">
-                    {{ __('3e2126d2-f85b-46d7-997b-41333c51bb6c') }}
-                </label>
-                <div class="flex flex-wrap gap-2 mb-6">
-                    @foreach($room->amenities->take(6) as $amenity)
-                        <div class="flex items-center gap-1.5 bg-gray-50 border border-gray-100 px-2 py-1 rounded-lg">
-                            <i class="{{ $amenity->icon }} text-rose-400 text-[10px]"></i>
-                            <span class="text-[9px] font-bold text-gray-600 uppercase tracking-wider">
-                                {{ $amenity->name }}
-                            </span>
-                        </div>
-                    @endforeach
+            <div class="flex min-w-0 flex-1 flex-col px-5 pb-5 pt-3 md:px-6 md:pt-5">
+                <p class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-rose-500">
+                    <i class="fa-solid fa-key" aria-hidden="true"></i> {{ __('956b954b-136d-4eec-89de-de8bd911f093') }}
+                </p>
+                <h3 class="mt-1 font-display text-xl font-semibold leading-snug text-ink md:text-2xl">{{ $room->name }}</h3>
 
-                    @if($room->amenities->count() > 6)
-                        <div class="flex items-center px-2 py-1 text-[9px] font-bold text-gray-400">
-                            +{{ $room->amenities->count() - 6 }} {{ __('tiện ích khác') }}
-                        </div>
+                <ul class="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-ink/70">
+                    <li class="flex items-center gap-1.5"><i class="fa-solid fa-user-group text-rose-400" aria-hidden="true"></i> {{ $room->max_adults }} {{ __('425c98a9-79f0-4814-b8af-808a9ec51a17') }}</li>
+                    <li class="flex items-center gap-1.5"><i class="fa-solid fa-bed text-rose-400" aria-hidden="true"></i> {{ $room->beds }} {{ __('fb0a3ca2-6691-42a4-bbb1-b31ff06acc88') }}</li>
+                    <li class="flex items-center gap-1.5"><i class="fa-solid fa-bath text-rose-400" aria-hidden="true"></i> {{ $room->bathrooms }} {{ __('23001977-6810-43aa-beca-1de7a2790041') }}</li>
+                    @if($room->room_size)
+                        <li class="flex items-center gap-1.5"><i class="fa-solid fa-maximize text-rose-400" aria-hidden="true"></i> {{ $room->room_size }} m²</li>
                     @endif
-                </div>
-            @endif
-            <p class="text-gray-500 text-sm line-clamp-2 italic mb-6">{{ $room->description }}</p>
+                </ul>
 
+                {{-- Lịch giá trong tuần --}}
+                <div class="mt-4">
+                    <p class="mb-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-ink/40">{{ __('a3e16580-4ae2-4320-8241-5b4213cdae05') }}</p>
+                    <ol class="grid grid-cols-7 gap-1">
+                        @foreach(['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'] as $dIndex => $dayLabel)
+                            @php
+                                $price = $room->prices->firstWhere('day_of_week', $dIndex);
+                                $isWeekend = ($dIndex === 0 || $dIndex === 6);
+                            @endphp
+                            <li class="rounded-lg px-0.5 py-1 text-center text-[10px] leading-tight ring-1 {{ $isWeekend ? 'bg-rose-50 ring-rose-200' : 'bg-paper-50 ring-paper-300' }}">
+                                <span class="block font-bold {{ $isWeekend ? 'text-rose-600' : 'text-ink/40' }}">{{ $dayLabel }}</span>
+                                <span class="block font-semibold tabular-nums {{ $isWeekend ? 'text-rose-700' : 'text-ink/70' }}">{{ $price ? number_format($price->price/1000, 0) : number_format($room->base_price/1000, 0) }}k</span>
+                            </li>
+                        @endforeach
+                    </ol>
+                </div>
+
+                @if($room->amenities->isNotEmpty())
+                    <ul class="mt-4 flex flex-wrap gap-1.5" aria-label="{{ __('3e2126d2-f85b-46d7-997b-41333c51bb6c') }}">
+                        @foreach($room->amenities->take(6) as $amenity)
+                            <li class="inline-flex items-center gap-1.5 rounded-full bg-paper-100 px-2.5 py-1 text-[11px] font-semibold text-ink/70 ring-1 ring-paper-300">
+                                <i class="{{ $amenity->icon }} text-[10px] text-rose-400" aria-hidden="true"></i> {{ $amenity->name }}
+                            </li>
+                        @endforeach
+                        @if($room->amenities->count() > 6)
+                            <li class="px-1.5 py-1 text-[11px] font-bold text-ink/40">+{{ $room->amenities->count() - 6 }}</li>
+                        @endif
+                    </ul>
+                @endif
+
+                @if($room->description)
+                    <p class="mt-3 line-clamp-2 font-hand text-lg leading-snug text-ink/60">“{{ $room->description }}”</p>
+                @endif
+            </div>
         </div>
 
-        @php
-            $user = auth()->user();
-            $canBook = $user && $user->hasRole('user');
-        @endphp
+        <div class="ck-perforation mx-5" aria-hidden="true"></div>
 
-        @if($canBook)
-            <a href="{{ route('hotel.booking', ['id' => $room->id, 'checkin' => $checkIn, 'checkout' => $checkOut]) }}"
-            class="w-full py-4 bg-gray-900 text-white text-center text-xs font-black uppercase tracking-[0.2em] rounded-xl hover:bg-rose-500 transition-colors shadow-lg shadow-gray-200">
-                {{ __('dbd62bc8-5702-46b0-9d24-95fa21629b54') }}
-            </a>
-        @elseif($user && $user->hasRole('hotel_owner'))
-            <button type="button"
-                    wire:click="notifyRestricted"
-                    class="w-full py-4 bg-gray-100 text-gray-400 text-center text-xs font-black uppercase tracking-[0.2em] rounded-xl cursor-not-allowed">
-                {{ __('e0448367-571d-42f4-9076-b736a9d07b58') }}
-            </button>
-        @else
-            <a href="{{ route('login') }}"
-            class="w-full py-4 bg-gray-900 text-white text-center text-xs font-black uppercase tracking-[0.2em] rounded-xl hover:bg-rose-500 transition-colors">
-                {{ __('7e9e66ab-ed16-4abf-9aa5-126b2146ac52') }}
-            </a>
-        @endif
+        <div class="flex h-[4.75rem] items-center justify-between gap-3 px-5 md:px-6">
+            <div class="min-w-0">
+                <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-ink/40">{{ __('1eccad5f-65a6-4c33-8a87-d4bb04dfef08') }}</p>
+                <p class="whitespace-nowrap font-display text-lg font-semibold text-ink sm:text-xl">₫{{ number_format($room->base_price, 0, ',', '.') }}<span class="ml-1 font-sans text-[11px] font-medium text-ink/40">/ {{ __('90e3462a-ede9-441e-a08b-e3987e0e56f6') }}</span></p>
+            </div>
 
+            @if($canBook)
+                <a href="{{ route('hotel.booking', ['id' => $room->id, 'checkin' => $checkIn, 'checkout' => $checkOut]) }}"
+                    class="ck-focus inline-flex shrink-0 items-center gap-1.5 rounded-full bg-rose-500 px-5 py-3 text-xs font-bold text-white shadow-lg shadow-rose-500/25 transition hover:bg-rose-600">
+                    {{ __('dbd62bc8-5702-46b0-9d24-95fa21629b54') }}
+                    <i class="fa-solid fa-arrow-right text-[10px]" aria-hidden="true"></i>
+                </a>
+            @elseif($user && $user->hasRole('hotel_owner'))
+                <button type="button" wire:click="notifyRestricted" aria-disabled="true"
+                    class="inline-flex shrink-0 cursor-not-allowed items-center rounded-full bg-paper-100 px-4 py-3 text-xs font-bold text-ink/40">
+                    {{ __('e0448367-571d-42f4-9076-b736a9d07b58') }}
+                </button>
+            @else
+                <a href="{{ route('login') }}"
+                    class="ck-focus inline-flex shrink-0 items-center gap-1.5 rounded-full bg-ink px-4 py-3 text-xs font-bold text-white transition hover:bg-rose-500">
+                    <i class="fa-solid fa-right-to-bracket text-[10px]" aria-hidden="true"></i>
+                    {{ __('7e9e66ab-ed16-4abf-9aa5-126b2146ac52') }}
+                </a>
+            @endif
+        </div>
     </div>
-</div>
+</article>

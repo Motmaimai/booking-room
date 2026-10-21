@@ -126,333 +126,412 @@ new class extends Component {
 
 }; ?>
 
-<div class="max-w-[1200px] mx-auto">
-    <div class="mb-6">
-        <h1 class="text-2xl sm:text-4xl font-black text-gray-900 uppercase tracking-tighter leading-tight flex items-center gap-2 flex-wrap">
-            <span>{{ $hotel->name }}</span>
-            @if($hotel->owner->is_verified)
-                <span class="flex items-center" title="Thành viên uy tín">
-                    <i class="fa-solid fa-circle-check text-rose-500 text-xl sm:text-2xl"></i>
-                </span>
+@php
+    $images = $hotel->images->sortByDesc('is_primary')->values();
+    $sideImages = $images->slice(1, 4)->values();
+    $sideCount = $sideImages->count();
+    $extraPhotos = max(0, $images->count() - 5);
+    $provinceName = $hotel->province?->name;
+    $fullAddress = collect([$hotel->address, $hotel->district, $provinceName])->filter()->implode(', ');
+    $mapUrl = ($hotel->lat && $hotel->lng)
+        ? 'https://www.google.com/maps/search/?api=1&query=' . $hotel->lat . ',' . $hotel->lng
+        : 'https://www.google.com/maps/search/?api=1&query=' . urlencode($hotel->name . ', ' . $fullAddress);
+    $minPrice = $hotel->roomTypes->min('base_price');
+    $owner = $hotel->owner;
+    // Bố cục ô ảnh phụ trên desktop theo số lượng ảnh thực có (không còn ô trống xám)
+    $sideSpan = fn ($i) => match ($sideCount) {
+        1 => 'md:col-span-2 md:row-span-2',
+        2 => 'md:col-span-2',
+        3 => $i === 2 ? 'md:col-span-2' : 'md:col-span-1',
+        default => 'md:col-span-1',
+    };
+    $mobileCols = ['grid-cols-1', 'grid-cols-1', 'grid-cols-2', 'grid-cols-3', 'grid-cols-4'][$sideCount];
+@endphp
+
+<div class="max-w-7xl mx-auto">
+
+    {{-- ============ ĐẦU TRANG: TÊN CHỖ NGHỈ ============ --}}
+    <header class="relative mb-6 md:mb-8">
+        <nav aria-label="{{ __('b6e7aea5-7116-4e28-bdf5-de487f771ff1') }}" class="mb-3 flex items-center gap-2 text-xs font-semibold text-ink/50">
+            <a href="{{ route('hotel.index') }}" class="ck-focus rounded hover:text-rose-500">{{ __('436fb64c-0543-4bf7-8de8-021bc8159992') }}</a>
+            @if($provinceName)
+                <i class="fa-solid fa-chevron-right text-[8px]" aria-hidden="true"></i>
+                <span>{{ $provinceName }}</span>
             @endif
-        </h1>
+        </nav>
 
-        <div class="flex items-center gap-3 sm:gap-4 mt-2 sm:mt-3 text-xs sm:text-sm font-bold flex-wrap">
-            <div class="flex items-center gap-1 text-[#fb7185]">
-                @for($i = 0; $i < $hotel->star_rating; $i++)
-                    <i class="fa-solid fa-star text-[10px]"></i>
-                @endfor
-                <span class="ml-1 text-gray-900">{{ $hotel->star_rating }} {{ __('be64ffd3-adfd-41df-8abc-dc2b0e2955d9') }}</span>
-            </div>
-            <span class="text-gray-400 font-medium">•</span>
-            <span class="underline text-gray-500 decoration-rose-300 decoration-2 underline-offset-4 cursor-pointer hover:text-rose-500 transition-colors text-xs sm:text-sm leading-relaxed">
-                {{ $hotel->address }}{{ $hotel->district ? ', ' . $hotel->district : '' }}{{ $hotel->province ? ', ' . $hotel->province->name : '' }}
-            </span>
-        </div>
+        <div class="flex items-start justify-between gap-6">
+            <div class="min-w-0 space-y-3">
+                <span class="ck-eyebrow">{{ __('4f0142ef-2e9f-496e-a02f-6e919a7bd6b7') }}</span>
+                <h1 class="ck-heading text-[2rem] sm:text-4xl lg:text-5xl">
+                    {{ $hotel->name }}
+                    @if($owner?->is_verified)
+                        <i class="fa-solid fa-circle-check align-middle text-xl text-rose-500 sm:text-2xl" title="{{ __('d8f7ff06-a8dc-408d-8d18-bdbde2e9a281') }}" aria-hidden="true"></i>
+                        <span class="sr-only">{{ __('d8f7ff06-a8dc-408d-8d18-bdbde2e9a281') }}</span>
+                    @endif
+                </h1>
 
-        <div class="mt-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-[13px] bg-white shadow-xl shadow-gray-100 p-4 rounded-2xl border border-gray-100">
-            <div class="flex items-center gap-2 text-gray-600">
-                <span class="font-bold text-gray-900">{{ __('Chủ sở hữu') }}:</span>
-                <span class="text-gray-700 font-medium">{{ $hotel->owner->name }}</span>
-            </div>
-
-            <div class="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-5 text-gray-500 pt-2 sm:pt-0 border-t sm:border-t-0 border-gray-100">
-                <a href="mailto:{{ $hotel->owner->email }}" class="flex items-center gap-2 hover:text-rose-500 transition-colors truncate max-w-full">
-                    <i class="fa-regular fa-envelope text-gray-400 shrink-0"></i>
-                    <span class="truncate">{{ $hotel->owner->email }}</span>
-                </a>
-                <a href="tel:{{ $hotel->owner->phone }}" class="flex items-center gap-2 hover:text-rose-500 transition-colors shrink-0">
-                    <i class="fa-solid fa-phone-flip text-gray-400 shrink-0"></i>
-                    <span class="font-semibold text-gray-800">{{ $hotel->owner->phone }}</span>
-                </a>
-            </div>
-        </div>
-    </div>
-
-    <div class="grid grid-cols-2 md:grid-cols-4 grid-rows-2 gap-2 h-[300px] md:h-[500px] rounded-3xl overflow-hidden mb-8 shadow-xl shadow-gray-200/50">
-        @php
-            $images = $hotel->images->sortByDesc('is_primary')->values();
-        @endphp
-
-        <div class="col-span-2 row-span-1 md:row-span-2 bg-gray-100 relative group cursor-zoom-in overflow-hidden"
-            wire:click="openLightbox('{{ Storage::url($images[0]->image ?? '') }}')">
-            @if(isset($images[0]))
-                <img src="{{ Storage::url($images[0]->image) }}" class="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105">
-            @else
-                <div class="w-full h-full flex items-center justify-center bg-gray-50"><i class="fa-regular fa-image text-gray-200 text-3xl"></i></div>
-            @endif
-        </div>
-
-        @for($i = 1; $i <= 4; $i++)
-            <div class="col-span-1 row-span-1 bg-gray-100 relative group overflow-hidden cursor-zoom-in"
-                @if(isset($images[$i])) wire:click="openLightbox('{{ Storage::url($images[$i]->image) }}')" @endif>
-                @if(isset($images[$i]))
-                    <img src="{{ Storage::url($images[$i]->image) }}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
-                @else
-                    <div class="w-full h-full flex items-center justify-center bg-gray-50"><i class="fa-regular fa-image text-gray-200 text-xl"></i></div>
-                @endif
-            </div>
-        @endfor
-    </div>
-
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-12">
-        <div class="md:col-span-2">
-            <div class="border-b border-gray-100 pb-10 mb-10">
-                <h2 class="text-2xl font-black mb-4 uppercase tracking-tight text-gray-900">{{ __('a986fcdc-77de-4b98-a950-07be31eb1113') }}</h2>
-                <div class="text-gray-600 leading-relaxed text-sm bg-gray-50 p-6 rounded-[2rem] border border-gray-100 italic" style="white-space: pre-line;">
-                    {{ $hotel->description ?: 'Chưa có mô tả chi tiết cho khách sạn này.' }}
+                <div class="flex flex-wrap items-center gap-2 text-sm">
+                    @if($hotel->star_rating)
+                        <span class="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 font-bold text-ink shadow-sm ring-1 ring-paper-300">
+                            <span class="flex gap-0.5 text-[10px] text-amber-500" aria-hidden="true">
+                                @for($i = 0; $i < $hotel->star_rating; $i++)<i class="fa-solid fa-star"></i>@endfor
+                            </span>
+                            {{ $hotel->star_rating }} {{ __('be64ffd3-adfd-41df-8abc-dc2b0e2955d9') }}
+                        </span>
+                    @endif
+                    @if($fullAddress)
+                        <a href="{{ $mapUrl }}" target="_blank" rel="noopener"
+                            class="ck-focus inline-flex min-w-0 items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-ink/70 shadow-sm ring-1 ring-paper-300 transition hover:text-rose-600 hover:ring-rose-300">
+                            <i class="fa-solid fa-location-dot text-rose-500" aria-hidden="true"></i>
+                            <span class="truncate">{{ $fullAddress }}</span>
+                            <span class="sr-only">({{ __('57bd1898-aa52-43b6-8fff-fff947f89284') }})</span>
+                        </a>
+                    @endif
                 </div>
             </div>
 
-            <div class="border-b border-gray-100 pb-10 mb-10">
-                <h2 class="text-xl font-black mb-6 uppercase tracking-tight">{{ __('d3380cd3-d9a1-437d-a8fc-494eae271308') }}</h2>
-                <div class="grid grid-cols-2 gap-4">
-                    @foreach($hotel->amenities as $amenity)
-                        <div class="flex items-center gap-4 p-4 bg-white border border-gray-100 rounded-2xl hover:border-rose-200 hover:shadow-md transition-all group">
-                            <div class="w-12 h-12 rounded-xl bg-rose-50 flex items-center justify-center text-rose-500 group-hover:bg-rose-500 group-hover:text-white transition-colors">
-                                <i class="{{ $amenity->icon }} text-xl"></i>
+            <div class="hidden sm:flex ck-postmark h-24 w-24 shrink-0 border-rose-400 bg-paper/70 text-rose-500" aria-hidden="true">
+                <span class="text-[8px] tracking-widest">Check-in</span>
+                <span class="mt-1 max-w-[5rem] font-display text-xs leading-tight normal-case line-clamp-2">{{ $provinceName ?? 'Việt Nam' }}</span>
+                <span class="mt-1 text-[7px] tracking-widest">{{ now()->format('d.m.Y') }}</span>
+            </div>
+        </div>
+    </header>
+
+    {{-- ============ ALBUM ẢNH ============ --}}
+    <section aria-label="{{ __('eb5e8560-66b0-4491-b199-360c4a31bc5b') }}" class="mb-10 md:mb-14 rounded-[1.75rem] bg-white p-2 md:p-3 shadow-[0_18px_40px_-24px_rgba(20,33,61,0.45)] ring-1 ring-ink/5">
+        @if($images->isEmpty())
+            <div class="flex h-56 md:h-80 flex-col items-center justify-center gap-3 rounded-[1.25rem] bg-paper-100 text-ink/40">
+                <i class="fa-solid fa-hotel text-4xl" aria-hidden="true"></i>
+                <p class="font-hand text-2xl">{{ __('f1d14ef8-d4ba-4642-800b-f65f35a9a114') }}</p>
+            </div>
+        @else
+            <div class="grid {{ $mobileCols }} gap-2 md:h-[460px] md:grid-cols-4 md:grid-rows-2">
+                <button type="button" wire:click="openLightbox('{{ Storage::url($images[0]->image) }}')"
+                    class="ck-focus group relative col-span-full h-60 sm:h-72 overflow-hidden rounded-[1.25rem] bg-paper-100 md:h-auto md:row-span-2 {{ $sideCount ? 'md:col-span-2' : 'md:col-span-4' }}"
+                    aria-label="{{ __('4efcc25a-a046-49a0-a297-7ef9a0bb9caf') }} 1">
+                    <img src="{{ Storage::url($images[0]->image) }}" alt="{{ $hotel->name }}" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105">
+                    <span class="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1.5 text-xs font-bold text-ink shadow backdrop-blur">
+                        <i class="fa-solid fa-camera-retro text-rose-500" aria-hidden="true"></i>
+                        {{ $images->count() }} {{ __('1c215f73-4580-4fcf-87b3-bdeb79a984db') }}
+                    </span>
+                </button>
+
+                @foreach($sideImages as $i => $img)
+                    <button type="button" wire:click="openLightbox('{{ Storage::url($img->image) }}')" wire:key="hd-side-{{ $img->id }}"
+                        class="ck-focus group relative col-span-1 aspect-[4/3] overflow-hidden rounded-xl bg-paper-100 md:aspect-auto md:rounded-[1.25rem] {{ $sideSpan($i) }}"
+                        aria-label="{{ __('4efcc25a-a046-49a0-a297-7ef9a0bb9caf') }} {{ $i + 2 }}">
+                        <img src="{{ Storage::url($img->image) }}" alt="" loading="lazy" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110">
+                        @if($loop->last && $extraPhotos > 0)
+                            <span class="absolute inset-0 flex items-center justify-center bg-ink/55 font-display text-xl font-semibold text-white md:text-3xl">+{{ $extraPhotos }}</span>
+                        @endif
+                    </button>
+                @endforeach
+            </div>
+        @endif
+    </section>
+
+    {{-- ============ NỘI DUNG + VÉ GIỮ CHỖ ============ --}}
+    <div class="grid grid-cols-1 gap-10 lg:grid-cols-3 lg:gap-12">
+
+        {{-- Vé giữ chỗ (trên mobile đứng ngay sau album) --}}
+        <aside aria-labelledby="hd-book-title" class="order-1 lg:order-2 lg:col-start-3 lg:row-start-1">
+            <div class="lg:sticky lg:top-24">
+                <div class="drop-shadow-[0_22px_36px_rgba(20,33,61,0.16)]">
+                    <div class="ck-ticket rounded-[2rem] bg-white" style="--ck-notch: 8rem">
+                        <div class="flex h-32 items-center justify-between gap-4 px-6 md:px-7">
+                            <div class="min-w-0">
+                                <p id="hd-book-title" class="text-[10px] font-bold uppercase tracking-[0.2em] text-ink/40">{{ __('0b234461-dbec-4102-8722-3008ef59815d') }}</p>
+                                @if($minPrice)
+                                    <p class="mt-1 font-display text-3xl font-semibold text-ink md:text-[2.1rem]">₫{{ number_format($minPrice, 0, ',', '.') }}</p>
+                                    <p class="text-xs text-ink/50">{{ __('8e4b8f42-6b6a-4e17-ae30-9c780a04744b') }}</p>
+                                @else
+                                    <p class="mt-1 font-display text-2xl font-semibold text-rose-600">{{ __('2c64dc26-1755-40f2-aba7-bb6b41102488') }}</p>
+                                @endif
                             </div>
-                            <span class="text-sm font-bold text-gray-700 uppercase tracking-tighter">{{ $amenity->name }}</span>
+                            <span class="ck-postmark h-16 w-16 shrink-0 border-stamp-teal text-stamp-teal" aria-hidden="true">
+                                <i class="fa-solid fa-bed text-base"></i>
+                                <span class="mt-1 text-[7px] tracking-widest">Stay</span>
+                            </span>
                         </div>
-                    @endforeach
+
+                        <div class="ck-perforation mx-6" aria-hidden="true"></div>
+
+                        <form wire:submit="checkAvailability" class="space-y-3 px-5 pb-6 pt-5 md:px-6" novalidate>
+                            <div x-data="{
+                                    init() {
+                                        flatpickr($refs.dateRange, {
+                                            mode: 'range',
+                                            minDate: 'today',
+                                            dateFormat: 'd/m/Y',
+                                            locale: { rangeSeparator: '  →  ' },
+                                            defaultDate: [$wire.checkIn, $wire.checkOut].filter(Boolean).map((d) => flatpickr.parseDate(d, 'Y-m-d')),
+                                            onChange: (selectedDates) => {
+                                                if (selectedDates.length === 2) {
+                                                    $wire.set('checkIn', flatpickr.formatDate(selectedDates[0], 'Y-m-d'));
+                                                    $wire.set('checkOut', flatpickr.formatDate(selectedDates[1], 'Y-m-d'));
+                                                }
+                                            }
+                                        });
+                                    }
+                                }"
+                                class="rounded-2xl border border-paper-300 bg-paper-50 px-4 py-3 transition focus-within:border-rose-400 focus-within:ring-4 focus-within:ring-rose-500/10 @error('checkIn') border-rose-400 @enderror @error('checkOut') border-rose-400 @enderror">
+                                <label for="hd-dates" class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-ink/50">
+                                    <i class="fa-regular fa-calendar text-rose-500" aria-hidden="true"></i>
+                                    {{ __('936f3b0b-3361-46c1-a0aa-55ecbf3a1335') }}
+                                </label>
+                                <div wire:ignore>
+                                    <input id="hd-dates" x-ref="dateRange" type="text" readonly
+                                        class="mt-1 w-full cursor-pointer border-0 bg-transparent p-0 text-sm font-bold text-ink placeholder:text-ink/30 focus:ring-0"
+                                        placeholder="{{ __('5a1e1ba2-3218-4dbb-944a-b7d7e66cb730') }}">
+                                </div>
+                            </div>
+                            @error('checkIn') <p class="px-1 text-xs font-semibold text-rose-600" role="alert">{{ $message }}</p> @enderror
+                            @error('checkOut') <p class="px-1 text-xs font-semibold text-rose-600" role="alert">{{ $message }}</p> @enderror
+
+                            <div class="relative rounded-2xl border border-paper-300 bg-paper-50 px-4 py-3 transition focus-within:border-rose-400 focus-within:ring-4 focus-within:ring-rose-500/10"
+                                x-data="{
+                                    open: false,
+                                    selected: @entangle('guests') || 2
+                                }"
+                                @click.outside="open = false" @keydown.escape="open = false">
+                                <span id="hd-guests-label" class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-ink/50">
+                                    <i class="fa-solid fa-user-group text-rose-500" aria-hidden="true"></i>
+                                    {{ __('1f7ec6ba-3d3e-47ee-9101-e52c4b6a6595') }}
+                                </span>
+                                <button type="button" @click="open = !open" :aria-expanded="open.toString()" aria-haspopup="listbox" aria-labelledby="hd-guests-label hd-guests-value"
+                                    class="mt-1 flex w-full items-center justify-between text-left text-sm font-bold text-ink focus:outline-none">
+                                    <span id="hd-guests-value" x-text="selected + ' {{ __('f7ca9095-ba66-47e4-bdba-24889c71bf17') }}'">{{ $guests }} {{ __('f7ca9095-ba66-47e4-bdba-24889c71bf17') }}</span>
+                                    <i class="fa-solid fa-chevron-down text-[10px] text-ink/40 transition-transform" :class="open && 'rotate-180 text-rose-500'" aria-hidden="true"></i>
+                                </button>
+
+                                <div x-show="open" x-transition.origin.top style="display: none;"
+                                    class="custom-scrollbar absolute inset-x-0 top-full z-30 mt-2 max-h-60 overflow-y-auto rounded-2xl bg-white p-1.5 shadow-2xl ring-1 ring-ink/10"
+                                    role="listbox" aria-labelledby="hd-guests-label">
+                                    @for($i = 1; $i <= 10; $i++)
+                                        <button type="button" role="option" :aria-selected="(selected == {{ $i }}).toString()"
+                                            @click="selected = {{ $i }}; open = false;"
+                                            class="flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-left text-sm font-semibold transition"
+                                            :class="selected == {{ $i }} ? 'bg-ink text-white' : 'text-ink/70 hover:bg-paper-100'">
+                                            <span class="flex items-center gap-2">
+                                                <i class="fa-regular fa-user text-[11px] opacity-60" aria-hidden="true"></i>
+                                                {{ $i }} {{ __('f7ca9095-ba66-47e4-bdba-24889c71bf17') }}
+                                            </span>
+                                            <i class="fa-solid fa-check text-[11px]" x-show="selected == {{ $i }}" aria-hidden="true"></i>
+                                        </button>
+                                    @endfor
+                                </div>
+                            </div>
+                            @error('guests') <p class="px-1 text-xs font-semibold text-rose-600" role="alert">{{ $message }}</p> @enderror
+
+                            <button type="submit" wire:loading.attr="disabled" wire:target="checkAvailability"
+                                class="ck-focus flex w-full items-center justify-center gap-2 rounded-2xl bg-rose-500 py-4 text-sm font-bold text-white shadow-lg shadow-rose-500/25 transition hover:bg-rose-600 active:scale-[0.98] disabled:opacity-60">
+                                <span wire:loading.remove wire:target="checkAvailability" class="inline-flex items-center gap-2">
+                                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                                    {{ __('f4bc1ae4-b913-49fa-948d-054ea024cfa3') }}
+                                </span>
+                                <span wire:loading wire:target="checkAvailability">
+                                    <i class="fa-solid fa-circle-notch animate-spin mr-1" aria-hidden="true"></i>
+                                    {{ __('43f14b6a-97bd-4180-b9ef-dc0c6d28a1af') }}
+                                </span>
+                            </button>
+
+                            <div class="flex items-center justify-between gap-3 pt-1">
+                                <p class="text-[11px] font-medium text-ink/50">{{ __('98974a40-f378-4f00-8496-a91c63bd5bf2') }}</p>
+                                <span class="ck-barcode h-6 w-16 shrink-0 text-ink/25" aria-hidden="true"></span>
+                            </div>
+                        </form>
+                    </div>
                 </div>
             </div>
+        </aside>
 
-            <div class="pb-8">
-                <h2 class="text-xl font-black mb-6 uppercase tracking-tight">{{ __('926fb8d7-0e5a-4231-a2bd-48273d06dd75') }}</h2>
-                <div class="flex gap-12 p-6 bg-gray-900 rounded-[2rem] text-white shadow-xl">
-                    <div class="flex items-center gap-4">
-                        <div class="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center">
-                            <i class="fa-solid fa-clock-rotate-left text-rose-400"></i>
-                        </div>
-                        <div>
-                            <p class="text-[10px] font-black uppercase text-gray-400 tracking-widest">{{ __('33224df9-0f70-4361-8acf-9adeccf10695') }}</p>
-                            <p class="text-lg font-bold">{{ $hotel->checkin_time }}</p>
-                        </div>
+        {{-- Kết quả kiểm tra phòng trống --}}
+        @if($hasSearched)
+            @php
+                $fmtDate = fn ($d) => rescue(fn () => \Carbon\Carbon::parse($d)->format('d/m'), $d, false);
+            @endphp
+            <section id="available-rooms" wire:key="hd-results-{{ md5($checkIn . $checkOut . $guests) }}"
+                x-data x-init="$nextTick(() => $el.scrollIntoView({ behavior: 'smooth', block: 'start' }))"
+                aria-labelledby="hd-results-title" class="order-2 scroll-mt-24 lg:order-3 lg:col-span-3">
+                <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
+                    <div class="space-y-2">
+                        <span class="ck-eyebrow">{{ __('025c09fe-95fe-4eae-af09-5a8f4e4a292c') }}</span>
+                        <h2 id="hd-results-title" class="ck-heading text-2xl md:text-3xl">{{ __('36d9beb3-91e6-4451-9583-85d78d07164c') }}</h2>
                     </div>
-                    <div class="flex items-center gap-4">
-                        <div class="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center">
-                            <i class="fa-solid fa-clock text-rose-400"></i>
-                        </div>
-                        <div>
-                            <p class="text-[10px] font-black uppercase text-gray-400 tracking-widest">{{ __('a4fba239-23e8-43ad-9d0e-cf0aa9880e57') }}</p>
-                            <p class="text-lg font-bold">{{ $hotel->checkout_time }}</p>
-                        </div>
+                    <p class="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-bold text-ink/70 shadow-sm ring-1 ring-paper-300">
+                        <i class="fa-solid fa-plane-departure text-rose-500" aria-hidden="true"></i>
+                        {{ $fmtDate($checkIn) }} → {{ $fmtDate($checkOut) }}
+                        <span class="text-ink/30" aria-hidden="true">•</span>
+                        {{ $guests }} {{ __('f7ca9095-ba66-47e4-bdba-24889c71bf17') }}
+                    </p>
+                </div>
+
+                @if($availableRooms->count() > 0)
+                    <div class="grid grid-cols-1 gap-6">
+                        @foreach($availableRooms as $room)
+                            <livewire:common.available-room
+                                :key="'room-'.$room->id"
+                                :room="$room"
+                                :checkIn="$checkIn"
+                                :checkOut="$checkOut"
+                            />
+                        @endforeach
+                    </div>
+                @else
+                    <div class="flex flex-col items-center gap-3 rounded-[2rem] border-2 border-dashed border-paper-300 bg-white/60 px-6 py-12 text-center">
+                        <span class="ck-postmark h-20 w-20 border-ink/30 text-ink/40" aria-hidden="true">
+                            <i class="fa-solid fa-calendar-xmark text-xl"></i>
+                            <span class="mt-1 text-[7px] tracking-widest">Full</span>
+                        </span>
+                        <p class="font-display text-lg font-semibold text-ink">{{ __('04b8344a-ada8-46d8-88e9-922bf129554d') }}</p>
+                        <p class="text-sm text-ink/60">{{ __('eb799b9d-d2e6-4cf6-a710-8693946ed80c') }}</p>
+                    </div>
+                @endif
+            </section>
+        @endif
+
+        {{-- Cột nội dung --}}
+        <div class="order-3 space-y-10 lg:order-1 lg:col-span-2 lg:col-start-1 lg:row-start-1 md:space-y-12">
+
+            {{-- Lời chủ nhà --}}
+            <section aria-labelledby="hd-about-title" class="space-y-5">
+                <div class="space-y-2">
+                    <span class="ck-eyebrow">01 — {{ __('d024e9ca-54e8-439c-b08e-2269d3bcb4f8') }}</span>
+                    <h2 id="hd-about-title" class="ck-heading text-2xl md:text-3xl">{{ __('a986fcdc-77de-4b98-a950-07be31eb1113') }}</h2>
+                </div>
+
+                <div class="ck-tape relative">
+                    <div class="ck-ruled rounded-2xl px-6 pb-6 pt-8 shadow-[0_14px_30px_-20px_rgba(20,33,61,0.45)] ring-1 ring-ink/5 md:px-8">
+                        <p class="text-[15px] leading-7 text-ink/80" style="white-space: pre-line;">{{ $hotel->description ?: __('693283e0-0e0e-47d7-ad26-c373ec79ea29') }}</p>
+                        @if($owner)
+                            <p class="mt-4 text-right font-hand text-2xl text-rose-500">— {{ $owner->name }}</p>
+                        @endif
                     </div>
                 </div>
-            </div>
 
+                @if($owner)
+                    <div class="flex flex-col gap-4 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-paper-300 sm:flex-row sm:items-center sm:justify-between">
+                        <div class="flex min-w-0 items-center gap-3">
+                            <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-rose-100 font-display text-lg font-semibold text-rose-600" aria-hidden="true">
+                                {{ mb_strtoupper(mb_substr($owner->name, 0, 1)) }}
+                            </span>
+                            <div class="min-w-0">
+                                <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-ink/40">{{ __('fa5899b1-b742-4c34-81cf-2a80c8691d70') }}</p>
+                                <p class="truncate font-semibold text-ink">
+                                    {{ $owner->name }}
+                                    @if($owner->is_verified)
+                                        <i class="fa-solid fa-circle-check text-xs text-rose-500" aria-hidden="true"></i>
+                                    @endif
+                                </p>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            @if($owner->phone)
+                                <a href="tel:{{ $owner->phone }}" class="ck-focus inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2 text-xs font-bold text-white transition hover:bg-rose-500">
+                                    <i class="fa-solid fa-phone" aria-hidden="true"></i> {{ $owner->phone }}
+                                </a>
+                            @endif
+                            @if($owner->email)
+                                <a href="mailto:{{ $owner->email }}" class="ck-focus inline-flex max-w-full items-center gap-2 rounded-full bg-paper-100 px-4 py-2 text-xs font-bold text-ink/70 ring-1 ring-paper-300 transition hover:text-rose-600">
+                                    <i class="fa-regular fa-envelope" aria-hidden="true"></i>
+                                    <span class="truncate">{{ $owner->email }}</span>
+                                </a>
+                            @endif
+                        </div>
+                    </div>
+                @endif
+            </section>
+
+            {{-- Tiện nghi --}}
+            <section aria-labelledby="hd-amenities-title" class="space-y-5">
+                <div class="space-y-2">
+                    <span class="ck-eyebrow">02 — {{ __('69f9a919-2bad-4b56-8ec8-1e1db8dd1a92') }}</span>
+                    <h2 id="hd-amenities-title" class="ck-heading text-2xl md:text-3xl">{{ __('d3380cd3-d9a1-437d-a8fc-494eae271308') }}</h2>
+                </div>
+
+                @if($hotel->amenities->isNotEmpty())
+                    <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                        @foreach($hotel->amenities as $amenity)
+                            <li class="flex items-center gap-3 rounded-2xl bg-white px-3 py-3 shadow-sm ring-1 ring-paper-300 transition hover:-rotate-1 hover:ring-rose-300 ck-motion-safe">
+                                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-rose-500">
+                                    <i class="{{ $amenity->icon }}" aria-hidden="true"></i>
+                                </span>
+                                <span class="text-sm font-semibold leading-snug text-ink">{{ $amenity->name }}</span>
+                            </li>
+                        @endforeach
+                    </ul>
+                @else
+                    <p class="rounded-2xl border-2 border-dashed border-paper-300 px-5 py-6 text-center font-hand text-xl text-ink/50">{{ __('3fc4de12-3d56-474d-93b5-d2570f35d226') }}</p>
+                @endif
+            </section>
+
+            {{-- Giờ giấc: thẻ lên máy bay --}}
+            <section aria-labelledby="hd-rules-title" class="space-y-5">
+                <div class="space-y-2">
+                    <span class="ck-eyebrow">03 — {{ __('9e53be6f-0f4f-43aa-8a1d-6024cbfe52ad') }}</span>
+                    <h2 id="hd-rules-title" class="ck-heading text-2xl md:text-3xl">{{ __('926fb8d7-0e5a-4231-a2bd-48273d06dd75') }}</h2>
+                </div>
+
+                <div class="ck-ticket flex items-center gap-4 rounded-[1.75rem] bg-ink px-6 py-6 text-white md:px-10" style="--ck-notch: 50%">
+                    <div class="min-w-0">
+                        <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-white/50">{{ __('33224df9-0f70-4361-8acf-9adeccf10695') }}</p>
+                        <p class="font-display text-3xl font-semibold md:text-4xl">{{ $hotel->checkin_time ? \Illuminate\Support\Str::of($hotel->checkin_time)->substr(0, 5) : '--:--' }}</p>
+                    </div>
+                    <div class="flex flex-1 items-center gap-2 text-rose-400" aria-hidden="true">
+                        <span class="h-px flex-1 border-t-2 border-dashed border-white/20"></span>
+                        <i class="fa-solid fa-moon text-sm"></i>
+                        <span class="h-px flex-1 border-t-2 border-dashed border-white/20"></span>
+                    </div>
+                    <div class="min-w-0 text-right">
+                        <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-white/50">{{ __('a4fba239-23e8-43ad-9d0e-cf0aa9880e57') }}</p>
+                        <p class="font-display text-3xl font-semibold md:text-4xl">{{ $hotel->checkout_time ? \Illuminate\Support\Str::of($hotel->checkout_time)->substr(0, 5) : '--:--' }}</p>
+                    </div>
+                </div>
+            </section>
+
+            {{-- Bản đồ: tấm bưu thiếp --}}
             @if($hotel->lat && $hotel->lng)
-                <div class="mt-8 overflow-hidden rounded-[2rem] border border-gray-100 shadow-xl bg-white">
-                    <div class="flex justify-between items-center px-6 pt-6">
-                        <h2 class="text-xl font-black uppercase tracking-tight text-gray-900">Vị trí trên bản đồ</h2>
-                        <a href="https://www.google.com/maps/search/?api=1&query={{ $hotel->lat }},{{ $hotel->lng }}"
-                        target="_blank"
-                        class="flex items-center gap-2 px-4 py-2 bg-gray-50 hover:bg-rose-500 text-gray-600 hover:text-white rounded-xl text-[10px] font-black uppercase tracking-widest transition-all shadow-sm">
-                            <i class="fa-solid fa-location-arrow"></i>
-                            {{ __('Mở Google Maps') }}
+                <section aria-labelledby="hd-map-title" class="space-y-5">
+                    <div class="flex flex-wrap items-end justify-between gap-3">
+                        <div class="space-y-2">
+                            <span class="ck-eyebrow">04 — {{ __('ad1e3f5c-2fd3-4188-9b6a-d42822154eb4') }}</span>
+                            <h2 id="hd-map-title" class="ck-heading text-2xl md:text-3xl">{{ __('ff78277d-bc60-4902-8316-21b7d1efc12e') }}</h2>
+                        </div>
+                        <a href="{{ $mapUrl }}" target="_blank" rel="noopener"
+                            class="ck-focus inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-bold text-ink shadow-sm ring-1 ring-paper-300 transition hover:bg-rose-500 hover:text-white">
+                            <i class="fa-solid fa-location-arrow" aria-hidden="true"></i>
+                            {{ __('57bd1898-aa52-43b6-8fff-fff947f89284') }}
                         </a>
                     </div>
 
-                    <div class="h-64 w-full mt-4">
-                        <iframe
-                            width="100%" height="100%" frameborder="0" style="border:0"
-                            src="https://www.openstreetmap.org/export/embed.html?bbox={{ (float)$hotel->lng - 0.01 }},{{ (float)$hotel->lat - 0.01 }},{{ (float)$hotel->lng + 0.01 }},{{ (float)$hotel->lat + 0.01 }}&layer=mapnik&marker={{ $hotel->lat }},{{ $hotel->lng }}"
-                            allowfullscreen>
-                        </iframe>
+                    <div class="relative rotate-[0.4deg] bg-white p-2 pb-10 shadow-[0_14px_30px_-18px_rgba(20,33,61,0.45)] ring-1 ring-ink/5 md:p-3 md:pb-12">
+                        <div class="h-64 w-full overflow-hidden bg-paper-100 md:h-72">
+                            <iframe title="{{ __('ff78277d-bc60-4902-8316-21b7d1efc12e') }} — {{ $hotel->name }}" loading="lazy"
+                                width="100%" height="100%" frameborder="0" style="border:0"
+                                src="https://www.openstreetmap.org/export/embed.html?bbox={{ (float)$hotel->lng - 0.01 }},{{ (float)$hotel->lat - 0.01 }},{{ (float)$hotel->lng + 0.01 }},{{ (float)$hotel->lat + 0.01 }}&layer=mapnik&marker={{ $hotel->lat }},{{ $hotel->lng }}"
+                                allowfullscreen>
+                            </iframe>
+                        </div>
+                        <p class="absolute inset-x-4 bottom-2 truncate font-hand text-xl text-ink/60 md:bottom-3">📍 {{ $fullAddress ?: $hotel->name }}</p>
+                        <span class="ck-postmark absolute -right-2 -top-4 h-16 w-16 border-rose-400 bg-white/90 text-rose-500" aria-hidden="true">
+                            <i class="fa-solid fa-map-pin text-sm"></i>
+                            <span class="mt-1 text-[7px] tracking-widest">Here</span>
+                        </span>
                     </div>
-                </div>
+                </section>
             @endif
         </div>
-        <div class="relative">
-            <div class="sticky top-24 p-8 border border-gray-100 rounded-[3rem] shadow-2xl shadow-gray-200 bg-white">
-                <div class="mb-8">
-                    @php $minPrice = $hotel->roomTypes->min('base_price'); @endphp
-                    <div class="flex flex-col">
-                        <span class="text-4xl font-black text-gray-900">₫{{ number_format($minPrice, 0, ',', '.') }}</span>
-                        <span class="text-[10px] text-gray-400 font-black uppercase tracking-[0.2em] mt-1">{{ __('3b4eb4a9-884f-41b8-8384-e65cf4f37fa4') }}</span>
-                    </div>
-                </div>
-
-                <div class="border-2 border-gray-100 rounded-2xl mb-6 overflow-hidden focus-within:border-rose-200 transition-colors"
-                    x-data="{
-                        init() {
-                            flatpickr($refs.dateRange, {
-                                mode: 'range',
-                                dateFormat: 'Y-m-d',
-                                minDate: 'today',
-                                onChange: (selectedDates) => {
-                                    if (selectedDates.length === 2) {
-                                        $wire.set('checkIn', flatpickr.formatDate(selectedDates[0], 'Y-m-d'));
-                                        $wire.set('checkOut', flatpickr.formatDate(selectedDates[1], 'Y-m-d'));
-                                    }
-                                }
-                            });
-                        }
-                    }">
-
-                    <div class="border-b-2 border-gray-100 p-4">
-                        <label class="block text-[9px] font-black uppercase tracking-widest text-gray-400 mb-1">
-                            {{ __('936f3b0b-3361-46c1-a0aa-55ecbf3a1335') }}
-                        </label>
-                        <input x-ref="dateRange"
-                            type="text"
-                            wire:ignore
-                            class="w-full text-xs font-bold border-none p-0 focus:ring-0 cursor-pointer"
-                            placeholder="{{ __('5a1e1ba2-3218-4dbb-944a-b7d7e66cb730') }}">
-                    </div>
-
-                    <div class="p-4 "
-                        x-data="{
-                            open: false,
-                            selected: @entangle('guests') || 2
-                        }"
-                        @click.away="open = false">
-
-                        <label class="block text-[9px] font-black uppercase tracking-widest text-gray-400 mb-1 pointer-events-none">
-                            {{ __('1f7ec6ba-3d3e-47ee-9101-e52c4b6a6595') }}
-                        </label>
-
-                        <button type="button"
-                                @click="open = !open"
-                                class="w-full flex items-center justify-between text-sm font-black text-slate-800 bg-transparent uppercase tracking-wider text-left outline-none transition-all duration-200">
-                            <span x-text="selected + ' {{ __('f7ca9095-ba66-47e4-bdba-24889c71bf17') }}'"></span>
-                            <i class="fa-solid fa-chevron-down text-[10px] text-gray-400 transition-transform duration-300"
-                            :class="open ? 'rotate-180 text-rose-500' : ''"></i>
-                        </button>
-
-                        <div x-show="open"
-                            x-transition:enter="transition ease-out duration-150 transform"
-                            x-transition:enter-start="opacity-0 scale-95 -translate-y-2"
-                            x-transition:enter-end="opacity-100 scale-100 translate-y-0"
-                            x-transition:leave="transition ease-in duration-100 transform"
-                            x-transition:leave-start="opacity-100 scale-100 translate-y-0"
-                            x-transition:leave-end="opacity-0 scale-95 -translate-y-2"
-                            class="absolute z-30 left-3 right-3 mt-3 max-h-60 overflow-y-auto bg-white/95 backdrop-blur-xl border border-slate-100 rounded-2xl shadow-2xl p-1.5 custom-scrollbar"
-                            style="display: none; box-shadow: 0 20px 40px -15px rgba(0,0,0,0.08);">
-
-                            <div class="grid grid-cols-1 gap-0.5">
-                                @for($i=1; $i<=10; $i++)
-                                    <button type="button"
-                                            @click="selected = {{ $i }}; open = false;"
-                                            class="w-full flex items-center justify-between px-3.5 py-2.5 text-xs font-bold uppercase tracking-wider rounded-xl transition-all text-left"
-                                            :class="selected == {{ $i }}
-                                                ? 'bg-rose-500 text-white shadow-md shadow-rose-500/20 font-black'
-                                                : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'">
-
-                                        <span class="flex items-center gap-2">
-                                            <i class="fa-regular fa-user text-[10px]" :class="selected == {{ $i }} ? 'text-white' : 'text-slate-400'"></i>
-                                            <span>{{ $i }} {{ __('f7ca9095-ba66-47e4-bdba-24889c71bf17') }}</span>
-                                        </span>
-
-                                        <template x-if="selected == {{ $i }}">
-                                            <i class="fa-solid fa-check text-[10px]"></i>
-                                        </template>
-                                    </button>
-                                @endfor
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <button wire:click="checkAvailability"
-                        wire:loading.attr="disabled"
-                        class="w-full py-5 bg-[#fb7185] text-white font-black uppercase tracking-widest rounded-2xl hover:bg-rose-600 transition-all shadow-lg shadow-rose-200 active:scale-95 disabled:opacity-50">
-                    <span wire:loading.remove>{{ __('f4bc1ae4-b913-49fa-948d-054ea024cfa3') }}</span>
-                    <span wire:loading><i class="fa-solid fa-circle-notch animate-spin mr-2"></i> {{ __('43f14b6a-97bd-4180-b9ef-dc0c6d28a1af') }}</span>
-                </button>
-
-                <p class="text-center text-[10px] text-gray-400 mt-5 font-bold italic">{{ __('98974a40-f378-4f00-8496-a91c63bd5bf2') }}</p>
-            </div>
-        </div>
-        <div class="md:col-span-3 space-y-12">
-            @if($hasSearched)
-                <div id="available-rooms" class="scroll-mt-24 animate-fade-in">
-                    <h2 class="text-2xl font-black mb-8 uppercase tracking-tight">{{ __('36d9beb3-91e6-4451-9583-85d78d07164c') }}</h2>
-
-                    @if($availableRooms->count() > 0)
-                        <div class="grid grid-cols-1 gap-6">
-                            @foreach($availableRooms as $room)
-                                <livewire:common.available-room
-                                    :key="'room-'.$room->id"
-                                    :room="$room"
-                                    :checkIn="$checkIn"
-                                    :checkOut="$checkOut"
-                                />
-
-                            @endforeach
-                        </div>
-                    @else
-                        <div class="p-12 text-center bg-gray-50 rounded-[2.5rem] border-2 border-dashed border-gray-200">
-                            <i class="fa-solid fa-calendar-xmark text-4xl text-gray-200 mb-4"></i>
-                            <p class="text-gray-400 font-bold uppercase tracking-widest text-sm">{{ __('04b8344a-ada8-46d8-88e9-922bf129554d') }}</p>
-                        </div>
-                    @endif
-                </div>
-            @endif
-        </div>
-
     </div>
 
     @if($selectedImage)
-        <div class="fixed inset-0 z-[100] flex items-center justify-center p-4 md:p-10 backdrop-blur-xl animate-fade-in"
-             wire:click="closeLightbox">
-
-            <button class="absolute top-8 right-10 text-white/40 hover:text-white text-5xl font-light transition-all cursor-pointer z-[110]">&times;</button>
-
-            <div class="relative max-w-6xl w-full flex flex-col items-center justify-center" wire:click.stop>
-                <img src="{{ $selectedImage }}"
-                     class="max-w-full max-h-[85vh] rounded-[2rem] shadow-[0_0_50px_rgba(0,0,0,0.5)] object-contain animate-zoom-in border-4 border-white/5">
-
-                <div class="mt-6 flex gap-4">
-                    <button wire:click="closeLightbox" class="px-8 py-3 bg-gray-900/95 hover:bg-gray/20 text-white text-[10px] font-black uppercase tracking-widest rounded-xl transition-all">
-                        {{ __('b4ab0e6e-4c5a-42ab-b0d6-a2291e08088e') }}
-                    </button>
-                    <a href="{{ $selectedImage }}" download class="px-8 py-3 bg-rose-500 hover:bg-rose-600 text-white text-[10px] font-black uppercase tracking-widest rounded-xl transition-all">
-                        {{ __('581fd33e-6db7-4400-bd5b-074d3c2bba3c') }}
-                    </a>
-                </div>
-            </div>
-        </div>
+        <x-common.photo-viewer :src="$selectedImage" :caption="$hotel->name" close="closeLightbox" />
     @endif
 
     @if(count($roomImages) > 0)
-        <div class="fixed inset-0 z-[100] flex items-center justify-center p-4 md:p-10 backdrop-blur-xl bg-black/60 animate-fade-in"
-             wire:click="closeRoomSlider">
-
-            <button class="absolute top-6 right-8 text-white/60 hover:text-white text-5xl font-light transition-all cursor-pointer z-[110]"
-                    wire:click="closeRoomSlider">&times;</button>
-
-            <div class="relative max-w-5xl w-full flex flex-col items-center justify-center" wire:click.stop>
-
-                <div class="relative w-full flex items-center justify-center group/slider">
-
-                    <button wire:click="prevImage"
-                            class="absolute left-4 z-10 w-12 h-12 rounded-full bg-black/40 hover:bg-black/70 text-white flex items-center justify-center border border-white/10 transition-all opacity-80 group-hover/slider:opacity-100">
-                        <i class="fa-solid fa-chevron-left text-lg"></i>
-                    </button>
-
-                    <img src="{{ $roomImages[$currentImageIndex] }}"
-                         class="max-w-full max-h-[75vh] rounded-[2.5rem] shadow-[0_0_60px_rgba(0,0,0,0.6)] object-contain border-4 border-white/10 select-none transition-all duration-300">
-
-                    <button wire:click="nextImage"
-                            class="absolute right-4 z-10 w-12 h-12 rounded-full bg-black/40 hover:bg-black/70 text-white flex items-center justify-center border border-white/10 transition-all opacity-80 group-hover/slider:opacity-100">
-                        <i class="fa-solid fa-chevron-right text-lg"></i>
-                    </button>
-                </div>
-
-                <div class="mt-6 flex items-center justify-between w-full max-w-md bg-gray-900/90 px-6 py-3 rounded-full border border-white/10 text-white text-xs font-bold">
-                    <span class="tracking-widest uppercase text-gray-400 text-[10px]">
-                        Ảnh <span class="text-white font-black">{{ $currentImageIndex + 1 }}</span> / {{ count($roomImages) }}
-                    </span>
-
-                    <div class="flex gap-2">
-                        <a href="{{ $roomImages[$currentImageIndex] }}" download
-                           class="w-8 h-8 rounded-full bg-white/10 hover:bg-rose-500 text-white flex items-center justify-center transition-colors">
-                            <i class="fa-solid fa-download text-[10px]"></i>
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
+        <x-common.photo-viewer :src="$roomImages[$currentImageIndex]" :caption="$hotel->name"
+            :index="$currentImageIndex" :total="count($roomImages)"
+            close="closeRoomSlider" prev="prevImage" next="nextImage" />
     @endif
 </div>

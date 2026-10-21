@@ -61,149 +61,142 @@ new class extends Component {
 }
 ?>
 
-<div>
-    <div class="border-t border-gray-100 pt-12">
-        <h2 class="text-2xl font-black mb-8 uppercase tracking-tight">{{ __('830aefaa-e115-415c-976b-d24cd2fa5d66') }}</h2>
+@php
+    $user = auth()->user();
+    $isGuestUser = $user && $user->hasRole('user');
+    $isOwner = $user && $user->hasRole('hotel_owner');
+@endphp
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            @foreach($roomTypes as $room)
-                <div class="bg-white border border-gray-100 rounded-[2rem] overflow-hidden group hover:shadow-2xl hover:shadow-gray-200 transition-all duration-500 flex flex-col">
-
-                    <div class="aspect-[4/3] bg-gray-100 relative overflow-hidden cursor-zoom-in"
-                         wire:click="openRoomSlider('{{ $room->id }}')">
-                        @php
-                            $primaryRoomImage = $room->images->where('is_primary', true)->first() ?? $room->images->first();
-                        @endphp
-
-                        <img src="{{ $primaryRoomImage ? Storage::url($primaryRoomImage->image) : 'https://picsum.photos/seed/'.$room->id.'/400/300' }}"
-                            class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
-                            alt="{{ $room->name }}">
-
-                        <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2 text-white font-black text-[10px] uppercase tracking-widest">
-                            <i class="fa-solid fa-images text-sm"></i>
-                            {{ __('44ad5204-5b77-41ed-b008-6cb80a845373') }} ({{ $room->images->count() }})
-                        </div>
-
-                        <div class="absolute top-4 right-4 bg-white/95 backdrop-blur-sm px-3 py-1.5 rounded-xl shadow-sm border border-gray-100">
-                            <span class="text-rose-500 font-black text-sm">₫{{ number_format($room->base_price, 0, ',', '.') }}</span>
-                            <span class="text-[9px] text-gray-400 font-bold uppercase tracking-tighter">{{ __('e1dda48e-426a-4b22-b890-c63a704c3be0') }}</span>
-                        </div>
-
-                        <div class="absolute bottom-4 left-4 bg-gray-900/60 backdrop-blur-md px-3 py-1 rounded-lg">
-                            <span class="text-white text-[10px] font-bold uppercase tracking-widest">
-                                <i class="fa-solid fa-maximize mr-1 text-rose-400"></i> {{ $room->room_size }} m²
-                            </span>
-                        </div>
-                    </div>
-
-                    <div class="p-6 flex-1 flex flex-col">
-                        <div class="flex-1">
-                            <h3 class="font-black text-lg mb-2 uppercase tracking-tighter text-gray-900 group-hover:text-rose-500 transition-colors">
-                                {{ $room->name }}
-                            </h3>
-
-                            <div class="grid grid-cols-2 gap-y-3 gap-x-2 mb-4">
-                                <div class="flex items-center text-[11px] font-bold text-gray-500 uppercase tracking-tighter">
-                                    <i class="fa-solid fa-user-group w-5 text-rose-400"></i>
-                                    <span>{{ $room->max_adults }} {{ __('2b1e807f-28bb-4b7f-81fa-ca112da077e0') }}, {{ $room->max_children }} {{ __('7b993554-4275-4fd3-8b09-182156923c03') }}</span>
-                                </div>
-                                <div class="flex items-center text-[11px] font-bold text-gray-500 uppercase tracking-tighter">
-                                    <i class="fa-solid fa-bed w-5 text-rose-400"></i>
-                                    <span>{{ $room->beds }} {{ __('41a17d85-473f-492c-826f-4d76fcebf495') }} / {{ $room->bedrooms }} {{ __('a9da1cb7-abe9-4702-882c-d5289bc23cfe') }}</span>
-                                </div>
-                                <div class="flex items-center text-[11px] font-bold text-gray-500 uppercase tracking-tighter">
-                                    <i class="fa-solid fa-bath w-5 text-rose-400"></i>
-                                    <span>{{ $room->bathrooms }} {{ __('23001977-6810-43aa-beca-1de7a2790041') }}</span>
-                                </div>
-                                <div class="flex items-center text-[11px] font-bold text-gray-500 uppercase tracking-tighter">
-                                    <i class="fa-solid fa-box-open w-5 text-rose-400"></i>
-                                    <span>{{ __('52c74fbd-0ead-477f-ac06-5d898747ec64') }} : {{ $room->quantity }} {{ __('27e22035-e628-4613-bac0-57cba8e695ad') }}</span>
-                                </div>
-                            </div>
-
-                            @if($room->amenities->isNotEmpty())
-                                <div class="mb-6">
-                                    <label class="block text-[9px] font-bold text-gray-400 uppercase tracking-widest mb-2">
-                                        {{ __('3e2126d2-f85b-46d7-997b-41333c51bb6c') }}
-                                    </label>
-                                    <div class="flex flex-wrap gap-2">
-                                        @foreach($room->amenities->take(6) as $amenity)
-                                            <span class="flex items-center gap-1.5 px-2 py-1 bg-gray-50 border border-gray-100 rounded-lg text-[9px] font-bold text-gray-600 uppercase">
-                                                <i class="{{ $amenity->icon }} text-rose-400"></i>
-                                                {{ $amenity->name }}
-                                            </span>
-                                        @endforeach
-
-                                        @if($room->amenities->count() > 6)
-                                            <span class="px-2 py-1 text-[9px] font-bold text-gray-400">+{{ $room->amenities->count() - 6 }}</span>
-                                        @endif
-                                    </div>
-                                </div>
-                            @endif
-
-                            <p class="text-gray-500 text-xs italic line-clamp-2 mb-6 leading-relaxed">
-                                {{ $room->description }}
-                            </p>
-
-                        </div>
-                        @if(auth()->check() && auth()->user()->hasRole('user'))
-                            <a href="{{ route('hotel.booking', ['id' => $room->id]) }}"
-                            class="flex items-center justify-center w-full py-4 bg-gray-900 text-white text-center text-xs font-black uppercase tracking-[0.2em] rounded-xl hover:bg-rose-500 transition-colors shadow-lg shadow-gray-200">
-                                {{ __('0d5627f7-78ed-466c-8887-1c919e5c0fb0') }}
-                                <i class="fa-solid fa-arrow-right ml-2 opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all"></i>
-                            </a>
-                        @elseif(auth()->check() && auth()->user()->hasRole('hotel_owner'))
-                            <button disabled
-                                    class="flex items-center justify-center w-full py-4 bg-gray-100 text-gray-400 cursor-not-allowed text-xs font-black uppercase tracking-[0.2em] rounded-xl">
-                                {{ __('5b9ccee4-6d8e-4806-9b72-d7ad8bc1b063') }}
-                            </button>
-                        @else
-                            <a href="{{ route('login') }}"
-                            class="flex items-center justify-center w-full py-4 bg-gray-900 text-white text-xs font-black uppercase rounded-xl">
-                                {{ __('b9865408-7e60-40c6-b05d-27278f44a76b') }}
-                            </a>
-                        @endif
-                    </div>
-
-                </div>
-            @endforeach
+<section aria-labelledby="hd-rooms-title" class="mt-14 md:mt-20">
+    <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+        <div class="max-w-2xl space-y-2">
+            <span class="ck-eyebrow">{{ __('9fe0ae87-565a-495a-a1a5-55186b3c40fc') }}</span>
+            <h2 id="hd-rooms-title" class="ck-heading text-2xl md:text-4xl">{{ __('b26bbfe1-787c-4947-b3ff-ebd401be9968') }}</h2>
+            <p class="text-sm leading-relaxed text-ink/60">{{ __('b664bbd1-ff4b-4e7f-857f-998ca1d55b30') }}</p>
         </div>
+        @if($roomTypes->isNotEmpty())
+            <span class="font-hand text-2xl text-ink/60 -rotate-2">{{ $roomTypes->count() }} {{ __('81f8d5da-b811-467b-b51b-a2ca3c5d39c6') }}</span>
+        @endif
     </div>
 
-    @if(count($roomImages) > 0)
-        <div class="fixed inset-0 z-[110] flex items-center justify-center p-4 md:p-10 backdrop-blur-xl bg-black/60"
-             wire:click="closeRoomSlider">
+    @if($roomTypes->isEmpty())
+        <div class="flex flex-col items-center gap-3 rounded-[2rem] border-2 border-dashed border-paper-300 bg-white/60 px-6 py-12 text-center">
+            <i class="fa-solid fa-door-closed text-3xl text-ink/30" aria-hidden="true"></i>
+            <p class="font-display text-lg font-semibold text-ink">{{ __('a3162c8a-65f1-4517-8198-ec5999db0a60') }}</p>
+            <p class="text-sm text-ink/60">{{ __('adcf7811-210a-4228-9e94-98940e226e54') }}</p>
+        </div>
+    @else
+        <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-8">
+            @foreach($roomTypes as $room)
+                @php
+                    $primaryRoomImage = $room->images->where('is_primary', true)->first() ?? $room->images->first();
+                    $photoCount = $room->images->count();
+                @endphp
+                <article wire:key="rt-{{ $room->id }}" class="group drop-shadow-[0_16px_26px_rgba(20,33,61,0.12)]">
+                    <div class="ck-ticket flex h-full flex-col rounded-[1.75rem] bg-white" style="--ck-notch: calc(100% - 4.75rem)">
 
-            <button class="absolute top-6 right-8 text-white/60 hover:text-white text-5xl font-light transition-all cursor-pointer z-[120]"
-                    wire:click="closeRoomSlider">&times;</button>
+                        <button type="button" wire:click="openRoomSlider('{{ $room->id }}')" @disabled($photoCount === 0)
+                            class="ck-focus relative mx-2.5 mt-2.5 block aspect-[4/3] overflow-hidden rounded-[1.25rem] bg-paper-100 enabled:cursor-zoom-in"
+                            aria-label="{{ __('44ad5204-5b77-41ed-b008-6cb80a845373') }}: {{ $room->name }} ({{ $photoCount }})">
+                            @if($primaryRoomImage)
+                                <img src="{{ Storage::url($primaryRoomImage->image) }}" alt="{{ $room->name }}" loading="lazy"
+                                    class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                                    onerror="this.remove()">
+                            @else
+                                <span class="absolute inset-0 flex items-center justify-center text-4xl text-ink/15" aria-hidden="true"><i class="fa-solid fa-bed"></i></span>
+                            @endif
 
-            <div class="relative max-w-5xl w-full flex flex-col items-center justify-center" wire:click.stop>
-                <div class="relative w-full flex items-center justify-center group/slider">
+                            @if($room->room_size)
+                                <span class="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-bold text-ink shadow-sm">
+                                    <i class="fa-solid fa-maximize text-[9px] text-rose-500" aria-hidden="true"></i> {{ $room->room_size }} m²
+                                </span>
+                            @endif
+                            @if($photoCount > 0)
+                                <span class="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-ink/70 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur">
+                                    <i class="fa-solid fa-images text-[10px]" aria-hidden="true"></i> {{ $photoCount }}
+                                </span>
+                            @endif
+                        </button>
 
-                    <button wire:click="prevImage"
-                            class="absolute left-4 z-10 w-12 h-12 rounded-full bg-black/40 hover:bg-black/70 text-white flex items-center justify-center border border-white/10 transition-all">
-                        <i class="fa-solid fa-chevron-left text-lg"></i>
-                    </button>
+                        <div class="flex flex-1 flex-col px-5 pb-5 pt-4">
+                            <p class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.2em] text-rose-500">
+                                <i class="fa-solid fa-key" aria-hidden="true"></i> {{ __('956b954b-136d-4eec-89de-de8bd911f093') }}
+                            </p>
+                            <h3 class="mt-1 font-display text-xl font-semibold leading-snug text-ink">{{ $room->name }}</h3>
 
-                    <img src="{{ $roomImages[$currentImageIndex] }}"
-                         class="max-w-full max-h-[75vh] rounded-[2.5rem] shadow-2xl object-contain border-4 border-white/10 select-none transition-all duration-300">
+                            <dl class="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-xs text-ink/70">
+                                <div class="flex items-center gap-2">
+                                    <dt><i class="fa-solid fa-user-group w-4 text-center text-rose-400" aria-hidden="true"></i><span class="sr-only">{{ __('f7ca9095-ba66-47e4-bdba-24889c71bf17') }}</span></dt>
+                                    <dd>{{ $room->max_adults }} {{ __('2b1e807f-28bb-4b7f-81fa-ca112da077e0') }}, {{ $room->max_children }} {{ __('7b993554-4275-4fd3-8b09-182156923c03') }}</dd>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <dt><i class="fa-solid fa-bed w-4 text-center text-rose-400" aria-hidden="true"></i><span class="sr-only">{{ __('41a17d85-473f-492c-826f-4d76fcebf495') }}</span></dt>
+                                    <dd>{{ $room->beds }} {{ __('41a17d85-473f-492c-826f-4d76fcebf495') }} · {{ $room->bedrooms }} {{ __('a9da1cb7-abe9-4702-882c-d5289bc23cfe') }}</dd>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <dt><i class="fa-solid fa-bath w-4 text-center text-rose-400" aria-hidden="true"></i><span class="sr-only">{{ __('23001977-6810-43aa-beca-1de7a2790041') }}</span></dt>
+                                    <dd>{{ $room->bathrooms }} {{ __('23001977-6810-43aa-beca-1de7a2790041') }}</dd>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <dt><i class="fa-solid fa-door-open w-4 text-center text-rose-400" aria-hidden="true"></i><span class="sr-only">{{ __('52c74fbd-0ead-477f-ac06-5d898747ec64') }}</span></dt>
+                                    <dd>{{ $room->quantity }} {{ __('27e22035-e628-4613-bac0-57cba8e695ad') }}</dd>
+                                </div>
+                            </dl>
 
-                    <button wire:click="nextImage"
-                            class="absolute right-4 z-10 w-12 h-12 rounded-full bg-black/40 hover:bg-black/70 text-white flex items-center justify-center border border-white/10 transition-all">
-                        <i class="fa-solid fa-chevron-right text-lg"></i>
-                    </button>
-                </div>
+                            @if($room->amenities->isNotEmpty())
+                                <ul class="mt-4 flex flex-wrap gap-1.5" aria-label="{{ __('3e2126d2-f85b-46d7-997b-41333c51bb6c') }}">
+                                    @foreach($room->amenities->take(6) as $amenity)
+                                        <li class="inline-flex items-center gap-1.5 rounded-full bg-paper-100 px-2.5 py-1 text-[11px] font-semibold text-ink/70 ring-1 ring-paper-300">
+                                            <i class="{{ $amenity->icon }} text-[10px] text-rose-400" aria-hidden="true"></i> {{ $amenity->name }}
+                                        </li>
+                                    @endforeach
+                                    @if($room->amenities->count() > 6)
+                                        <li class="px-1.5 py-1 text-[11px] font-bold text-ink/40">+{{ $room->amenities->count() - 6 }}</li>
+                                    @endif
+                                </ul>
+                            @endif
 
-                <div class="mt-6 flex items-center justify-between w-full max-w-md bg-gray-900/90 px-6 py-3 rounded-full border border-white/10 text-white text-xs font-bold">
-                    <span class="tracking-widest uppercase text-gray-400 text-[10px]">
-                        {{ __('11a1e5d7-e60c-4a57-823d-5f18e49f573a') }} <span class="text-white font-black">{{ $currentImageIndex + 1 }}</span> / {{ count($roomImages) }}
-                    </span>
-                    <a href="{{ $roomImages[$currentImageIndex] }}" download
-                       class="w-8 h-8 rounded-full bg-white/10 hover:bg-rose-500 text-white flex items-center justify-center transition-colors">
-                        <i class="fa-solid fa-download text-[10px]"></i>
-                    </a>
-                </div>
-            </div>
+                            @if($room->description)
+                                <p class="mt-3 line-clamp-2 font-hand text-lg leading-snug text-ink/60">“{{ $room->description }}”</p>
+                            @endif
+                        </div>
+
+                        <div class="ck-perforation mx-5" aria-hidden="true"></div>
+
+                        <div class="flex h-[4.75rem] items-center justify-between gap-3 px-5">
+                            <div class="min-w-0">
+                                <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-ink/40">{{ __('1eccad5f-65a6-4c33-8a87-d4bb04dfef08') }}</p>
+                                <p class="whitespace-nowrap font-display text-lg font-semibold text-ink sm:text-xl">₫{{ number_format($room->base_price, 0, ',', '.') }}<span class="ml-1 font-sans text-[11px] font-medium text-ink/40">/ {{ __('90e3462a-ede9-441e-a08b-e3987e0e56f6') }}</span></p>
+                            </div>
+
+                            @if($isGuestUser)
+                                <a href="{{ route('hotel.booking', ['id' => $room->id]) }}"
+                                    class="ck-focus inline-flex shrink-0 items-center gap-1.5 rounded-full bg-ink px-3.5 py-2.5 text-xs font-bold text-white transition hover:bg-rose-500">
+                                    {{ __('0d5627f7-78ed-466c-8887-1c919e5c0fb0') }}
+                                    <i class="fa-solid fa-arrow-right text-[10px] transition-transform group-hover:translate-x-0.5" aria-hidden="true"></i>
+                                </a>
+                            @elseif($isOwner)
+                                <button type="button" disabled
+                                    class="inline-flex shrink-0 cursor-not-allowed items-center rounded-full bg-paper-100 px-4 py-2.5 text-xs font-bold text-ink/40">
+                                    {{ __('5b9ccee4-6d8e-4806-9b72-d7ad8bc1b063') }}
+                                </button>
+                            @else
+                                <a href="{{ route('login') }}"
+                                    class="ck-focus inline-flex shrink-0 items-center gap-1.5 rounded-full bg-ink px-3.5 py-2.5 text-xs font-bold text-white transition hover:bg-rose-500">
+                                    <i class="fa-solid fa-right-to-bracket text-[10px]" aria-hidden="true"></i>
+                                    {{ __('b9865408-7e60-40c6-b05d-27278f44a76b') }}
+                                </a>
+                            @endif
+                        </div>
+                    </div>
+                </article>
+            @endforeach
         </div>
     @endif
-</div>
+
+    @if(count($roomImages) > 0)
+        <x-common.photo-viewer z="z-[110]" :src="$roomImages[$currentImageIndex]" :caption="$hotel->name"
+            :index="$currentImageIndex" :total="count($roomImages)"
+            close="closeRoomSlider" prev="prevImage" next="nextImage" />
+    @endif
+</section>

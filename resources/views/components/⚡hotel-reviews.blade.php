@@ -39,6 +39,7 @@ new class extends Component {
     {
         if (!Auth::check()) {
             $this->dispatch('notify', message: __('528e79cf-a237-44b3-a3df-ab19a9dfe80b'), type: 'error');
+            return;
         }
 
         $this->validate(
@@ -128,70 +129,95 @@ new class extends Component {
     }
 }; ?>
 
-<div class="max-w-4xl mx-auto">
-    <div class="bg-white rounded-3xl border border-gray-100 shadow-xl overflow-hidden">
-        <div class="p-8">
-            <h2 class="text-2xl font-black text-gray-900 mb-2">{{ __('6ecd3b73-322c-4d3d-b6fc-06b482973a29') }}</h2>
-            <p class="text-gray-500 text-sm mb-8">{{ __('138a5328-ba25-4a7a-86f1-474f5287dd2b') }}</p>
+<div class="ck-tape relative">
+    <div class="rounded-[1.75rem] bg-white shadow-[0_18px_36px_-22px_rgba(20,33,61,0.45)] ring-1 ring-ink/5">
+        <div class="px-5 pb-6 pt-8 md:px-7">
+            <p class="font-hand text-2xl leading-none text-rose-500 -rotate-1">{{ __('97b82fcc-2733-40ed-ae21-9316d28aad73') }}</p>
+            <h3 class="mt-1 font-display text-xl font-semibold text-ink md:text-2xl">{{ __('6ecd3b73-322c-4d3d-b6fc-06b482973a29') }}</h3>
+            <p class="mt-1 text-sm text-ink/60">{{ __('138a5328-ba25-4a7a-86f1-474f5287dd2b') }}</p>
 
-            <form wire:submit.prevent="submitReview" class="space-y-8">
-                <div class="flex flex-col items-center justify-center p-6 bg-rose-50 rounded-2xl border border-rose-100">
-                    <span class="text-sm font-bold text-rose-600 uppercase tracking-widest mb-3">{{ __('1ac5bb24-7eab-43bd-aeaa-cb6b3aa9734c') }}</span>
-                    <div class="flex gap-2">
-                        @for ($i = 1; $i <= 5; $i++)
-                            <button type="button" wire:click="$set('rating', {{ $i }})" class="transition-transform hover:scale-110">
-                                <i class="fa-solid fa-star text-4xl {{ $rating >= $i ? 'text-rose-500' : 'text-gray-300' }}"></i>
-                            </button>
-                        @endfor
-                    </div>
+            @guest
+                <div class="mt-6 flex flex-col items-center gap-3 rounded-2xl border-2 border-dashed border-paper-300 bg-paper-50 px-5 py-8 text-center">
+                    <i class="fa-solid fa-pen-nib text-2xl text-rose-400" aria-hidden="true"></i>
+                    <p class="text-sm font-semibold text-ink/70">{{ __('528e79cf-a237-44b3-a3df-ab19a9dfe80b') }}</p>
+                    <a href="{{ route('login') }}" class="ck-focus inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-xs font-bold text-white transition hover:bg-rose-500">
+                        <i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i> {{ __('83d264cb-8334-4955-8834-37c785755267') }}
+                    </a>
                 </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    @foreach(config('review_criteria.criteria') as $model => $label)
-                    <div class="space-y-2">
-                        <div class="flex justify-between text-xs font-bold uppercase text-gray-500">
-                            <span>{{ __($label) }}</span>
-                            <span class="text-rose-500">{{ ${$model} }}/5</span>
+            @else
+                <form wire:submit="submitReview" class="mt-6 space-y-6" novalidate>
+                    {{-- Xếp hạng tổng thể --}}
+                    <fieldset class="rounded-2xl bg-rose-50/70 px-4 py-4 text-center ring-1 ring-rose-100">
+                        <legend class="sr-only">{{ __('1ac5bb24-7eab-43bd-aeaa-cb6b3aa9734c') }}</legend>
+                        <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-rose-600" aria-hidden="true">{{ __('1ac5bb24-7eab-43bd-aeaa-cb6b3aa9734c') }}</p>
+                        <div class="mt-2 flex justify-center gap-1.5">
+                            @for ($i = 1; $i <= 5; $i++)
+                                <button type="button" wire:click="$set('rating', {{ $i }})"
+                                    aria-label="{{ $i }} {{ __('be64ffd3-adfd-41df-8abc-dc2b0e2955d9') }}" aria-pressed="{{ $rating == $i ? 'true' : 'false' }}"
+                                    class="ck-focus rounded-lg p-1 transition-transform hover:scale-110 ck-motion-safe">
+                                    <i class="fa-solid fa-star text-3xl {{ $rating >= $i ? 'text-amber-400' : 'text-ink/15' }}" aria-hidden="true"></i>
+                                </button>
+                            @endfor
                         </div>
-                        <input type="range" min="1" max="5" wire:model.live="{{ $model }}" class="w-full h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-rose-500">
-                    </div>
-                    @endforeach
-                </div>
+                        @error('rating') <p class="mt-2 text-xs font-semibold text-rose-600" role="alert">{{ $message }}</p> @enderror
+                    </fieldset>
 
-                <div>
-                    <label class="block text-sm font-bold text-gray-700 mb-2 font-bold italic">{{ __('ab267e55-cc4a-4191-93db-2ec7e38a9fe5') }}</label>
-                    <textarea wire:model="comment" rows="4"
-                        class="w-full border-gray-200 rounded-2xl focus:ring-rose-500 focus:border-rose-500 placeholder:text-gray-300 transition-all"
-                        placeholder="{{ __('dbf0d5f9-ccde-4754-9914-ebc29cd67514') }}"></textarea>
-                    @error('comment') <span class="text-rose-500 text-xs mt-1">{{ $message }}</span> @enderror
-                </div>
-
-                <div>
-                    <label class="block text-sm font-bold text-gray-700 mb-3">{{ __('db450e0f-fd21-4fc5-9b80-b9a0116186dd') }}</label>
-                    <div class="flex flex-wrap gap-4">
-                        @foreach($photos as $photo)
-                            <div class="relative w-24 h-24 rounded-xl overflow-hidden border-2 border-rose-500">
-                                <img src="{{ $photo->temporaryUrl() }}" class="w-full h-full object-cover">
+                    {{-- Tiêu chí chi tiết --}}
+                    <div class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
+                        @foreach(config('review_criteria.criteria') as $model => $label)
+                            <div>
+                                <div class="mb-1.5 flex items-center justify-between text-xs font-semibold text-ink/70">
+                                    <label for="rv-{{ $model }}">{{ __($label) }}</label>
+                                    <span class="font-bold tabular-nums text-rose-600">{{ ${$model} }}/5</span>
+                                </div>
+                                <input id="rv-{{ $model }}" type="range" min="1" max="5" wire:model.live="{{ $model }}"
+                                    class="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-paper-200 accent-rose-500">
+                                @error($model) <p class="mt-1 text-xs font-semibold text-rose-600" role="alert">{{ $message }}</p> @enderror
                             </div>
                         @endforeach
-
-                        <label class="w-24 h-24 border-2 border-dashed border-gray-300 rounded-xl flex flex-col items-center justify-center cursor-pointer hover:border-rose-500 hover:bg-rose-50 transition group">
-                            <i class="fa-solid fa-camera text-gray-400 group-hover:text-rose-500 text-xl"></i>
-                            <span class="text-[10px] mt-1 font-bold text-gray-400 uppercase">{{ __('683d4792-db9b-429c-be01-e9139b4b9db1') }}</span>
-                            <input type="file" wire:model="photos" class="hidden" multiple accept="image/*">
-                        </label>
                     </div>
-                    <p class="text-[10px] text-gray-400 mt-2 italic">{{ __('6f9b256f-2e7f-4399-ad42-ca001b19b680') }}</p>
-                </div>
 
-                <div class="pt-6 border-t border-gray-50">
-                    <button type="submit" wire:loading.attr="disabled"
-                        class="w-full py-4 bg-gray-900 text-white font-black rounded-2xl hover:bg-black transition-all shadow-xl flex justify-center items-center gap-2">
-                        <span wire:loading wire:target="submitReview"><i class="fa-solid fa-spinner fa-spin"></i></span>
+                    {{-- Lời nhắn --}}
+                    <div>
+                        <label for="rv-comment" class="mb-2 block text-sm font-semibold text-ink">{{ rtrim(__('ab267e55-cc4a-4191-93db-2ec7e38a9fe5'), ':') }}</label>
+                        <textarea id="rv-comment" wire:model="comment" rows="4" maxlength="1000"
+                            @error('comment') aria-invalid="true" aria-describedby="rv-comment-error" @enderror
+                            class="ck-ruled w-full rounded-2xl border-paper-300 px-4 py-2 text-sm leading-7 text-ink placeholder:text-ink/30 focus:border-rose-400 focus:ring-4 focus:ring-rose-500/10"
+                            placeholder="{{ __('dbf0d5f9-ccde-4754-9914-ebc29cd67514') }}"></textarea>
+                        @error('comment') <p id="rv-comment-error" class="mt-1 text-xs font-semibold text-rose-600" role="alert">{{ $message }}</p> @enderror
+                    </div>
+
+                    {{-- Ảnh thực tế --}}
+                    <div>
+                        <p class="mb-2 text-sm font-semibold text-ink">{{ rtrim(__('db450e0f-fd21-4fc5-9b80-b9a0116186dd'), ':') }}</p>
+                        <div class="flex flex-wrap gap-3">
+                            @foreach($photos as $photo)
+                                <div class="relative h-20 w-20 rotate-[-2deg] bg-white p-1 pb-3 shadow-md ring-1 ring-ink/5 odd:rotate-[2deg]">
+                                    <img src="{{ $photo->temporaryUrl() }}" alt="" class="h-full w-full object-cover">
+                                </div>
+                            @endforeach
+
+                            <label class="ck-focus flex h-20 w-20 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-paper-300 bg-paper-50 text-ink/40 transition focus-within:ring-2 focus-within:ring-rose-500 hover:border-rose-400 hover:text-rose-500">
+                                <span wire:loading.remove wire:target="photos" class="flex flex-col items-center">
+                                    <i class="fa-solid fa-camera text-lg" aria-hidden="true"></i>
+                                    <span class="mt-1 text-[10px] font-bold">{{ __('683d4792-db9b-429c-be01-e9139b4b9db1') }}</span>
+                                </span>
+                                <span wire:loading wire:target="photos"><i class="fa-solid fa-circle-notch animate-spin text-lg" aria-hidden="true"></i></span>
+                                <input type="file" wire:model="photos" class="sr-only" multiple accept="image/*">
+                            </label>
+                        </div>
+                        @error('photos.*') <p class="mt-1 text-xs font-semibold text-rose-600" role="alert">{{ $message }}</p> @enderror
+                        <p class="mt-2 text-[11px] text-ink/40">{{ __('6f9b256f-2e7f-4399-ad42-ca001b19b680') }}</p>
+                    </div>
+
+                    <button type="submit" wire:loading.attr="disabled" wire:target="submitReview, photos"
+                        class="ck-focus flex w-full items-center justify-center gap-2 rounded-2xl bg-ink py-4 text-sm font-bold text-white shadow-lg transition hover:bg-rose-500 disabled:opacity-60">
+                        <i wire:loading.remove wire:target="submitReview" class="fa-solid fa-paper-plane" aria-hidden="true"></i>
+                        <i wire:loading wire:target="submitReview" class="fa-solid fa-circle-notch animate-spin" aria-hidden="true"></i>
                         {{ __('8e82138a-dbe0-41a2-9614-2b4ba55c85f8') }}
                     </button>
-                </div>
-            </form>
+                </form>
+            @endguest
         </div>
     </div>
 </div>
