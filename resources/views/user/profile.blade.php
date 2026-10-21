@@ -20,52 +20,38 @@
         <meta name="twitter:description" content="Khám phá ngay bộ sưu tập điểm đến và tiến trình chinh phục bản đồ Việt Nam của {{ $user->name }}.">
         <meta name="twitter:image" content="{{ $user->cover_photo ? Storage::url($user->cover_photo) : ($user->avatar ? $user->avatar_url : asset('images/default-profile-share.jpg')) }}">
     @endpush
-    <div class="min-h-screen bg-slate-50/50 pb-16">
+    <div class="ck-paper -mx-4 md:mx-0 -mt-4 min-h-screen px-4 md:px-6 lg:px-8 pt-4 md:pt-6 pb-16">
 
         <livewire:user.profile-header :user="$user" />
 
-        <div class="max-w-7xl mx-auto px-6 mt-8">
-            <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+        <div class="max-w-7xl mx-auto mt-10" x-data="{ activeTab: 'places' }">
+            <div role="tablist" aria-label="{{ __('f461abb9-4bbd-4c89-8f1d-9b89c0bba270') }}" class="mx-2 mb-6 inline-flex gap-1 rounded-2xl bg-white p-1.5 shadow-sm ring-1 ring-ink/5 sm:mx-6 md:mx-10">
+                <button type="button" role="tab" id="profile-tab-places" aria-controls="profile-panel-places"
+                        :aria-selected="(activeTab === 'places').toString()" :tabindex="activeTab === 'places' ? 0 : -1"
+                        @click="activeTab = 'places'" @keydown.arrow-right.prevent="activeTab = 'itineraries'; $nextTick(() => $refs.tabItins.focus())"
+                        x-ref="tabPlaces"
+                        :class="activeTab === 'places' ? 'bg-ink text-white shadow' : 'text-ink/60 hover:bg-paper-100 hover:text-ink'"
+                        class="ck-focus flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition">
+                    <i class="fa-solid fa-camera-retro" aria-hidden="true"></i> {{ __('b4e3c0c6-bd61-4e8c-8e05-90c882a9a4c8') }}
+                    <span class="rounded-full px-2 py-0.5 text-[11px] tabular-nums" :class="activeTab === 'places' ? 'bg-white/15' : 'bg-paper-100'">{{ $user->places()->count() }}</span>
+                </button>
+                <button type="button" role="tab" id="profile-tab-itins" aria-controls="profile-panel-itins"
+                        :aria-selected="(activeTab === 'itineraries').toString()" :tabindex="activeTab === 'itineraries' ? 0 : -1"
+                        @click="activeTab = 'itineraries'" @keydown.arrow-left.prevent="activeTab = 'places'; $nextTick(() => $refs.tabPlaces.focus())"
+                        x-ref="tabItins"
+                        :class="activeTab === 'itineraries' ? 'bg-ink text-white shadow' : 'text-ink/60 hover:bg-paper-100 hover:text-ink'"
+                        class="ck-focus flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition">
+                    <i class="fa-solid fa-book-open" aria-hidden="true"></i> {{ __('738c0bd1-fbcd-481c-921f-e3dfb4abb4ad') }}
+                    <span class="rounded-full px-2 py-0.5 text-[11px] tabular-nums" :class="activeTab === 'itineraries' ? 'bg-white/15' : 'bg-paper-100'">{{ $user->itineraries()->count() }}</span>
+                </button>
+            </div>
 
-                <div class="md:col-span-3 space-y-6 md:sticky md:top-6">
-                    <div class="flex items-center justify-between border-b border-gray-100 pb-3">
-                        <h2 class="text-xs font-black uppercase tracking-widest text-gray-400 flex items-center gap-1.5">
-                            <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
-                            {{ __('28a08966-410b-4f34-9ae4-1b615d919ec2') }}
-                        </h2>
-                    </div>
+            <div id="profile-panel-places" role="tabpanel" aria-labelledby="profile-tab-places" x-show="activeTab === 'places'" class="mx-2 sm:mx-6 md:mx-10">
+                <livewire:user.profile-place-list :user="$user" />
+            </div>
 
-                    <div class="bg-slate-900/50 backdrop-blur-xl border border-white/10 rounded-3xl flex flex-col relative overflow-hidden group/map">
-                        <livewire:travel-map :user="$user"/>
-                    </div>
-                </div>
-
-                <div class="md:col-span-9 space-y-6" x-data="{ activeTab: 'places' }">
-                    <div class="flex items-center justify-start gap-6 border-b border-gray-100 pb-3">
-                        <button @click="activeTab = 'places'"
-                                :class="activeTab === 'places' ? 'text-gray-900 border-rose-500' : 'text-gray-400 hover:text-gray-600 border-transparent'"
-                                class="text-xs font-black uppercase tracking-widest border-b-2 pb-3 transition-all flex items-center gap-1.5">
-                            <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
-                            {{ __('e0c298c2-511f-4616-bd11-0f0353a95c42') }} ({{ $user->places()->count() }})
-                        </button>
-
-                        <button @click="activeTab = 'itineraries'"
-                                :class="activeTab === 'itineraries' ? 'text-gray-900 border-rose-500' : 'text-gray-400 hover:text-gray-600 border-transparent'"
-                                class="text-xs font-black uppercase tracking-widest border-b-2 pb-3 transition-all flex items-center gap-1.5">
-                            <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>
-                            Lịch trình ({{ $user->itineraries()->count() }})
-                        </button>
-                    </div>
-
-                    <div x-show="activeTab === 'places'">
-                        <livewire:user.profile-place-list :user="$user" />
-                    </div>
-
-                    <div x-show="activeTab === 'itineraries'" style="display: none;">
-                        <livewire:user.profile-itinerary-list :user="$user" />
-                    </div>
-                </div>
-
+            <div id="profile-panel-itins" role="tabpanel" aria-labelledby="profile-tab-itins" x-show="activeTab === 'itineraries'" style="display: none;" class="mx-2 sm:mx-6 md:mx-10">
+                <livewire:user.profile-itinerary-list :user="$user" />
             </div>
         </div>
 
