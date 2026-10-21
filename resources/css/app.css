@@ -112,6 +112,21 @@
             radial-gradient(circle 12px at right var(--ck-notch, 50%), transparent 98%, #000) right / 51% 100% no-repeat;
     }
 
+    /* Vé có khấc trên & dưới (đường xé dọc giữa thân vé và cuống vé) */
+    .ck-ticket-v {
+        -webkit-mask:
+            radial-gradient(circle 12px at var(--ck-notch-x, 70%) 0, transparent 98%, #000) top / 100% 51% no-repeat,
+            radial-gradient(circle 12px at var(--ck-notch-x, 70%) 100%, transparent 98%, #000) bottom / 100% 51% no-repeat;
+        mask:
+            radial-gradient(circle 12px at var(--ck-notch-x, 70%) 0, transparent 98%, #000) top / 100% 51% no-repeat,
+            radial-gradient(circle 12px at var(--ck-notch-x, 70%) 100%, transparent 98%, #000) bottom / 100% 51% no-repeat;
+    }
+
+    /* Mã vạch trang trí trên cuống vé */
+    .ck-barcode {
+        background-image: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 4px, currentColor 4px 5px, transparent 5px 8px, currentColor 8px 11px, transparent 11px 12px);
+    }
+
     /* Đường xé vé */
     .ck-perforation {
         background-image: linear-gradient(to right, theme('colors.paper.300') 55%, transparent 0);
