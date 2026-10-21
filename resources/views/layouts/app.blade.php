@@ -19,6 +19,7 @@
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet">
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -109,7 +110,7 @@
             @include('layouts.footer')
         </div>
 
-        @if(!(auth()->check() && auth()->user()->hasRole('hotel_owner')) && !request()->routeIs('user.places.create'))
+        @if(!(auth()->check() && auth()->user()->hasRole('hotel_owner')) && !request()->routeIs('user.places.create', 'user.itinerary.create'))
             <div class="hidden sm:flex fixed bottom-8 left-1/2 -translate-x-1/2 sm:left-auto sm:right-24 sm:translate-x-0 z-50">
                 <a href="{{ route('user.places.create') }}" class="group relative flex items-center justify-center gap-2.5 sm:gap-2 px-8 sm:px-6 py-5 sm:py-3.5 bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 text-white font-semibold sm:font-medium text-lg sm:text-sm rounded-full shadow-2xl sm:shadow-xl shadow-rose-500/50 sm:shadow-rose-500/30 hover:scale-105 transition-all duration-300 animate-pulse-subtle">
                     <span class="absolute -inset-2 rounded-full bg-rose-500/30 animate-ping-slow"></span>

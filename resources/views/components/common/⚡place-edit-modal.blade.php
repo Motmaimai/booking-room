@@ -117,14 +117,16 @@ new class extends Component
 
 <div>
     @if($showModal)
-        <div class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/70 backdrop-blur-sm animate-fade-in">
-            <!-- Mobile Optimized Scrollable Container -->
-            <div class="bg-white rounded-[2rem] sm:rounded-[2.5rem] shadow-2xl w-full max-w-5xl max-h-[90vh] flex flex-col overflow-hidden relative border border-slate-100">
+        <div class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-ink/70 backdrop-blur-sm"
+             role="dialog" aria-modal="true" aria-labelledby="place-edit-title"
+             x-data x-init="$nextTick(() => document.getElementById('place-edit-name')?.focus())"
+             @keydown.escape.window="$wire.closeModal()">
+            <div class="relative flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-[1.75rem] bg-white shadow-2xl ring-1 ring-ink/5">
 
                 <!-- Modal Header -->
-                <div class="px-6 py-4 sm:px-8 sm:py-6 border-b border-slate-100 flex justify-between items-center bg-slate-50/80 shrink-0">
-                    <h3 class="text-lg sm:text-2xl font-black text-slate-900 tracking-tight uppercase">Cập nhật thông tin</h3>
-                    <button wire:click="closeModal" class="w-9 h-9 flex items-center justify-center rounded-full bg-slate-200/60 hover:bg-slate-200 text-slate-600 hover:text-slate-900 transition-colors text-xl font-bold">&times;</button>
+                <div class="ck-paper flex shrink-0 items-center justify-between border-b-2 border-dashed border-paper-300 px-5 py-4 sm:px-8">
+                    <h3 id="place-edit-title" class="ck-heading text-xl sm:text-2xl"><i class="fa-solid fa-pen-to-square mr-2 text-rose-500" aria-hidden="true"></i>{{ __('c3726997-eeee-4c24-9850-2071187ebd6c') }}</h3>
+                    <button type="button" wire:click="closeModal" aria-label="{{ __('b4640c3f-6f8a-4043-b9df-eda1749f1ae1') }}" class="ck-focus flex h-10 w-10 items-center justify-center rounded-full bg-white text-ink/60 shadow-sm ring-1 ring-ink/10 transition hover:text-rose-600"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
                 </div>
 
                 <!-- Scrollable Body Form -->
@@ -134,8 +136,8 @@ new class extends Component
                         <!-- Left Column: Basic Info & Images -->
                         <div class="lg:col-span-6 space-y-5">
                             <div class="space-y-2">
-                                <label class="text-[11px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Tên địa điểm<span class="text-rose-500">*</span></label>
-                                <input type="text" wire:model="title" class="w-full px-4 py-3 sm:px-6 sm:py-4 bg-slate-50 border border-slate-200/60 rounded-2xl text-slate-900 focus:ring-2 focus:ring-rose-500/20 outline-none transition-all font-bold text-xs sm:text-sm">
+                                <label for="place-edit-name" class="ml-1 text-xs font-bold text-ink/60">Tên địa điểm <span class="text-rose-500">*</span></label>
+                                <input id="place-edit-name" type="text" wire:model="title" @error('title') aria-invalid="true" @enderror class="w-full rounded-2xl border-paper-300 bg-paper-50 px-4 py-3 font-display text-lg font-semibold text-ink transition focus:border-rose-400 focus:bg-white focus:ring-4 focus:ring-rose-500/10">
                                 @error('title') <span class="text-rose-500 text-[10px] font-bold">{{ $message }}</span> @enderror
                             </div>
 
@@ -153,17 +155,17 @@ new class extends Component
                                 }"
                                 @click.away="open = false">
 
-                                <label class="text-[11px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Thành phố<span class="text-rose-500">*</span></label>
+                                <label for="place-edit-province" class="ml-1 text-xs font-bold text-ink/60">Thành phố <span class="text-rose-500">*</span></label>
 
                                 <div class="relative">
-                                    <input type="text"
+                                    <input id="place-edit-province" type="text" autocomplete="off"
                                         wire:model.live.debounce.200ms="searchProvince"
                                         x-model="searchLabel"
                                         @focus="open = true"
                                         @input="open = true"
                                         @keydown.escape="open = false"
                                         placeholder="{{ __('af872e6b-f295-4195-b026-fb6969a79b2c') }}"
-                                        class="w-full px-4 py-3 sm:px-6 sm:py-4 bg-slate-50 border border-slate-200/60 rounded-2xl text-slate-900 focus:ring-2 focus:ring-rose-500/20 outline-none transition-all font-bold text-xs sm:text-sm">
+                                        class="w-full rounded-2xl border-paper-300 bg-paper-50 px-4 py-3 text-sm font-semibold text-ink transition focus:border-rose-400 focus:bg-white focus:ring-4 focus:ring-rose-500/10">
 
                                     <div x-show="open"
                                         x-transition
@@ -185,7 +187,7 @@ new class extends Component
 
                                         @forelse($filteredProvinces as $province)
                                             <button type="button"
-                                                    @mousedown="selectItem('{{ $province->id }}', '{{ $province->name }}')"
+                                                    @mousedown="selectItem('{{ $province->id }}', @js($province->name))"
                                                     class="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-rose-50 text-slate-700 rounded-xl transition-all group text-left">
                                                 <i class="fa-solid fa-location-dot text-slate-400 group-hover:text-rose-500 transition-colors text-xs"></i>
                                                 <span class="font-medium text-xs sm:text-sm">{{ $province->name }}</span>
@@ -201,7 +203,7 @@ new class extends Component
                             </div>
 
                             <div class="space-y-2">
-                                <label class="text-[11px] font-black text-slate-400 uppercase tracking-wider ml-1">Phân loại <span class="text-rose-500">*</span></label>
+                                <p class="ml-1 text-xs font-bold text-ink/60">Phân loại <span class="text-rose-500">*</span></p>
                                 <div class="flex flex-wrap gap-1.5 pt-0.5 max-h-36 overflow-y-auto p-1 bg-slate-50/50 rounded-2xl border border-slate-100 custom-scrollbar">
                                     @foreach(Category::with(['translations' => function($q) {
                                         $q->where('locale', auth()->user()->locale ?? app()->getLocale())->orWhere('locale', 'vi');
@@ -224,28 +226,31 @@ new class extends Component
                             </div>
 
                             <div class="space-y-3">
-                                <label class="text-[11px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">
+                                <p class="ml-1 text-xs font-bold text-ink/60">
                                     Album hình ảnh (Tối đa 5 ảnh)
-                                </label>
+                                </p>
 
                                 <div class="grid grid-cols-5 gap-2 sm:gap-3">
                                     @foreach($existingImages as $img)
-                                        <div class="relative aspect-square rounded-xl overflow-hidden group border-2 transition-all {{ $img['is_primary'] ? 'border-rose-500 shadow-md' : 'border-transparent' }}">
-
-                                            <img src="{{ asset('storage/' . $img['image']) }}"
-                                                wire:click="setPrimary('{{ $img['id'] }}')"
-                                                class="w-full h-full object-cover cursor-pointer hover:opacity-80 transition-opacity">
+                                        <div wire:key="edit-img-{{ $img['id'] }}" class="relative aspect-square overflow-hidden rounded-xl ring-2 transition {{ $img['is_primary'] ? 'ring-rose-500 shadow-md' : 'ring-transparent' }}">
+                                            <img src="{{ asset('storage/' . $img['image']) }}" alt="" onerror="this.remove()" class="h-full w-full bg-paper-200 object-cover">
 
                                             @if($img['is_primary'])
-                                                <div class="absolute top-1 left-1 px-1.5 py-0.5 bg-rose-500 text-white text-[7px] font-black uppercase rounded shadow-sm">
-                                                    Main
-                                                </div>
+                                                <span class="absolute inset-x-0 bottom-0 bg-rose-500 py-0.5 text-center text-[9px] font-bold uppercase text-white">{{ __('922320ba-c8d9-4ec7-bd13-86d595885871') }}</span>
+                                            @else
+                                                <button type="button" wire:click="setPrimary('{{ $img['id'] }}')"
+                                                        aria-label="{{ __('fd5c43e9-76cb-49f6-8db8-0dc60b59a49c') }}" title="{{ __('fd5c43e9-76cb-49f6-8db8-0dc60b59a49c') }}"
+                                                        class="absolute bottom-1 left-1 flex h-6 w-6 items-center justify-center rounded-md bg-white/90 text-amber-500 shadow-sm transition hover:bg-amber-500 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">
+                                                    <i class="fa-solid fa-star text-[10px]" aria-hidden="true"></i>
+                                                </button>
                                             @endif
 
                                             <button type="button"
                                                     wire:click="deleteImage('{{ $img['id'] }}')"
-                                                    class="absolute top-1 right-1 w-6 h-6 bg-white/90 text-rose-500 rounded-lg flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-sm hover:bg-rose-500 hover:text-white">
-                                                <i class="fa-solid fa-xmark text-[10px]"></i>
+                                                    wire:loading.attr="disabled" wire:target="deleteImage('{{ $img['id'] }}')"
+                                                    aria-label="{{ __('3844fa0e-a6f5-4190-8157-95a507351526') }}" title="{{ __('3844fa0e-a6f5-4190-8157-95a507351526') }}"
+                                                    class="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-md bg-white/90 text-rose-500 shadow-sm transition hover:bg-rose-500 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">
+                                                <i class="fa-solid fa-xmark text-[10px]" aria-hidden="true"></i>
                                             </button>
                                         </div>
                                     @endforeach
@@ -253,7 +258,8 @@ new class extends Component
                                     @if($newImages)
                                         @foreach($newImages as $index => $image)
                                             <div class="relative aspect-square rounded-xl overflow-hidden border-2 border-rose-200">
-                                                <img src="{{ $image->temporaryUrl() }}" class="w-full h-full object-cover opacity-60">
+                                                @php try { $previewUrl = $image->temporaryUrl(); } catch (\Throwable $e) { $previewUrl = null; } @endphp
+                                                @if($previewUrl)<img src="{{ $previewUrl }}" alt="" class="w-full h-full object-cover opacity-60">@endif
                                                 <div class="absolute inset-0 flex items-center justify-center">
                                                     <i class="fa-solid fa-cloud-arrow-up text-rose-500 animate-pulse text-xs"></i>
                                                 </div>
@@ -262,9 +268,11 @@ new class extends Component
                                     @endif
 
                                     @if(count($existingImages) + count($newImages) < 5)
-                                        <label class="aspect-square flex flex-col items-center justify-center border-2 border-dashed border-slate-200 rounded-xl hover:border-rose-400 hover:bg-rose-50 transition-all cursor-pointer">
-                                            <i class="fa-solid fa-plus text-slate-300"></i>
-                                            <input type="file" wire:model="newImages" class="hidden" multiple accept="image/*">
+                                        <label class="flex aspect-square cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-paper-300 bg-paper-50 text-ink/40 transition hover:border-rose-400 hover:text-rose-500 focus-within:ring-2 focus-within:ring-rose-500">
+                                            <i wire:loading.remove wire:target="newImages" class="fa-solid fa-plus" aria-hidden="true"></i>
+                                            <i wire:loading wire:target="newImages" class="fa-solid fa-spinner fa-spin text-rose-500" aria-hidden="true"></i>
+                                            <span class="sr-only">{{ __('632bf1c1-3d50-4b07-a3b6-7ebe5104b08a') }}</span>
+                                            <input type="file" wire:model="newImages" class="sr-only" multiple accept="image/*">
                                         </label>
                                     @endif
                                 </div>
@@ -279,18 +287,19 @@ new class extends Component
                                     lat: @entangle('lat'),
                                     lng: @entangle('lng'),
                                     useLocation: @entangle('useCurrentLocation'),
+                                    geoError: false,
 
                                     getLocation() {
                                         if (!this.useLocation) return;
 
                                         if (navigator.geolocation) {
+                                            this.geoError = false;
                                             navigator.geolocation.getCurrentPosition((position) => {
-                                                $wire.call('getAddressFromCoordinates', position.coords.latitude, position.coords.longitude);
-                                            }, (error) => {
-                                                alert('Không thể lấy vị trí. Vui lòng cấp quyền truy cập vị trí hoặc chuyển sang chế độ tự nhập.');
-                                            });
+                                                $wire.call('getAddressFromCoordinates', position.coords.latitude, position.coords.longitude)
+                                                    .catch(() => { this.geoError = true; this.useLocation = false; });
+                                            }, () => { this.geoError = true; this.useLocation = false; });
                                         } else {
-                                            alert('Trình duyệt của bạn không hỗ trợ Geolocation.');
+                                            this.geoError = true; this.useLocation = false;
                                         }
                                     },
 
@@ -306,11 +315,11 @@ new class extends Component
                                 }">
 
                                 <div class="flex items-center justify-between ml-1 mb-1">
-                                    <label class="text-[11px] font-black text-slate-400 uppercase tracking-wider">
+                                    <label for="place-edit-address" class="text-xs font-bold text-ink/60">
                                         Địa chỉ <span class="text-rose-500">*</span>
                                     </label>
 
-                                    <div class="flex items-center gap-2 cursor-pointer" @click="toggleLocationMode()">
+                                    <div class="flex items-center gap-2 cursor-pointer" @click="toggleLocationMode()" role="switch" :aria-checked="(!!useLocation).toString()" tabindex="0" @keydown.enter.prevent="toggleLocationMode()" @keydown.space.prevent="toggleLocationMode()">
                                         <span class="text-[10px] font-bold" :class="useLocation ? 'text-rose-500' : 'text-slate-400'">
                                             <span x-text="useLocation ? 'Đang dùng GPS' : 'Tự nhập địa chỉ'"></span>
                                         </span>
@@ -323,7 +332,7 @@ new class extends Component
                                 </div>
 
                                 <div class="relative">
-                                    <input type="text"
+                                    <input id="place-edit-address" type="text"
                                         wire:model.live.debounce.1000ms="address"
                                         x-on:blur="if(!useLocation) { $wire.searchAddress($el.value) }"
                                         x-on:keydown.enter.prevent="if(!useLocation) { $wire.searchAddress($el.value) }"
@@ -332,7 +341,7 @@ new class extends Component
                                         placeholder="Nhập địa chỉ chi tiết..."
                                         class="w-full px-4 py-3 border border-slate-200/60 rounded-xl focus:outline-none focus:border-rose-400 transition-all text-xs font-semibold placeholder-slate-400 pr-10">
 
-                                    <button type="button" @click="getLocation()" x-show="useLocation"
+                                    <button type="button" @click="getLocation()" x-show="useLocation" aria-label="Lấy lại vị trí hiện tại"
                                             class="absolute right-3 top-3 text-rose-500 hover:text-rose-600 transition-colors" title="Lấy lại vị trí hiện tại">
                                         <i class="fa-solid fa-location-crosshairs"></i>
                                     </button>
@@ -343,6 +352,7 @@ new class extends Component
                                     <span x-show="!useLocation">💡 Bạn đang ở chế độ tự nhập. Nhập địa chỉ xong bấm Enter hoặc click ra ngoài để hệ thống ghim bản đồ.</span>
                                 </p>
 
+                                <p x-show="geoError" style="display: none;" class="ml-1 text-xs font-semibold text-amber-700" role="alert"><i class="fa-solid fa-triangle-exclamation mr-1" aria-hidden="true"></i>{{ __('0d507124-7b63-4ed6-a2c3-a45824ad1f07') }}</p>
                                 @error('address') <span class="text-rose-500 text-[11px] font-bold block mt-1">⚠️ {{ $message }}</span> @enderror
 
                                 <div class="mt-3 overflow-hidden rounded-2xl border border-slate-200"
@@ -362,9 +372,9 @@ new class extends Component
                             </div>
 
                             <div class="space-y-2">
-                                <label class="text-[11px] font-black text-slate-400 uppercase tracking-wider ml-1">{{ __('15fe66f1-9b3d-44f7-8acb-ddb0e867fe7c') }}</label>
-                                <textarea wire:model="description" rows="4" placeholder="{{ __('875de347-88c1-44ee-88e6-d4131760cfef') }}"
-                                    class="w-full px-4 py-3 bg-slate-50/60 border border-slate-200/60 rounded-xl focus:outline-none focus:border-rose-400 focus:bg-white transition-all text-xs font-medium text-slate-800 placeholder-slate-400 resize-none leading-relaxed"></textarea>
+                                <label for="place-edit-desc" class="ml-1 text-xs font-bold text-ink/60">{{ __('15fe66f1-9b3d-44f7-8acb-ddb0e867fe7c') }}</label>
+                                <textarea id="place-edit-desc" wire:model="description" rows="4" placeholder="{{ __('875de347-88c1-44ee-88e6-d4131760cfef') }}"
+                                    class="w-full resize-none rounded-2xl border-paper-300 bg-paper-50 px-4 py-3 text-sm leading-relaxed text-ink placeholder:text-ink/40 transition focus:border-rose-400 focus:bg-white focus:ring-4 focus:ring-rose-500/10"></textarea>
                             </div>
                         </div>
 
@@ -372,14 +382,17 @@ new class extends Component
                 </div>
 
                 <!-- Modal Footer Actions -->
-                <div class="px-6 py-4 sm:px-8 sm:py-5 bg-slate-50/80 border-t border-slate-100 flex items-center justify-between gap-3 shrink-0">
+                <div class="flex shrink-0 items-center justify-between gap-3 border-t border-paper-300 bg-paper-50 px-5 py-4 sm:px-8">
                     <p class="text-xs text-slate-400 italic hidden sm:block">{{ __('0e1ca07f-9450-426a-ba93-6d872c1b1a5d') }}</p>
                     <div class="flex items-center gap-2.5 w-full sm:w-auto">
-                        <button type="button" wire:click="closeModal" class="flex-1 sm:flex-none px-5 py-3 text-xs font-black uppercase tracking-widest text-slate-400 hover:text-slate-600 bg-white border border-slate-200/80 rounded-xl transition-all">
+                        <button type="button" wire:click="closeModal" class="ck-focus flex-1 rounded-xl bg-white px-5 py-3 text-sm font-bold text-ink/60 ring-1 ring-ink/10 transition hover:text-ink sm:flex-none">
                             {{ __('aa779e5d-7d99-4197-a55b-83bb449f78f8') }}
                         </button>
-                        <button type="submit" form="updatePlaceForm" class="flex-1 sm:flex-none px-6 py-3 text-xs font-black uppercase tracking-widest text-white bg-rose-500 rounded-xl shadow-lg shadow-rose-200 hover:bg-rose-600 transition-all active:scale-95">
-                            {{ __('62ad97ca-4ef2-4d08-9148-9b13472b3896') }}
+                        <button type="submit" form="updatePlaceForm" wire:loading.attr="disabled" wire:target="updatePlace, newImages"
+                            class="ck-focus inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-rose-500 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-rose-500/25 transition hover:bg-rose-600 active:scale-95 disabled:opacity-70 sm:flex-none">
+                            <i wire:loading wire:target="updatePlace" class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
+                            <span wire:loading.remove wire:target="updatePlace">{{ __('62ad97ca-4ef2-4d08-9148-9b13472b3896') }}</span>
+                            <span wire:loading wire:target="updatePlace">{{ __('4ff51369-a35c-487f-a477-928135363866') }}</span>
                         </button>
                     </div>
                 </div>
