@@ -32,101 +32,85 @@ new class extends Component
     }
 }; ?>
 
-<div x-data="{ openSearch: false }"
-     @open-search.window="openSearch = true"
-     @keydown.escape.window="openSearch = false">
+{{-- Hộp tìm kiếm toàn trang: mở bằng sự kiện "open-search" từ header --}}
+<div x-data="{
+        openSearch: false,
+        move(el, d) {
+            const list = [...this.$root.querySelectorAll('[data-search-result]')];
+            (list[list.indexOf(el) + d] ?? (d < 0 ? document.getElementById('global-search') : null))?.focus();
+        }
+     }"
+     x-on:open-search.window="openSearch = true"
+     x-on:keydown.escape.window="openSearch = false">
 
-    <div class="hidden lg:flex items-center p-4">
-        <div class="flex items-center border border-gray-300 rounded-full p-2 shadow-sm hover:shadow-md transition cursor-pointer bg-white">
-            <a href="{{ route('place.index') }}" class="px-5 py-2 font-semibold text-sm text-[#222222] hover:bg-gray-100 rounded-full transition-colors">{{ __('fd16794e-5970-480b-b2bb-5ddc28f71b04') }}</a>
-            <div class="h-6 w-[1px] bg-gray-200"></div>
+    <div x-show="openSearch" style="display: none;"
+         x-transition.opacity
+         class="fixed inset-0 z-[100] flex items-start justify-center bg-ink/50 px-4 pt-16 backdrop-blur-sm md:pt-24"
+         role="dialog" aria-modal="true" aria-label="{{ __('245a2931-7946-4658-acd9-95d0b4f387e6') }}">
 
-            <a href="{{ route('itinerary.index') }}" class="px-5 py-2 font-semibold text-sm text-[#222222] hover:bg-gray-100 rounded-full transition-colors">Lịch trình du lịch</a>
-            <div class="h-6 w-[1px] bg-gray-200"></div>
-
-            <a href="{{ route('hotel.index') }}" class="px-5 py-2 font-semibold text-sm text-[#222222] hover:bg-gray-100 rounded-full transition-colors">{{ __('55cde8bc-3e6d-40c9-9a1c-da5aabfe1290') }}</a>
-            <div class="h-6 w-[1px] bg-gray-200"></div>
-
-            <div @click="$dispatch('open-search')" class="flex items-center pl-4 pr-1 gap-3 group">
-                <span class="text-gray-700 text-sm group-hover:text-black transition-colors font-medium">{{ __('245a2931-7946-4658-acd9-95d0b4f387e6') }}</span>
-                <div class="bg-rose-500 p-2.5 rounded-full text-white group-hover:bg-rose-600 transition-colors">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                    </svg>
-                </div>
+        <div x-on:click.outside="openSearch = false" x-show="openSearch" x-transition
+            class="ck-paper w-full max-w-2xl overflow-hidden rounded-[1.75rem] shadow-2xl ring-1 ring-ink/10">
+            <div class="flex items-center gap-3 border-b border-dashed border-paper-300 bg-white px-5 py-4">
+                <i class="fa-solid fa-magnifying-glass text-rose-500" aria-hidden="true"></i>
+                <label for="global-search" class="sr-only">{{ __('245a2931-7946-4658-acd9-95d0b4f387e6') }}</label>
+                <input id="global-search" type="search" autocomplete="off"
+                    placeholder="{{ __('8b2c9f56-f22a-4ac0-810e-942b4906c0a3') }}"
+                    class="w-full border-none bg-transparent p-0 text-lg font-medium text-ink placeholder:text-ink/30 focus:ring-0"
+                    wire:model.live.debounce.300ms="search"
+                    x-init="$watch('openSearch', value => value && $nextTick(() => $el.focus()))"
+                    x-on:keydown.enter.prevent="$root.querySelector('[data-search-result]')?.click()"
+                    x-on:keydown.arrow-down.prevent="$root.querySelector('[data-search-result]')?.focus()">
+                <span wire:loading wire:target="search" aria-hidden="true"><i class="fa-solid fa-circle-notch animate-spin text-ink/30"></i></span>
+                <button type="button" x-on:click="openSearch = false" aria-label="{{ __('d794d686-c98a-4c88-824d-da0d1ca5cb0f') }}"
+                    class="ck-focus flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-paper-100 text-ink/50 transition hover:bg-rose-500 hover:text-white">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                </button>
             </div>
-        </div>
-    </div>
 
-    <div x-show="openSearch"
-         x-transition:enter="transition ease-out duration-300"
-         x-transition:enter-start="opacity-0 scale-95"
-         x-transition:enter-end="opacity-100 scale-100"
-         x-transition:leave="transition ease-in duration-200"
-         x-transition:leave-start="opacity-100 scale-100"
-         x-transition:leave-end="opacity-0 scale-95"
-         class="fixed inset-0 z-[100] flex items-start justify-center pt-20 bg-black/50 backdrop-blur-sm px-4"
-         style="display: none;">
+            <div class="custom-scrollbar max-h-[60vh] overflow-y-auto p-3" aria-live="polite">
+                @if(!empty($search))
+                    @php
+                        $results = $this->searchResults;
+                        $groups = [
+                            ['items' => $results['places'] ?? collect(), 'label' => __('9fa450f3-2177-4803-990a-33e7460555bb'), 'icon' => 'fa-camera-retro', 'tone' => 'bg-rose-50 text-rose-500', 'route' => 'place.detail', 'field' => 'title'],
+                            ['items' => $results['itineraries'] ?? collect(), 'label' => __('bb1ba681-c5cb-48ab-b023-242c245a0e34'), 'icon' => 'fa-route', 'tone' => 'bg-teal-50 text-stamp-teal', 'route' => 'itinerary.detail', 'field' => 'title'],
+                            ['items' => $results['hotels'] ?? collect(), 'label' => __('dbfb04eb-a903-4822-aca1-fdcb71452a85'), 'icon' => 'fa-bed', 'tone' => 'bg-amber-50 text-amber-600', 'route' => 'hotel.detail', 'field' => 'name'],
+                        ];
+                        $hasAny = collect($groups)->contains(fn ($g) => $g['items']->isNotEmpty());
+                    @endphp
 
-        <div @click.away="openSearch = false" class="bg-white w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden">
-            <div class="p-6">
-                <div class="flex items-center gap-4 border-b-2 border-rose-500 pb-2">
-                    <i class="fa-solid fa-magnifying-glass text-gray-400"></i>
-                    <input type="text"
-                            placeholder="{{ __('8b2c9f56-f22a-4ac0-810e-942b4906c0a3') }}"
-                            class="w-full border-none focus:ring-0 text-lg font-medium"
-                            wire:model.live.debounce.300ms="search"
-                            x-init="$watch('openSearch', value => value && $nextTick(() => $el.focus()))"
-                            wire:keydown.enter.prevent="selectFirstResult">
-
-                    <button @click="openSearch = false">
-                        <i class="fa-solid fa-xmark text-xl hover:text-rose-500 transition-colors"></i>
-                    </button>
-                </div>
-
-                <div class="mt-4 max-h-[60vh] overflow-y-auto custom-scrollbar">
-                    @if(!empty($search))
-                        @php $results = $this->searchResults; @endphp
-
-                        @if($results['places']->isEmpty() && $results['itineraries']->isEmpty())
-                            <div class="p-8 text-center text-gray-500">
-                                <p class="italic">Không tìm thấy kết quả cho "{{ $search }}"</p>
-                            </div>
-                        @else
-                            @if($results['places']->isNotEmpty())
-                                <div class="px-4 text-xs font-bold text-gray-400 uppercase mb-2">Địa điểm</div>
-                                @foreach($results['places'] as $place)
-                                    <a href="{{ route('place.detail', $place->slug) }}" class="flex items-center gap-3 p-4 hover:bg-rose-50 rounded-2xl transition-all">
-                                        <i class="fa-solid fa-location-dot text-rose-400"></i>
-                                        <span class="text-gray-700 font-medium">{{ $place->title }}</span>
-                                    </a>
-                                @endforeach
-                            @endif
-
-                            @if($results['itineraries']->isNotEmpty())
-                                <div class="px-4 text-xs font-bold text-gray-400 uppercase mt-4 mb-2">Lịch trình</div>
-                                @foreach($results['itineraries'] as $itinerary)
-                                    <a href="{{ route('itinerary.detail', $itinerary->slug) }}" class="flex items-center gap-3 p-4 hover:bg-rose-50 rounded-2xl transition-all">
-                                        <i class="fa-solid fa-map text-blue-400"></i>
-                                        <span class="text-gray-700 font-medium">{{ $itinerary->title }}</span>
-                                    </a>
-                                @endforeach
-                            @endif
-
-                            @if($results['hotels']->isNotEmpty())
-                                <div class="px-4 text-xs font-bold text-gray-400 uppercase mt-4 mb-2">Khách sạn</div>
-                                @foreach($results['hotels'] as $hotel)
-                                    <a href="{{ route('hotel.detail', $hotel->slug) }}" class="flex items-center gap-3 p-4 hover:bg-rose-50 rounded-2xl transition-all">
-                                        <i class="fa-solid fa-hotel text-amber-500"></i>
-                                        <span class="text-gray-700 font-medium">{{ $hotel->name }}</span>
-                                    </a>
-                                @endforeach
-                            @endif
-                        @endif
+                    @if(!$hasAny)
+                        <div class="flex flex-col items-center gap-2 px-6 py-10 text-center">
+                            <i class="fa-regular fa-compass text-3xl text-ink/20" aria-hidden="true"></i>
+                            <p class="text-sm text-ink/60">{{ __('6ba3594c-5a0d-482a-a336-5202a03d02e8') }} “<span class="font-semibold text-ink">{{ $search }}</span>”</p>
+                        </div>
                     @else
-                        <div class="p-8 text-center text-gray-400">Hãy nhập từ khóa để bắt đầu tìm kiếm...</div>
+                        @foreach($groups as $group)
+                            @if($group['items']->isNotEmpty())
+                                <p class="px-3 pb-1 pt-3 text-[10px] font-bold uppercase tracking-[0.18em] text-ink/40">{{ $group['label'] }}</p>
+                                <ul>
+                                    @foreach($group['items'] as $item)
+                                        <li>
+                                            <a href="{{ route($group['route'], $item->slug) }}" data-search-result
+                                                x-on:keydown.arrow-down.prevent="move($el, 1)"
+                                                x-on:keydown.arrow-up.prevent="move($el, -1)"
+                                                class="ck-focus flex items-center gap-3 rounded-2xl px-3 py-2.5 transition hover:bg-white focus:bg-white">
+                                                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl {{ $group['tone'] }}" aria-hidden="true"><i class="fa-solid {{ $group['icon'] }} text-xs"></i></span>
+                                                <span class="truncate text-sm font-semibold text-ink">{{ $item->{$group['field']} }}</span>
+                                                <i class="fa-solid fa-arrow-right ml-auto text-[10px] text-ink/25" aria-hidden="true"></i>
+                                            </a>
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            @endif
+                        @endforeach
                     @endif
-                </div>
+                @else
+                    <div class="flex flex-col items-center gap-2 px-6 py-10 text-center">
+                        <span class="ck-postmark flex h-16 w-16 border-rose-300 text-rose-400" aria-hidden="true"><i class="fa-solid fa-map-location-dot"></i></span>
+                        <p class="font-hand text-2xl text-ink/60">{{ __('2acc244c-a992-4add-8587-ba2b95f9bf86') }}</p>
+                    </div>
+                @endif
             </div>
         </div>
     </div>
