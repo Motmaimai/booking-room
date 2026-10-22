@@ -2,6 +2,7 @@
 
 use Livewire\Component;
 use App\Models\Place;
+use App\Services\Place\PlaceService;
 use Livewire\WithPagination;
 use Illuminate\Support\Facades\Auth;
 use Livewire\WithFileUploads;
@@ -31,9 +32,9 @@ new class extends Component {
     {
     }
 
-    public function deletePlace()
+    public function deletePlace(PlaceService $places)
     {
-        Place::where('user_id', Auth::id())->findOrFail($this->placeIdBeingDeleted)->delete();
+        $places->delete(Place::where('user_id', Auth::id())->findOrFail($this->placeIdBeingDeleted));
 
         $this->confirmingPlaceDeletion = false;
         $this->placeIdBeingDeleted = null;

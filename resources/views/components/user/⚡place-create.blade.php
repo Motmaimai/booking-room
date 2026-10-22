@@ -8,6 +8,7 @@ use App\Models\Province;
 use App\Models\Category;
 use Illuminate\Support\Facades\Auth;
 use App\Traits\GeocodingTrait;
+use App\Services\Place\PlaceService;
 
 new class extends Component
 {
@@ -43,7 +44,7 @@ new class extends Component
         }
     }
 
-    public function save()
+    public function save(PlaceService $placeService)
     {
         $this->validate(
             [
@@ -74,26 +75,15 @@ new class extends Component
             ]
         );
 
-        $place = Place::create([
-            'user_id' => Auth::id(),
+        $placeService->create(Auth::user(), [
             'title' => $this->title,
             'description' => $this->description,
             'address' => $this->address,
             'province_id' => $this->province_id,
             'category_id' => $this->category_id,
-            'is_published' => true,
             'lat' => $this->lat,
             'lng' => $this->lng,
-        ]);
-
-        foreach ($this->images as $index => $image) {
-            $path = $image->store('places', 'public');
-            PlaceImage::create([
-                'place_id' => $place->id,
-                'image' => $path,
-                'is_primary' => $index === 0,
-            ]);
-        }
+        ], $this->images);
 
         $this->dispatch('notify', message: __('0622d0b7-6156-4f17-95cc-1f078d6e6b39').' 🎉', type: 'info');
         return redirect()->to('/places');

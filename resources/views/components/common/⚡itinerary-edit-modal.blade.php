@@ -2,6 +2,7 @@
 
 use Livewire\Component;
 use App\Models\Itinerary;
+use App\Services\Itinerary\ItineraryService;
 use Livewire\WithFileUploads;
 use Livewire\Attributes\On;
 
@@ -14,10 +15,19 @@ new class extends Component
     public $tempActivityUpload;
     public $selectedItinerary;
 
+    protected ItineraryService $itineraries;
+
+    public function boot(ItineraryService $itineraries)
+    {
+        $this->itineraries = $itineraries;
+    }
+
     #[On('openItineraryEditModal')]
     public function openModal($id)
     {
         $itinerary = Itinerary::with('days')->findOrFail($id);
+        $this->authorize('update', $itinerary);
+
         $this->selectedItinerary = $itinerary->toArray();
         $this->showModal = true;
     }
@@ -66,15 +76,7 @@ new class extends Component
         if ($this->tempActivityUpload) {
             $files = is_array($this->tempActivityUpload) ? $this->tempActivityUpload : [$this->tempActivityUpload];
 
-            $paths = [];
-            foreach ($files as $file) {
-                if ($file instanceof \Livewire\Features\SupportFileUploads\TemporaryUploadedFile) {
-                    $paths[] = $file->store('itineraries', 'public');
-                } else {
-                    $paths[] = $file;
-                }
-            }
-            $this->selectedItinerary['days'][$dayIndex]['activities'][$actIndex]['thumbnail'] = $paths;
+            $this->selectedItinerary['days'][$dayIndex]['activities'][$actIndex]['thumbnail'] = $this->itineraries->storeActivityImages($files);
 
             $this->tempActivityUpload = null;
             $this->dispatch('notify', message: 'Đã tải ảnh lên!');
@@ -83,35 +85,15 @@ new class extends Component
 
     public function saveChanges()
     {
-        $itinerary = Itinerary::find($this->selectedItinerary['id']);
+        $itinerary = Itinerary::findOrFail($this->selectedItinerary['id']);
+        $this->authorize('update', $itinerary);
 
-        $updateData = [
-            'title' => $this->selectedItinerary['title'],
-            'description' => $this->selectedItinerary['description']
-        ];
-
-        if ($this->tempThumbnail) {
-            $updateData['thumbnail'] = $this->tempThumbnail->store('itineraries', 'public');
-        }
-
-        $itinerary->update($updateData);
-
-        $currentDayIds = $itinerary->days()->pluck('id')->toArray();
-        $submittedDayIds = collect($this->selectedItinerary['days'])->pluck('id')->filter()->toArray();
-
-        $daysToDelete = array_diff($currentDayIds, $submittedDayIds);
-        $itinerary->days()->whereIn('id', $daysToDelete)->delete();
-
-        foreach ($this->selectedItinerary['days'] as $index => $dayData) {
-            $itinerary->days()->updateOrCreate(
-                ['id' => $dayData['id'] ?? null],
-                [
-                    'title' => $dayData['title'],
-                    'activities' => $dayData['activities'],
-                    'day_number' => $index + 1
-                ]
-            );
-        }
+        $this->itineraries->update(
+            $itinerary,
+            ['title' => $this->selectedItinerary['title'], 'description' => $this->selectedItinerary['description']],
+            $this->selectedItinerary['days'],
+            $this->tempThumbnail ?: null,
+        );
 
         $this->dispatch('notify', ['type' => 'success', 'message' => 'Đã cập nhật lịch trình!']);
         $this->dispatch('itineraryUpdated');

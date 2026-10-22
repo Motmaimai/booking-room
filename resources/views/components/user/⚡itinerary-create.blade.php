@@ -6,6 +6,7 @@ use App\Models\ItineraryDay;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Livewire\WithFileUploads;
+use App\Services\Itinerary\ItineraryService;
 
 new class extends Component
 {
@@ -17,6 +18,13 @@ new class extends Component
     public $days = [
         ['day_number' => 1, 'title' => '', 'activities' => []]
     ];
+
+    protected ItineraryService $itineraries;
+
+    public function boot(ItineraryService $itineraries)
+    {
+        $this->itineraries = $itineraries;
+    }
 
     public function mount() {
         $this->days = [
@@ -77,10 +85,7 @@ new class extends Component
             $files = $this->days[$dayIndex]['activities'][$actIndex]['thumbnail_upload'];
 
             if ($files) {
-                $paths = [];
-                foreach ($files as $file) {
-                    $paths[] = $file->store('itineraries', 'public');
-                }
+                $paths = $this->itineraries->storeActivityImages($files);
                 $this->days[$dayIndex]['activities'][$actIndex]['thumbnail'] = $paths;
             }
         }
@@ -102,28 +107,12 @@ new class extends Component
             'days.*.title.required' => 'Tiêu đề của mỗi ngày không được để trống.',
         ]);
 
-        $path = null;
-        if ($this->thumbnail) {
-            $path = $this->thumbnail->store('itineraries', 'public');
-        }
-
-        $itinerary = Itinerary::create([
-            'user_id' => Auth::id(),
-            'title' => $this->title,
-            'slug' => Str::slug($this->title) . '-' . Str::random(5),
-            'total_days' => count($this->days),
-            'description' => $this->description,
-            'thumbnail' => $path
-        ]);
-
-        foreach ($this->days as $day) {
-            ItineraryDay::create([
-                'itinerary_id' => $itinerary->id,
-                'day_number' => $day['day_number'],
-                'title' => $day['title'],
-                'activities' => $day['activities']
-            ]);
-        }
+        $this->itineraries->create(
+            Auth::user(),
+            ['title' => $this->title, 'description' => $this->description],
+            $this->days,
+            $this->thumbnail ?: null,
+        );
 
         $this->dispatch('notify', message: __('Thêm lịch trình du lịch thành công !').' 🎉', type: 'info');
         return redirect()->to('/user/dashboard');

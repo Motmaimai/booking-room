@@ -4,6 +4,7 @@ namespace App\Livewire\User;
 
 use Livewire\Component;
 use App\Models\Itinerary;
+use App\Services\Itinerary\ItineraryService;
 use Illuminate\Support\Facades\Auth;
 use Livewire\WithPagination;
 use Livewire\WithFileUploads;
@@ -21,9 +22,9 @@ new class extends Component
         $this->confirmingItineraryDeletion = true;
     }
 
-    public function deleteItinerary()
+    public function deleteItinerary(ItineraryService $itineraries)
     {
-        Itinerary::where('user_id', Auth::id())->findOrFail($this->itineraryIdBeingDeleted)->delete();
+        $itineraries->delete(Itinerary::where('user_id', Auth::id())->findOrFail($this->itineraryIdBeingDeleted));
 
         $this->confirmingItineraryDeletion = false;
         $this->itineraryIdBeingDeleted = null;
@@ -48,7 +49,6 @@ new class extends Component
         ];
     }
 }
-
 ?>
 
 <div>
