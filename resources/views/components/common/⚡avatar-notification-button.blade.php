@@ -35,19 +35,21 @@ new class extends Component
 };
 ?>
 
-<button @click="sidebarOpen = true" class="relative flex items-center border border-slate-200 hover:border-rose-300 rounded-full p-1.5 pl-3.5 pr-1.5 gap-3 hover:shadow-lg hover:shadow-rose-500/5 transition-all duration-300 bg-white group select-none">
-    <i class="fa-solid fa-bars text-slate-500 group-hover:text-rose-500 transition-colors duration-300 text-sm"></i>
+<button type="button" x-on:click="sidebarOpen = true" aria-haspopup="dialog"
+    aria-label="{{ __('4f49e408-5286-45a1-899c-4d6f7cff0f7f') }}{{ $unreadCount > 0 ? ' (' . $unreadCount . ')' : '' }}"
+    class="ck-focus group relative flex h-10 select-none items-center gap-2.5 rounded-full bg-white py-1 pl-3.5 pr-1 shadow-sm ring-1 ring-paper-300 transition hover:ring-rose-300">
+    <i class="fa-solid fa-bars text-sm text-ink/50 transition-colors group-hover:text-rose-500" aria-hidden="true"></i>
 
-    <div class="relative bg-gradient-to-br from-slate-100 to-slate-200 text-slate-600 rounded-full w-8 h-8 flex items-center justify-center overflow-hidden border border-slate-100 shrink-0 shadow-inner group-hover:border-rose-200 transition-colors duration-300">
+    <span class="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-paper-100 ring-2 ring-white">
         @auth
-            <img src="{{ auth()->user()->avatar_url }}" class="w-full h-full object-cover shrink-0 group-hover:scale-105 transition-transform duration-300">
+            <img src="{{ auth()->user()->avatar_url }}" alt="" class="h-full w-full object-cover">
         @else
-            <i class="fa-solid fa-user text-xs text-slate-400 group-hover:text-rose-500 transition-colors duration-300"></i>
+            <i class="fa-solid fa-user text-xs text-ink/40" aria-hidden="true"></i>
         @endauth
-    </div>
+    </span>
 
     @if($unreadCount > 0)
-        <span class="absolute -top-1 -right-1 bg-rose-500 text-white text-[10px] font-black w-5 h-5 rounded-full flex items-center justify-center shadow-md border-2 border-white animate-bounce">
+        <span class="absolute -right-1 -top-1 flex h-5 min-w-[1.25rem] items-center justify-center rounded-full border-2 border-paper bg-rose-500 px-1 text-[10px] font-bold text-white shadow" aria-hidden="true">
             {{ $unreadCount > 9 ? '9+' : $unreadCount }}
         </span>
     @endif

@@ -29,32 +29,26 @@
             body { font-family: 'Inter', sans-serif; }
         </style>
     </head>
-    <body class="antialiased text-[#222222]">
+    <body class="bg-white text-ink antialiased">
 
-        <div id="global-page-loader" class="fixed inset-0 z-[9999] flex flex-col items-center justify-center bg-white/95 dark:bg-zinc-950/95 backdrop-blur-md transition-opacity duration-300">
-            <div class="flex items-center gap-3 animate-pulse">
-                <div class="relative flex items-center justify-center w-12 h-12 rounded-full bg-rose-500/10 text-rose-500">
-                    <div class="absolute inset-0 rounded-full bg-rose-500/20 animate-ping"></div>
-                    <i class="fa-solid fa-location-dot text-xl relative z-10"></i>
-                </div>
-
-                <div class="flex flex-col leading-none">
-                    <span class="text-[10px] lg:text-xs uppercase tracking-[0.1em] lg:tracking-[0.2em] text-slate-500 font-medium">
-                        {{ __('7866f2bb-c4c0-4e9f-97e2-0a4ec4426739') }}
-                    </span>
-                    <div class="flex items-center text-lg lg:text-2xl tracking-tighter font-bold mt-1">
-                        <span class="text-slate-800 dark:text-white">CheckIn</span>
-                        <span class="ml-1 rounded-lg bg-rose-500 px-1.5 py-0.5 text-white shadow-sm">Nào!</span>
-                    </div>
-                </div>
+        <div id="global-page-loader" class="ck-paper fixed inset-0 z-[9999] flex flex-col items-center justify-center gap-4 transition-opacity duration-300" role="status" aria-live="polite">
+            <span class="ck-postmark h-24 w-24 border-rose-400 bg-white/70 text-rose-500 motion-safe:animate-pulse" aria-hidden="true">
+                <i class="fa-solid fa-location-dot text-2xl"></i>
+                <span class="mt-1 text-[8px] tracking-widest">Check-in</span>
+            </span>
+            <div class="flex flex-col items-center leading-none">
+                <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-ink/50">{{ __('7866f2bb-c4c0-4e9f-97e2-0a4ec4426739') }}</span>
+                <span class="mt-1 flex items-center font-display text-2xl font-semibold tracking-tight text-ink">
+                    CheckIn <span class="ml-1 -rotate-3 rounded-md bg-rose-500 px-1.5 py-0.5 font-sans text-lg font-bold text-white">Nào!</span>
+                </span>
             </div>
+            <span class="sr-only">{{ __('9abdeef4-db2a-4445-be08-f18da556e4fe') }}</span>
         </div>
-
 
         <div class="min-h-screen">
             @include('layouts.navigation')
 
-            <main class="px-4 md:px-0">
+            <main id="main-content" tabindex="-1" class="px-4 focus:outline-none md:px-0">
                 {{ $slot }}
             </main>
 
@@ -62,6 +56,7 @@
                             show: false,
                             message: '',
                             type: 'success',
+                            timer: null,
                             init() {
                                 window.addEventListener('notify', event => {
                                     const detail = event.detail[0] || event.detail;
@@ -69,72 +64,54 @@
                                     this.type = detail.type || 'success';
                                     this.show = true;
 
-                                    setTimeout(() => { this.show = false; }, 4000);
+                                    clearTimeout(this.timer);
+                                    this.timer = setTimeout(() => { this.show = false; }, 4000);
                                 });
                             }
                         }"
                         x-show="show"
                         x-transition:enter="transition ease-out duration-300 transform"
-                        x-transition:enter-start="opacity-0 translate-y-4 sm:translate-y-2 sm:translate-x-4"
-                        x-transition:enter-end="opacity-100 translate-y-0 sm:translate-x-0"
+                        x-transition:enter-start="opacity-0 -translate-y-3"
+                        x-transition:enter-end="opacity-100 translate-y-0"
                         x-transition:leave="transition ease-in duration-200"
                         x-transition:leave-start="opacity-100"
                         x-transition:leave-end="opacity-0"
-                        class="fixed top-5 left-4 right-4 sm:left-auto sm:right-5 sm:max-w-sm z-50 font-sans pointer-events-auto overflow-hidden rounded-2xl border backdrop-blur-xl shadow-2xl p-4 flex items-center gap-3 transition-all"
-                        :class="{
-                            'bg-rose-950 border-rose-500/30 text-rose-200': type === 'error',
-                            'bg-emerald-950/80 border-emerald-500/30 text-emerald-200': type === 'success',
-                            'bg-slate-900/80 border-slate-700 text-slate-200': type === 'info'
-                        }"
-                        style="display: none;">
+                        role="status" aria-live="polite"
+                        class="ck-ticket fixed left-4 right-4 top-4 z-[150] flex items-center gap-3 rounded-2xl bg-white py-3.5 pl-4 pr-3 shadow-2xl ring-1 ring-ink/10 sm:left-auto sm:right-5 sm:top-5 sm:w-96"
+                        style="display: none; --ck-notch: 50%;">
 
-                <div class="flex-shrink-0 text-xl">
-                    <template x-if="type === 'error'"><span>🚫</span></template>
-                    <template x-if="type === 'success'"><span>✅</span></template>
-                    <template x-if="type === 'info'"><span>ℹ️</span></template>
-                </div>
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
+                    :class="{ 'bg-rose-50 text-rose-500': type === 'error', 'bg-emerald-50 text-emerald-600': type === 'success', 'bg-sky-50 text-sky-600': type !== 'error' && type !== 'success' }" aria-hidden="true">
+                    <i class="fa-solid" :class="{ 'fa-circle-exclamation': type === 'error', 'fa-circle-check': type === 'success', 'fa-circle-info': type !== 'error' && type !== 'success' }"></i>
+                </span>
 
-                <div class="flex-1 min-w-0">
-                    <p class="text-xs font-black uppercase tracking-wider opacity-60 mb-0.5 truncate"
-                    :class="{ 'text-rose-400': type === 'error', 'text-emerald-400': type === 'success' }">
+                <span class="h-10 w-px shrink-0 border-l-2 border-dashed border-paper-300" aria-hidden="true"></span>
+
+                <div class="min-w-0 flex-1">
+                    <p class="text-[10px] font-bold uppercase tracking-[0.18em]"
+                        :class="{ 'text-rose-500': type === 'error', 'text-emerald-600': type === 'success', 'text-sky-600': type !== 'error' && type !== 'success' }">
                         {{ __('f807ada9-fbf2-4503-9076-607105ee82a1') }}
                     </p>
-                    <p class="text-sm font-semibold leading-snug break-words" x-text="message"></p>
+                    <p class="break-words text-sm font-semibold leading-snug text-ink" x-text="message"></p>
                 </div>
 
-                <button @click="show = false" class="text-slate-400 hover:text-white transition-colors text-xs p-1 shrink-0">
-                    ✕
+                <button type="button" x-on:click="show = false" aria-label="{{ __('d794d686-c98a-4c88-824d-da0d1ca5cb0f') }}"
+                    class="ck-focus flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-ink/40 transition hover:bg-paper-100 hover:text-ink">
+                    <i class="fa-solid fa-xmark text-xs" aria-hidden="true"></i>
                 </button>
             </div>
 
             @include('layouts.footer')
         </div>
 
-        @if(!(auth()->check() && auth()->user()->hasRole('hotel_owner')) && !request()->routeIs('user.places.create', 'user.itinerary.create'))
-            <div class="hidden sm:flex fixed bottom-8 left-1/2 -translate-x-1/2 sm:left-auto sm:right-24 sm:translate-x-0 z-50">
-                <a href="{{ route('user.places.create') }}" class="group relative flex items-center justify-center gap-2.5 sm:gap-2 px-8 sm:px-6 py-5 sm:py-3.5 bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 text-white font-semibold sm:font-medium text-lg sm:text-sm rounded-full shadow-2xl sm:shadow-xl shadow-rose-500/50 sm:shadow-rose-500/30 hover:scale-105 transition-all duration-300 animate-pulse-subtle">
-                    <span class="absolute -inset-2 rounded-full bg-rose-500/30 animate-ping-slow"></span>
-                    <i class="fa-solid fa-plus sm:fa-camera-retro text-xl sm:text-sm transition-transform group-hover:rotate-12"></i>
-                    <span>Đăng bài <span class="hidden sm:inline">ngay</span></span>
-                </a>
-            </div>
-
-            <style>
-                @keyframes ping-slow {
-                    75%, 100% { transform: scale(1.6); opacity: 0; }
-                }
-                .animate-ping-slow {
-                    animation: ping-slow 2s cubic-bezier(0, 0, 0.2, 1) infinite;
-                }
-
-                @keyframes pulse-subtle {
-                    0%, 100% { transform: scale(1); }
-                    50% { transform: scale(1.03); }
-                }
-                .animate-pulse-subtle {
-                    animation: pulse-subtle 2s ease-in-out infinite;
-                }
-            </style>
+        @if(!(auth()->check() && auth()->user()->hasRole('hotel_owner')) && !request()->routeIs('user.places.create', 'user.itinerary.create', 'hotel.booking', 'hotel.booking.success'))
+            <a href="{{ route('user.places.create') }}"
+                class="ck-focus group fixed bottom-6 right-6 z-40 hidden items-center gap-2 rounded-full bg-rose-500 py-3 pl-4 pr-5 text-sm font-bold text-white shadow-xl shadow-rose-500/30 ring-4 ring-white/70 transition hover:-translate-y-0.5 hover:bg-rose-600 sm:flex">
+                <span class="flex h-7 w-7 items-center justify-center rounded-full bg-white/20 transition-transform group-hover:rotate-12" aria-hidden="true">
+                    <i class="fa-solid fa-camera-retro text-xs"></i>
+                </span>
+                {{ __('02f3cb2f-38e7-4400-ba58-e0c96dc17968') }}
+            </a>
         @endif
 
     </body>

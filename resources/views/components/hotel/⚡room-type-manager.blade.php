@@ -8,6 +8,7 @@ use App\Models\RoomTypeImage;
 use App\Models\RoomTypePrice;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\DB;
 use Livewire\WithFileUploads;
 
 new class extends Component
@@ -64,6 +65,16 @@ new class extends Component
             'images' => []
         ];
         $this->newImages[count($this->roomTypes) - 1] = [];
+    }
+
+    public function removeRoomType($index)
+    {
+        // Chỉ bỏ hạng phòng mới thêm (chưa lưu). Hạng phòng đã lưu thì tạm ngừng bán bằng công tắc is_active để không ảnh hưởng đơn cũ.
+        if (isset($this->roomTypes[$index]) && empty($this->roomTypes[$index]['id'])) {
+            unset($this->roomTypes[$index], $this->newImages[$index]);
+            $this->roomTypes = array_values($this->roomTypes);
+            $this->newImages = array_values($this->newImages);
+        }
     }
 
     public function removeImage($roomIndex, $imageIndex, $imageId = null)
@@ -195,193 +206,267 @@ new class extends Component
 };
 ?>
 
-<div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6">
-    <div class="flex justify-between items-center mb-6">
-        <h2 class="text-xl font-semibold text-gray-800">{{ __('a68e2715-e856-473a-bb3d-ba7006c80442') }}</h2>
-        <button type="button" wire:click="addRoomType" class="text-rose-600 font-semibold text-sm hover:text-rose-700 transition flex items-center gap-1">
-            <i class="fa-solid fa-plus"></i> {{ __('67c4b7c6-2bea-421e-b2ea-d81a1b75520c') }}
+<section id="hi-rooms" aria-labelledby="hi-rooms-title" class="scroll-mt-24 rounded-[1.75rem] bg-white p-5 shadow-[0_18px_36px_-26px_rgba(20,33,61,0.45)] ring-1 ring-ink/5 md:p-7">
+    <div class="mb-6 flex flex-wrap items-start justify-between gap-3 border-b border-dashed border-paper-300 pb-5">
+        <div class="space-y-1">
+            <span class="ck-eyebrow">03 — {{ __('f8f88c41-afcd-46d8-962f-88bd68e7e702') }}</span>
+            <h2 id="hi-rooms-title" class="ck-heading text-2xl">{{ __('25a72e2d-e479-46f1-a891-c7f1a8e4881c') }}</h2>
+            <p class="text-xs text-ink/50">{{ __('89bee24f-bd7e-4a46-84ef-374563bd9fcc') }}</p>
+        </div>
+        <button type="button" wire:click="addRoomType" wire:loading.attr="disabled" wire:target="addRoomType"
+            class="ck-focus inline-flex items-center gap-2 rounded-full bg-rose-500 px-4 py-2 text-xs font-bold text-white shadow-lg shadow-rose-500/25 transition hover:bg-rose-600">
+            <i class="fa-solid fa-plus" aria-hidden="true"></i> {{ __('67c4b7c6-2bea-421e-b2ea-d81a1b75520c') }}
         </button>
     </div>
-    <div class="space-y-8">
-        @foreach($roomTypes as $index => $room)
-            <div class="border border-gray-200 rounded-xl p-6 bg-gray-50 relative transition-all" wire:key="room-type-{{ $index }}">
 
-                <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
-                    <div class="md:col-span-2 space-y-4">
-                        <div>
-                            <label class="block text-[10px] font-bold uppercase text-gray-500">{{ __('6f564cd1-bc94-4953-831d-fc996d213f61') }}</label>
-                            <input type="text" wire:model="roomTypes.{{ $index }}.name" class="w-full border-gray-300 rounded-lg mt-1 text-sm">
+    @if(empty($roomTypes))
+        <div class="flex flex-col items-center gap-3 rounded-[1.5rem] border-2 border-dashed border-paper-300 bg-paper-50 px-6 py-12 text-center">
+            <i class="fa-solid fa-door-closed text-3xl text-ink/25" aria-hidden="true"></i>
+            <p class="font-display text-lg font-semibold text-ink">{{ __('0c09e87f-bb13-46f0-ad1b-8d53faaddd73') }}</p>
+            <button type="button" wire:click="addRoomType" class="ck-focus inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2 text-xs font-bold text-white hover:bg-rose-500">
+                <i class="fa-solid fa-plus" aria-hidden="true"></i> {{ __('67c4b7c6-2bea-421e-b2ea-d81a1b75520c') }}
+            </button>
+        </div>
+    @endif
+
+    <div class="space-y-4">
+        @foreach($roomTypes as $index => $room)
+            @php
+                $isNew = empty($room['id']);
+                $roomHasError = $errors->has("roomTypes.$index.*") || $errors->has("newImages.$index.*");
+                $isActive = (bool) ($room['is_active'] ?? true);
+            @endphp
+            <article wire:key="room-type-{{ $index }}" x-data="{ open: {{ ($isNew || $roomHasError) ? 'true' : 'false' }} }"
+                class="overflow-hidden rounded-[1.5rem] bg-paper-50 ring-1 {{ $roomHasError ? 'ring-rose-300' : 'ring-paper-300' }}">
+
+                {{-- Đầu thẻ: tóm tắt + mở/đóng --}}
+                <div class="flex items-center gap-3 px-4 py-3 md:px-5">
+                    <button type="button" x-on:click="open = !open" :aria-expanded="open.toString()" aria-controls="room-body-{{ $index }}"
+                        class="ck-focus flex min-w-0 flex-1 items-center gap-3 rounded-xl text-left">
+                        <span class="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white ring-1 ring-paper-300">
+                            @php $cover = collect($room['images'] ?? [])->firstWhere('is_primary', true) ?? ($room['images'][0] ?? null); @endphp
+                            @if($cover)
+                                <img src="{{ Storage::url($cover['image']) }}" alt="" class="h-full w-full object-cover">
+                            @else
+                                <i class="fa-solid fa-bed text-ink/25" aria-hidden="true"></i>
+                            @endif
+                        </span>
+                        <span class="min-w-0">
+                            <span class="block truncate font-display text-lg font-semibold text-ink">{{ $room['name'] ?: __('53d3f946-82e5-4d1b-b2a1-482f19f8c224') }}</span>
+                            <span class="block truncate text-xs text-ink/50">
+                                ₫{{ number_format((float) ($room['base_price'] ?? 0), 0, ',', '.') }} / {{ __('b327edac-8496-4098-93e5-9e17f297b4b4') }} · {{ $room['quantity'] ?? 0 }} {{ __('3a8a31e3-fb50-4c81-8828-4224728cc5a8') }}
+                                @if($isNew)<span class="ml-1 rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-700">{{ __('84e696d3-1e43-412c-8a4f-a9254d520fba') }}</span>@endif
+                            </span>
+                        </span>
+                        <i class="fa-solid fa-chevron-down ml-auto text-xs text-ink/40 transition-transform" :class="open && 'rotate-180'" aria-hidden="true"></i>
+                    </button>
+                    <label class="flex shrink-0 cursor-pointer items-center gap-2 text-[11px] font-bold {{ $isActive ? 'text-emerald-700' : 'text-ink/40' }}">
+                        <input type="checkbox" wire:model.live="roomTypes.{{ $index }}.is_active" class="peer sr-only">
+                        <span class="hidden sm:inline">{{ $isActive ? __('14a6f369-1530-487a-8734-bf90f4752812') : __('714b71d6-23fa-498f-9af6-adcc5c645ca2') }}</span>
+                        <span class="relative h-5 w-9 rounded-full transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-rose-500 {{ $isActive ? 'bg-emerald-500' : 'bg-ink/20' }}" aria-hidden="true">
+                            <span class="absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform {{ $isActive ? 'translate-x-4' : '' }}"></span>
+                        </span>
+                        <span class="sr-only">{{ __('14a6f369-1530-487a-8734-bf90f4752812') }}: {{ $room['name'] }}</span>
+                    </label>
+                </div>
+
+                <div id="room-body-{{ $index }}" x-show="open" @if(!$isNew && !$roomHasError) style="display: none;" @endif
+                    class="space-y-5 border-t border-dashed border-paper-300 bg-white px-4 py-5 md:px-5">
+
+                    {{-- Cơ bản --}}
+                    <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
+                        <div class="col-span-2">
+                            <label for="rt-{{ $index }}-name" class="mb-1.5 block text-sm font-semibold text-ink">{{ __('6f564cd1-bc94-4953-831d-fc996d213f61') }} <span class="text-rose-500" aria-hidden="true">*</span></label>
+                            <input id="rt-{{ $index }}-name" type="text" wire:model="roomTypes.{{ $index }}.name" maxlength="255"
+                                @error("roomTypes.$index.name") aria-invalid="true" @enderror
+                                placeholder="{{ __('46f391ff-77f1-46d0-9d5a-f149cd121969') }}"
+                                class="w-full rounded-2xl bg-paper-50 px-4 py-2.5 text-sm text-ink placeholder:text-ink/30 focus:border-rose-400 focus:ring-4 focus:ring-rose-500/10 {{ $errors->has("roomTypes.$index.name") ? 'border-rose-400' : 'border-paper-300' }}">
+                            @error("roomTypes.$index.name") <p class="mt-1 px-1 text-xs font-semibold text-rose-600">{{ $message }}</p> @enderror
                         </div>
-                        <div class="grid grid-cols-2 gap-4">
-                            <div>
-                                <label class="block text-[10px] font-bold uppercase text-gray-500">{{ __('d34f79e0-4587-4d26-87fa-150d2ebec81e') }}</label>
-                                <input type="number" wire:model="roomTypes.{{ $index }}.quantity" class="w-full border-gray-300 rounded-lg mt-1 text-sm">
+                        <div>
+                            <label for="rt-{{ $index }}-qty" class="mb-1.5 block text-sm font-semibold text-ink">{{ __('d34f79e0-4587-4d26-87fa-150d2ebec81e') }}</label>
+                            <input id="rt-{{ $index }}-qty" type="number" min="0" inputmode="numeric" wire:model="roomTypes.{{ $index }}.quantity"
+                                class="w-full rounded-2xl border-paper-300 bg-paper-50 px-4 py-2.5 text-sm tabular-nums text-ink focus:border-rose-400 focus:ring-4 focus:ring-rose-500/10">
+                        </div>
+                        <div>
+                            <label for="rt-{{ $index }}-price" class="mb-1.5 block text-sm font-semibold text-ink">{{ __('1ee30aa3-3d64-40a8-a216-7721f37e287b') }} <span class="text-rose-500" aria-hidden="true">*</span></label>
+                            <div class="relative">
+                                <input id="rt-{{ $index }}-price" type="number" min="0" step="1000" inputmode="numeric" wire:model="roomTypes.{{ $index }}.base_price"
+                                    @error("roomTypes.$index.base_price") aria-invalid="true" @enderror
+                                    class="w-full rounded-2xl bg-paper-50 py-2.5 pl-4 pr-8 text-sm font-bold tabular-nums text-rose-600 focus:border-rose-400 focus:ring-4 focus:ring-rose-500/10 {{ $errors->has("roomTypes.$index.base_price") ? 'border-rose-400' : 'border-paper-300' }}">
+                                <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-ink/30">₫</span>
                             </div>
-                            <div>
-                                <label class="block text-[10px] font-bold uppercase text-gray-500">{{ __('1ee30aa3-3d64-40a8-a216-7721f37e287b') }}</label>
-                                <input type="number" wire:model="roomTypes.{{ $index }}.base_price" class="w-full border-gray-300 rounded-lg mt-1 text-sm font-bold text-rose-600">
-                            </div>
+                            @error("roomTypes.$index.base_price") <p class="mt-1 px-1 text-xs font-semibold text-rose-600">{{ $message }}</p> @enderror
                         </div>
                     </div>
 
-                    <div class="md:col-span-2">
-                        <label class="block text-[10px] font-bold uppercase text-gray-500 mb-2">{{ __('d021d672-8bba-4a03-bc74-a87af5407ea1') }}</label>
-
-                        <div class="flex flex-wrap gap-2 mb-3">
-                            @foreach($room['images'] as $imgIndex => $img)
-                                <div class="relative w-20 h-20 group">
-                                    <img src="{{ Storage::url($img['image']) }}"
-                                        class="w-full h-full object-cover rounded-lg border shadow-sm {{ $img['is_primary'] ? 'border-2 border-rose-500' : '' }}">
-
-                                    @if($img['is_primary'])
-                                        <div class="absolute -top-1 -left-1 bg-rose-500 text-white text-[8px] px-1 rounded shadow-sm font-bold z-10">
-                                            {{ __('3f4c6144-8b5c-4d27-abce-b784dab80d01') }}
-                                        </div>
-                                    @else
-                                        <button type="button"
-                                                wire:click="setPrimaryImage({{ $index }}, '{{ $img['id'] }}')"
-                                                class="absolute inset-0 bg-black/40 text-white text-[9px] font-bold flex items-center justify-center opacity-0 group-hover:opacity-100 transition rounded-lg">
-                                            {{ __('07d8828e-6975-4db0-9737-1cf7d4df8bff') }}
-                                        </button>
-                                    @endif
-
-                                    <button type="button" wire:click="removeImage({{ $index }}, {{ $imgIndex }}, '{{ $img['id'] }}')"
-                                            class="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-5 h-5 text-[10px] flex items-center justify-center opacity-0 group-hover:opacity-100 transition z-20">
-                                        <i class="fa-solid fa-xmark"></i>
-                                    </button>
+                    {{-- Sức chứa --}}
+                    <fieldset>
+                        <legend class="mb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-ink/40">{{ __('fb7d0edd-9677-43c0-8817-106e4901c3e0') }}</legend>
+                        <div class="grid grid-cols-3 gap-3 sm:grid-cols-5">
+                            @foreach([
+                                ['max_adults', 'd2643409-8bb3-455c-8fd1-78bd3bbd8572', 'fa-user'],
+                                ['max_children', '00787c54-6960-45fd-b616-a970b7617f53', 'fa-child'],
+                                ['bedrooms', 'cdb4bf9c-cb36-494e-a24b-1a048c7299a9', 'fa-door-open'],
+                                ['beds', 'e2f5066d-91b5-44c9-86e5-558e807fa2cd', 'fa-bed'],
+                                ['room_size', '051ec4c9-0bef-4477-b6f9-d4117eff02a5', 'fa-maximize'],
+                            ] as [$field, $labelKey, $icon])
+                                <div>
+                                    <label for="rt-{{ $index }}-{{ $field }}" class="mb-1 flex items-center gap-1.5 text-xs font-semibold text-ink/60">
+                                        <i class="fa-solid {{ $icon }} text-[10px] text-rose-400" aria-hidden="true"></i> {{ __($labelKey) }}
+                                    </label>
+                                    <input id="rt-{{ $index }}-{{ $field }}" type="number" min="0" inputmode="numeric" wire:model="roomTypes.{{ $index }}.{{ $field }}"
+                                        class="w-full rounded-xl border-paper-300 bg-paper-50 px-3 py-2 text-sm tabular-nums text-ink focus:border-rose-400 focus:ring-4 focus:ring-rose-500/10">
                                 </div>
                             @endforeach
-
-                            @if(isset($newImages[$index]))
-                                @foreach($newImages[$index] as $tempFile)
-                                    <div class="relative w-20 h-20">
-                                        <img src="{{ $tempFile->temporaryUrl() }}" class="w-full h-full object-cover rounded-lg border border-dashed border-rose-400 opacity-70">
-                                        <div class="absolute inset-0 flex items-center justify-center">
-                                            <i class="fa-solid fa-cloud-arrow-up text-rose-500"></i>
-                                        </div>
-                                    </div>
-                                @endforeach
-                            @endif
-
-                            <label class="w-20 h-20 border-2 border-dashed border-gray-300 rounded-lg flex flex-col items-center justify-center cursor-pointer hover:border-rose-500 hover:bg-rose-50 transition">
-                                <i class="fa-solid fa-camera text-gray-400"></i>
-                                <span class="text-[8px] mt-1 uppercase font-bold text-gray-400">{{ __('567592d1-22e9-4e31-9748-5b7d55bf4ea7') }}</span>
-                                <input type="file" wire:model="newImages.{{ $index }}" class="hidden" multiple accept="image/*">
-                            </label>
                         </div>
-                        @error("newImages.$index.*") <span class="text-red-500 text-[10px]">{{ $message }}</span> @enderror
-                    </div>
-                </div>
+                    </fieldset>
 
-                <div class="grid grid-cols-5 gap-4 mt-6 pt-4 border-t border-gray-200">
+                    {{-- Ảnh phòng --}}
                     <div>
-                        <label class="block text-[9px] font-bold text-gray-400 uppercase">{{ __('d2643409-8bb3-455c-8fd1-78bd3bbd8572') }}</label>
-                        <input type="number" wire:model="roomTypes.{{ $index }}.max_adults" class="w-full border-gray-300 rounded-lg mt-1 text-xs">
-                    </div>
-                    <div>
-                        <label class="block text-[9px] font-bold text-gray-400 uppercase">{{ __('00787c54-6960-45fd-b616-a970b7617f53') }}</label>
-                        <input type="number" wire:model="roomTypes.{{ $index }}.max_children" class="w-full border-gray-300 rounded-lg mt-1 text-xs">
-                    </div>
-                    <div>
-                        <label class="block text-[9px] font-bold text-gray-400 uppercase">{{ __('cdb4bf9c-cb36-494e-a24b-1a048c7299a9') }}</label>
-                        <input type="number" wire:model="roomTypes.{{ $index }}.bedrooms" class="w-full border-gray-300 rounded-lg mt-1 text-xs">
-                    </div>
-                    <div>
-                        <label class="block text-[9px] font-bold text-gray-400 uppercase">{{ __('e2f5066d-91b5-44c9-86e5-558e807fa2cd') }}</label>
-                        <input type="number" wire:model="roomTypes.{{ $index }}.beds" class="w-full border-gray-300 rounded-lg mt-1 text-xs">
-                    </div>
-                    <div>
-                        <label class="block text-[9px] font-bold text-gray-400 uppercase">{{ __('051ec4c9-0bef-4477-b6f9-d4117eff02a5') }}</label>
-                        <input type="number" wire:model="roomTypes.{{ $index }}.room_size" class="w-full border-gray-300 rounded-lg mt-1 text-xs">
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 gap-4 mt-6 pt-4 border-t border-gray-200">
-                    <div>
-                        <label class="block text-[10px] font-bold uppercase text-gray-500">
-                            {{ __('92c75a94-d772-4eb8-8e17-7e9f14569082') }}
-                        </label>
-                        <textarea wire:model="roomTypes.{{ $index }}.description"
-                                rows="3"
-                                class="w-full border-gray-300 rounded-lg mt-1 text-sm"
-                                placeholder="{{ __('160c8c7a-3240-430f-bf98-8c9c36f550b8') }}"></textarea>
-                    </div>
-                </div>
-
-                <div class="mt-4 p-4 bg-gray-50 rounded-xl border border-gray-300">
-                    <label class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-3 block">
-                        {{ __('c0773661-3ee1-4ce2-a10e-c4aba35cfc02') }}
-                    </label>
-
-                    <div class="flex flex-wrap gap-2 mb-3">
-                        @foreach($room['amenities'] ?? [] as $amenity)
-                            <span class="px-2 py-1 bg-white border border-rose-200 text-rose-600 rounded-lg text-[10px] font-bold flex items-center gap-1">
-                                <i class="{{ $amenity['icon'] }}"></i> {{ $amenity['name'] }}
-
-                                <button type="button"
-                                        wire:click="removeAmenityFromRoom({{ $index }}, '{{ $amenity['id'] }}')">
-                                    <i class="fa-solid fa-times ml-1 hover:text-red-500"></i>
-                                </button>
-                            </span>
-                        @endforeach
-                    </div>
-
-                    <button type="button"
-                            wire:click="$set('addingToRoom', {{ $index }})"
-                            class="text-[10px] font-bold text-rose-500 hover:text-rose-600 uppercase">
-                        <i class="fa-solid fa-plus"></i> {{ __('48e7b671-357f-43dc-b401-efc3f8ce1d47') }}
-                    </button>
-
-                    @if($addingToRoom === $index)
-                        <div class="mt-3 p-3 bg-white border border-rose-200 rounded-xl shadow-sm">
-                            <div class="flex gap-2 mb-3">
-                                <input type="text" wire:model="newAmenityName" placeholder="Tên tiện ích..."
-                                    class="flex-1 text-xs border-gray-200 rounded-lg">
-                                <button type="button" wire:click="saveNewAmenityToRoom({{ $index }})"
-                                        class="bg-rose-500 text-white px-3 rounded-lg text-xs">{{ __('6c8fe6b1-cac6-4786-b0ed-8500d7092238') }}</button>
-                            </div>
-                            <div class="flex flex-wrap gap-2">
-                                @foreach(config('amenities.room_amenities') as $class => $label)
-                                    <button type="button" wire:click="$set('newAmenityIcon', '{{ $class }}')"
-                                            class="w-8 h-8 rounded-lg border {{ $newAmenityIcon === $class ? 'bg-rose-500 text-white' : 'bg-white' }}">
-                                        <i class="{{ $class }}"></i>
+                        <p class="mb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-ink/40">{{ __('d021d672-8bba-4a03-bc74-a87af5407ea1') }}</p>
+                        <ul class="flex flex-wrap gap-2.5">
+                            @foreach($room['images'] ?? [] as $imgIndex => $img)
+                                <li wire:key="rt-{{ $index }}-img-{{ $img['id'] }}" class="group relative h-20 w-20">
+                                    <img src="{{ Storage::url($img['image']) }}" alt="" class="h-full w-full rounded-xl object-cover {{ $img['is_primary'] ? 'ring-[3px] ring-rose-500' : 'ring-1 ring-paper-300' }}">
+                                    @if($img['is_primary'])
+                                        <span class="absolute -left-1 -top-1 rounded-full bg-rose-500 px-1.5 py-0.5 text-[9px] font-bold text-white shadow">{{ __('b3ba563d-de7b-45aa-a071-4c2877a43be7') }}</span>
+                                    @else
+                                        <button type="button" wire:click="setPrimaryImage({{ $index }}, '{{ $img['id'] }}')"
+                                            class="ck-focus absolute inset-x-1 bottom-1 rounded-lg bg-ink/75 py-0.5 text-[9px] font-bold text-white backdrop-blur transition hover:bg-rose-500 sm:opacity-0 sm:group-hover:opacity-100 sm:focus:opacity-100">
+                                            {{ __('764fc635-d49b-4fa3-863f-3f772ebc0925') }}
+                                        </button>
+                                    @endif
+                                    <button type="button" wire:click="removeImage({{ $index }}, {{ $imgIndex }}, '{{ $img['id'] }}')" wire:confirm="{{ __('16f6c074-cab4-411c-894e-2cf285afb45b') }}"
+                                        aria-label="{{ __('a22357ea-5e07-4af7-ba6f-65153c03f864') }}"
+                                        class="ck-focus absolute -right-1.5 -top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-white text-rose-500 shadow ring-1 ring-paper-300 transition hover:bg-rose-500 hover:text-white">
+                                        <i class="fa-solid fa-xmark text-[10px]" aria-hidden="true"></i>
                                     </button>
-                                @endforeach
+                                </li>
+                            @endforeach
+
+                            @foreach($newImages[$index] ?? [] as $tempFile)
+                                <li class="relative h-20 w-20">
+                                    <img src="{{ $tempFile->temporaryUrl() }}" alt="" class="h-full w-full rounded-xl border-2 border-dashed border-amber-300 object-cover opacity-80">
+                                    <span class="absolute inset-x-1 bottom-1 rounded-lg bg-amber-500 py-0.5 text-center text-[9px] font-bold text-white">{{ __('3e9e388a-125a-4412-bbf6-73002f9115dd') }}</span>
+                                </li>
+                            @endforeach
+
+                            <li>
+                                <label class="relative flex h-20 w-20 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-paper-300 bg-paper-50 text-ink/40 transition focus-within:ring-2 focus-within:ring-rose-500 hover:border-rose-400 hover:text-rose-500">
+                                    <i class="fa-solid fa-camera" aria-hidden="true"></i>
+                                    <span class="text-[10px] font-bold">{{ __('567592d1-22e9-4e31-9748-5b7d55bf4ea7') }}</span>
+                                    <input type="file" wire:model="newImages.{{ $index }}" class="sr-only" multiple accept="image/*">
+                                    <span wire:loading.flex wire:target="newImages.{{ $index }}" class="absolute inset-0 items-center justify-center rounded-xl bg-white/85">
+                                        <i class="fa-solid fa-circle-notch animate-spin text-rose-500" aria-hidden="true"></i>
+                                    </span>
+                                </label>
+                            </li>
+                        </ul>
+                        @error("newImages.$index.*") <p class="mt-1 text-xs font-semibold text-rose-600">{{ $message }}</p> @enderror
+                    </div>
+
+                    {{-- Mô tả --}}
+                    <div>
+                        <label for="rt-{{ $index }}-desc" class="mb-1.5 block text-sm font-semibold text-ink">{{ __('92c75a94-d772-4eb8-8e17-7e9f14569082') }}</label>
+                        <textarea id="rt-{{ $index }}-desc" wire:model="roomTypes.{{ $index }}.description" rows="3"
+                            class="ck-ruled w-full rounded-2xl border-paper-300 px-4 py-2 text-sm leading-7 text-ink placeholder:text-ink/30 focus:border-rose-400 focus:ring-4 focus:ring-rose-500/10"
+                            placeholder="{{ __('160c8c7a-3240-430f-bf98-8c9c36f550b8') }}"></textarea>
+                    </div>
+
+                    {{-- Tiện ích phòng --}}
+                    <div class="rounded-2xl bg-paper-50 p-4 ring-1 ring-paper-300">
+                        <p class="mb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-ink/40">{{ __('c0773661-3ee1-4ce2-a10e-c4aba35cfc02') }}</p>
+                        <ul class="flex flex-wrap gap-1.5">
+                            @forelse($room['amenities'] ?? [] as $amenity)
+                                <li class="inline-flex items-center gap-1.5 rounded-full bg-white py-1 pl-2.5 pr-1 text-[11px] font-semibold text-ink/70 ring-1 ring-paper-300">
+                                    <i class="{{ $amenity['icon'] }} text-[10px] text-rose-400" aria-hidden="true"></i> {{ $amenity['name'] }}
+                                    <button type="button" wire:click="removeAmenityFromRoom({{ $index }}, '{{ $amenity['id'] }}')" aria-label="{{ __('8ccdb328-c743-46c7-bd4d-735ab9d86ce6') }} {{ $amenity['name'] }}"
+                                        class="ck-focus flex h-5 w-5 items-center justify-center rounded-full text-ink/30 hover:bg-rose-50 hover:text-rose-600">
+                                        <i class="fa-solid fa-xmark text-[9px]" aria-hidden="true"></i>
+                                    </button>
+                                </li>
+                            @empty
+                                <li class="text-xs text-ink/40">{{ __('24fb2125-8840-4f99-93b6-56fb6a2c8217') }}</li>
+                            @endforelse
+                        </ul>
+
+                        @if($addingToRoom === $index)
+                            <div class="mt-3 space-y-3 rounded-2xl bg-white p-3 ring-1 ring-rose-200">
+                                <div class="flex gap-2">
+                                    <label for="rt-{{ $index }}-new-amenity" class="sr-only">{{ __('48e7b671-357f-43dc-b401-efc3f8ce1d47') }}</label>
+                                    <input id="rt-{{ $index }}-new-amenity" type="text" wire:model="newAmenityName" placeholder="{{ __('b2e73914-554a-49fe-b4a9-2988aef1ab60') }}"
+                                        x-init="$el.focus()" x-on:keydown.enter.prevent="$wire.saveNewAmenityToRoom({{ $index }})" x-on:keydown.escape="$wire.set('addingToRoom', null)"
+                                        class="min-w-0 flex-1 rounded-xl border-paper-300 bg-paper-50 px-3 py-2 text-sm focus:border-rose-400 focus:ring-4 focus:ring-rose-500/10">
+                                    <button type="button" wire:click="saveNewAmenityToRoom({{ $index }})" class="ck-focus rounded-xl bg-rose-500 px-4 text-xs font-bold text-white hover:bg-rose-600">{{ __('6c8fe6b1-cac6-4786-b0ed-8500d7092238') }}</button>
+                                    <button type="button" wire:click="$set('addingToRoom', null)" aria-label="{{ __('a98b59db-8532-4dd1-a488-e6b27a5e03a6') }}" class="ck-focus rounded-xl px-2 text-ink/40 hover:text-ink"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+                                </div>
+                                @error('newAmenityName') <p class="text-xs font-semibold text-rose-600">{{ $message }}</p> @enderror
+                                <div class="flex flex-wrap gap-1.5" role="radiogroup" aria-label="{{ __('a64f2802-05cb-43df-a930-86493c7c4184') }}">
+                                    @foreach(config('amenities.room_amenities') as $class => $label)
+                                        <button type="button" role="radio" aria-checked="{{ $newAmenityIcon === $class ? 'true' : 'false' }}" title="{{ __($label) }}" aria-label="{{ __($label) }}"
+                                            wire:click="$set('newAmenityIcon', '{{ $class }}')"
+                                            class="ck-focus flex h-9 w-9 items-center justify-center rounded-xl transition {{ $newAmenityIcon === $class ? 'bg-rose-500 text-white shadow' : 'bg-paper-50 text-ink/50 ring-1 ring-paper-300 hover:text-rose-500' }}">
+                                            <i class="{{ $class }} text-xs" aria-hidden="true"></i>
+                                        </button>
+                                    @endforeach
+                                </div>
                             </div>
+                        @else
+                            <button type="button" wire:click="$set('addingToRoom', {{ $index }})" class="ck-focus mt-3 inline-flex items-center gap-1.5 rounded-full text-xs font-bold text-rose-600 hover:text-rose-700">
+                                <i class="fa-solid fa-plus text-[10px]" aria-hidden="true"></i> {{ __('48e7b671-357f-43dc-b401-efc3f8ce1d47') }}
+                            </button>
+                        @endif
+                    </div>
+
+                    {{-- Giá theo thứ --}}
+                    <fieldset class="rounded-2xl bg-paper-50 p-4 ring-1 ring-paper-300">
+                        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+                            <legend class="text-[10px] font-bold uppercase tracking-[0.18em] text-ink/40">{{ __('07d27112-8b3c-4f0b-93f8-2fb97c87ea0a') }}</legend>
+                            <button type="button"
+                                x-on:click="[0, 1, 2, 3, 4, 5, 6].forEach((d) => $wire.set('roomTypes.{{ $index }}.prices.' + d, $wire.roomTypes[{{ $index }}].base_price, false))"
+                                class="ck-focus inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[11px] font-bold text-ink/60 ring-1 ring-paper-300 transition hover:text-rose-600">
+                                <i class="fa-solid fa-wand-magic-sparkles text-[10px] text-rose-400" aria-hidden="true"></i> {{ __('05f3be44-9565-49a7-afa6-368f705f2832') }}
+                            </button>
                         </div>
+                        <div class="grid grid-cols-4 gap-2 sm:grid-cols-7">
+                            @foreach(['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'] as $dayIndex => $dayName)
+                                <div class="text-center">
+                                    <label for="rt-{{ $index }}-price-{{ $dayIndex }}" class="text-[10px] font-bold {{ in_array($dayIndex, [0, 6]) ? 'text-rose-600' : 'text-ink/50' }}">{{ $dayName }}</label>
+                                    <input id="rt-{{ $index }}-price-{{ $dayIndex }}" type="number" min="0" step="1000" inputmode="numeric"
+                                        wire:model="roomTypes.{{ $index }}.prices.{{ $dayIndex }}"
+                                        class="mt-1 w-full rounded-xl px-1 py-2 text-center text-xs tabular-nums text-ink focus:border-rose-400 focus:ring-4 focus:ring-rose-500/10 {{ in_array($dayIndex, [0, 6]) ? 'border-rose-200 bg-rose-50/60' : 'border-paper-300 bg-white' }}">
+                                </div>
+                            @endforeach
+                        </div>
+                    </fieldset>
+
+                    @if($isNew)
+                        <button type="button" wire:click="removeRoomType({{ $index }})"
+                            class="ck-focus inline-flex items-center gap-1.5 rounded-full text-xs font-bold text-rose-500 hover:text-rose-700">
+                            <i class="fa-regular fa-trash-can" aria-hidden="true"></i> {{ __('2484dde2-b86a-4ac3-975c-ff46ac4a1dc7') }}
+                        </button>
+                    @else
+                        <p class="text-[11px] text-ink/40"><i class="fa-solid fa-circle-info mr-1" aria-hidden="true"></i>{{ __('ea5078e1-1895-4fc8-a83e-a3fa882394d7') }}</p>
                     @endif
                 </div>
-
-                <div class="mt-4 p-4 bg-gray-50 rounded-xl border border-gray-300">
-                    <label class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-3 block">
-                        {{ __('07d27112-8b3c-4f0b-93f8-2fb97c87ea0a') }}
-                    </label>
-
-                    <div class="grid grid-cols-7 gap-2">
-                        @foreach(['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'] as $dayIndex => $dayName)
-                            <div class="text-center">
-                                <span class="text-[9px] font-bold text-gray-500">{{ $dayName }}</span>
-                                <input type="number"
-                                    wire:model="roomTypes.{{ $index }}.prices.{{ $dayIndex }}"
-                                    class="w-full mt-1 text-center text-xs border-gray-300 rounded-lg p-2">
-                            </div>
-                        @endforeach
-                    </div>
-                </div>
-
-                <button type="button" wire:click="removeRoomType({{ $index }})"
-                        class="mt-4 text-[10px] font-bold text-red-400 hover:text-red-600 uppercase flex items-center gap-1">
-                    <i class="fa-regular fa-trash-can"></i> {{ __('c35d6b76-41f2-4b98-bacb-3d2837db9ea9') }}
-                </button>
-            </div>
+            </article>
         @endforeach
     </div>
 
-    <div class="mt-8 flex justify-end gap-4 border-t pt-6">
-        <button type="button" wire:click="save" wire:loading.attr="disabled"
-                class="bg-rose-500 text-white px-10 py-3 rounded-xl font-bold hover:bg-rose-600 transition shadow-lg flex items-center gap-2">
-            <span wire:loading wire:target="save"><i class="fa-solid fa-spinner fa-spin"></i></span>
-            {{ __('d2ad6af9-6b9e-47bf-878b-2b44ea4fbfb7') }}
-        </button>
-    </div>
-</div>
+    @if(!empty($roomTypes))
+        <div class="mt-6 flex flex-col-reverse gap-3 border-t border-dashed border-paper-300 pt-5 sm:flex-row sm:items-center sm:justify-between">
+            @if($errors->has('roomTypes.*') || $errors->has('newImages.*'))
+                <p class="text-xs font-semibold text-rose-600" role="alert"><i class="fa-solid fa-circle-exclamation mr-1" aria-hidden="true"></i>{{ __('0fe6731b-8b10-4b1a-b449-7b75777dc720') }}</p>
+            @else
+                <p class="text-xs text-ink/40">{{ __('1ca09336-cb56-44d6-b644-1eb6627dfbcf') }}</p>
+            @endif
+            <button type="button" wire:click="save" wire:loading.attr="disabled" wire:target="save"
+                class="ck-focus inline-flex items-center justify-center gap-2 rounded-2xl bg-rose-500 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-rose-500/25 transition hover:bg-rose-600 disabled:opacity-60">
+                <i wire:loading.remove wire:target="save" class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
+                <i wire:loading wire:target="save" class="fa-solid fa-circle-notch animate-spin" aria-hidden="true"></i>
+                {{ __('d2ad6af9-6b9e-47bf-878b-2b44ea4fbfb7') }}
+            </button>
+        </div>
+    @endif
+</section>

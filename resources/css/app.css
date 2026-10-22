@@ -207,3 +207,9 @@
         transition: none !important;
     }
 }
+
+/* Ẩn thanh cuộn ngang cho các dải chip cuộn được */
+@layer utilities {
+    .no-scrollbar { scrollbar-width: none; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+}

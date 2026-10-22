@@ -29,12 +29,12 @@ new class extends Component
 ?>
 
 <a href="{{ route('user.favorites') }}"
-    class="relative flex items-center justify-center w-10 h-10 rounded-full border border-gray-200 hover:border-amber-300 hover:bg-amber-50/60 transition-all duration-300 shadow-sm group"
-    title="Địa điểm đã lưu">
-    <i class="fa-solid fa-bookmark text-amber-500 text-sm group-hover:scale-110 transition-transform"></i>
+    aria-label="{{ __('3b76cbea-56ff-4374-a766-f17edf21a46f') }}{{ $savedCount > 0 ? ' (' . $savedCount . ')' : '' }}" title="{{ __('3b76cbea-56ff-4374-a766-f17edf21a46f') }}"
+    class="ck-focus group relative flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-sm ring-1 ring-paper-300 transition hover:ring-amber-300">
+    <i class="fa-solid fa-bookmark text-sm text-amber-500 transition-transform group-hover:scale-110" aria-hidden="true"></i>
 
     @if($savedCount > 0)
-        <span class="absolute -top-1 -right-1 bg-amber-500 text-white text-[10px] font-black h-5 min-w-[20px] px-1 rounded-full flex items-center justify-center shadow-md border-2 border-white animate-in zoom-in duration-200">
+        <span class="absolute -right-1 -top-1 flex h-5 min-w-[1.25rem] items-center justify-center rounded-full border-2 border-paper bg-amber-500 px-1 text-[10px] font-bold text-white shadow" aria-hidden="true">
             {{ $savedCount > 9 ? '9+' : $savedCount }}
         </span>
     @endif
