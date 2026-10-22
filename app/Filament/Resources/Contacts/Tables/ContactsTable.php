@@ -12,6 +12,7 @@ use Filament\Tables\Filters\TrashedFilter;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Actions\Action;
+use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 
 class ContactsTable
@@ -64,6 +65,10 @@ class ContactsTable
                     ->sortable(),
             ])
             ->filters([
+                TernaryFilter::make('is_read')
+                    ->label('Đã đọc')
+                    ->trueLabel('Đã đọc')
+                    ->falseLabel('Chưa đọc'),
                 TrashedFilter::make(),
             ])
             ->recordActions([

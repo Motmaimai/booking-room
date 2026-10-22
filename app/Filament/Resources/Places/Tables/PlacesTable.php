@@ -8,6 +8,7 @@ use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification as FilamentNotification;
@@ -95,7 +96,10 @@ class PlacesTable
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                //
+                TernaryFilter::make('is_published')
+                    ->label('Trạng thái duyệt')
+                    ->trueLabel('Đã duyệt')
+                    ->falseLabel('Chờ duyệt'),
             ])
             ->recordActions([
                 ViewAction::make()->label('Xem'),
