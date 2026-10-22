@@ -105,7 +105,8 @@ class UserAccountTest extends TestCase
     public function test_dashboard_avatar_upload_goes_through_profile_service(): void
     {
         Storage::fake('public');
-        $user = $this->userWithRole('user');
+        $user = $this->userWithRole('user', ['avatar' => 'avatars/old.png']);
+        Storage::disk('public')->put('avatars/old.png', 'x');
 
         Livewire::actingAs($user)
             ->test('user.dashboard')
@@ -113,6 +114,7 @@ class UserAccountTest extends TestCase
             ->assertHasNoErrors();
 
         Storage::disk('public')->assertExists($user->fresh()->avatar);
+        Storage::disk('public')->assertMissing('avatars/old.png');
     }
 
     public function test_review_ignores_booking_of_another_user(): void

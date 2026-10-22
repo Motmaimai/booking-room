@@ -98,12 +98,7 @@ new class extends Component {
             ]
         );
 
-        $user = Auth::user();
-        $path = $this->avatar->store('avatars', 'public');
-
-        $user->update([
-            'avatar' => $path
-        ]);
+        $profiles->updateAvatar(Auth::user(), $this->avatar);
 
         $this->dispatch('notify', message: __('7d1182ad-f1b1-4972-9faa-8f4c5751f51a').' ✨', type: 'info');
     }
@@ -121,12 +116,7 @@ new class extends Component {
             ]
         );
 
-        $user = Auth::user();
-        $path = $this->coverPhoto->store('covers', 'public');
-
-        $user->update([
-            'cover_photo' => $path
-        ]);
+        $profiles->updateCoverPhoto(Auth::user(), $this->coverPhoto);
 
         $this->dispatch('notify', message: __('17dd8cd1-22e8-40a9-8932-1c244d4255cf').' 📸', type: 'info');
     }
