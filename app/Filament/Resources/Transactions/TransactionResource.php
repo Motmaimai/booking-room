@@ -11,6 +11,7 @@ use App\Filament\Resources\Transactions\Schemas\TransactionInfolist;
 use App\Filament\Resources\Transactions\Tables\TransactionsTable;
 use App\Models\Transaction;
 use BackedEnum;
+use UnitEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -20,7 +21,21 @@ class TransactionResource extends Resource
 {
     protected static ?string $model = Transaction::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string | UnitEnum | null $navigationGroup = 'Đặt phòng';
+
+    protected static ?int $navigationSort = 2;
+
+    protected static ?string $navigationLabel = 'Giao dịch';
+
+    protected static ?string $modelLabel = 'giao dịch';
+
+    protected static bool $hasTitleCaseModelLabel = false;
+
+    protected static ?string $pluralModelLabel = 'Giao dịch';
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBanknotes;
+
+    protected static string|BackedEnum|null $activeNavigationIcon = Heroicon::Banknotes;
 
     protected static ?string $recordTitleAttribute = 'amount';
 

@@ -11,6 +11,7 @@ use App\Filament\Resources\Provinces\Schemas\ProvinceInfolist;
 use App\Filament\Resources\Provinces\Tables\ProvincesTable;
 use App\Models\Province;
 use BackedEnum;
+use UnitEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -20,7 +21,21 @@ class ProvinceResource extends Resource
 {
     protected static ?string $model = Province::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string | UnitEnum | null $navigationGroup = 'Cộng đồng check-in';
+
+    protected static ?int $navigationSort = 4;
+
+    protected static ?string $navigationLabel = 'Tỉnh / thành phố';
+
+    protected static ?string $modelLabel = 'tỉnh / thành phố';
+
+    protected static bool $hasTitleCaseModelLabel = false;
+
+    protected static ?string $pluralModelLabel = 'Tỉnh / thành phố';
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedGlobeAsiaAustralia;
+
+    protected static string|BackedEnum|null $activeNavigationIcon = Heroicon::GlobeAsiaAustralia;
 
     protected static ?string $recordTitleAttribute = 'name';
 

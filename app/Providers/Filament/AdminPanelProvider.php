@@ -3,6 +3,7 @@
 namespace App\Providers\Filament;
 
 use Filament\Http\Middleware\Authenticate;
+use Filament\Navigation\NavigationGroup;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
@@ -33,6 +34,18 @@ class AdminPanelProvider extends PanelProvider
             ->profile()
             ->colors([
                 'primary' => Color::Rose,
+            ])
+            ->brandName('CheckinNao Admin')
+            ->sidebarCollapsibleOnDesktop()
+            ->sidebarWidth('17rem')
+            // Thứ tự & nhóm menu: các chức năng cùng nghiệp vụ được gộp vào một nhóm có thể thu gọn
+            ->navigationGroups([
+                NavigationGroup::make('Đặt phòng'),
+                NavigationGroup::make('Khách sạn'),
+                NavigationGroup::make('Cộng đồng check-in'),
+                NavigationGroup::make('Blog')->collapsed(),
+                NavigationGroup::make('Chăm sóc khách hàng'),
+                NavigationGroup::make('Hệ thống')->collapsed(),
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')

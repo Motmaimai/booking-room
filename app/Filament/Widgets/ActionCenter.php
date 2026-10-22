@@ -57,31 +57,31 @@ class ActionCenter extends BaseWidget
         return [
             $this->task('Đơn chờ xác nhận', (clone $pending)->count(), 'heroicon-o-clock', 'warning',
                 $oldestPending ? 'Đơn cũ nhất tạo '.\Illuminate\Support\Carbon::parse($oldestPending)->diffForHumans() : null,
-                BookingResource::getUrl('index', ['filters' => ['status' => ['value' => Booking::STATUS_PENDING]]])),
+                BookingResource::canViewAny() ? BookingResource::getUrl('index', ['filters' => ['status' => ['value' => Booking::STATUS_PENDING]]]) : null),
 
             $this->task('Khách nhận phòng hôm nay', $arrivals, 'heroicon-o-arrow-right-end-on-rectangle', 'info',
                 'Đơn đã xác nhận, check-in ngày '.$today->format('d/m'),
-                BookingResource::getUrl('index', ['filters' => ['status' => ['value' => Booking::STATUS_CONFIRMED]]])),
+                BookingResource::canViewAny() ? BookingResource::getUrl('index', ['filters' => ['status' => ['value' => Booking::STATUS_CONFIRMED]]]) : null),
 
             $this->task('Khách cần trả phòng', $departures, 'heroicon-o-arrow-left-start-on-rectangle', 'info',
                 'Đến hạn check-out hôm nay hoặc đã quá hạn',
-                BookingResource::getUrl('index', ['filters' => ['status' => ['value' => Booking::STATUS_CHECKED_IN]]])),
+                BookingResource::canViewAny() ? BookingResource::getUrl('index', ['filters' => ['status' => ['value' => Booking::STATUS_CHECKED_IN]]]) : null),
 
             $this->task('Chờ giải ngân cho khách sạn', $payouts, 'heroicon-o-banknotes', 'warning',
                 'Khách đã trả phòng, tiền vẫn đang ký quỹ',
-                BookingResource::getUrl('index', ['filters' => ['status' => ['value' => Booking::STATUS_CHECKED_OUT]]])),
+                BookingResource::canViewAny() ? BookingResource::getUrl('index', ['filters' => ['status' => ['value' => Booking::STATUS_CHECKED_OUT]]]) : null),
 
             $this->task('Địa điểm chờ duyệt', $unpublished, 'heroicon-o-map-pin', 'warning',
                 'Bài check-in người dùng gửi lên chưa được hiển thị',
-                PlaceResource::getUrl('index', ['filters' => ['is_published' => ['value' => 0]]])),
+                PlaceResource::canViewAny() ? PlaceResource::getUrl('index', ['filters' => ['is_published' => ['value' => 0]]]) : null),
 
             $this->task('Khách sạn chưa kích hoạt', $inactiveHotels, 'heroicon-o-building-office-2', 'warning',
                 'Đối tác mới cần kiểm tra hồ sơ',
-                HotelResource::getUrl('index', ['filters' => ['is_active' => ['value' => 0]]])),
+                HotelResource::canViewAny() ? HotelResource::getUrl('index', ['filters' => ['is_active' => ['value' => 0]]]) : null),
 
             $this->task('Liên hệ chưa đọc', $unread, 'heroicon-o-envelope', 'danger',
                 'Yêu cầu hỗ trợ từ khách hàng',
-                ContactResource::getUrl('index', ['filters' => ['is_read' => ['value' => 0]]])),
+                ContactResource::canViewAny() ? ContactResource::getUrl('index', ['filters' => ['is_read' => ['value' => 0]]]) : null),
 
             $this->task('Đánh giá tiêu cực (7 ngày)', $badReviews, 'heroicon-o-face-frown', 'danger',
                 'Đánh giá từ 2 sao trở xuống, nên liên hệ khách sạn'),

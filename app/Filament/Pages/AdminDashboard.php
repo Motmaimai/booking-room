@@ -34,6 +34,8 @@ class AdminDashboard extends Page
 
     protected static string | BackedEnum | null $navigationIcon = 'heroicon-o-presentation-chart-line';
 
+    protected static string | BackedEnum | null $activeNavigationIcon = 'heroicon-s-presentation-chart-line';
+
     protected static ?int $navigationSort = -2;
 
     public function getSubheading(): ?string

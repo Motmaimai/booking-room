@@ -19,13 +19,23 @@ use UnitEnum;
 
 class PermissionResource extends Resource
 {
-    protected static ?int $navigationSort = 32;
-
-    protected static string | UnitEnum | null $navigationGroup = 'System';
-
     protected static ?string $model = Permission::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string | UnitEnum | null $navigationGroup = 'Hệ thống';
+
+    protected static ?int $navigationSort = 3;
+
+    protected static ?string $navigationLabel = 'Phân quyền';
+
+    protected static ?string $modelLabel = 'quyền';
+
+    protected static bool $hasTitleCaseModelLabel = false;
+
+    protected static ?string $pluralModelLabel = 'Phân quyền';
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedLockClosed;
+
+    protected static string|BackedEnum|null $activeNavigationIcon = Heroicon::LockClosed;
 
     protected static ?string $recordTitleAttribute = 'name';
 

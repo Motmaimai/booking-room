@@ -11,6 +11,7 @@ use App\Filament\Resources\Itineraries\Schemas\ItineraryInfolist;
 use App\Filament\Resources\Itineraries\Tables\ItinerariesTable;
 use App\Models\Itinerary;
 use BackedEnum;
+use UnitEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -20,7 +21,21 @@ class ItineraryResource extends Resource
 {
     protected static ?string $model = Itinerary::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string | UnitEnum | null $navigationGroup = 'Cộng đồng check-in';
+
+    protected static ?int $navigationSort = 2;
+
+    protected static ?string $navigationLabel = 'Lịch trình';
+
+    protected static ?string $modelLabel = 'lịch trình';
+
+    protected static bool $hasTitleCaseModelLabel = false;
+
+    protected static ?string $pluralModelLabel = 'Lịch trình';
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedMap;
+
+    protected static string|BackedEnum|null $activeNavigationIcon = Heroicon::Map;
 
     protected static ?string $recordTitleAttribute = 'title';
 

@@ -53,7 +53,7 @@ class TopCreators extends TableWidget
                     ->limit(5)
             )
             ->paginated(false)
-            ->recordUrl(fn (User $record): string => UserResource::getUrl('view', ['record' => $record]))
+            ->recordUrl(fn (User $record): ?string => UserResource::canViewAny() ? UserResource::getUrl('view', ['record' => $record]) : null)
             ->columns([
                 ImageColumn::make('avatar_url')
                     ->label('')
