@@ -1,372 +1,252 @@
-# 🌍 Checkin Nào
+# Checkin Nào
 
-**Checkin Nào** là nền tảng du lịch thông minh, kết hợp giữa **Mạng xã hội du lịch**, **OTA (Online Travel Agency)** và **Hệ thống quản lý khách sạn**, giúp người dùng khám phá địa điểm, chia sẻ trải nghiệm, xây dựng lịch trình và đặt phòng trực tuyến.
+**Checkin Nào** là dự án nền tảng du lịch hướng tới việc kết nối khám
+phá địa điểm, chia sẻ trải nghiệm, xây dựng lịch trình và đặt phòng trực
+tuyến. Định hướng sản phẩm kết hợp các mô hình **Travel Community**,
+**OTA (Online Travel Agency)** và **Hotel Management**.
 
----
+> **Lưu ý về trạng thái tính năng:** Tài liệu này mô tả phạm vi và định
+> hướng của dự án. Không nên hiểu mọi module được liệt kê đều đã hoàn
+> thiện. Hãy kiểm tra source code, routes, migrations và tests để xác
+> định trạng thái triển khai thực tế.
 
-# 🚀 Giới thiệu
+## Mục tiêu sản phẩm
 
-Checkin Nào được xây dựng với mục tiêu trở thành hệ sinh thái du lịch toàn diện tại Việt Nam, nơi kết nối giữa:
+-   Giúp người dùng khám phá địa điểm du lịch tại Việt Nam.
+-   Hỗ trợ chia sẻ trải nghiệm và hình ảnh check-in.
+-   Cho phép xây dựng, lưu và tham khảo lịch trình du lịch.
+-   Hướng tới hỗ trợ đặt phòng và quản lý booking.
+-   Cung cấp khu vực quản lý dành cho chủ khách sạn.
+-   Phát triển cộng đồng du lịch trên cùng một nền tảng.
 
-- 👤 Người yêu thích du lịch
-- 🏨 Chủ khách sạn
-- 📍 Địa điểm check-in
-- 🗺️ Hành trình du lịch
-- 📸 Cộng đồng chia sẻ trải nghiệm
+## Công nghệ
 
-Hệ thống được phát triển trên nền tảng **Laravel Framework**, sử dụng mô hình MVC và phân quyền người dùng theo Role.
+Các công nghệ được định hướng/sử dụng theo README hiện tại:
 
----
+-   **Backend:** Laravel, PHP
+-   **View/UI:** Blade, Tailwind CSS
+-   **Tương tác giao diện:** Livewire nếu module hiện tại đang sử dụng
+-   **Database:** MySQL hoặc MariaDB
+-   **Routing:** Laravel routes
+-   **Authentication/Authorization:** Laravel Auth, middleware và cơ chế
+    phân quyền phù hợp với codebase
+-   **SEO:** URL thân thiện, sitemap và các trang chính sách
 
-# 🎯 Mục tiêu
+Phiên bản chính xác của PHP, Laravel, Livewire và các package phải được
+xác định từ `composer.json` và `composer.lock`, không suy đoán từ tài
+liệu này.
 
-- Giúp người dùng dễ dàng khám phá các địa điểm du lịch.
-- Chia sẻ trải nghiệm và hình ảnh check-in.
-- Xây dựng lịch trình du lịch cá nhân.
-- Đặt phòng khách sạn trực tuyến.
-- Hỗ trợ chủ khách sạn quản lý booking.
-- Xây dựng cộng đồng yêu thích du lịch Việt Nam.
+## Phạm vi chức năng
 
----
+### Website công khai
 
-# 🛠️ Công nghệ sử dụng
+-   Trang chủ, nội dung và địa điểm nổi bật
+-   Danh sách và chi tiết khách sạn
+-   Danh sách và chi tiết địa điểm
+-   Khám phá hành trình du lịch
+-   Các trang chính sách và thông tin
 
-- Laravel Framework
-- Blade Template
-- TailwindCSS
-- MySQL / MariaDB
-- Laravel Authentication
-- Middleware Authorization
-- RESTful Routing
-- SEO Friendly URL
+### Tài khoản người dùng
 
----
+-   Đăng ký, đăng nhập và quản lý hồ sơ
+-   Dashboard cá nhân
+-   Quản lý booking khi module booking được triển khai
+-   Tạo/quản lý địa điểm và hành trình theo quyền được cấp
+-   Thông báo nếu có hỗ trợ trong codebase
 
-# 📂 Kiến trúc hệ thống
+### Khu vực chủ khách sạn
 
-```
-CheckinNao
-│
-├── Public Website
-│   ├── Trang chủ
-│   ├── Khách sạn
-│   ├── Địa điểm
-│   ├── Hành trình
-│   └── Trang chính sách
-│
-├── Authentication
-│   ├── Đăng nhập
-│   ├── Đăng ký
-│   └── Quản lý tài khoản
-│
-├── User Portal
-│   ├── Dashboard
-│   ├── Quản lý Booking
-│   ├── Tạo địa điểm
-│   ├── Tạo hành trình
-│   ├── Thông báo
-│   └── Hồ sơ cá nhân
-│
-├── Hotel Portal
-│   ├── Dashboard
-│   ├── Quản lý khách sạn
-│   ├── Booking Manager
-│   └── Cập nhật thông tin
-│
-└── SEO
-    ├── Sitemap
-    ├── Privacy
-    ├── Cookies
-    └── Terms
-```
+-   Dashboard
+-   Quản lý thông tin khách sạn
+-   Theo dõi và quản lý booking
+-   Cập nhật thông tin theo quyền được cấp
 
----
+### Booking
 
-# 🌐 Public Module
+Luồng nghiệp vụ mục tiêu có thể bao gồm:
 
-## 🏠 Trang chủ
+1.  Người dùng chọn khách sạn và thông tin lưu trú.
+2.  Hệ thống kiểm tra điều kiện và tình trạng phòng.
+3.  Tạo booking.
+4.  Xử lý thanh toán nếu cổng thanh toán đã được tích hợp.
+5.  Cập nhật trạng thái booking.
+6.  Hỗ trợ quy trình check-in/check-out nếu có triển khai.
 
-Hiển thị:
+Không giả định thanh toán, kiểm tra tồn phòng hoặc các bước trên đã hoạt
+động nếu chưa xác minh trong source code.
 
-- Banner
-- Địa điểm nổi bật
-- Khách sạn nổi bật
-- Hành trình nổi bật
-- Gợi ý khám phá
+## Kiến trúc ứng dụng
 
----
+Dự án cần duy trì sự phân tách trách nhiệm rõ ràng giữa giao diện,
+nghiệp vụ và truy cập dữ liệu.
 
-## 🏨 Khách sạn
+``` text
+app/
+├── Http/
+│   ├── Controllers/       # Điều phối HTTP request/response
+│   └── Requests/          # Validation cho HTTP endpoints
+├── Livewire/              # UI state và tương tác người dùng (nếu sử dụng)
+├── Models/                # Eloquent models, relationships, casts, scopes
+├── Services/              # Business logic và workflow theo domain
+├── Policies/              # Authorization policies
+├── Jobs/                  # Tác vụ nền (khi cần)
+├── Events/                # Sự kiện nghiệp vụ (khi cần)
+└── Listeners/             # Xử lý sự kiện (khi cần)
 
-Cho phép người dùng:
+resources/
+├── views/                 # Blade views
+└── css/                   # Tailwind CSS và tài nguyên giao diện
 
-- Xem danh sách khách sạn
-- Xem thông tin chi tiết
-- Tìm kiếm
-- Đặt phòng
+routes/
+├── web.php
+└── api.php                # Nếu dự án có API
 
----
-
-## 📍 Địa điểm
-
-Hiển thị
-
-- Danh lam thắng cảnh
-- Quán ăn
-- Cafe
-- Địa điểm check-in
-
----
-
-## 🗺️ Hành trình
-
-Người dùng có thể:
-
-- Khám phá lịch trình
-- Xem chi tiết từng ngày
-- Tham khảo chi phí
-- Lưu lịch trình
-
----
-
-# 👤 User Module
-
-Sau khi đăng nhập với Role **User**
-
-Bao gồm:
-
-- Dashboard
-- Đặt phòng khách sạn
-- Quản lý booking
-- Tạo địa điểm
-- Tạo hành trình
-- Thông báo
-- Hồ sơ cá nhân
-
----
-
-# 🏨 Hotel Owner Module
-
-Sau khi đăng nhập với Role **Hotel Owner**
-
-Chức năng:
-
-- Dashboard
-- Quản lý khách sạn
-- Cập nhật thông tin
-- Booking Manager
-- Quản lý đơn đặt phòng
-
----
-
-# 📅 Booking System
-
-Quy trình đặt phòng
-
-```
-Khách sạn
-
-↓
-
-Đặt phòng
-
-↓
-
-Thanh toán
-
-↓
-
-Booking thành công
-
-↓
-
-Quản lý booking
-
-↓
-
-Check-in
-
-↓
-
-Check-out
+tests/
+├── Feature/
+└── Unit/
 ```
 
----
+Đây là cấu trúc định hướng, không phải yêu cầu tạo tất cả thư mục bất kể
+nhu cầu. Tôn trọng cấu trúc hiện tại của dự án và phiên bản framework
+đang dùng.
 
-# 🔐 Authentication & Authorization
+### Quy tắc phân tầng
 
-Hệ thống phân quyền theo Role
+-   **Controller:** nhận request, gọi validation/authorization phù hợp,
+    gọi Service và trả response.
+-   **Livewire Component:** quản lý UI state, xử lý tương tác, validate
+    input theo API Livewire hiện tại, gọi Service và cập nhật dữ liệu
+    hiển thị.
+-   **Service:** điều phối workflow và chứa business rules; không phụ
+    thuộc Controller, Request, Livewire hoặc HTTP Response.
+-   **Model:** quản lý quan hệ dữ liệu, casts, scopes và hành vi gắn
+    chặt với entity.
+-   **Query Service/Query Object:** dành cho truy vấn đọc phức tạp hoặc
+    được tái sử dụng.
+-   **Repository:** chỉ thêm khi có lý do cụ thể; không bọc Eloquent một
+    cách máy móc.
+-   **Form Request:** validation cho HTTP Controller.
+-   **Policy/Gate:** kiểm soát quyền truy cập.
+-   **Jobs/Events/Listeners:** dùng khi phù hợp với tác vụ nền hoặc xử
+    lý theo sự kiện.
 
-```
-Guest
+Không ép mọi thao tác CRUD đơn giản qua nhiều tầng. Ưu tiên ranh giới rõ
+ràng, dễ kiểm thử và dễ bảo trì.
 
-↓
+## Phân quyền và bảo mật
 
-User
+Các vai trò được mô tả trong phạm vi sản phẩm gồm:
 
-↓
+-   **Guest:** truy cập nội dung công khai.
+-   **User:** sử dụng chức năng dành cho tài khoản cá nhân.
+-   **Hotel Owner:** quản lý khách sạn và booking thuộc phạm vi được cấp
+    quyền.
+-   **Administrator:** quản trị hệ thống nếu module quản trị được triển
+    khai.
 
-Hotel Owner
+Tên role, middleware và cơ chế phân quyền thực tế phải khớp với source
+code. Mọi thao tác nhạy cảm cần kiểm tra authorization ở phía server;
+không tin tưởng dữ liệu public properties hoặc input từ trình duyệt.
 
-↓
+## SEO và đa ngôn ngữ
 
-Administrator
-```
+Định hướng SEO có thể gồm:
 
-Middleware sử dụng
+-   URL thân thiện
+-   Sitemap XML
+-   Metadata phù hợp cho từng trang
+-   Privacy Policy, Terms of Service và Cookies Policy
 
-- auth
-- role:user
-- role:hotel_owner
+README cũ mô tả endpoint chuyển ngôn ngữ theo dạng `/lang/{locale}`. Hãy
+xác minh route thực tế trước khi sử dụng endpoint này trong tài liệu
+hoặc tích hợp.
 
----
+## Cài đặt và chạy dự án
 
-# 🌍 Đa ngôn ngữ
+Vì phiên bản runtime và package có thể khác nhau giữa các nhánh, hãy
+kiểm tra `composer.json`, `.env.example` và cấu hình hiện có trước khi
+chạy. Quy trình Laravel thông thường:
 
-Hệ thống hỗ trợ chuyển đổi ngôn ngữ động.
+``` bash
+# Cài đặt PHP dependencies
+composer install
 
-Ví dụ
+# Tạo file môi trường nếu chưa có
+cp .env.example .env
 
-```
-/lang/{locale}
-```
+# Tạo application key
+php artisan key:generate
 
----
+# Cấu hình DB_* trong .env trước khi chạy migration
+php artisan migrate
 
-# 🔍 SEO
+# Cài đặt frontend dependencies nếu dự án có package.json
+npm install
+npm run build
 
-Hệ thống hỗ trợ
-
-- Friendly URL
-- Sitemap XML
-- Privacy Policy
-- Terms of Service
-- Cookies Policy
-
-Giúp tối ưu khả năng index của Google.
-
----
-
-# 📂 Controllers
-
-```
-Controllers
-
-├── SiteController
-│
-├── HotelController
-│
-├── UserController
-│
-├── ProfileController
-│
-├── LanguageController
-│
-└── SitemapController
-```
-
----
-
-# 👨‍💻 Phân quyền
-
-```
-Guest
-│
-├── Trang chủ
-├── Khách sạn
-├── Địa điểm
-└── Hành trình
-
-↓
-
-User
-
-├── Dashboard
-├── Booking
-├── Places
-├── Itinerary
-└── Profile
-
-↓
-
-Hotel Owner
-
-├── Dashboard
-├── Hotel Info
-├── Booking Manager
-└── Update Hotel
+# Chạy ứng dụng local
+php artisan serve
 ```
 
----
+Trên Windows PowerShell, có thể sao chép `.env.example` bằng:
 
-# 🚀 Định hướng phát triển
+``` powershell
+Copy-Item .env.example .env
+```
 
-Các module dự kiến sẽ mở rộng trong tương lai
+Lưu ý: - Không ghi thông tin bí mật vào Git. - Chỉ chạy migration sau
+khi đã cấu hình đúng database và hiểu tác động lên môi trường hiện
+tại. - Nếu dự án có seeders, storage link, queue hoặc các bước cài đặt
+riêng, hãy làm theo hướng dẫn thực tế trong repository. - Nếu
+`npm run build` không tồn tại, kiểm tra `package.json` thay vì tự tạo
+script không cần thiết.
 
-- ✅ Social Feed
-- ✅ Bình luận
-- ✅ Like & Follow
-- ✅ Chat Realtime
-- ✅ Ví điện tử (Wallet)
-- ✅ Escrow Payment
-- ✅ AI gợi ý địa điểm
-- ✅ AI xây dựng lịch trình
-- ✅ Đánh giá khách sạn
-- ✅ Booking API
-- ✅ Mobile App
-- ✅ Admin Dashboard
-- ✅ Hotel CMS
-- ✅ Payment Gateway (VNPay, MoMo, Stripe...)
-- ✅ Notification Center
-- ✅ Analytics Dashboard
+## Kiểm thử và chất lượng code
 
----
+Trước khi merge thay đổi, hãy chạy các lệnh phù hợp với repository:
 
-# 📈 Roadmap
+``` bash
+php artisan test
+```
 
-### Phase 1
+Nếu dự án chưa có test hoặc test cần dịch vụ ngoài, ghi rõ phần chưa
+được kiểm chứng. Có thể bổ sung formatter/static analysis nếu dự án đã
+cấu hình hoặc có kế hoạch áp dụng rõ ràng.
 
-- Website giới thiệu
-- Địa điểm
-- Khách sạn
-- Hành trình
+## Roadmap định hướng
 
----
+Các hạng mục dưới đây là ý tưởng phát triển, không mặc định đã hoàn
+thành:
 
-### Phase 2
+1.  **Nền tảng cốt lõi:** website công khai, địa điểm, khách sạn và hành
+    trình.
+2.  **Booking:** đặt phòng, quản lý booking và công cụ dành cho chủ
+    khách sạn.
+3.  **Cộng đồng:** feed, bình luận, like và theo dõi.
+4.  **Mở rộng:** gợi ý địa điểm bằng AI, lập lịch trình bằng AI và ứng
+    dụng di động.
+5.  **Tích hợp tùy nhu cầu:** cổng thanh toán, notification center,
+    analytics và API booking.
 
-- Đặt phòng
-- Quản lý Booking
-- Quản lý khách sạn
+## Đóng góp và quy tắc phát triển
 
----
+-   Đọc `CLAUDE.md` trước khi dùng Claude Code để sửa dự án.
+-   Kiểm tra Git status trước khi thay đổi; không ghi đè thay đổi chưa
+    commit.
+-   Ưu tiên thay đổi nhỏ, có kiểm thử và giữ tương thích ngược.
+-   Không tự ý thay đổi schema, package, route hoặc nghiệp vụ ngoài phạm
+    vi yêu cầu.
+-   Cập nhật tài liệu khi thay đổi kiến trúc hoặc quy trình vận hành.
 
-### Phase 3
+## Tầm nhìn
 
-- Social Network
-- Feed
-- Bình luận
-- Like
-- Theo dõi
+**Checkin Nào** hướng tới một hệ sinh thái du lịch số giúp người dùng
+**Khám phá -- Chia sẻ -- Lên kế hoạch -- Đặt phòng -- Kết nối cộng
+đồng** trên một nền tảng.
 
----
+## License
 
-### Phase 4
+Copyright © Checkin Nào. All rights reserved.
 
-- AI Recommendation
-- AI Travel Planner
-- Mobile Application
-
----
-
-# ❤️ Vision
-
-> **Checkin Nào** hướng tới trở thành nền tảng du lịch số hàng đầu Việt Nam, nơi mọi người có thể **Khám phá - Chia sẻ - Đặt phòng - Lên kế hoạch - Kết nối cộng đồng** chỉ trên một hệ sinh thái duy nhất.
-
----
-
-# 📄 License
-
-Copyright © CheckinNao.
-
-All Rights Reserved.
+Vui lòng bổ sung hoặc xác nhận giấy phép sử dụng trước khi phân phối
+source code công khai.
