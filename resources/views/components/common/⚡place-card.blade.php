@@ -2,10 +2,7 @@
 
 use Livewire\Component;
 use App\Models\Place;
-use App\Models\PlaceComment;
-use App\Models\FavoritePlace;
-use App\Models\Notification;
-use Illuminate\Support\Str;
+use App\Services\Community\PlaceEngagementService;
 use Illuminate\Support\Facades\Auth;
 
 new class extends Component
@@ -13,6 +10,13 @@ new class extends Component
     public Place $item;
     public $activeCommentsForPlace = [];
     public $newCommentContent = [];
+
+    protected PlaceEngagementService $engagement;
+
+    public function boot(PlaceEngagementService $engagement)
+    {
+        $this->engagement = $engagement;
+    }
 
     public function mount(Place $item)
     {
@@ -33,33 +37,11 @@ new class extends Component
             return;
         }
 
-        $user = Auth::user();
-        $favorite = FavoritePlace::where('user_id', $user->id)
-                                ->where('place_id', $placeId)
-                                ->first();
+        $saved = $this->engagement->toggleFavorite(Auth::user(), Place::findOrFail($placeId));
 
-        if ($favorite) {
-            $favorite->delete();
-            $this->dispatch('notify', ['message' => 'Đã xóa địa điểm checkin khỏi mục yêu thích 🗑️', 'type' => 'info']);
-        } else {
-            FavoritePlace::create([
-                'user_id' => $user->id,
-                'place_id' => $placeId
-            ]);
-
-            if ($this->item->user_id !== $user->id) {
-                Notification::create([
-                    'user_id'    => $this->item->user_id,
-                    'title'      => 'Lưu địa điểm mới 📌',
-                    'content'    => $user->name . ' đã lưu địa điểm của bạn: "' . Str::limit($this->item->title, 30) . '"',
-                    'icon'       => 'fa-solid fa-bookmark text-amber-500',
-                    'type'       => Notification::TYPE_INFO,
-                    'action_url' => route('place.detail', $this->item->slug),
-                ]);
-            }
-
-            $this->dispatch('notify', ['message' => 'Đã thêm địa điểm checkin vào mục yêu thích 🎉', 'type' => 'info']);
-        }
+        $this->dispatch('notify', $saved
+            ? ['message' => 'Đã thêm địa điểm checkin vào mục yêu thích 🎉', 'type' => 'info']
+            : ['message' => 'Đã xóa địa điểm checkin khỏi mục yêu thích 🗑️', 'type' => 'info']);
         $this->dispatch('favoriteUpdated');
     }
 
@@ -70,54 +52,7 @@ new class extends Component
             return;
         }
 
-        $place = Place::findOrFail($placeId);
-        $user = Auth::user();
-        $actionUrl = route('place.detail', ['slug' => $place->slug]);
-
-        if ($place->isLikedBy($user)) {
-            if ($place->user_id && $place->user_id !== $user->id) {
-                Notification::where('user_id', $place->user_id)
-                    ->where('action_url', $actionUrl)
-                    ->where('type', Notification::TYPE_INFO)
-                    ->where('content', 'like', '%' . $user->name . '%')
-                    ->where('title', 'like', '%Lượt thích mới%')
-                    ->delete();
-            }
-
-            $place->likes()->where('user_id', $user->id)->delete();
-        } else {
-            $place->likes()->create([
-                'user_id' => $user->id
-            ]);
-
-            if ($place->user_id && $place->user_id !== $user->id) {
-                $actorName = $user->name;
-                $postTitle = Str::limit($place->title, 25);
-
-                $recentNotification = Notification::where('user_id', $place->user_id)
-                    ->where('action_url', $actionUrl)
-                    ->where('title', 'like', '%Lượt thích mới%')
-                    ->where('created_at', '>=', now()->subHours(24))
-                    ->first();
-
-                if ($recentNotification) {
-                    $recentNotification->update([
-                        'content'    => "$actorName và những người khác đã thích bài viết của bạn: \"$postTitle\"",
-                        'created_at' => now(),
-                        'read_at'    => null
-                    ]);
-                } else {
-                    Notification::create([
-                        'user_id'    => $place->user_id,
-                        'title'      => 'Lượt thích mới ❤️',
-                        'content'    => "$actorName đã thích bài viết của bạn: \"$postTitle\"",
-                        'icon'       => 'fa-solid fa-heart text-rose-500',
-                        'type'       => Notification::TYPE_INFO,
-                        'action_url' => $actionUrl,
-                    ]);
-                }
-            }
-        }
+        $this->engagement->toggleLike(Auth::user(), Place::findOrFail($placeId));
     }
 
     public function toggleComments($placeId)
@@ -138,22 +73,7 @@ new class extends Component
         $content = trim($this->newCommentContent[$placeId] ?? '');
         if (empty($content)) return;
 
-        PlaceComment::create([
-            'user_id' => Auth::id(),
-            'place_id' => $placeId,
-            'content' => $content
-        ]);
-
-        if ($this->item->user_id !== Auth::id()) {
-            Notification::create([
-                'user_id'    => $this->item->user_id,
-                'title'      => __('Thông báo mới'),
-                'content'    => Auth::user()->name . ' ' . __('đã bình luận về bài viết của bạn: ') . '"' . Str::limit($this->item->title, 30) . '"',
-                'icon'       => 'fa-regular fa-comment',
-                'type'       => Notification::TYPE_INFO,
-                'action_url' => route('place.detail', $this->item->slug),
-            ]);
-        }
+        $this->engagement->comment(Auth::user(), Place::findOrFail($placeId), $content);
 
         $this->newCommentContent[$placeId] = '';
 

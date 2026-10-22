@@ -3,9 +3,9 @@
 use Livewire\Component;
 use App\Models\Hotel;
 use App\Models\HotelImage;
+use App\Services\Hotel\HotelImageService;
 use Livewire\WithFileUploads;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\DB;
 
 new class extends Component
 {
@@ -14,6 +14,13 @@ new class extends Component
     public Hotel $hotel;
 
     public $newImages = [];
+
+    protected HotelImageService $images;
+
+    public function boot(HotelImageService $images)
+    {
+        $this->images = $images;
+    }
 
     public function mount(Hotel $hotel)
     {
@@ -29,17 +36,7 @@ new class extends Component
             'newImages.*.max' => __('b03c5d7e-fe31-4b04-a717-3528ebafc80c'),
         ]);
 
-        foreach ($this->newImages as $image) {
-            $path = $image->store('hotels', 'public');
-
-            $isPrimary = $this->hotel->images()->count() === 0;
-
-            $this->hotel->images()->create([
-                'image' => $path,
-                'is_primary' => $isPrimary,
-                'sort_order' => $this->hotel->images()->count(),
-            ]);
-        }
+        $this->images->upload($this->hotel, $this->newImages);
 
         $this->newImages = [];
         $this->hotel->load('images');
@@ -48,25 +45,14 @@ new class extends Component
 
     public function setPrimary($imageId)
     {
-        DB::transaction(function () use ($imageId) {
-            $this->hotel->images()->update(['is_primary' => false]);
-            HotelImage::where('id', $imageId)->update(['is_primary' => true]);
-        });
+        $this->images->setPrimary($this->hotel, (string) $imageId);
 
         $this->hotel->load('images');
     }
 
     public function deleteImage($imageId)
     {
-        $image = HotelImage::find($imageId);
-        if ($image) {
-            Storage::disk('public')->delete($image->image);
-            $image->delete();
-
-            if ($image->is_primary && $this->hotel->images()->count() > 0) {
-                $this->hotel->images()->first()->update(['is_primary' => true]);
-            }
-        }
+        $this->images->delete($this->hotel, (string) $imageId);
 
         $this->hotel->load('images');
     }

@@ -5,6 +5,9 @@ use App\Models\Hotel;
 use App\Models\Amenity;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use App\Exceptions\BusinessException;
+use App\Services\Hotel\HotelAmenityService;
+use App\Services\Hotel\HotelProfileService;
 
 new class extends Component
 {
@@ -26,7 +29,7 @@ new class extends Component
         $this->checkout_time = $this->hotel->checkout_time ?? '12:00';
     }
 
-    public function createAmenity()
+    public function createAmenity(HotelAmenityService $amenities)
     {
         $this->validate(
             [
@@ -43,48 +46,37 @@ new class extends Component
             ]
         );
 
-        $exists = $this->hotel->amenities()->where('name', $this->newName)->exists();
-
-        if ($exists) {
-            $this->addError('newName', __('17cb1099-e77a-4a36-a4d9-64987dbce7fa'));
+        try {
+            $amenities->create($this->hotel, $this->newName, $this->newIcon);
+        } catch (BusinessException $e) {
+            $this->addError('newName', $e->getMessage());
             return;
         }
 
-        $amenity = Amenity::create([
-            'name' => $this->newName,
-            'icon' => $this->newIcon,
-        ]);
-
-        $this->hotel->amenities()->attach($amenity->id);
         $this->newName = '';
         $this->isAdding = false;
 
         $this->dispatch('notify', message: 'Đã thêm tiện ích mới!', type: 'success');
     }
 
-    public function save()
+    public function save(HotelProfileService $hotels)
     {
         try {
-            DB::transaction(function () {
-                $this->hotel->update([
-                    'checkin_time' => $this->checkin_time,
-                    'checkout_time' => $this->checkout_time,
-                ]);
-            });
+            $hotels->update($this->hotel, [
+                'checkin_time' => $this->checkin_time,
+                'checkout_time' => $this->checkout_time,
+            ]);
             $this->dispatch('notify', message: __('7f084678-bda6-42df-ae09-b702a856b335'), type: 'success');
         } catch (\Exception $e) {
+            report($e);
             $this->dispatch('notify', message: 'Lỗi: ' . $e->getMessage(), type: 'error');
         }
     }
 
-    public function deleteAmenity()
+    public function deleteAmenity(HotelAmenityService $amenities)
     {
         if ($this->deleteId) {
-            $amenity = Amenity::find($this->deleteId);
-            if ($amenity) {
-                $amenity->hotels()->detach();
-                $amenity->delete();
-
+            if ($amenities->delete($this->hotel, (string) $this->deleteId)) {
                 $this->dispatch('notify', message: 'Đã xóa tiện ích!', type: 'success');
             }
             $this->deleteId = null;

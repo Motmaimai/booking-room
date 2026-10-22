@@ -3,20 +3,25 @@
 use Livewire\Component;
 use Livewire\WithPagination;
 use App\Models\FavoriteItinerary;
+use App\Services\Community\ItineraryEngagementService;
 use Illuminate\Support\Facades\Auth;
 
 new class extends Component
 {
     use WithPagination;
 
-    public function removeFavorite($favoriteId)
+    public function removeFavorite(ItineraryEngagementService $engagement, $favoriteId)
     {
-        $favorite = FavoriteItinerary::where('id', $favoriteId)
+        $favorite = FavoriteItinerary::with('itinerary')
+                                ->where('id', $favoriteId)
                                 ->where('user_id', Auth::id())
                                 ->first();
 
         if ($favorite) {
-            $favorite->delete();
+            $favorite->itinerary
+                ? $engagement->removeFavorite(Auth::user(), $favorite->itinerary)
+                : $favorite->delete();
+
             $this->dispatch('favoriteUpdated');
             $this->dispatch('notify', ['message' => 'Đã xóa lịch trình khỏi mục yêu thích 🗑️', 'type' => 'info']);
         }

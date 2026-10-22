@@ -7,6 +7,7 @@ use App\Models\Place;
 use App\Models\PlaceImage;
 use App\Models\Province;
 use App\Models\Category;
+use App\Services\Place\PlaceService;
 use Livewire\Attributes\On;
 use App\Traits\GeocodingTrait;
 
@@ -37,11 +38,19 @@ new class extends Component
         'category_id' => 'required',
     ];
 
+    protected PlaceService $places;
+
+    public function boot(PlaceService $places)
+    {
+        $this->places = $places;
+    }
 
     #[On('openPlaceEditModal')]
     public function openModal($id)
     {
         $place = Place::with(['province', 'category'])->findOrFail($id);
+        $this->authorize('update', $place);
+
         $this->placeId = $id;
         $this->title = $place->title;
         $this->province_id = $place->province_id;
@@ -51,7 +60,7 @@ new class extends Component
         $this->lat = $place->lat;
         $this->lng = $place->lng;
 
-        $this->existingImages = PlaceImage::where('place_id', $id)->get()->toArray();
+        $this->existingImages = $place->images()->get()->toArray();
 
         $this->searchProvince = $place->province->name ?? '';
 
@@ -67,50 +76,44 @@ new class extends Component
 
     public function setPrimary($imageId)
     {
-        PlaceImage::where('place_id', $this->placeId)->update(['is_primary' => false]);
-        PlaceImage::where('id', $imageId)->update(['is_primary' => true]);
-        $this->existingImages = PlaceImage::where('place_id', $this->placeId)->get()->toArray();
+        $place = $this->editablePlace();
+        $this->places->setPrimaryImage($place, (string) $imageId);
+        $this->existingImages = $place->images()->get()->toArray();
     }
 
     public function deleteImage($imageId)
     {
-        $image = PlaceImage::find($imageId);
-        if ($image) {
-            $image->delete();
-        }
-        $this->existingImages = PlaceImage::where('place_id', $this->placeId)->get()->toArray();
+        $place = $this->editablePlace();
+        $this->places->deleteImage($place, (string) $imageId);
+        $this->existingImages = $place->images()->get()->toArray();
     }
 
     public function updatePlace()
     {
         $this->validate();
 
-        $place = Place::findOrFail($this->placeId);
-
-        $place->update([
+        $this->places->update($this->editablePlace(), [
             'title' => $this->title,
             'province_id' => $this->province_id,
             'address' => $this->address,
             'description' => $this->description,
             'category_id' => $this->category_id,
-        ]);
-
-        if (!empty($this->newImages)) {
-            foreach ($this->newImages as $image) {
-                $path = $image->store('places', 'public');
-                PlaceImage::create([
-                    'place_id' => $place->id,
-                    'image' => $path,
-                    'is_primary' => false,
-                ]);
-            }
-        }
+        ], $this->newImages ?: []);
 
         $this->dispatch('notify', message: 'Cập nhật địa điểm thành công! 🎉', type: 'success');
 
         $this->dispatch('placeUpdated');
 
         $this->closeModal();
+    }
+
+    /** Địa điểm đang sửa — luôn kiểm tra lại quyền vì placeId là public property. */
+    private function editablePlace(): Place
+    {
+        $place = Place::findOrFail($this->placeId);
+        $this->authorize('update', $place);
+
+        return $place;
     }
 };
 ?>

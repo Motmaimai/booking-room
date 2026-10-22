@@ -6,14 +6,15 @@ use Livewire\Component;
 use Livewire\WithPagination;
 use App\Models\User;
 use App\Models\Place;
+use App\Services\Place\PlaceService;
 use Illuminate\Support\Facades\Auth;
 use App\Models\PlaceImage;
 
 new class extends Component {
-
     use WithPagination;
 
     public $userId;
+
     protected $listeners = ['placeUpdated' => '$refresh'];
 
     public function mount(User $user)
@@ -21,16 +22,14 @@ new class extends Component {
         $this->userId = $user->id;
     }
 
-    public function deletePlace($placeId)
+    public function deletePlace(PlaceService $places, $placeId)
     {
         $place = Place::where('id', $placeId)
             ->where('user_id', Auth::id())
             ->first();
 
         if ($place) {
-            $place->images()->delete();
-            $place->delete();
-
+            $places->delete($place);
             $this->dispatch('notify', ['type' => 'success', 'message' => __('1c64d84f-2f28-4f2d-9859-b47a49a5982e')]);
         }
     }

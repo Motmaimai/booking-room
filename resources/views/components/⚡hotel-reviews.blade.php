@@ -7,6 +7,7 @@ use App\Models\ReviewImage;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Livewire\WithFileUploads;
+use App\Services\Review\ReviewService;
 
 new class extends Component {
     use WithFileUploads;
@@ -35,7 +36,7 @@ new class extends Component {
         }
     }
 
-    public function submitReview()
+    public function submitReview(ReviewService $reviews)
     {
         if (!Auth::check()) {
             $this->dispatch('notify', message: __('528e79cf-a237-44b3-a3df-ab19a9dfe80b'), type: 'error');
@@ -89,33 +90,20 @@ new class extends Component {
         );
 
         try {
-            DB::beginTransaction();
-
-            $review = Review::create([
-                'hotel_id' => $this->hotel->id,
-                'user_id' => Auth::id(),
-                'booking_id' => $this->booking_id,
-                'rating' => $this->rating,
-                'comment' => $this->comment,
-                'cleanliness' => $this->cleanliness,
-                'service' => $this->service,
-                'location' => $this->location,
-                'value' => $this->value,
-                'is_visible' => true,
-            ]);
-
-            if (!empty($this->photos)) {
-                foreach ($this->photos as $photo) {
-                    $path = $photo->store('reviews', 'public');
-
-                    ReviewImage::create([
-                        'review_id' => $review->id,
-                        'image' => $path,
-                    ]);
-                }
-            }
-
-            DB::commit();
+            $reviews->submit(
+                Auth::user(),
+                $this->hotel,
+                [
+                    'rating' => $this->rating,
+                    'comment' => $this->comment,
+                    'cleanliness' => $this->cleanliness,
+                    'service' => $this->service,
+                    'location' => $this->location,
+                    'value' => $this->value,
+                ],
+                $this->photos ?: [],
+                $this->booking_id,
+            );
 
             $this->dispatch('review-added');
 
@@ -123,7 +111,7 @@ new class extends Component {
             $this->dispatch('notify', message: __('d24a8a6d-43b6-49db-bfce-4864f4ea80db'), type: 'success');
 
         } catch (\Exception $e) {
-            DB::rollBack();
+            report($e);
             $this->dispatch('notify', message: __('336dd40f-d0f4-46e3-942a-27376fb4a7a9') . ' ' . $e->getMessage(), type: 'error');
         }
     }

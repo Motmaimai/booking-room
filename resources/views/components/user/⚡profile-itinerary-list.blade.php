@@ -6,13 +6,14 @@ use Livewire\Component;
 use Livewire\WithPagination;
 use App\Models\User;
 use App\Models\Itinerary;
+use App\Services\Itinerary\ItineraryService;
 use Illuminate\Support\Facades\Auth;
 
 new class extends Component {
-
     use WithPagination;
 
     public $userId;
+
     protected $listeners = ['itineraryUpdated' => '$refresh'];
 
     public function mount(User $user)
@@ -20,15 +21,14 @@ new class extends Component {
         $this->userId = $user->id;
     }
 
-    public function deleteItinerary($id)
+    public function deleteItinerary(ItineraryService $itineraries, $id)
     {
         $itinerary = Itinerary::where('id', $id)
             ->where('user_id', Auth::id())
             ->first();
 
         if ($itinerary) {
-            $itinerary->days()->delete(); // Xóa các ngày trong lịch trình
-            $itinerary->delete();
+            $itineraries->delete($itinerary);
             $this->dispatch('notify', ['type' => 'success', 'message' => 'Đã xóa lịch trình thành công!']);
         }
     }

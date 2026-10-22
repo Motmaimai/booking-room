@@ -3,30 +3,24 @@
 namespace App\Livewire\Common;
 
 use Livewire\Component;
-use App\Models\Notification;
+use App\Services\Notification\UserNotificationService;
 use Illuminate\Support\Facades\Auth;
 
 new class extends Component
 {
     protected $listeners = ['notification-read' => '$refresh'];
 
+    protected UserNotificationService $notifications;
+
+    public function boot(UserNotificationService $notifications)
+    {
+        $this->notifications = $notifications;
+    }
+
     public function with()
     {
-        $unreadCount = 0;
-
-        if (Auth::check()) {
-            $userId = Auth::id();
-            $unreadCount = Notification::query()
-                ->where(function ($query) use ($userId) {
-                    $query->whereNull('user_id')
-                          ->orWhere('user_id', $userId);
-                })
-                ->whereNull('read_at')
-                ->count();
-        }
-
         return [
-            'unreadCount' => $unreadCount
+            'unreadCount' => $this->notifications->unreadCount(Auth::user()),
         ];
     }
 };

@@ -6,6 +6,7 @@ use App\Models\Province;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Http;
 use App\Traits\GeocodingTrait;
+use App\Services\Hotel\HotelProfileService;
 
 new class extends Component
 {
@@ -61,7 +62,7 @@ new class extends Component
         $this->useCurrentLocation = empty($this->lat) || empty($this->lng);
     }
 
-    public function save()
+    public function save(HotelProfileService $hotels)
     {
         $validated = $this->validate([
             'name' => 'required|string|max:255',
@@ -79,14 +80,10 @@ new class extends Component
             'address.required' => __('71ddc5fc-a49d-4230-aeb5-8d3e62df6118'),
         ]);
 
-        if ($this->name !== $this->hotel->name) {
-            $validated['slug'] = Str::slug($this->name) . '-' . Str::random(5);
-        }
-
         $validated['lat'] = !empty($this->lat) ? $this->lat : null;
         $validated['lng'] = !empty($this->lng) ? $this->lng : null;
 
-        $this->hotel->update($validated);
+        $hotels->update($this->hotel, $validated);
 
         $this->dispatch('notify', message: __('ba8688e5-f8de-4e01-8ec3-7ec8ce48812b'), type: 'success');
     }

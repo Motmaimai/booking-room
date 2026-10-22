@@ -3,24 +3,15 @@
 namespace App\Livewire\Merchant;
 
 use Livewire\Component;
-use App\Models\RoomType;
+use App\Services\Booking\HotelBookingQuery;
 use Illuminate\Support\Facades\Auth;
 
 new class extends Component
 {
-    public function with()
+    public function with(HotelBookingQuery $bookings)
     {
-        $ownerId = Auth::id();
-
-        $roomTypes = RoomType::with(['hotel', 'bookings'])
-            ->whereHas('hotel', function ($query) use ($ownerId) {
-                $query->where('owner_id', $ownerId);
-            })
-            ->where('is_active', true)
-            ->get();
-
         return [
-           'roomTypes' => $roomTypes
+           'roomTypes' => $bookings->activeRoomTypesWithBookings(Auth::user())
         ];
     }
 

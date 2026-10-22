@@ -3,20 +3,25 @@
 use Livewire\Component;
 use Livewire\WithPagination;
 use App\Models\FavoritePlace;
+use App\Services\Community\PlaceEngagementService;
 use Illuminate\Support\Facades\Auth;
 
 new class extends Component
 {
     use WithPagination;
 
-    public function removeFavorite($favoriteId)
+    public function removeFavorite(PlaceEngagementService $engagement, $favoriteId)
     {
-        $favorite = FavoritePlace::where('id', $favoriteId)
+        $favorite = FavoritePlace::with('place')
+                                ->where('id', $favoriteId)
                                 ->where('user_id', Auth::id())
                                 ->first();
 
         if ($favorite) {
-            $favorite->delete();
+            $favorite->place
+                ? $engagement->removeFavorite(Auth::user(), $favorite->place)
+                : $favorite->delete();
+
             $this->dispatch('favoriteUpdated');
             $this->dispatch('notify', ['message' => 'Đã xóa địa điểm khỏi mục yêu thích 🗑️', 'type' => 'info']);
         }

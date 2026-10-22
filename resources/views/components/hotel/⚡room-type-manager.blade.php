@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\DB;
 use Livewire\WithFileUploads;
+use App\Services\Hotel\RoomTypeService;
 
 new class extends Component
 {
@@ -23,6 +24,13 @@ new class extends Component
     public $addingToRoom = null;
     public $newAmenityName = '';
     public $newAmenityIcon = 'fa-solid fa-star';
+
+    protected RoomTypeService $roomTypeService;
+
+    public function boot(RoomTypeService $roomTypeService)
+    {
+        $this->roomTypeService = $roomTypeService;
+    }
 
     public function mount(Hotel $hotel)
     {
@@ -80,11 +88,7 @@ new class extends Component
     public function removeImage($roomIndex, $imageIndex, $imageId = null)
     {
         if ($imageId) {
-            $img = RoomTypeImage::find($imageId);
-            if ($img) {
-                Storage::disk('public')->delete($img->image);
-                $img->delete();
-            }
+            $this->roomTypeService->deleteImage($this->hotel, (string) $imageId);
         }
 
         unset($this->roomTypes[$roomIndex]['images'][$imageIndex]);
@@ -113,41 +117,7 @@ new class extends Component
             ]
         );
 
-        foreach ($this->roomTypes as $index => $data) {
-            $roomType = isset($data['id'])
-                ? RoomType::find($data['id'])
-                : $this->hotel->roomTypes()->create($data);
-
-            if (isset($data['id'])) {
-                $roomType->update($data);
-
-                if (isset($data['amenities'])) {
-                    $amenityIds = collect($data['amenities'])->pluck('id')->toArray();
-                    $roomType->amenities()->sync($amenityIds);
-                } else {
-                    $roomType->amenities()->sync([]);
-                }
-            }
-
-            if (!empty($this->newImages[$index])) {
-                foreach ($this->newImages[$index] as $file) {
-                    $path = $file->store('room-types', 'public');
-                    $roomType->images()->create([
-                        'image' => $path,
-                        'sort_order' => $roomType->images()->count()
-                    ]);
-                }
-            }
-
-            if (isset($data['prices'])) {
-                foreach ($data['prices'] as $day => $price) {
-                    $roomType->prices()->updateOrCreate(
-                        ['day_of_week' => $day],
-                        ['price' => $price]
-                    );
-                }
-            }
-        }
+        $this->roomTypeService->saveAll($this->hotel, $this->roomTypes, $this->newImages);
 
         $this->newImages = [];
         $this->loadRoomTypes();
@@ -160,15 +130,7 @@ new class extends Component
 
         if (!$roomTypeId) return;
 
-        DB::transaction(function () use ($roomTypeId, $imageId) {
-            DB::table('room_type_images')
-                ->where('room_type_id', $roomTypeId)
-                ->update(['is_primary' => false]);
-
-            DB::table('room_type_images')
-                ->where('id', $imageId)
-                ->update(['is_primary' => true]);
-        });
+        $this->roomTypeService->setPrimaryImage($this->hotel, (string) $roomTypeId, (string) $imageId);
 
         $this->loadRoomTypes();
         $this->dispatch('notify', message: __('f1bfb598-b647-4ae4-b66b-e87d6542ae3e'), type: 'success');
@@ -178,10 +140,7 @@ new class extends Component
     {
         $this->validate(['newAmenityName' => 'required']);
 
-        $amenity = Amenity::create([
-            'name' => $this->newAmenityName,
-            'icon' => $this->newAmenityIcon
-        ]);
+        $amenity = $this->roomTypeService->createAmenity($this->newAmenityName, $this->newAmenityIcon);
 
         $this->roomTypes[$index]['amenities'][] = [
             'id'   => $amenity->id,

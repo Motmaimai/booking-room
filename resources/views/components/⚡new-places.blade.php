@@ -1,12 +1,9 @@
 <?php
 
 use Livewire\Component;
-use App\Models\Place;
-use App\Models\Hotel;
 use App\Models\Province;
-use App\Models\PlaceComment;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Http;
+use App\Services\Place\HomeFeedQuery;
+use App\Services\Place\ProvinceLocator;
 
 new class extends Component {
     public $perPage = 5;
@@ -15,6 +12,13 @@ new class extends Component {
     public $selectedProvince = null;
 
     protected $listeners = ['load-more' => 'loadMore'];
+
+    protected HomeFeedQuery $feed;
+
+    public function boot(HomeFeedQuery $feed)
+    {
+        $this->feed = $feed;
+    }
 
     public function mount()
     {
@@ -38,13 +42,7 @@ new class extends Component {
 
     private function checkHasMore()
     {
-        $query = Place::query()->where('is_published', true);
-        if ($this->selectedProvince) {
-            $query->where('province_id', $this->selectedProvince);
-        }
-
-        $total = $query->count();
-        $this->hasMorePages = $this->perPage < $total;
+        $this->hasMorePages = $this->feed->hasMore($this->selectedProvince, $this->perPage);
     }
 
 
@@ -53,74 +51,23 @@ new class extends Component {
         if (!session()->has('homepage_random_seed')) {
             session()->put('homepage_random_seed', rand(1, 99999));
         }
-        $seed = session()->get('homepage_random_seed');
-
-        $placesQuery = Place::with(['user', 'primaryImage', 'images', 'comments.user', 'province.translations'])
-            ->where('is_published', true);
-
-        $hotelsQuery = Hotel::with(['images', 'reviews'])
-            ->where('is_active', true);
-
-        if ($this->selectedProvince) {
-            $placesQuery->where('province_id', $this->selectedProvince)->inRandomOrder($seed);
-            $hotelsQuery->where('province_id', $this->selectedProvince)->inRandomOrder($seed);
-        }
-
-        $places = $placesQuery->take($this->perPage)->get();
-
-        $neededHotelsCount = ceil($places->count() / 4);
-        $hotels = $hotelsQuery->take($neededHotelsCount)->get();
-
-        $feedItems = collect();
-        $placeIndex = 0;
-        $hotelIndex = 0;
-
-        while ($placeIndex < $places->count()) {
-            for ($i = 0; $i < 4 && $placeIndex < $places->count(); $i++) {
-                $feedItems->push($places[$placeIndex]);
-                $placeIndex++;
-            }
-            if ($hotelIndex < $hotels->count()) {
-                $feedItems->push($hotels[$hotelIndex]);
-                $hotelIndex++;
-            }
-        }
 
         $provinces = Province::with('translations')->get()->mapWithKeys(function ($province) {
             return [$province->id => $province->name];
         })->toArray();
 
         return [
-            'feedItems' => $feedItems,
+            'feedItems' => $this->feed->items($this->selectedProvince, $this->perPage, session()->get('homepage_random_seed')),
             'provinces' => $provinces
         ];
     }
 
-    public function getCityFromCoordinates($lat, $lng)
+    public function getCityFromCoordinates(ProvinceLocator $locator, $lat, $lng)
     {
         try {
-            $response = Http::get("https://nominatim.openstreetmap.org/reverse", [
-                'lat' => $lat,
-                'lon' => $lng,
-                'format' => 'json',
-                'accept-language' => 'vi'
-            ]);
-
-            $data = $response->json();
-
-            if (isset($data['address'])) {
-                $rawProvinceName = $data['address']['state'] ?? $data['address']['city'] ?? $data['address']['province'] ?? '';
-
-                $provinces = Province::with('translations')->get();
-
-                foreach ($provinces as $province) {
-                    $provinceLabel = $province->name;
-                    if (mb_stripos(mb_strtolower($rawProvinceName), mb_strtolower(str_replace(['Tỉnh ', 'Thành phố '], '', $provinceLabel))) !== false) {
-                        $this->selectedProvince = $province->id;
-                        $this->checkHasMore();
-                        break;
-                    }
-                }
+            if ($province = $locator->provinceAt($lat, $lng)) {
+                $this->selectedProvince = $province->id;
+                $this->checkHasMore();
             }
         } catch (\Exception $e) {
             report($e);

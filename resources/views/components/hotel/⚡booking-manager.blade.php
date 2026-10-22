@@ -3,10 +3,12 @@
 use Livewire\Component;
 use App\Models\Booking;
 use App\Models\Hotel;
+use App\Exceptions\BusinessException;
+use App\Services\Booking\BookingStatusService;
+use App\Services\Booking\HotelBookingQuery;
 use Livewire\WithPagination;
 use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
-use App\Services\BookingPaymentService;
 
 new class extends Component {
     use WithPagination;
@@ -14,136 +16,36 @@ new class extends Component {
     public $search = '';
     public $statusFilter = '';
 
+    protected HotelBookingQuery $bookings;
+
+    public function boot(HotelBookingQuery $bookings)
+    {
+        $this->bookings = $bookings;
+    }
+
     public function with(): array
     {
-        $ownerId = Auth::id();
-
-        $hotel = Hotel::where('owner_id', $ownerId)->first();
+        $hotel = Hotel::where('owner_id', Auth::id())->first();
 
         if (!$hotel) {
             return ['bookings' => collect([])];
         }
 
-        $query = Booking::where('hotel_id', $hotel->id)
-            ->with(['roomType'])
-            ->latest();
-
-        if ($this->search) {
-            $query->where(function($q) {
-                $q->where('booking_code', 'like', '%' . $this->search . '%')
-                  ->orWhere('customer_name', 'like', '%' . $this->search . '%')
-                  ->orWhere('customer_phone', 'like', '%' . $this->search . '%');
-            });
-        }
-
-        if ($this->statusFilter) {
-            $query->where('status', $this->statusFilter);
-        }
-
-        $monthlyRevenue = Booking::whereHas('hotel', function ($query) use ($ownerId) {
-                $query->where('owner_id', $ownerId);
-            })
-            ->whereIn('status', ['confirmed', 'checked_in', 'checked_out'])
-            ->whereMonth('created_at', Carbon::now()->month)
-            ->whereYear('created_at', Carbon::now()->year)
-            ->sum('total_price');
-
-        $pendingCount = Booking::whereHas('hotel', function ($query) use ($ownerId) {
-                $query->where('owner_id', $ownerId);
-            })
-            ->where('status', 'pending')
-            ->count();
-
-        $activeRoomsCount = Booking::whereHas('hotel', function ($query) use ($ownerId) {
-                $query->where('owner_id', $ownerId);
-            })
-            ->where('status', 'checked_in')
-            ->sum('rooms');
-
-        $totalMonthlyBookings = Booking::whereHas('hotel', function ($query) use ($ownerId) {
-                $query->where('owner_id', $ownerId);
-            })
-            ->whereMonth('created_at', Carbon::now()->month)
-            ->whereYear('created_at', Carbon::now()->year)
-            ->count();
-
-        $cancelledMonthlyBookings = Booking::whereHas('hotel', function ($query) use ($ownerId) {
-                $query->where('owner_id', $ownerId);
-            })
-            ->where('status', 'cancelled')
-            ->whereMonth('created_at', Carbon::now()->month)
-            ->whereYear('created_at', Carbon::now()->year)
-            ->count();
-
-        $cancellationRate = $totalMonthlyBookings > 0
-            ? round(($cancelledMonthlyBookings / $totalMonthlyBookings) * 100, 1)
-            : 0;
-
-        $bookings = Booking::with(['roomType', 'hotel'])
-            ->whereHas('hotel', function ($query) use ($ownerId) {
-                $query->where('owner_id', $ownerId);
-            })
-            ->orderBy('created_at', 'desc')
-            ->get();
-
         return [
-            'bookings' => $query->paginate(10),
+            'bookings' => $this->bookings->paginateForHotel($hotel, $this->search, $this->statusFilter, 10),
             'hotel' => $hotel,
-            'monthlyRevenue' => $monthlyRevenue,
-            'pendingCount' => $pendingCount,
-            'activeRoomsCount' => $activeRoomsCount,
-            'cancellationRate' => $cancellationRate,
+            ...$this->bookings->managerStats(Auth::user()),
         ];
     }
 
-    public function updateStatus($bookingId, $newStatus)
+    public function updateStatus(BookingStatusService $statuses, $bookingId, $newStatus)
     {
-        $allowedStatus = [
-            Booking::STATUS_PENDING,
-            Booking::STATUS_CONFIRMED,
-            Booking::STATUS_CHECKED_IN,
-            Booking::STATUS_CHECKED_OUT,
-            Booking::STATUS_CANCELLED,
-        ];
-
-        if (!in_array($newStatus, $allowedStatus)) {
-            $this->dispatch('notify', message: __('bc2a40da-b58a-43d3-9d17-f464aa21eca1'), type: 'error');
+        try {
+            $booking = $statuses->changeByHotel($this->bookings->findForOwner(Auth::user(), (string) $bookingId), (string) $newStatus);
+        } catch (BusinessException $e) {
+            $this->dispatch('notify', message: $e->getMessage(), type: 'error');
             return;
         }
-
-        $booking = Booking::whereHas('hotel', function ($q) {
-            $q->where('owner_id', Auth::id());
-        })->findOrFail($bookingId);
-
-        DB::transaction(function () use ($booking, $newStatus) {
-
-            $updateData = [
-                'status' => $newStatus,
-            ];
-
-            if ($newStatus === Booking::STATUS_CHECKED_IN) {
-                $updateData['checked_in_at'] = now();
-            }
-
-            if ($newStatus === Booking::STATUS_CHECKED_OUT) {
-                $updateData['checked_out_at'] = now();
-            }
-
-            $booking->update($updateData);
-
-            if (
-                $newStatus === Booking::STATUS_CHECKED_OUT &&
-                is_null($booking->escrow_released_at)
-            ) {
-
-                app(BookingPaymentService::class)
-                    ->releaseEscrow($booking);
-
-                $booking->update([
-                    'escrow_released_at' => now()
-                ]);
-            }
-        });
 
         $this->dispatch('notify', message: __('184c04c7-bcde-493b-a288-dff73074aa45') . " {$booking->booking_code} " . __('910f6d71-796b-432f-a905-71523b83296e') . " " . strtoupper($newStatus), type: 'info');
     }

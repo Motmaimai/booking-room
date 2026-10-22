@@ -3,10 +3,8 @@
 namespace App\Livewire\Merchant;
 
 use Livewire\Component;
-use App\Models\RoomType;
-use App\Models\Booking;
+use App\Services\Booking\RoomOccupancyReport;
 use Carbon\Carbon;
-use Carbon\CarbonPeriod;
 use Illuminate\Support\Facades\Auth;
 
 new class extends Component
@@ -20,160 +18,9 @@ new class extends Component
         $this->selectedYear = $this->selectedYear ?? Carbon::now()->year;
     }
 
-    public function with()
+    public function with(RoomOccupancyReport $report)
     {
-        $ownerId = Auth::id();
-
-        $startOfMonth = Carbon::createFromDate($this->selectedYear, $this->selectedMonth, 1)->startOfMonth();
-        $endOfMonth = $startOfMonth->copy()->endOfMonth();
-        $daysInMonth = CarbonPeriod::create($startOfMonth, $endOfMonth);
-
-        $monthDates = [];
-        foreach ($daysInMonth as $day) {
-            $monthDates[] = $day->format('Y-m-d');
-        }
-
-        $roomTypes = RoomType::whereHas('hotel', function ($query) use ($ownerId) {
-                $query->where('owner_id', $ownerId);
-            })
-            ->where('is_active', true)
-            ->get();
-
-        $totalRoomsCount = $roomTypes->sum('quantity');
-
-        $bookings = Booking::whereHas('hotel', function ($query) use ($ownerId) {
-                $query->where('owner_id', $ownerId);
-            })
-            ->whereIn('status', ['confirmed', 'checked_in'])
-            ->where(function ($query) use ($startOfMonth, $endOfMonth) {
-                $query->where('check_in_date', '<=', $endOfMonth->format('Y-m-d'))
-                      ->where('check_out_date', '>=', $startOfMonth->format('Y-m-d'));
-            })
-            ->orderBy('check_in_date', 'asc')
-            ->orderByRaw('DATEDIFF(check_out_date, check_in_date) DESC')
-            ->get();
-
-        $dailyAvailableCount = [];
-        foreach ($monthDates as $dateStr) {
-            $totalOccupiedToday = $bookings->filter(function ($booking) use ($dateStr) {
-                $in = Carbon::parse($booking->check_in_date)->format('Y-m-d');
-                $out = Carbon::parse($booking->check_out_date)->format('Y-m-d');
-                return $dateStr >= $in && $dateStr < $out;
-            })->count();
-
-            $dailyAvailableCount[$dateStr] = max($totalRoomsCount - $totalOccupiedToday, 0);
-        }
-
-        $matrixData = [];
-        $occupiedCellsCount = 0;
-
-        foreach ($roomTypes as $roomType) {
-            $roomTypeBookings = $bookings->where('room_type_id', $roomType->id)->values();
-
-            $rows = [];
-
-            foreach ($roomTypeBookings as $booking) {
-                $bookingIn = Carbon::parse($booking->check_in_date);
-                $bookingOut = Carbon::parse($booking->check_out_date);
-
-                $spanStart = $bookingIn->lt($startOfMonth) ? $startOfMonth->copy() : $bookingIn->copy();
-                $spanEnd = $bookingOut->gt($endOfMonth) ? $endOfMonth->copy()->addDay() : $bookingOut->copy();
-
-                if ($spanStart->gte($spanEnd)) {
-                    continue;
-                }
-
-                $bookingPeriod = CarbonPeriod::create($spanStart->format('Y-m-d'), $spanEnd->copy()->subDay()->format('Y-m-d'));
-                $occupiedDates = [];
-                foreach ($bookingPeriod as $pDay) {
-                    $occupiedDates[] = $pDay->format('Y-m-d');
-                }
-
-                if (empty($occupiedDates)) {
-                    continue;
-                }
-
-                $targetRowIndex = 0;
-                while (true) {
-                    $hasConflict = false;
-                    if (isset($rows[$targetRowIndex])) {
-                        foreach ($occupiedDates as $dateStr) {
-                            if (isset($rows[$targetRowIndex][$dateStr]) && $rows[$targetRowIndex][$dateStr]['status'] !== 'available') {
-                                $hasConflict = true;
-                                break;
-                            }
-                        }
-                    }
-
-                    if (!$hasConflict) {
-                        break;
-                    }
-                    $targetRowIndex++;
-                }
-
-                if (!isset($rows[$targetRowIndex])) {
-                    $rows[$targetRowIndex] = [];
-                    foreach ($monthDates as $dStr) {
-                        $rows[$targetRowIndex][$dStr] = [
-                            'status' => 'available',
-                            'colspan' => 1,
-                            'color' => 'bg-slate-50/40 hover:bg-rose-50 text-slate-300'
-                        ];
-                    }
-                }
-
-                $colspan = count($occupiedDates);
-                $firstDateStr = $occupiedDates[0];
-
-                $rows[$targetRowIndex][$firstDateStr] = [
-                    'status' => 'occupied',
-                    'colspan' => $colspan,
-                    'booking_code' => $booking->booking_code,
-                    'customer' => $booking->customer_name,
-                    'phone' => $booking->customer_phone,
-                    'nights' => $bookingIn->diffInDays($bookingOut),
-                    'period' => $bookingIn->format('d/m') . ' - ' . $bookingOut->format('d/m'),
-                    'color' => $booking->status == 'checked_in'
-                        ? 'bg-emerald-500 text-white border-emerald-600 shadow-sm'
-                        : 'bg-blue-500 text-white border-blue-600 shadow-sm'
-                ];
-                $occupiedCellsCount += $colspan;
-
-                for ($i = 1; $i < $colspan; $i++) {
-                    $rows[$targetRowIndex][$occupiedDates[$i]] = [
-                        'status' => 'shadow'
-                    ];
-                }
-            }
-
-            if (empty($rows)) {
-                $defaultRow = [];
-                foreach ($monthDates as $dStr) {
-                    $defaultRow[$dStr] = [
-                        'status' => 'available',
-                        'colspan' => 1,
-                        'color' => 'bg-slate-50/40 hover:bg-rose-50 text-slate-300'
-                    ];
-                }
-                $rows[] = $defaultRow;
-            }
-
-            $matrixData[$roomType->id] = [
-                'info' => $roomType,
-                'rows' => $rows
-            ];
-        }
-
-        $totalCells = count($monthDates) * max($totalRoomsCount, 1);
-        $averageOccupancy = $totalCells > 0 ? round(($occupiedCellsCount / $totalCells) * 100, 1) : 0;
-
-        return [
-            'daysInMonth' => $daysInMonth,
-            'matrixData' => $matrixData,
-            'totalRoomsCount' => $totalRoomsCount,
-            'averageOccupancy' => $averageOccupancy,
-            'dailyAvailableCount' => $dailyAvailableCount,
-        ];
+        return $report->build(Auth::user(), (int) $this->selectedYear, (int) $this->selectedMonth);
     }
 
     public function changeMonth($offset)

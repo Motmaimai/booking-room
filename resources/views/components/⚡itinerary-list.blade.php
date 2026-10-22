@@ -2,10 +2,7 @@
 
 use Livewire\Component;
 use App\Models\Itinerary;
-use App\Models\ItineraryLike;
-use App\Models\FavoriteItinerary;
-use App\Models\Notification;
-use Illuminate\Support\Str;
+use App\Services\Community\ItineraryEngagementService;
 use Livewire\WithPagination;
 use Illuminate\Support\Facades\Auth;
 
@@ -14,6 +11,13 @@ new class extends Component
     use WithPagination;
 
     public $search = '';
+
+    protected ItineraryEngagementService $engagement;
+
+    public function boot(ItineraryEngagementService $engagement)
+    {
+        $this->engagement = $engagement;
+    }
 
     public function with()
     {
@@ -35,62 +39,11 @@ new class extends Component
             return redirect()->route('login');
         }
 
-        $userId = Auth::id();
-        $itinerary = Itinerary::with('user')->findOrFail($itineraryId);
+        $saved = $this->engagement->toggleFavorite(Auth::user(), Itinerary::findOrFail($itineraryId));
 
-        $existingFavorite = FavoriteItinerary::where('user_id', $userId)
-            ->where('itinerary_id', $itineraryId)
-            ->first();
-
-        $actionUrl = route('itinerary.detail', $itinerary->slug);
-
-        if ($existingFavorite) {
-            if ($itinerary->user_id && $itinerary->user_id !== $userId) {
-                Notification::where('user_id', $itinerary->user_id)
-                    ->where('action_url', $actionUrl)
-                    ->where('type', Notification::TYPE_INFO)
-                    ->where('content', 'like', '%' . Auth::user()->name . '% đã lưu lịch trình%')
-                    ->delete();
-            }
-
-            $existingFavorite->delete();
-
-            $this->dispatch('notify', message: 'Đã xóa lịch trình khỏi mục yêu thích 🎉', type: 'info');
-        } else {
-            FavoriteItinerary::create([
-                'user_id' => $userId,
-                'itinerary_id' => $itineraryId,
-            ]);
-
-            if ($itinerary->user_id && $itinerary->user_id !== $userId) {
-                $actorName = Auth::user()->name;
-                $itineraryTitle = Str::limit($itinerary->title, 25);
-
-                $recentNotification = Notification::where('user_id', $itinerary->user_id)
-                    ->where('action_url', $actionUrl)
-                    ->where('created_at', '>=', now()->subHours(24))
-                    ->where('title', 'Lưu lịch trình 📌')
-                    ->first();
-
-                if ($recentNotification) {
-                    $recentNotification->update([
-                        'content'    => "$actorName và những người khác đã lưu lịch trình của bạn: \"$itineraryTitle\"",
-                        'created_at' => now(),
-                        'read_at'    => null
-                    ]);
-                } else {
-                    Notification::create([
-                        'user_id'    => $itinerary->user_id,
-                        'title'      => 'Lưu lịch trình 📌',
-                        'content'    => "$actorName đã lưu lịch trình của bạn: \"$itineraryTitle\"",
-                        'icon'       => 'fa-solid fa-bookmark text-amber-500',
-                        'type'       => Notification::TYPE_INFO,
-                        'action_url' => $actionUrl,
-                    ]);
-                }
-            }
-            $this->dispatch('notify', message: 'Đã thêm lịch trình vào mục yêu thích 🎉', type: 'success');
-        }
+        $saved
+            ? $this->dispatch('notify', message: 'Đã thêm lịch trình vào mục yêu thích 🎉', type: 'success')
+            : $this->dispatch('notify', message: 'Đã xóa lịch trình khỏi mục yêu thích 🎉', type: 'info');
         $this->dispatch('favoriteUpdated');
     }
 
@@ -100,58 +53,7 @@ new class extends Component
             return redirect()->route('login');
         }
 
-        $userId = Auth::id();
-        $itinerary = Itinerary::with('user')->findOrFail($itineraryId);
-
-        $existingLike = ItineraryLike::where('user_id', $userId)
-            ->where('itinerary_id', $itineraryId)
-            ->first();
-
-        $actionUrl = route('itinerary.detail', $itinerary->slug);
-
-        if ($existingLike) {
-            if ($itinerary->user_id && $itinerary->user_id !== $userId) {
-                Notification::where('user_id', $itinerary->user_id)
-                    ->where('action_url', $actionUrl)
-                    ->where('type', Notification::TYPE_INFO)
-                    ->where('content', 'like', '%' . Auth::user()->name . '%')
-                    ->delete();
-            }
-
-            $existingLike->delete();
-        } else {
-            ItineraryLike::create([
-                'user_id' => $userId,
-                'itinerary_id' => $itineraryId,
-            ]);
-
-            if ($itinerary->user_id && $itinerary->user_id !== $userId) {
-                $actorName = Auth::user()->name;
-                $itineraryTitle = Str::limit($itinerary->title, 25);
-
-                $recentNotification = Notification::where('user_id', $itinerary->user_id)
-                    ->where('action_url', $actionUrl)
-                    ->where('created_at', '>=', now()->subHours(24))
-                    ->first();
-
-                if ($recentNotification) {
-                    $recentNotification->update([
-                        'content'    => "$actorName và những người khác đã thích lịch trình của bạn: \"$itineraryTitle\"",
-                        'created_at' => now(),
-                        'read_at'    => null
-                    ]);
-                } else {
-                    Notification::create([
-                        'user_id'    => $itinerary->user_id,
-                        'title'      => 'Lượt thích lịch trình ❤️',
-                        'content'    => "$actorName đã thích lịch trình của bạn: \"$itineraryTitle\"",
-                        'icon'       => 'fa-solid fa-heart text-rose-500',
-                        'type'       => Notification::TYPE_INFO,
-                        'action_url' => $actionUrl,
-                    ]);
-                }
-            }
-        }
+        $this->engagement->toggleLike(Auth::user(), Itinerary::findOrFail($itineraryId));
     }
 
     public function shareItinerary($itineraryId)

@@ -4,6 +4,9 @@ use Livewire\Component;
 use App\Models\Booking;
 use Illuminate\Support\Facades\Auth;
 use Livewire\WithPagination;
+use App\Exceptions\BusinessException;
+use App\Services\Booking\BookingCancellationService;
+use App\Services\Booking\BookingStatusService;
 
 new class extends Component {
     use WithPagination;
@@ -28,29 +31,27 @@ new class extends Component {
 
     public function confirmCheckIn($id)
     {
-        $this->selectedBooking = Booking::findOrFail($id);
+        $this->selectedBooking = $this->ownBooking($id);
         $this->showCheckInModal = true;
     }
 
     public function openDetail($id)
     {
-        $this->selectedBooking = Booking::with(['hotel', 'roomType'])->findOrFail($id);
+        $this->selectedBooking = $this->ownBooking($id, ['hotel', 'roomType']);
         $this->showDetailModal = true;
     }
 
     public function openPayment($id)
     {
-        $this->selectedBooking = Booking::findOrFail($id);
+        $this->selectedBooking = $this->ownBooking($id);
         $this->showPaymentModal = true;
     }
 
-    public function cancelBooking($id)
+    public function cancelBooking(BookingCancellationService $cancellations, $id)
     {
-        $booking = Booking::where('user_id', Auth::id())
-            ->where('status', 'pending')
-            ->findOrFail($id);
-
-        $booking->update(['status' => 'cancelled']);
+        if (! $this->guard(fn () => $cancellations->cancelByGuest($this->ownBooking($id)))) {
+            return;
+        }
 
         $this->showDetailModal = false;
         $this->dispatch('notify', message: __('4afb4542-8e81-4218-b782-636c920af558').' 🗑️', type: 'info');
@@ -58,13 +59,13 @@ new class extends Component {
 
     public function confirmCancel($id)
     {
-        $this->selectedBooking = Booking::findOrFail($id);
+        $this->selectedBooking = $this->ownBooking($id);
         $this->cancelReason = '';
         $this->showCancelModal = true;
         $this->showDetailModal = false;
     }
 
-    public function processCancel()
+    public function processCancel(BookingCancellationService $cancellations)
     {
         $this->validate([
             'cancelReason' => 'required|min:5|max:255'
@@ -73,16 +74,9 @@ new class extends Component {
             'cancelReason.min' => __('6c95afad-beee-47ab-85aa-9f6b81706800')
         ]);
 
-        $booking = Booking::where('user_id', Auth::id())
-            ->where('status', 'pending')
-            ->findOrFail($this->selectedBooking->id);
-
-        $newNote = "LÝ DO HỦY: " . $this->cancelReason . " | " . ($booking->note ?? '');
-
-        $booking->update([
-            'status' => 'cancelled',
-            'note' => $newNote
-        ]);
+        if (! $this->guard(fn () => $cancellations->cancelByGuest($this->ownBooking($this->selectedBooking->id), $this->cancelReason))) {
+            return;
+        }
 
         $this->closeModal();
         $this->dispatch('notify', message: __('05a646a5-b564-410e-93f7-3e5e716ba40c').' 🗑️', type: 'info');
@@ -107,32 +101,43 @@ new class extends Component {
         };
     }
 
-    public function checkInBooking($id)
+    public function checkInBooking(BookingStatusService $statuses, $id)
     {
-        $booking = Booking::where('user_id', Auth::id())
-            ->where('status', 'confirmed')
-            ->findOrFail($id);
-
-        $booking->update(['status' => 'checked_in']);
+        if (! $this->guard(fn () => $statuses->checkInByGuest($this->ownBooking($id)))) {
+            return;
+        }
 
         $this->dispatch('notify', message: __('044eb02e-3e4d-4d2f-b3d7-c2e5499e9124').' 🎉', type: 'info');
         $this->closeModal();
     }
 
-    public function checkOutBooking($id)
+    public function checkOutBooking(BookingStatusService $statuses, $id)
     {
-        $booking = Booking::where('user_id', Auth::id())
-            ->where('status', 'checked_in')
-            ->findOrFail($id);
-
-        $newNote = __('4baa9b42-2711-4d60-8b23-74827a80bfdb') . now()->format('H:i d/m/Y') . " | " . ($booking->note ?? '');
-
-        $booking->update([
-            'status' => 'checked_out',
-            'note' => $newNote
-        ]);
+        if (! $this->guard(fn () => $statuses->checkOutByGuest($this->ownBooking($id)))) {
+            return;
+        }
 
         $this->dispatch('notify', message: __('cb73354b-1255-45b5-a94a-f0d63592ca3f').' 🏨', type: 'info');
+    }
+
+    /** Đơn của chính khách đang đăng nhập (không cho xem / thao tác đơn người khác). */
+    private function ownBooking($id, array $with = []): Booking
+    {
+        return Booking::with($with)->where('user_id', Auth::id())->findOrFail($id);
+    }
+
+    /** Chạy thao tác nghiệp vụ; báo lỗi thân thiện nếu đơn không còn ở trạng thái phù hợp. */
+    private function guard(callable $action): bool
+    {
+        try {
+            $action();
+        } catch (BusinessException $e) {
+            $this->dispatch('notify', message: $e->getMessage(), type: 'error');
+
+            return false;
+        }
+
+        return true;
     }
 
 }; ?>
