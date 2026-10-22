@@ -23,127 +23,126 @@
         <meta name="twitter:description" content="Tìm phòng khách sạn giá tốt và khám phá các địa điểm check-in hot nhất ngay hôm nay.">
         <meta name="twitter:image" content="{{ url('og-image.png') }}">
     @endpush
-    <div class="min-h-screen bg-[#f8fafc] text-slate-700 font-sans">
-        <div class="relative overflow-hidden bg-white border-b border-slate-100 py-16 md:py-24">
-            <div class="absolute inset-0 bg-grid-slate-100 [mask-image:linear-gradient(0deg,white,rgba(255,255,255,0.6))]"></div>
-            <div class="max-w-4xl mx-auto px-6 relative text-center">
-                <span class="inline-flex items-center gap-1.5 py-1 px-3 rounded-full text-xs font-medium bg-rose-50 text-rose-600 mb-4">
-                    <span>📍</span> Cập nhật mới nhất: Tháng 6, 2026
-                </span>
-                <h1 class="text-3xl md:text-5xl font-black tracking-tight text-slate-900 mb-4">
-                    Điều Khoản Dịch Vụ
-                </h1>
-                <p class="text-base md:text-lg text-slate-500 max-w-2xl mx-auto leading-relaxed">
-                    Chào mừng bạn đến với <span class="font-bold text-rose-500">CheckIn Nào</span>. Vui lòng đọc kỹ các điều khoản dưới đây trước khi bắt đầu hành trình chia sẻ và khám phá những địa điểm tuyệt vời cùng cộng đồng.
-                </p>
-            </div>
+    <x-legal.page current="terms" icon="fa-file-signature" updated="22/10/2026"
+        eyebrow="Hành trang trước chuyến đi"
+        title="Điều khoản dịch vụ"
+        intro="Chào mừng bạn đến với CheckIn Nào — nơi cộng đồng xê dịch chia sẻ toạ độ check-in, lịch trình và đặt chỗ nghỉ. Vui lòng đọc kỹ các điều khoản dưới đây trước khi bắt đầu hành trình cùng chúng tôi."
+        :toc="[
+            ['gioi-thieu', 'Giới thiệu & chấp thuận'],
+            ['tai-khoan', 'Tài khoản người dùng'],
+            ['noi-dung', 'Nội dung & quyền sở hữu'],
+            ['quy-tac-cong-dong', 'Quy tắc cộng đồng'],
+            ['dat-phong', 'Đặt phòng & thanh toán'],
+            ['huy-hoan-tien', 'Huỷ đơn & hoàn tiền'],
+            ['doi-tac', 'Dành cho đối tác lưu trú'],
+            ['danh-gia', 'Đánh giá chỗ nghỉ'],
+            ['quyen-han', 'Quyền hạn của CheckIn Nào'],
+            ['trach-nhiem', 'Giới hạn trách nhiệm'],
+            ['khieu-nai', 'Khiếu nại & tranh chấp'],
+            ['thay-doi', 'Luật áp dụng & thay đổi'],
+        ]">
+
+        <div class="rounded-2xl bg-rose-50/70 px-5 py-4 text-sm leading-relaxed text-ink/75 ring-1 ring-rose-100">
+            <p class="font-hand text-2xl text-rose-600">Tóm tắt nhanh</p>
+            <p class="mt-1">Chia sẻ trung thực, tôn trọng người khác, đặt phòng đúng thông tin và liên hệ chúng tôi khi có vấn đề. Phần còn lại dưới đây giải thích chi tiết quyền và nghĩa vụ của bạn, của đối tác lưu trú và của CheckIn Nào.</p>
         </div>
 
-        <div class="max-w-6xl mx-auto px-6 py-12 md:py-16 grid grid-cols-1 lg:grid-cols-4 gap-12">
+        <x-legal.section id="gioi-thieu" no="1" title="Giới thiệu & chấp thuận điều khoản">
+            <p><strong>CheckIn Nào</strong> là nền tảng trực tuyến cho phép người dùng chia sẻ địa điểm check-in, lịch trình du lịch, đánh giá và đặt phòng tại các cơ sở lưu trú (khách sạn, nhà nghỉ, homestay) do đối tác đăng tải.</p>
+            <p>Khi truy cập, đăng ký tài khoản hoặc sử dụng bất kỳ tính năng nào, bạn xác nhận đã đọc, hiểu và đồng ý với Điều khoản dịch vụ này cùng <a href="{{ route('site.privacy') }}">Chính sách bảo mật</a> và <a href="{{ route('site.cookies') }}">Chính sách cookie</a>. Nếu không đồng ý, vui lòng ngừng sử dụng nền tảng.</p>
+        </x-legal.section>
 
-            <aside class="hidden lg:block lg:col-span-1 sticky top-6 h-fit bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
-                <h5 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4">Mục lục nội dung</h5>
-                <nav class="space-y-3 text-sm">
-                    <a href="#quy-dinh-tai-khoan" class="block font-medium text-slate-600 hover:text-rose-500 transition-colors">1. Tài khoản người dùng</a>
-                    <a href="#quyen-so-huu-noi-dung" class="block font-medium text-slate-600 hover:text-rose-500 transition-colors">2. Quyền sở hữu nội dung</a>
-                    <a href="#quy-tac-cong-dong" class="block font-medium text-slate-600 hover:text-rose-500 transition-colors">3. Quy tắc ứng xử khi check-in</a>
-                    <a href="#quyen-han-nen-tang" class="block font-medium text-slate-600 hover:text-rose-500 transition-colors">4. Quyền hạn của CheckIn Nào</a>
-                    <a href="#gioi-han-trach-nhiem" class="block font-medium text-slate-600 hover:text-rose-500 transition-colors">5. Giới hạn trách nhiệm pháp lý</a>
-                    <a href="#thay-doi-dieu-khoan" class="block font-medium text-slate-600 hover:text-rose-500 transition-colors">6. Thay đổi điều khoản</a>
-                </nav>
-                <div class="mt-6 pt-6 border-t border-slate-100 text-xs text-slate-400">
-                    Bạn có câu hỏi? <br>Liên hệ <a href="mailto:vietnamcong.it@gmail.com" class="text-rose-500 hover:underline">Ban quản trị</a>
-                </div>
-            </aside>
+        <x-legal.section id="tai-khoan" no="2" title="Tài khoản người dùng">
+            <ul>
+                <li>Bạn cam kết cung cấp thông tin chính xác, đầy đủ và cập nhật khi đăng ký và khi đặt phòng.</li>
+                <li>Nếu bạn dưới 16 tuổi, việc đăng ký và sử dụng nền tảng cần có sự đồng ý của cha mẹ hoặc người giám hộ hợp pháp.</li>
+                <li>Bạn chịu trách nhiệm bảo mật mật khẩu và mọi hoạt động diễn ra dưới tài khoản của mình. Hãy thông báo ngay cho chúng tôi khi phát hiện truy cập trái phép.</li>
+                <li>Mỗi người chỉ nên sử dụng một tài khoản; không mua bán, chuyển nhượng hoặc mạo danh tài khoản của người khác.</li>
+            </ul>
+        </x-legal.section>
 
-            <main class="col-span-1 lg:col-span-3 space-y-12 bg-white p-6 md:p-10 rounded-3xl border border-slate-100 shadow-sm">
+        <x-legal.section id="noi-dung" no="3" title="Nội dung & quyền sở hữu hình ảnh">
+            <p><strong>Quyền của bạn:</strong> bạn giữ quyền sở hữu trí tuệ đối với nội dung do bạn đăng tải (ảnh check-in, bài viết, lịch trình, bình luận, đánh giá).</p>
+            <blockquote class="rounded-r-2xl border-l-4 border-rose-400 bg-rose-50/60 px-4 py-3 text-sm italic">
+                Khi đăng nội dung ở chế độ công khai, bạn cấp cho CheckIn Nào quyền không độc quyền, miễn phí để lưu trữ, hiển thị, điều chỉnh kích thước và giới thiệu nội dung đó trên nền tảng và các kênh truyền thông của CheckIn Nào nhằm phát triển cộng đồng. Quyền này chấm dứt khi bạn xoá nội dung hoặc tài khoản, trừ các bản đã được người khác chia sẻ lại hợp lệ.
+            </blockquote>
+            <p><strong>Cam kết bản quyền:</strong> bạn bảo đảm nội dung tải lên là của bạn hoặc đã được phép sử dụng, không xâm phạm quyền tác giả, quyền hình ảnh hay quyền riêng tư của bên thứ ba. Khi chụp người khác, hãy xin phép trước khi đăng.</p>
+        </x-legal.section>
 
-                <section id="quy-dinh-tai-khoan" class="scroll-mt-6">
-                    <div class="flex items-center gap-3 mb-4">
-                        <span class="w-8 h-8 rounded-lg bg-rose-50 flex items-center justify-center text-rose-500 font-bold text-sm">1</span>
-                        <h2 class="text-xl md:text-2xl font-bold text-slate-900">Tài khoản & Đăng ký người dùng</h2>
-                    </div>
-                    <div class="prose prose-slate max-w-none text-sm md:text-base leading-relaxed space-y-3 text-slate-600 pl-11">
-                        <p>Khi khởi tạo tài khoản trên hệ thống <strong>CheckIn Nào</strong>, bạn cam kết cung cấp thông tin chính xác, đầy đủ và luôn cập nhật mới nhất.</p>
-                        <p>Bạn hoàn toàn chịu trách nhiệm về việc bảo mật mật khẩu và mọi hoạt động diễn ra dưới tên tài khoản của mình. Nếu phát hiện bất kỳ dấu hiệu truy cập trái phép nào, vui lòng thông báo ngay lập tức cho chúng tôi để được hỗ trợ kịp thời.</p>
-                    </div>
-                </section>
+        <x-legal.section id="quy-tac-cong-dong" no="4" title="Quy tắc cộng đồng khi check-in">
+            <p>Để giữ cuốn sổ chung luôn đẹp và văn minh, chúng tôi <strong>nghiêm cấm</strong>:</p>
+            <ul>
+                <li>Đăng nội dung đồi truỵ, bạo lực, thù ghét, xúc phạm danh dự, nhân phẩm của cá nhân hoặc tổ chức.</li>
+                <li>Tạo địa điểm, lịch trình giả mạo; spam; đăng quảng cáo trá hình hoặc đánh giá ảo.</li>
+                <li>Công khai thông tin cá nhân của người khác (số điện thoại, địa chỉ nhà, giấy tờ tuỳ thân…) khi chưa được đồng ý.</li>
+                <li>Khuyến khích hành vi nguy hiểm, xâm phạm khu vực cấm, di tích hoặc gây hại môi trường tại điểm đến.</li>
+                <li>Dùng bot, script thu thập dữ liệu hoặc can thiệp làm quá tải hệ thống.</li>
+                <li>Đăng thông tin sai sự thật, vi phạm pháp luật Việt Nam hoặc thuần phong mỹ tục.</li>
+            </ul>
+            <p class="rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-900 ring-1 ring-emerald-100"><i class="fa-solid fa-leaf mr-1.5" aria-hidden="true"></i>Đi nhẹ, để lại dấu chân đẹp: không xả rác, không khắc tên lên di tích, tôn trọng người dân địa phương.</p>
+        </x-legal.section>
 
-                <hr class="border-slate-100">
+        <x-legal.section id="dat-phong" no="5" title="Đặt phòng & thanh toán">
+            <p>CheckIn Nào đóng vai trò <strong>nền tảng trung gian</strong> kết nối khách với cơ sở lưu trú. Dịch vụ lưu trú do đối tác cung cấp; thông tin phòng, giá và tiện ích do đối tác đăng tải và chịu trách nhiệm.</p>
+            <ul>
+                <li><strong>Thông tin đặt phòng:</strong> bạn cần nhập đúng họ tên, số điện thoại, email và ngày lưu trú. Giá phòng được tính theo từng đêm (có thể khác nhau giữa ngày thường và cuối tuần) và hiển thị đầy đủ trước khi xác nhận.</li>
+                <li><strong>Thanh toán qua CheckIn Nào:</strong> bạn chuyển khoản theo mã QR và nội dung chuyển khoản hiển thị trên màn hình. Khoản tiền được <strong>ký quỹ</strong> trên nền tảng và chỉ chuyển cho đối tác sau khi kỳ lưu trú hoàn tất. Phí dịch vụ và thuế (nếu có) được hiển thị rõ theo tỉ lệ phần trăm trước khi bạn xác nhận.</li>
+                <li><strong>Thanh toán tại khách sạn:</strong> bạn trả trực tiếp cho cơ sở lưu trú khi nhận phòng; nền tảng không thu phí dịch vụ với hình thức này.</li>
+                <li><strong>Trạng thái đơn:</strong> đơn có thể ở trạng thái chờ xác nhận, đã xác nhận, đã nhận phòng, đã trả phòng hoặc đã huỷ. Bạn theo dõi đơn tại mục “Chuyến đi của tôi”.</li>
+                <li>CheckIn Nào không lưu số thẻ ngân hàng của bạn; giao dịch chuyển khoản được xử lý bởi ngân hàng của bạn.</li>
+            </ul>
+        </x-legal.section>
 
-                <section id="quyen-so-huu-noi-dung" class="scroll-mt-6">
-                    <div class="flex items-center gap-3 mb-4">
-                        <span class="w-8 h-8 rounded-lg bg-rose-50 flex items-center justify-center text-rose-500 font-bold text-sm">2</span>
-                        <h2 class="text-xl md:text-2xl font-bold text-slate-900">Quyền sở hữu nội dung & Hình ảnh</h2>
-                    </div>
-                    <div class="prose prose-slate max-w-none text-sm md:text-base leading-relaxed space-y-4 text-slate-600 pl-11">
-                        <p><strong>Quyền lợi của bạn:</strong> Bạn giữ toàn bộ quyền sở hữu trí tuệ đối với các nội dung do bạn đăng tải (bao gồm hình ảnh check-in, bài viết review, đánh giá địa điểm).</p>
+        <x-legal.section id="huy-hoan-tien" no="6" title="Huỷ đơn & hoàn tiền">
+            <ul>
+                <li>Bạn có thể yêu cầu huỷ đơn trong mục “Chuyến đi của tôi” khi đơn còn ở trạng thái cho phép huỷ, hoặc liên hệ cơ sở lưu trú / CheckIn Nào để được hỗ trợ.</li>
+                <li>Với đơn thanh toán qua nền tảng, khoản tiền đang ký quỹ sẽ được xử lý hoàn trả theo tình trạng đơn, thời điểm huỷ và quy định của cơ sở lưu trú được thông báo cho bạn.</li>
+                <li>Nếu cơ sở lưu trú không thể cung cấp phòng như đã xác nhận, bạn có quyền yêu cầu hoàn lại khoản đã thanh toán qua nền tảng.</li>
+                <li>Khi nhận phòng có vấn đề nghiêm trọng (sai thông tin, mất vệ sinh, không an toàn…), hãy báo cho chúng tôi càng sớm càng tốt kèm hình ảnh để được xem xét trước khi tiền ký quỹ được giải ngân cho đối tác.</li>
+            </ul>
+        </x-legal.section>
 
-                        <blockquote class="border-l-4 border-rose-500 bg-rose-50/50 p-4 rounded-r-xl my-3 text-sm italic text-slate-700">
-                            "Bằng việc chia sẻ bài viết công khai, bạn cấp cho CheckIn Nào quyền sử dụng, lưu trữ, hiển thị, phân phối và quảng bá hình ảnh/nội dung đó trên các kênh truyền thông thuộc hệ sinh thái của chúng tôi nhằm mục đích phát triển cộng đồng."
-                        </blockquote>
+        <x-legal.section id="doi-tac" no="7" title="Dành cho đối tác lưu trú">
+            <ul>
+                <li>Đăng thông tin cơ sở, hình ảnh, hạng phòng, giá, tiện ích và giờ nhận/trả phòng trung thực, cập nhật kịp thời tình trạng phòng.</li>
+                <li>Phục vụ đúng các đơn đã xác nhận; không tự ý tăng giá hoặc thu thêm phí chưa thông báo.</li>
+                <li>Chỉ sử dụng thông tin khách hàng nhận được để phục vụ việc lưu trú, tuân thủ quy định về bảo vệ dữ liệu cá nhân và khai báo lưu trú theo pháp luật.</li>
+                <li>Doanh thu từ đơn thanh toán qua nền tảng được giải ngân về ví đối tác sau khi kỳ lưu trú hoàn tất (đã trừ phí nền tảng theo tỉ lệ công bố); đối tác có thể gửi yêu cầu rút tiền trong bảng điều khiển.</li>
+                <li>Đối tác chịu trách nhiệm về giấy phép kinh doanh, an ninh trật tự, phòng cháy chữa cháy và nghĩa vụ thuế của cơ sở mình.</li>
+            </ul>
+        </x-legal.section>
 
-                        <p><strong>Cam kết bản quyền:</strong> Bạn bảo đảm rằng hình ảnh được tải lên không vi phạm bản quyền, quyền riêng tư hoặc bất kỳ quyền sở hữu trí tuệ nào của bên thứ ba.</p>
-                    </div>
-                </section>
+        <x-legal.section id="danh-gia" no="8" title="Đánh giá chỗ nghỉ">
+            <ul>
+                <li>Đánh giá phải phản ánh trải nghiệm thật của bạn. Không viết đánh giá để đổi lấy tiền, quà tặng hoặc ưu đãi mà không công khai điều đó.</li>
+                <li>Đối tác không được tự đánh giá cơ sở của mình hoặc đánh giá đối thủ.</li>
+                <li>Chúng tôi có thể ẩn đánh giá vi phạm quy tắc cộng đồng, chứa thông tin cá nhân, ngôn từ xúc phạm hoặc không liên quan đến chỗ nghỉ.</li>
+            </ul>
+        </x-legal.section>
 
-                <hr class="border-slate-100">
+        <x-legal.section id="quyen-han" no="9" title="Quyền hạn của CheckIn Nào">
+            <p>Chúng tôi có quyền kiểm duyệt, ẩn hoặc gỡ nội dung vi phạm điều khoản và tiêu chuẩn cộng đồng. Với tài khoản vi phạm nhiều lần hoặc nghiêm trọng, chúng tôi có thể tạm khoá hoặc chấm dứt quyền truy cập.</p>
+            <p>Chúng tôi có thể thay đổi, tạm ngừng một phần tính năng để bảo trì, nâng cấp hoặc đảm bảo an toàn hệ thống, và sẽ cố gắng thông báo trước khi việc này ảnh hưởng đến các đơn đặt phòng đang diễn ra.</p>
+        </x-legal.section>
 
-                <section id="quy-tac-cong-dong" class="scroll-mt-6">
-                    <div class="flex items-center gap-3 mb-4">
-                        <span class="w-8 h-8 rounded-lg bg-rose-50 flex items-center justify-center text-rose-500 font-bold text-sm">3</span>
-                        <h2 class="text-xl md:text-2xl font-bold text-slate-900">Quy tắc ứng xử khi tham gia cộng đồng</h2>
-                    </div>
-                    <div class="prose prose-slate max-w-none text-sm md:text-base leading-relaxed text-slate-600 pl-11">
-                        <p class="mb-3">Để xây dựng môi trường văn minh, chúng tôi <strong>nghiêm cấm tuyệt đối</strong> các hành vi sau:</p>
-                        <ul class="space-y-2.5 list-disc list-inside pl-2">
-                            <li>Đăng tải hình ảnh, video mang tính chất đồi trụy, bạo lực, xúc phạm danh dự nhân phẩm cá nhân hoặc tổ chức.</li>
-                            <li>Tạo vị trí check-in giả mạo, spam review ảo nhằm mục đích phá hoại hoặc quảng cáo thương mại không lành mạnh.</li>
-                            <li>Sử dụng các công cụ tự động (bot, crawl script) để can thiệp trái phép, làm quá tải hoặc thu thập dữ liệu thô của hệ thống.</li>
-                            <li>Kích động, tuyên truyền các thông tin sai lệch về chính trị, tôn giáo, văn hóa hoặc phá hoại khối đại đoàn kết dân tộc.</li>
-                        </ul>
-                    </div>
-                </section>
+        <x-legal.section id="trach-nhiem" no="10" title="Giới hạn trách nhiệm">
+            <p><strong>Thông tin tham khảo:</strong> địa điểm, lịch trình, đánh giá và hướng dẫn di chuyển do cộng đồng chia sẻ chỉ mang tính tham khảo. Chúng tôi không bảo đảm tuyệt đối về thời tiết, địa hình, giờ mở cửa hay chất lượng dịch vụ tại điểm đến.</p>
+            <p><strong>An toàn cá nhân:</strong> bạn tự chịu trách nhiệm về sức khoẻ, tính mạng và tài sản của mình khi di chuyển và tham gia hoạt động tại các địa điểm được gợi ý.</p>
+            <p><strong>Liên kết bên ngoài:</strong> nền tảng có thể chứa liên kết tới dịch vụ bên thứ ba (bản đồ, ngân hàng, mạng xã hội). Chúng tôi không kiểm soát và không chịu trách nhiệm về nội dung hay chính sách của các dịch vụ đó.</p>
+            <p>Trong phạm vi pháp luật cho phép, trách nhiệm của CheckIn Nào đối với một đơn đặt phòng không vượt quá số tiền bạn đã thanh toán qua nền tảng cho đơn đó.</p>
+        </x-legal.section>
 
-                <hr class="border-slate-100">
+        <x-legal.section id="khieu-nai" no="11" title="Khiếu nại & giải quyết tranh chấp">
+            <ul>
+                <li>Gửi khiếu nại tới <a href="mailto:vietnamcong.it@gmail.com">vietnamcong.it@gmail.com</a> kèm mã đặt phòng (nếu có), mô tả sự việc và hình ảnh liên quan. Chúng tôi sẽ tiếp nhận, phản hồi và phối hợp với đối tác để xử lý.</li>
+                <li>Tranh chấp được ưu tiên giải quyết bằng thương lượng, hoà giải. Nếu không đạt được thoả thuận, các bên có thể đưa ra cơ quan có thẩm quyền theo quy định của pháp luật Việt Nam.</li>
+                <li>Quyền lợi của bạn với tư cách người tiêu dùng trong giao dịch từ xa được bảo vệ theo Luật Bảo vệ quyền lợi người tiêu dùng 2023 và các văn bản hướng dẫn.</li>
+            </ul>
+        </x-legal.section>
 
-                <section id="quyen-han-nen-tang" class="scroll-mt-6">
-                    <div class="flex items-center gap-3 mb-4">
-                        <span class="w-8 h-8 rounded-lg bg-rose-50 flex items-center justify-center text-rose-500 font-bold text-sm">4</span>
-                        <h2 class="text-xl md:text-2xl font-bold text-slate-900">Quyền hạn của CheckIn Nào</h2>
-                    </div>
-                    <div class="prose prose-slate max-w-none text-sm md:text-base leading-relaxed space-y-3 text-slate-600 pl-11">
-                        <p>Chúng tôi có toàn quyền kiểm duyệt, ẩn hoặc xóa vĩnh viễn bất kỳ nội dung nào bị báo cáo vi phạm tiêu chuẩn cộng đồng mà không cần thông báo trước.</p>
-                        <p>Đối với các tài khoản cố tình vi phạm hệ thống nhiều lần, chúng tôi sẽ tiến hành khóa tạm thời hoặc đình chỉ vĩnh viễn quyền truy cập mà không chịu bất kỳ trách nhiệm bồi thường nào.</p>
-                    </div>
-                </section>
-
-                <hr class="border-slate-100">
-
-                <section id="gioi-han-trach-nhiem" class="scroll-mt-6">
-                    <div class="flex items-center gap-3 mb-4">
-                        <span class="w-8 h-8 rounded-lg bg-rose-50 flex items-center justify-center text-rose-500 font-bold text-sm">5</span>
-                        <h2 class="text-xl md:text-2xl font-bold text-slate-900">Giới hạn trách nhiệm pháp lý</h2>
-                    </div>
-                    <div class="prose prose-slate max-w-none text-sm md:text-base leading-relaxed space-y-3 text-slate-600 pl-11">
-                        <p><strong>Thông tin tham khảo:</strong> Mọi đánh giá, chấm điểm và hướng dẫn di chuyển đến địa điểm check-in trên hệ thống đều do cộng đồng người dùng chia sẻ và chỉ mang tính chất tham khảo. Chúng tôi không đảm bảo tính chính xác tuyệt đối của thời tiết, địa hình hay dịch vụ tại điểm đến thực tế.</p>
-                        <p><strong>An toàn cá nhân:</strong> Người dùng tự chịu trách nhiệm hoàn toàn về an toàn sức khỏe, tính mạng và tài sản cá nhân trong quá trình di chuyển thực tế đến các địa điểm check-in được gợi ý trên ứng dụng.</p>
-                    </div>
-                </section>
-
-                <hr class="border-slate-100">
-
-                <section id="thay-doi-dieu-khoan" class="scroll-mt-6">
-                    <div class="flex items-center gap-3 mb-4">
-                        <span class="w-8 h-8 rounded-lg bg-rose-50 flex items-center justify-center text-rose-500 font-bold text-sm">6</span>
-                        <h2 class="text-xl md:text-2xl font-bold text-slate-900">Thay đổi các điều khoản dịch vụ</h2>
-                    </div>
-                    <div class="prose prose-slate max-w-none text-sm md:text-base leading-relaxed text-slate-600 pl-11">
-                        <p>Nền tảng giữ quyền cập nhật, chỉnh sửa các điều khoản này tại bất kỳ thời điểm nào nhằm tối ưu hóa trải nghiệm người dùng hoặc tuân thủ pháp luật hiện hành. Việc bạn tiếp tục sử dụng ứng dụng sau khi các thay đổi được đăng tải đồng nghĩa với việc bạn chấp thuận hoàn toàn các điều khoản sửa đổi đó.</p>
-                    </div>
-                </section>
-
-            </main>
-        </div>
-    </div>
+        <x-legal.section id="thay-doi" no="12" title="Luật áp dụng & thay đổi điều khoản">
+            <p>Điều khoản này được điều chỉnh bởi pháp luật nước Cộng hoà Xã hội Chủ nghĩa Việt Nam, bao gồm các quy định về thương mại điện tử, bảo vệ quyền lợi người tiêu dùng và bảo vệ dữ liệu cá nhân.</p>
+            <p>Chúng tôi có thể cập nhật điều khoản để phù hợp với tính năng mới hoặc quy định pháp luật. Ngày cập nhật luôn được ghi ở đầu trang; với thay đổi quan trọng, chúng tôi sẽ thông báo trên nền tảng hoặc qua email. Việc bạn tiếp tục sử dụng sau khi thay đổi có hiệu lực đồng nghĩa với việc bạn chấp thuận điều khoản mới.</p>
+        </x-legal.section>
+    </x-legal.page>
 </x-app-layout>

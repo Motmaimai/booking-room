@@ -23,132 +23,128 @@
         <meta name="twitter:description" content="Tìm hiểu cơ chế hoạt động của hệ thống cookie giúp bảo vệ biểu mẫu chống tấn công độc hại và tối ưu hiệu năng tại CheckinNao.">
         <meta name="twitter:image" content="{{ url('og-image.png') }}">
     @endpush
-    <div class="min-h-screen bg-[#f8fafc] text-slate-700 font-sans">
-        <div class="relative overflow-hidden bg-white border-b border-slate-100 py-16 md:py-24">
-            <div class="absolute inset-0 bg-grid-slate-100 [mask-image:linear-gradient(0deg,white,rgba(255,255,255,0.6))]"></div>
-            <div class="max-w-4xl mx-auto px-6 relative text-center">
-                <span class="inline-flex items-center gap-1.5 py-1 px-3 rounded-full text-xs font-medium bg-rose-50 text-rose-600 mb-4">
-                    <span>🍪</span> Cập nhật mới nhất: Tháng 6, 2026
-                </span>
-                <h1 class="text-3xl md:text-5xl font-black tracking-tight text-slate-900 mb-4">
-                    Chính Sách Cookie
-                </h1>
-                <p class="text-base md:text-lg text-slate-500 max-w-2xl mx-auto leading-relaxed">
-                    <span class="font-bold text-rose-500">CheckIn Nào</span> sử dụng cookie để mang lại trải nghiệm duyệt web mượt mà, ghi nhớ tùy chọn bản đồ và bảo mật tài khoản của bạn tốt hơn.
-                </p>
+    @php
+        $sessionDays = max(1, (int) round(config('session.lifetime') / 1440));
+        $sessionCookie = config('session.cookie');
+        $cookieRows = [
+            ['group' => 'Thiết yếu', 'tone' => 'bg-emerald-50 text-emerald-700 ring-emerald-200', 'name' => $sessionCookie, 'owner' => 'CheckIn Nào', 'purpose' => 'Giữ phiên đăng nhập và trạng thái làm việc giữa các trang (đặt phòng, đăng bài…).', 'life' => 'Khoảng ' . $sessionDays . ' ngày không hoạt động'],
+            ['group' => 'Thiết yếu', 'tone' => 'bg-emerald-50 text-emerald-700 ring-emerald-200', 'name' => 'XSRF-TOKEN', 'owner' => 'CheckIn Nào', 'purpose' => 'Mã bảo mật chống giả mạo yêu cầu (CSRF) khi gửi biểu mẫu.', 'life' => 'Cùng thời hạn phiên'],
+            ['group' => 'Thiết yếu', 'tone' => 'bg-emerald-50 text-emerald-700 ring-emerald-200', 'name' => 'remember_web_*', 'owner' => 'CheckIn Nào', 'purpose' => 'Chỉ tạo khi bạn chọn “Ghi nhớ đăng nhập”, giúp không phải đăng nhập lại.', 'life' => 'Tối đa khoảng 400 ngày hoặc đến khi bạn đăng xuất'],
+            ['group' => 'Phân tích', 'tone' => 'bg-sky-50 text-sky-700 ring-sky-200', 'name' => '_ga, _ga_*', 'owner' => 'Google Analytics', 'purpose' => 'Thống kê lượt truy cập, trang được xem nhiều để cải thiện trải nghiệm.', 'life' => 'Tối đa 2 năm'],
+            ['group' => 'Thông báo', 'tone' => 'bg-amber-50 text-amber-700 ring-amber-200', 'name' => 'Bộ nhớ trình duyệt (OneSignal)', 'owner' => 'OneSignal', 'purpose' => 'Ghi nhớ việc bạn đã bật thông báo đẩy và mã thiết bị nhận thông báo.', 'life' => 'Đến khi bạn tắt thông báo hoặc xoá dữ liệu trình duyệt'],
+        ];
+    @endphp
+
+    <x-legal.page current="cookies" icon="fa-cookie-bite" updated="22/10/2026"
+        eyebrow="Bánh quy trong ba lô"
+        title="Chính sách cookie"
+        intro="CheckIn Nào dùng cookie và bộ nhớ trình duyệt để giữ bạn đăng nhập an toàn, bảo vệ biểu mẫu và hiểu cách cộng đồng sử dụng nền tảng. Dưới đây là danh sách cụ thể và cách bạn kiểm soát chúng."
+        :toc="[
+            ['cookie-la-gi', 'Cookie là gì?'],
+            ['phan-loai', 'Các loại cookie'],
+            ['danh-sach', 'Danh sách cookie đang dùng'],
+            ['ben-thu-ba', 'Dịch vụ bên thứ ba'],
+            ['quan-ly', 'Cách quản lý cookie'],
+            ['cap-nhat', 'Cập nhật chính sách'],
+        ]">
+
+        <x-legal.section id="cookie-la-gi" no="1" title="Cookie là gì?">
+            <p>Cookie là những tệp văn bản nhỏ được trang web lưu trên trình duyệt của bạn. Chúng giúp trang web nhận ra thiết bị, giữ trạng thái đăng nhập và ghi nhớ một số lựa chọn ở lần truy cập sau.</p>
+            <p>Ngoài cookie, chúng tôi cũng dùng các công nghệ tương tự như <strong>bộ nhớ cục bộ của trình duyệt</strong> (localStorage) — chính sách này áp dụng chung cho các công nghệ đó.</p>
+        </x-legal.section>
+
+        <x-legal.section id="phan-loai" no="2" title="Các loại cookie chúng tôi sử dụng">
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                @foreach([
+                    ['fa-key', 'Thiết yếu', 'Bắt buộc để đăng nhập, đặt phòng và bảo mật biểu mẫu. Không thể tắt nếu muốn dùng các tính năng này.'],
+                    ['fa-chart-line', 'Phân tích', 'Giúp chúng tôi biết trang nào hữu ích, nơi nào chậm để tối ưu. Dữ liệu được tổng hợp, không dùng để nhận diện bạn.'],
+                    ['fa-bell', 'Thông báo', 'Chỉ hoạt động khi bạn đồng ý nhận thông báo đẩy trên trình duyệt.'],
+                ] as [$icon, $t, $d])
+                    <div class="rounded-2xl bg-paper-50 px-4 py-4 ring-1 ring-paper-300">
+                        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-rose-50 text-rose-500" aria-hidden="true"><i class="fa-solid {{ $icon }} text-sm"></i></span>
+                        <p class="mt-2 text-sm font-semibold text-ink">{{ $t }}</p>
+                        <p class="mt-0.5 text-xs leading-relaxed text-ink/60">{{ $d }}</p>
+                    </div>
+                @endforeach
             </div>
-        </div>
+            <p>Theo thời hạn, cookie <strong>phiên</strong> bị xoá khi hết phiên làm việc, còn cookie <strong>lưu trữ</strong> tồn tại đến khi hết hạn hoặc khi bạn xoá.</p>
+        </x-legal.section>
 
-        <div class="max-w-6xl mx-auto px-6 py-12 md:py-16 grid grid-cols-1 lg:grid-cols-4 gap-12">
-
-            <aside class="hidden lg:block lg:col-span-1 sticky top-6 h-fit bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
-                <h5 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4">Mục lục Cookie</h5>
-                <nav class="space-y-3 text-sm">
-                    <a href="#cookie-la-gi" class="block font-medium text-slate-600 hover:text-rose-500 transition-colors">1. Cookie là gì?</a>
-                    <a href="#cac-loai-cookie" class="block font-medium text-slate-600 hover:text-rose-500 transition-colors">2. Các loại cookie sử dụng</a>
-                    <a href="#muc-dich-su-dung" class="block font-medium text-slate-600 hover:text-rose-500 transition-colors">3. Tại sao chúng tôi dùng cookie?</a>
-                    <a href="#cookie-ben-thu-ba" class="block font-medium text-slate-600 hover:text-rose-500 transition-colors">4. Cookie từ bên thứ ba</a>
-                    <a href="#quan-ly-cookie" class="block font-medium text-slate-600 hover:text-rose-500 transition-colors">5. Cách bạn quản lý cookie</a>
-                </nav>
-                <div class="mt-6 pt-6 border-t border-slate-100 text-xs text-slate-400">
-                    Thắc mắc về công nghệ? <br>Liên hệ <a href="mailto:vietnamcong.it@gmail.com" class="text-rose-500 hover:underline">Ban quản trị</a>
-                </div>
-            </aside>
-
-            <main class="col-span-1 lg:col-span-3 space-y-12 bg-white p-6 md:p-10 rounded-3xl border border-slate-100 shadow-sm">
-
-                <section id="cookie-la-gi" class="scroll-mt-6">
-                    <div class="flex items-center gap-3 mb-4">
-                        <span class="w-8 h-8 rounded-lg bg-rose-50 flex items-center justify-center text-rose-500 font-bold text-sm">1</span>
-                        <h2 class="text-xl md:text-2xl font-bold text-slate-900">Cookie là gì?</h2>
-                    </div>
-                    <div class="prose prose-slate max-w-none text-sm md:text-base leading-relaxed text-slate-600 pl-11 space-y-3">
-                        <p>Cookie là những tệp văn bản nhỏ được lưu trữ trên máy tính hoặc thiết bị di động của bạn khi bạn truy cập vào một trang web. Chúng giúp website nhận diện thiết bị của bạn, ghi nhớ trạng thái đăng nhập và các tùy chọn cá nhân cho những lần truy cập tiếp theo.</p>
-                    </div>
-                </section>
-
-                <hr class="border-slate-100">
-
-                <section id="cac-loai-cookie" class="scroll-mt-6">
-                    <div class="flex items-center gap-3 mb-4">
-                        <span class="w-8 h-8 rounded-lg bg-rose-50 flex items-center justify-center text-rose-500 font-bold text-sm">2</span>
-                        <h2 class="text-xl md:text-2xl font-bold text-slate-900">Các loại cookie chúng tôi sử dụng</h2>
-                    </div>
-                    <div class="prose prose-slate max-w-none text-sm md:text-base leading-relaxed text-slate-600 pl-11 space-y-4">
-                        <p>Hệ thống của chúng tôi phân loại cookie thành hai dạng thời gian lưu trữ chính:</p>
-                        <ul class="space-y-2.5 list-disc list-inside pl-2">
-                            <li><strong>Cookie phiên (Session Cookies):</strong> Chỉ tồn tại tạm thời trong suốt thời gian bạn mở trình duyệt. Khi bạn đóng trình duyệt, các cookie này sẽ tự động bị xóa.</li>
-                            <li><strong>Cookie vĩnh viễn (Persistent Cookies):</strong> Nằm lại trong bộ nhớ thiết bị của bạn trong một khoảng thời gian định trước (hoặc cho đến khi bạn chủ động xóa). Chúng giúp hệ thống nhận ra bạn khi bạn quay lại.</li>
-                        </ul>
-                    </div>
-                </section>
-
-                <hr class="border-slate-100">
-
-                <section id="muc-dich-su-dung" class="scroll-mt-6">
-                    <div class="flex items-center gap-3 mb-4">
-                        <span class="w-8 h-8 rounded-lg bg-rose-50 flex items-center justify-center text-rose-500 font-bold text-sm">3</span>
-                        <h2 class="text-xl md:text-2xl font-bold text-slate-900">Tại sao CheckIn Nào cần sử dụng cookie?</h2>
-                    </div>
-                    <div class="prose prose-slate max-w-none text-sm md:text-base leading-relaxed text-slate-600 pl-11 space-y-4">
-                        <p>Chúng tôi sử dụng cookie với các mục đích cụ thể và thiết yếu sau:</p>
-
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
-                            <div class="p-4 rounded-xl bg-slate-50 border border-slate-100">
-                                <h4 class="font-bold text-slate-900 text-sm mb-1">🔑 Xác thực & Trạng thái</h4>
-                                <p class="text-xs text-slate-500 leading-normal">Giữ cho bạn luôn trong trạng thái đăng nhập khi chuyển đổi giữa các trang review hoặc bản đồ mà không cần nhập lại mật khẩu liên tục.</p>
-                            </div>
-                            <div class="p-4 rounded-xl bg-slate-50 border border-slate-100">
-                                <h4 class="font-bold text-slate-900 text-sm mb-1">🛡️ Bảo mật hệ thống</h4>
-                                <p class="text-xs text-slate-500 leading-normal">Kích hoạt các token bảo mật (CSRF) chống lại các cuộc tấn công giả mạo yêu cầu, bảo vệ dữ liệu cá nhân của bạn khỏi hacker.</p>
-                            </div>
-                            <div class="p-4 rounded-xl bg-slate-50 border border-slate-100">
-                                <h4 class="font-bold text-slate-900 text-sm mb-1">🎨 Ghi nhớ tùy chọn</h4>
-                                <p class="text-xs text-slate-500 leading-normal">Lưu lại bộ lọc tìm kiếm bản đồ gần nhất của bạn, hoặc chế độ giao diện (Dark/Light mode) theo gu cá nhân.</p>
-                            </div>
-                            <div class="p-4 rounded-xl bg-slate-50 border border-slate-100">
-                                <h4 class="font-bold text-slate-900 text-sm mb-1">📈 Phân tích hiệu năng</h4>
-                                <p class="text-xs text-slate-500 leading-normal">Giúp chúng tôi biết được trang nào/địa điểm nào đang hot, hệ thống có bị chậm hay lỗi ở đâu không để kịp thời tối ưu mã nguồn.</p>
-                            </div>
+        <x-legal.section id="danh-sach" no="3" title="Danh sách cookie đang dùng">
+            {{-- Bảng trên desktop --}}
+            <div class="hidden overflow-hidden rounded-2xl ring-1 ring-paper-300 md:block">
+                <table class="w-full text-left text-sm">
+                    <caption class="sr-only">Danh sách cookie và công nghệ lưu trữ tại CheckIn Nào</caption>
+                    <thead class="bg-paper-50 text-[10px] font-bold uppercase tracking-[0.16em] text-ink/50">
+                        <tr>
+                            <th scope="col" class="px-4 py-3">Tên</th>
+                            <th scope="col" class="px-4 py-3">Nhóm</th>
+                            <th scope="col" class="px-4 py-3">Mục đích</th>
+                            <th scope="col" class="px-4 py-3">Thời hạn</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-dashed divide-paper-300">
+                        @foreach($cookieRows as $row)
+                            <tr class="align-top">
+                                <th scope="row" class="px-4 py-3 font-normal">
+                                    <code class="rounded bg-paper-100 px-1.5 py-0.5 font-mono text-xs font-semibold text-ink">{{ $row['name'] }}</code>
+                                    <span class="mt-1 block text-[11px] text-ink/40">{{ $row['owner'] }}</span>
+                                </th>
+                                <td class="px-4 py-3"><span class="inline-flex whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-bold ring-1 {{ $row['tone'] }}">{{ $row['group'] }}</span></td>
+                                <td class="px-4 py-3 text-ink/70">{{ $row['purpose'] }}</td>
+                                <td class="px-4 py-3 text-xs text-ink/60">{{ $row['life'] }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+            {{-- Thẻ trên mobile --}}
+            <ul class="space-y-3 md:hidden" aria-label="Danh sách cookie">
+                @foreach($cookieRows as $row)
+                    <li class="rounded-2xl bg-paper-50 px-4 py-3 ring-1 ring-paper-300">
+                        <div class="flex items-center justify-between gap-2">
+                            <code class="font-mono text-xs font-semibold text-ink">{{ $row['name'] }}</code>
+                            <span class="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ring-1 {{ $row['tone'] }}">{{ $row['group'] }}</span>
                         </div>
-                    </div>
-                </section>
+                        <p class="mt-1 text-sm text-ink/70">{{ $row['purpose'] }}</p>
+                        <p class="mt-1 text-[11px] text-ink/40">{{ $row['owner'] }} · {{ $row['life'] }}</p>
+                    </li>
+                @endforeach
+            </ul>
+        </x-legal.section>
 
-                <hr class="border-slate-100">
+        <x-legal.section id="ben-thu-ba" no="4" title="Dịch vụ bên thứ ba">
+            <ul>
+                <li><strong>Google Analytics:</strong> đo lường lượt truy cập để cải thiện nền tảng. Bạn có thể từ chối bằng <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener">tiện ích chặn Google Analytics</a>.</li>
+                <li><strong>OneSignal:</strong> gửi thông báo đẩy khi bạn đồng ý nhận thông báo trên trình duyệt.</li>
+                <li><strong>OpenStreetMap:</strong> bản đồ nhúng trên trang chi tiết có thể đặt cookie riêng của OpenStreetMap khi được tải.</li>
+                <li><strong>Phông chữ & biểu tượng</strong> (Google Fonts, cdnjs): được tải từ máy chủ bên ngoài; các dịch vụ này có thể nhận địa chỉ IP của bạn khi tải tệp nhưng chúng tôi không dùng chúng để đặt cookie.</li>
+            </ul>
+            <p>Mỗi dịch vụ trên có chính sách quyền riêng tư riêng mà bạn có thể tham khảo trên trang của họ.</p>
+        </x-legal.section>
 
-                <section id="cookie-ben-thu-ba" class="scroll-mt-6">
-                    <div class="flex items-center gap-3 mb-4">
-                        <span class="w-8 h-8 rounded-lg bg-rose-50 flex items-center justify-center text-rose-500 font-bold text-sm">4</span>
-                        <h2 class="text-xl md:text-2xl font-bold text-slate-900">Cookie từ bên thứ ba</h2>
-                    </div>
-                    <div class="prose prose-slate max-w-none text-sm md:text-base leading-relaxed text-slate-600 pl-11 space-y-3">
-                        <p>Trong một số trường hợp, chúng tôi sử dụng công cụ từ các đối tác uy tín để đo lường và cải tiến hệ thống:</p>
-                        <ul class="space-y-2 list-disc list-inside pl-2">
-                            <li><strong>Google Analytics:</strong> Cookie này giúp đo lường ẩn danh số lượng người truy cập, thời gian ở lại trang để chúng tôi nâng cấp hạ tầng máy chủ phù hợp.</li>
-                            <li><strong>Mạng xã hội tích hợp (Facebook, Google SDK):</strong> Xuất hiện khi bạn sử dụng tính năng "Đăng nhập nhanh bằng Facebook/Google" hoặc chia sẻ trực tiếp liên kết bài viết lên các MXH này.</li>
-                        </ul>
-                    </div>
-                </section>
+        <x-legal.section id="quan-ly" no="5" title="Cách bạn quản lý cookie">
+            <p>Bạn có thể xem, chặn hoặc xoá cookie trong phần cài đặt của trình duyệt:</p>
+            <div class="flex flex-wrap gap-2">
+                @foreach([
+                    ['Chrome', 'https://support.google.com/chrome/answer/95647?hl=vi'],
+                    ['Safari', 'https://support.apple.com/vi-vn/guide/safari/sfri11471/mac'],
+                    ['Firefox', 'https://support.mozilla.org/vi/kb/xoa-cookie-va-du-lieu-trang-web-firefox'],
+                    ['Edge', 'https://support.microsoft.com/vi-vn/microsoft-edge'],
+                ] as [$browser, $url])
+                    <a href="{{ $url }}" target="_blank" rel="noopener" class="ck-focus inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-bold !text-ink !no-underline ring-1 ring-paper-300 transition hover:!text-rose-600 hover:ring-rose-300">
+                        <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-rose-400" aria-hidden="true"></i> {{ $browser }}
+                    </a>
+                @endforeach
+            </div>
+            <p>Để ngừng nhận thông báo đẩy, hãy tắt quyền thông báo của CheckIn Nào trong cài đặt trang web của trình duyệt.</p>
+            <blockquote class="rounded-r-2xl border-l-4 border-amber-400 bg-amber-50 px-4 py-3 text-sm">
+                <strong>Lưu ý:</strong> nếu chặn cookie thiết yếu, bạn sẽ không thể đăng nhập, đặt phòng hoặc gửi các biểu mẫu trên CheckIn Nào.
+            </blockquote>
+        </x-legal.section>
 
-                <hr class="border-slate-100">
-
-                <section id="quan-ly-cookie" class="scroll-mt-6">
-                    <div class="flex items-center gap-3 mb-4">
-                        <span class="w-8 h-8 rounded-lg bg-rose-50 flex items-center justify-center text-rose-500 font-bold text-sm">5</span>
-                        <h2 class="text-xl md:text-2xl font-bold text-slate-900">Cách bạn kiểm soát và quản lý cookie</h2>
-                    </div>
-                    <div class="prose prose-slate max-w-none text-sm md:text-base leading-relaxed text-slate-600 pl-11 space-y-4">
-                        <p>Bạn hoàn toàn có quyền từ chối hoặc xóa bỏ cookie bất kỳ lúc nào thông qua phần cài đặt của trình duyệt đang sử dụng (Chrome, Safari, Edge, Firefox...).</p>
-
-                        <blockquote class="border-l-4 border-amber-500 bg-amber-50/50 p-4 rounded-r-xl my-3 text-sm italic text-slate-700">
-                            "⚠️ <strong>Lưu ý:</strong> Nếu bạn chọn tắt hoàn toàn cookie trên trình duyệt, một số tính năng cốt lõi của CheckIn Nào như: Giữ trạng thái đăng nhập, lưu vị trí yêu thích hoặc găm điểm trên bản đồ tương tác có thể sẽ không hoạt động chính xác."
-                        </blockquote>
-
-                        <p>Để tìm hiểu sâu hơn về cách quản lý tệp cookie trên từng trình duyệt cụ thể, bạn có thể tham khảo trực tiếp tại trang hướng dẫn chính thức của trình duyệt đó hoặc truy cập vào <a href="https://www.allaboutcookies.org" target="_blank" class="text-rose-500 hover:underline">AllAboutCookies.org</a>.</p>
-                    </div>
-                </section>
-
-            </main>
-        </div>
-    </div>
+        <x-legal.section id="cap-nhat" no="6" title="Cập nhật chính sách">
+            <p>Danh sách cookie có thể thay đổi khi chúng tôi thêm hoặc bỏ tính năng. Ngày cập nhật được ghi ở đầu trang. Nếu có thắc mắc, hãy liên hệ <a href="mailto:vietnamcong.it@gmail.com">vietnamcong.it@gmail.com</a>.</p>
+        </x-legal.section>
+    </x-legal.page>
 </x-app-layout>
