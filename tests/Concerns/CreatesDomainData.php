@@ -15,6 +15,13 @@ use Illuminate\Support\Str;
  */
 trait CreatesDomainData
 {
+    protected function userWithRole(string $role, array $attributes = []): User
+    {
+        \App\Models\Role::findOrCreate($role, 'web');
+
+        return tap(User::factory()->create($attributes))->assignRole($role);
+    }
+
     protected function makePlace(User $owner, array $attributes = []): Place
     {
         return Place::forceCreate([

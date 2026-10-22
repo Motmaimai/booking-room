@@ -9,6 +9,7 @@ use App\Models\Province;
 use App\Models\Category;
 use Illuminate\Support\Facades\Auth;
 use App\Traits\HasTravelRank;
+use App\Services\User\ProfileService;
 
 new class extends Component {
     use WithFileUploads, HasTravelRank;
@@ -84,7 +85,7 @@ new class extends Component {
         $this->levelTitle = $data['title'];
     }
 
-    public function updatedAvatar()
+    public function updatedAvatar(ProfileService $profiles)
     {
         $this->validate(
             [
@@ -107,7 +108,7 @@ new class extends Component {
         $this->dispatch('notify', message: __('7d1182ad-f1b1-4972-9faa-8f4c5751f51a').' ✨', type: 'info');
     }
 
-    public function updatedCoverPhoto()
+    public function updatedCoverPhoto(ProfileService $profiles)
     {
         $this->validate(
             [

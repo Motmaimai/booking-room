@@ -2,8 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Http\Requests\UpdateOneSignalIdRequest;
 use App\Models\User;
+use App\Services\User\ProfileService;
 
 class UserController extends Controller
 {
@@ -32,18 +33,12 @@ class UserController extends Controller
         return view('user.notifications');
     }
 
-    public function updateOneSignalId(Request $request)
+    public function updateOneSignalId(UpdateOneSignalIdRequest $request, ProfileService $profiles)
     {
-        $request->validate([
-            'onesignal_id' => 'required|string',
-        ]);
-
         $user = $request->user();
 
         if ($user) {
-            $user->update([
-                'onesignal_id' => $request->onesignal_id
-            ]);
+            $profiles->setPushSubscription($user, $request->validated('onesignal_id'));
 
             return response()->json([
                 'success' => true,

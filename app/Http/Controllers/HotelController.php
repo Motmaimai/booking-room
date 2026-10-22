@@ -5,10 +5,10 @@ namespace App\Http\Controllers;
 use App\Models\Hotel;
 use App\Models\RoomType;
 use App\Models\Booking;
-use Illuminate\Http\Request;
+use App\Http\Requests\Hotel\UpdateHotelRequest;
+use App\Services\Hotel\HotelProfileService;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Gate;
 
 class HotelController extends Controller
 {
@@ -38,31 +38,13 @@ class HotelController extends Controller
         return view('hotel.info', compact('hotel'));
     }
 
-    public function update(Request $request, $id)
+    public function update(UpdateHotelRequest $request, HotelProfileService $hotels, $id)
     {
-        // 1. Tìm khách sạn và kiểm tra quyền sở hữu
+        // Chỉ tìm trong các khách sạn của người đang đăng nhập (đảm bảo quyền sở hữu)
         $hotel = Hotel::where('owner_id', Auth::id())->findOrFail($id);
 
-        // 2. Validate dữ liệu
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'star_rating' => ['nullable', 'numeric', 'min:0', 'max:5'],
-            'address' => ['required', 'string', 'max:255'],
-            'phone' => ['nullable', 'string', 'max:20'],
-            'description' => ['nullable', 'string'],
-            'city' => ['nullable', 'string', 'max:100'],
-            // Bạn có thể thêm validate cho checkin/checkout nếu đã thêm cột vào DB
-        ]);
+        $hotels->update($hotel, $request->validated());
 
-        // 3. Xử lý logic bổ sung (ví dụ: cập nhật slug nếu đổi tên)
-        if ($hotel->name !== $request->name) {
-            $validated['slug'] = Str::slug($request->name) . '-' . Str::random(5);
-        }
-
-        // 4. Cập nhật vào Database
-        $hotel->update($validated);
-
-        // 5. Quay lại trang kèm thông báo thành công
         return redirect()->back()->with('success', 'Thông tin khách sạn đã được cập nhật thành công!');
     }
 
@@ -90,12 +72,15 @@ class HotelController extends Controller
 
     public function bookingSuccess($id)
     {
+        // Chỉ khách đặt (hoặc chủ khách sạn của đơn) mới xem được trang xác nhận
         // 1. Lấy thông tin từ bảng Booking (chứa mọi chi tiết về đơn đặt phòng)
         // 2. Load kèm các quan hệ: hotel (để lấy tên hotel), roomType (để lấy tên loại phòng và ảnh)
         $booking = Booking::with([
             'hotel.images',
             'roomType.images'
         ])->findOrFail($id);
+
+        Gate::authorize('view', $booking);
 
         // 3. Trả về view với biến $booking đã đầy đủ thông tin
         return view('hotel.booking-success', compact('booking'));
