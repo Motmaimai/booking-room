@@ -3,22 +3,23 @@
 namespace App\Livewire\User;
 
 use Livewire\Component;
-use App\Models\Notification;
+use App\Services\Notification\UserNotificationService;
 use Illuminate\Support\Facades\Auth;
 
 new class extends Component
 {
+    protected UserNotificationService $notifications;
+
+    public function boot(UserNotificationService $notifications)
+    {
+        $this->notifications = $notifications;
+    }
+
     public function markAsRead($notificationId)
     {
-        $notification = Notification::where('id', $notificationId)
-            ->where(function ($query) {
-                $query->whereNull('user_id')
-                      ->orWhere('user_id', Auth::id());
-            })
-            ->first();
+        $notification = $this->notifications->markAsRead(Auth::user(), (string) $notificationId);
 
-        if ($notification && is_null($notification->read_at)) {
-            $notification->update(['read_at' => now()]);
+        if ($notification?->wasChanged('read_at')) {
             $this->dispatch('notification-read');
         }
 
@@ -29,44 +30,16 @@ new class extends Component
 
     public function markAllAsRead()
     {
-        $userId = Auth::id();
-
-        $updated = Notification::query()
-            ->where(function ($query) use ($userId) {
-                $query->whereNull('user_id')
-                      ->orWhere('user_id', $userId);
-            })
-            ->whereNull('read_at')
-            ->update(['read_at' => now()]);
-        if ($updated) {
+        if ($this->notifications->markAllAsRead(Auth::user())) {
             $this->dispatch('notification-read');
         }
     }
 
     public function with()
     {
-        $userId = Auth::id();
-
-        $notifications = Notification::query()
-            ->where(function ($query) use ($userId) {
-                $query->whereNull('user_id')
-                      ->orWhere('user_id', $userId);
-            })
-            ->latest()
-            ->take(10)
-            ->get();
-
-        $unreadCount = Notification::query()
-            ->where(function ($query) use ($userId) {
-                $query->whereNull('user_id')
-                      ->orWhere('user_id', $userId);
-            })
-            ->whereNull('read_at')
-            ->count();
-
         return [
-            'notifications' => $notifications,
-            'unreadCount'   => $unreadCount,
+            'notifications' => $this->notifications->latest(Auth::user(), 10),
+            'unreadCount'   => $this->notifications->unreadCount(Auth::user()),
         ];
     }
 }

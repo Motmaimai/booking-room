@@ -2,26 +2,23 @@
 
 use Livewire\Component;
 use Livewire\WithPagination;
-use App\Models\Notification;
+use App\Services\Notification\UserNotificationService;
 use Illuminate\Support\Facades\Auth;
 
 new class extends Component
 {
     use WithPagination;
 
+    protected UserNotificationService $notifications;
+
+    public function boot(UserNotificationService $notifications)
+    {
+        $this->notifications = $notifications;
+    }
+
     public function markAsRead($notificationId)
     {
-        $notification = Notification::where('id', $notificationId)
-            ->where(function ($query) {
-                $query->whereNull('user_id')
-                      ->orWhere('user_id', Auth::id());
-            })
-            ->first();
-
-        if ($notification && is_null($notification->read_at)) {
-            $notification->update(['read_at' => now()]);
-            $this->dispatch('notification-read'); // Đồng bộ badge nút avatar tổng
-        }
+        $notification = $this->markRead($notificationId);
 
         if ($notification && $notification->action_url) {
             return redirect()->to($notification->action_url);
@@ -30,60 +27,33 @@ new class extends Component
 
     public function markAsReadOnly($notificationId)
     {
-        $notification = Notification::where('id', $notificationId)
-            ->where(function ($query) {
-                $query->whereNull('user_id')
-                      ->orWhere('user_id', Auth::id());
-            })
-            ->first();
-
-        if ($notification && is_null($notification->read_at)) {
-            $notification->update(['read_at' => now()]);
-            $this->dispatch('notification-read');
-        }
+        $this->markRead($notificationId);
     }
 
     public function markAllAsRead()
     {
-        $userId = Auth::id();
-
-        $updated = Notification::query()
-            ->where(function ($query) use ($userId) {
-                $query->whereNull('user_id')
-                      ->orWhere('user_id', $userId);
-            })
-            ->whereNull('read_at')
-            ->update(['read_at' => now()]);
-
-        if ($updated) {
+        if ($this->notifications->markAllAsRead(Auth::user())) {
             $this->dispatch('notification-read');
         }
     }
 
     public function with()
     {
-        $userId = Auth::id();
-
-        $notifications = Notification::query()
-            ->where(function ($query) use ($userId) {
-                $query->whereNull('user_id')
-                      ->orWhere('user_id', $userId);
-            })
-            ->latest()
-            ->paginate(10);
-
-        $unreadCount = Notification::query()
-            ->where(function ($query) use ($userId) {
-                $query->whereNull('user_id')
-                      ->orWhere('user_id', $userId);
-            })
-            ->whereNull('read_at')
-            ->count();
-
         return [
-            'notifications' => $notifications,
-            'unreadCount'   => $unreadCount,
+            'notifications' => $this->notifications->paginate(Auth::user(), 10),
+            'unreadCount'   => $this->notifications->unreadCount(Auth::user()),
         ];
+    }
+
+    private function markRead($notificationId)
+    {
+        $notification = $this->notifications->markAsRead(Auth::user(), (string) $notificationId);
+
+        if ($notification?->wasChanged('read_at')) {
+            $this->dispatch('notification-read'); // Đồng bộ badge nút avatar tổng
+        }
+
+        return $notification;
     }
 };
 ?>
