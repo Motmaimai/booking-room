@@ -1,6 +1,6 @@
 # Kế hoạch refactor kiến trúc — Service Layer
 
-> Trạng thái: **đang thực hiện** · cập nhật theo từng module (xem cột *Tiến độ*).
+> Trạng thái: **hoàn thành** (các module trong mục 4). Kiến trúc đích: [`architecture.md`](architecture.md).
 
 ## 1. Baseline
 
@@ -97,15 +97,15 @@ Không tạo Repository: các truy vấn đọc phức tạp được gom vào Q
 | # | Module | Rủi ro | Tiến độ |
 |---|---|---|---|
 | 0 | Baseline test (schema snapshot) | Thấp | ✅ |
-| 1 | Notification (đánh dấu đã đọc, danh sách) | Thấp | ⏳ |
-| 2 | Community engagement (like / lưu / bình luận) | Trung bình | ⏳ |
-| 3 | Place (tạo / sửa / xoá / ảnh / feed) | Trung bình | ⏳ |
-| 4 | Itinerary (tạo / sửa / xoá) | Trung bình | ⏳ |
-| 5 | Review | Thấp | ⏳ |
-| 6 | User (đăng ký, hồ sơ, OneSignal) | Trung bình | ⏳ |
-| 7 | Hotel management (thông tin, ảnh, tiện ích, hạng phòng) | Trung bình | ⏳ |
-| 8 | Booking (giá, tạo đơn, trạng thái, huỷ, rút tiền, báo cáo) | **Cao** (tiền) | ⏳ |
-| 9 | Tài liệu `docs/architecture.md` + `CLAUDE.md` | — | ⏳ |
+| 1 | Notification (đánh dấu đã đọc, danh sách) | Thấp | ✅ `2ca3a36` |
+| 2 | Community engagement (like / lưu / bình luận) + feed | Trung bình | ✅ `87906ed` |
+| 3 | Place (tạo / sửa / xoá / ảnh) | Trung bình | ✅ `b5a1c89` |
+| 4 | Itinerary (tạo / sửa / xoá) | Trung bình | ✅ `b5a1c89` |
+| 5 | Review | Thấp | ✅ `3077179` |
+| 6 | User (đăng ký, hồ sơ, ngôn ngữ, OneSignal) | Trung bình | ✅ `3077179`, `b7eaf19` |
+| 7 | Hotel management (thông tin, ảnh, tiện ích, hạng phòng) | Trung bình | ✅ `84f938f` |
+| 8 | Booking (giá, tạo đơn, trạng thái, huỷ, rút tiền, báo cáo) | **Cao** (tiền) | ✅ `9e21716` |
+| 9 | Tài liệu `docs/architecture.md` (repo không có `CLAUDE.md`) | — | ✅ |
 
 ## 5. Thay đổi hành vi có chủ đích (chỉ áp dụng cho request không hợp lệ / lỗi)
 - Các lỗ hổng ở mục 2.2 được chặn bằng Policy hoặc giới hạn truy vấn theo chủ sở hữu (người dùng hợp lệ không thấy khác biệt).
@@ -113,6 +113,17 @@ Không tạo Repository: các truy vấn đọc phức tạp được gom vào Q
 - Tạo booking và khoá ký quỹ chạy trong **một transaction**.
 - Lỗi gửi mail xác nhận đặt phòng được ghi log (`report()`), không còn làm người dùng thấy lỗi khi đơn đã tạo thành công.
 - `ProfileController` import `Storage`; `cover_photo` được validate như ảnh.
+- **Thông báo tương tác được thống nhất** (trước đây mỗi component một biến thể):
+  - like ở trang chi tiết địa điểm / lịch trình nay cũng gửi thông báo cho chủ bài như ở danh sách;
+  - lưu địa điểm từ thẻ (`place-card`) được gộp thông báo trong 24 giờ như ở trang danh sách;
+  - bỏ thích / bỏ lưu chỉ gỡ đúng loại thông báo đó (trước đây có nơi xoá cả thông báo bình luận của cùng người);
+  - gộp "thích lịch trình" chỉ cập nhật thông báo cùng loại (trước đây có thể ghi đè thông báo "lưu lịch trình");
+  - xoá khỏi trang Yêu thích cũng gỡ thông báo "đã lưu" đã gửi.
+- Sửa lịch trình cập nhật lại `total_days`; hạng phòng **mới** cũng được gắn tiện ích đã chọn.
+- Đặt phòng kiểm tra số người lớn ≤ sức chứa hạng phòng và trẻ em ≤ 4 ở server (trước đây chỉ giới hạn trên giao diện).
+- Đánh giá chỉ gắn `booking_id` khi đơn thuộc chính người viết tại khách sạn đó.
+- Đổi avatar / ảnh bìa ở dashboard người dùng xoá file cũ (giống trang hồ sơ).
+- Khách huỷ / check-in / check-out đơn không còn đúng trạng thái: hiện thông báo lỗi thay vì lỗi 404.
 
 ## 6. Không thay đổi (rủi ro dữ liệu production — cần quyết định riêng)
 - Filament admin (`LatestBookings`, `BookingsTable`) đổi trạng thái đơn trực tiếp **không giải ngân ký quỹ**, khác với luồng của chủ khách sạn. Định tuyến qua `BookingStatusService` sẽ phát sinh dòng tiền mới → **giữ nguyên**, ghi nhận để quyết định sau.
@@ -124,3 +135,20 @@ Không tạo Repository: các truy vấn đọc phức tạp được gom vào Q
 ## 7. Kiểm thử
 - Feature/unit test cho từng Service mới (`tests/Unit/Services/**`, `tests/Feature/**`).
 - Chạy lại toàn bộ `php artisan test`, `php artisan route:list`, kiểm tra thủ công các luồng chính bằng trình duyệt.
+
+## 8. Kết quả kiểm thử sau refactor
+
+| Lệnh | Kết quả |
+|---|---|
+| `php artisan test` | **72 pass / 7 fail** — 7 lỗi đúng là 7 test lỗi sẵn ở baseline (mục 1) |
+| `php artisan test tests/Feature/Services tests/Feature/Livewire tests/Feature/UserAccountTest.php` | 54 pass (test mới cho service layer, Livewire, phân quyền) |
+| `php artisan route:list` | không đổi (route, tên route, method giữ nguyên) |
+| `vendor/bin/pint` trên file PHP đã sửa | đã áp dụng |
+| Duyệt thực tế 18 trang (khách, user, chủ khách sạn) bằng Chromium | HTTP 200, không lỗi console |
+
+## 9. Việc còn lại / rủi ro
+- Quyết định nghiệp vụ cho mục 6 (Filament đổi trạng thái không giải ngân; huỷ đơn đã khoá ký quỹ không hoàn tiền).
+- Thông báo hệ thống (`user_id = null`) dùng chung một cột `read_at`: một người đọc là mọi người thấy đã đọc — cần bảng trạng thái đọc theo người dùng (thay đổi schema).
+- Một số thông báo lỗi Livewire vẫn nối `$e->getMessage()` vào nội dung hiển thị (giữ nguyên giao diện cũ) — nên thay bằng thông báo chung.
+- Lệnh artisan, Filament resource/widget và `GeocodingTrait` (gắn trực tiếp vào property của component) chưa tách thêm.
+- 7 test Breeze cũ cần cập nhật theo luồng thật của ứng dụng (route `user.dashboard`, `ResetPasswordMail`, trường `role`).
