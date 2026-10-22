@@ -15,7 +15,10 @@ use Illuminate\Support\Facades\Mail;
 use App\Mail\CustomerBookingConfirmedMail;
 use App\Mail\HotelNewBookingMail;
 use Livewire\Attributes\Url;
-use App\Services\BookingPaymentService;
+use App\Exceptions\BusinessException;
+use App\Services\Booking\BookingNotifier;
+use App\Services\Booking\BookingPricingService;
+use App\Services\Booking\BookingService;
 
 new class extends Component {
     public Hotel $hotel;
@@ -49,10 +52,17 @@ new class extends Component {
     public $currentBookingId = null;
     public $currentBookingCode = null;
 
+    protected BookingPricingService $pricing;
+
+    public function boot(BookingPricingService $pricing)
+    {
+        $this->pricing = $pricing;
+    }
+
     public function mount($hotel, $roomType)
     {
-        $this->tax = settings()->tax;
-        $this->floor_fee = settings()->floor_fee;
+        $this->tax = $this->pricing->taxRate();
+        $this->floor_fee = $this->pricing->serviceFeeRate();
         $this->hotel = $hotel;
         $this->roomType = $roomType;
 
@@ -96,31 +106,13 @@ new class extends Component {
             $this->checkout = $end->format('Y-m-d');
         }
 
-        $this->days = $start->diffInDays($end);
+        $quote = $this->pricing->quote($this->roomType, $start, $end, $this->payment_method);
 
-        $subtotal = 0;
-        $pricesInWeek = $this->roomType->prices;
-
-        $period = CarbonPeriod::create($start, $end->copy()->subDay());
-
-        foreach ($period as $date) {
-            $dayOfWeek = $date->dayOfWeek; // 0 (CN) - 6 (T7)
-
-            $priceRecord = $pricesInWeek->firstWhere('day_of_week', $dayOfWeek);
-            $subtotal += $priceRecord ? $priceRecord->price : $this->roomType->base_price;
-        }
-
-        $this->subtotal = $subtotal;
-
-        if ($this->payment_method === 'platform') {
-            $this->serviceFee = $this->subtotal * ($this->floor_fee / 100);
-            $this->amount_tax = $this->subtotal * ($this->tax / 100);
-        } else {
-            $this->serviceFee = 0;
-            $this->amount_tax = 0;
-        }
-
-        $this->total = $this->subtotal + $this->serviceFee + $this->amount_tax;
+        $this->days = $quote->nights;
+        $this->subtotal = $quote->subtotal;
+        $this->serviceFee = $quote->serviceFee;
+        $this->amount_tax = $quote->taxAmount;
+        $this->total = $quote->total();
     }
 
     public function increment($type)
@@ -143,28 +135,22 @@ new class extends Component {
         $this->calculatePrice();
     }
 
-    public function checkPaymentStatus()
+    public function checkPaymentStatus(BookingNotifier $notifier)
     {
         if (!$this->currentBookingId) return;
 
-        $booking = Booking::find($this->currentBookingId);
+        $booking = Booking::where('user_id', Auth::id())->find($this->currentBookingId);
 
-        if ($booking && $booking->status === 'confirmed') {
+        if ($booking && $booking->status === Booking::STATUS_CONFIRMED) {
             $this->showQrModal = false;
 
-            try {
-                Mail::to($booking->customer_email)->send(new CustomerBookingConfirmedMail($booking));
-                if ($this->hotel->email) {
-                    Mail::to($this->hotel->email)->send(new HotelNewBookingMail($booking));
-                }
-            } catch (\Exception $e) {
-            }
+            $notifier->sendConfirmation($booking);
 
             return redirect()->route('hotel.booking.success', ['id' => $booking->id]);
         }
     }
 
-    public function confirmBooking()
+    public function confirmBooking(BookingService $bookings, BookingNotifier $notifier)
     {
         $this->validate([
             'customer_name'  => 'required|string|max:255',
@@ -188,71 +174,36 @@ new class extends Component {
         ]);
 
         try {
-            DB::beginTransaction();
-
-            $bookingCode = 'BK-' . strtoupper(Str::random(8));
-            $hotelAmount =
-                $this->subtotal +
-                $this->amount_tax;
-
-            $booking = Booking::create([
-                'hotel_id' => $this->hotel->id,
-                'room_type_id' => $this->roomType->id,
-                'user_id' => Auth::id(),
-
-                'booking_code' => $bookingCode,
-
+            $booking = $bookings->create(Auth::user(), $this->roomType, [
                 'customer_name' => $this->customer_name,
                 'customer_email' => $this->customer_email,
                 'customer_phone' => $this->customer_phone,
-
-                'check_in_date' => $this->checkin,
-                'check_out_date' => $this->checkout,
-
+                'checkin' => $this->checkin,
+                'checkout' => $this->checkout,
                 'adults' => $this->adults,
                 'children' => $this->children,
-                'rooms' => 1,
-
-                'subtotal' => $this->subtotal,
-                'tax_amount' => $this->amount_tax,
-                'platform_fee' => $this->serviceFee,
-                'hotel_amount' => $hotelAmount,
-
-                'total_price' => $this->total,
-
-                'status' => Booking::STATUS_PENDING,
-
                 'note' => $this->note,
                 'payment_method' => $this->payment_method,
             ]);
-
-            DB::commit();
-
-            if ($this->payment_method === 'platform') {
-                app(BookingPaymentService::class)
-                ->lockEscrow(
-                    booking: $booking,
-                    subtotal: $this->subtotal,
-                    taxAmount: $this->amount_tax,
-                    platformFee: $this->serviceFee
-                );
-
-                $this->currentBookingId = $booking->id;
-                $this->currentBookingCode = $bookingCode;
-                $this->showQrModal = true;
-
-            } else {
-                Mail::to($booking->customer_email)->send(new CustomerBookingConfirmedMail($booking));
-                if ($this->hotel->email) {
-                    Mail::to($this->hotel->email)->send(new HotelNewBookingMail($booking));
-                }
-                return redirect()->route('hotel.booking.success', ['id' => $booking->id]);
-            }
-
+        } catch (BusinessException $e) {
+            $this->dispatch('notify', message: $e->getMessage(), type: 'error');
+            return;
         } catch (\Exception $e) {
-            DB::rollBack();
+            report($e);
             $this->dispatch('notify', message: __('8c59f719-e8c3-4815-ad70-2946b157a093') . $e->getMessage(), type: 'error');
+            return;
         }
+
+        if ($this->payment_method === BookingPricingService::PAYMENT_PLATFORM) {
+            $this->currentBookingId = $booking->id;
+            $this->currentBookingCode = $booking->booking_code;
+            $this->showQrModal = true;
+            return;
+        }
+
+        $notifier->sendConfirmation($booking);
+
+        return redirect()->route('hotel.booking.success', ['id' => $booking->id]);
     }
 }; ?>
 

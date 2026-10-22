@@ -2,94 +2,54 @@
 
 use Livewire\Component;
 use App\Models\Hotel;
-use App\Models\Booking;
-use App\Models\Transaction;
 use App\Models\Wallet;
+use App\Exceptions\BusinessException;
+use App\Services\Booking\HotelBookingQuery;
+use App\Services\Wallet\WithdrawalService;
 use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
-use Illuminate\Support\Facades\DB;
 
 new class extends Component {
 
     public $withdrawAmount = 0;
 
-    public function processWithdraw()
+    public function processWithdraw(WithdrawalService $withdrawals)
     {
-        $userId = Auth::id();
-        $wallet = Wallet::where('user_id', $userId)->where('type', Wallet::TYPE_HOTEL)->first();
+        $wallet = $withdrawals->hotelWallet(Auth::user());
 
         $this->validate([
-            'withdrawAmount' => 'required|numeric|min:10000|max:' . ($wallet->balance ?? 0),
+            'withdrawAmount' => 'required|numeric|min:' . WithdrawalService::MIN_AMOUNT . '|max:' . ($wallet->balance ?? 0),
         ], [
             'withdrawAmount.max' => 'Số tiền rút không được vượt quá số dư khả dụng.',
             'withdrawAmount.min' => 'Số tiền rút tối thiểu là 10.000đ',
         ]);
 
-        DB::transaction(function () use ($wallet) {
-            $wallet->decrement('balance', $this->withdrawAmount);
-
-            Transaction::create([
-                'wallet_id'      => $wallet->id,
-                'type'           => Transaction::TYPE_PAYOUT,
-                'status'         => Transaction::STATUS_PENDING,
-                'reference_code' => 'WITHDRAW-' . strtoupper(uniqid()),
-                'net_amount'     => $this->withdrawAmount,
-                'direction'      => 'out',
-                'currency'       => 'VND',
-            ]);
-        });
+        try {
+            $withdrawals->request(Auth::user(), (float) $this->withdrawAmount);
+        } catch (BusinessException $e) {
+            $this->addError('withdrawAmount', $e->getMessage());
+            return;
+        }
 
         $this->dispatch('close-withdraw-modal');
         $this->withdrawAmount = 0;
         $this->dispatch('notify', message: 'Yêu cầu rút tiền thành công! ✅', type: 'info');
     }
 
-    public function with(): array
+    public function with(HotelBookingQuery $bookings, WithdrawalService $withdrawals): array
     {
-        $userId = Auth::id();
+        $hotel = Hotel::where('owner_id', Auth::id())->with(['roomTypes', 'reviews', 'province'])->first();
 
-        $hotel = Hotel::where('owner_id', $userId)->with(['roomTypes', 'reviews', 'province'])->first();
-
-        $wallet = Wallet::where('user_id', $userId)
-            ->where('type', Wallet::TYPE_HOTEL)
-            ->first() ?? new Wallet(['balance' => 0, 'frozen_balance' => 0]);
+        $wallet = $withdrawals->hotelWallet(Auth::user()) ?? new Wallet(['balance' => 0, 'frozen_balance' => 0]);
 
         if (!$hotel) {
             return ['hotel' => null];
         }
-        $bookings = Booking::where('hotel_id', $hotel->id)->latest();
-
-        $currentMonthRevenue = $bookings->clone()
-            ->whereMonth('created_at', Carbon::now()->month)
-            ->whereYear('created_at', Carbon::now()->year)
-            ->whereIn('status', ['confirmed', 'checked_in', 'checked_out'])
-            ->sum('total_price');
-
-        $lastMonth = Carbon::now()->subMonth();
-        $lastMonthRevenue = $bookings->clone()
-            ->whereMonth('created_at', $lastMonth->month)
-            ->whereYear('created_at', $lastMonth->year)
-            ->whereIn('status', ['confirmed', 'checked_in', 'checked_out'])
-            ->sum('total_price');
-
-        $revenueGrowth = 0;
-        if ($lastMonthRevenue > 0) {
-            $revenueGrowth = (($currentMonthRevenue - $lastMonthRevenue) / $lastMonthRevenue) * 100;
-            $revenueGrowth = round($revenueGrowth, 1); // Làm tròn 1 chữ số thập phân
-        } elseif ($currentMonthRevenue > 0) {
-            $revenueGrowth = 100;
-        }
 
         return [
             'hotel' => $hotel,
-            'stats' => [
-                'total_revenue' => $currentMonthRevenue,
-                'revenue_growth' => $revenueGrowth,
-                'pending_bookings' => Booking::where('hotel_id', $hotel->id)->where('status', 'pending')->count(),
-                'total_bookings' => Booking::where('hotel_id', $hotel->id)->count(),
-                'avg_rating' => $hotel->average_rating,
-            ],
-            'recentBookings' => $bookings->clone()->take(5)->get(),
+            'stats' => $bookings->dashboardStats($hotel),
+            'recentBookings' => $bookings->recentForHotel($hotel, 5),
             'wallet' => $wallet,
         ];
     }

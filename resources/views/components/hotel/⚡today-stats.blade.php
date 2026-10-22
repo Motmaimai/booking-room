@@ -3,28 +3,14 @@
 namespace App\Livewire\Merchant;
 
 use Livewire\Component;
-use App\Models\Booking;
-use App\Models\RoomType;
-use Carbon\Carbon;
+use App\Services\Booking\HotelBookingQuery;
 use Illuminate\Support\Facades\Auth;
 
 new class extends Component
 {
-    public function with()
+    public function with(HotelBookingQuery $bookings)
     {
-        $ownerId = Auth::id();
-        $todayCheckins = Booking::whereDate('check_in_date', Carbon::today())->count();
-
-        $availableRooms = RoomType::whereHas('hotel', function ($query) use ($ownerId) {
-                $query->where('owner_id', $ownerId);
-            })
-            ->where('is_active', true)
-            ->sum('quantity');
-
-        return [
-            'todayCheckins' => $todayCheckins,
-            'availableRooms' => $availableRooms
-        ];
+        return $bookings->todayStats(Auth::user());
     }
 
 }

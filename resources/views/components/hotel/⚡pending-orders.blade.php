@@ -4,37 +4,25 @@ namespace App\Livewire\Merchant;
 
 use Livewire\Component;
 use App\Models\Booking;
+use App\Services\Booking\BookingStatusService;
+use App\Services\Booking\HotelBookingQuery;
 use Illuminate\Support\Facades\Auth;
 
 new class extends Component
 {
-    public function with()
+    public function with(HotelBookingQuery $bookings)
     {
-        $ownerId = Auth::id();
-
-        $pendingBookings = Booking::with(['roomType', 'hotel'])
-            ->whereHas('hotel', function($query) use ($ownerId) {
-                $query->where('owner_id', $ownerId);
-            })
-            ->where('status', 'pending')
-            ->orderBy('created_at', 'desc')
-            ->take(5)
-            ->get();
-
         return [
-            'pendingBookings' => $pendingBookings
+            'pendingBookings' => $bookings->pendingForOwner(Auth::user(), 5)
         ];
     }
 
-    public function approveBooking($bookingId)
+    public function approveBooking(HotelBookingQuery $bookings, BookingStatusService $statuses, $bookingId)
     {
-        $booking = Booking::where('id', $bookingId)
-            ->whereHas('hotel', function($query) {
-                $query->where('owner_id', Auth::id());
-            })->first();
+        $booking = $bookings->ofOwner(Auth::user())->whereKey($bookingId)->first();
 
         if ($booking) {
-            $booking->update(['status' => 'confirmed']);
+            $statuses->confirm($booking);
             $this->dispatch('notify', message: __('533e105d-0aa1-4fc1-9512-70aacf9c36e9') . " #{$booking->booking_code}!", type: 'success');
         }
     }
