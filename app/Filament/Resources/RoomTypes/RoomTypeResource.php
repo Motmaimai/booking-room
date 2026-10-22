@@ -11,6 +11,7 @@ use App\Filament\Resources\RoomTypes\Schemas\RoomTypeInfolist;
 use App\Filament\Resources\RoomTypes\Tables\RoomTypesTable;
 use App\Models\RoomType;
 use BackedEnum;
+use UnitEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -20,7 +21,21 @@ class RoomTypeResource extends Resource
 {
     protected static ?string $model = RoomType::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string | UnitEnum | null $navigationGroup = 'Khách sạn';
+
+    protected static ?int $navigationSort = 2;
+
+    protected static ?string $navigationLabel = 'Loại phòng';
+
+    protected static ?string $modelLabel = 'loại phòng';
+
+    protected static bool $hasTitleCaseModelLabel = false;
+
+    protected static ?string $pluralModelLabel = 'Loại phòng';
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedKey;
+
+    protected static string|BackedEnum|null $activeNavigationIcon = Heroicon::Key;
 
     protected static ?string $recordTitleAttribute = 'name';
 

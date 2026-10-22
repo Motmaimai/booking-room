@@ -1,105 +1,76 @@
 <x-guest-layout>
-    <div class="min-h-screen grid grid-cols-1 lg:grid-cols-12 relative overflow-hidden bg-[#070a13]">
+    @php
+        $field = 'block w-full border-0 border-b-2 border-dashed bg-transparent px-1 pb-1.5 pt-1 text-base text-ink placeholder:font-hand placeholder:text-xl placeholder:text-ink/30 focus:border-solid focus:border-rose-500 focus:ring-0';
+        $sent = filled(session('status'));
+        $expire = config('auth.passwords.'.config('auth.defaults.passwords').'.expire', 60);
+    @endphp
 
-        <div class="absolute top-[-10%] left-[-10%] w-[500px] h-[500px] rounded-full bg-[#5f5cf0]/10 blur-[120px] pointer-events-none"></div>
-        <div class="absolute bottom-[-10%] right-[20%] w-[600px] h-[600px] rounded-full bg-rose-500/10 blur-[150px] pointer-events-none"></div>
+    <x-auth.shell banner="/images/banner-forgot-password.jpg" caption="{{ __('c315c20e-9d77-4bb8-a5ca-0096395010dc') }}">
+        <x-slot:aside>
+            <div class="relative mt-8 flex items-start gap-6">
+                <span class="ck-postmark h-24 w-24 shrink-0 -rotate-6 border-amber-500 bg-white/85 text-amber-600">
+                    <i class="fa-solid fa-compass text-lg"></i>
+                    <span class="mt-1.5 max-w-[4.5rem] text-[9px] leading-tight tracking-wider">{{ __('7d785ae6-f195-41f0-906d-a2e98173787d') }}</span>
+                </span>
+                <p class="rotate-1 bg-amber-100 px-5 py-4 font-hand text-2xl leading-snug text-amber-900 shadow-md">{{ __('12b70f43-b062-4517-8786-833667ec5e1d') }}</p>
+            </div>
+        </x-slot:aside>
 
-        <div class="hidden lg:flex lg:col-span-5 relative flex-col justify-between p-12 overflow-hidden border-r border-white/5">
-            <div class="absolute inset-0 bg-gradient-to-br from-[#070a13]/90 via-[#070a13]/50 to-transparent z-10"></div>
+        <div class="relative" x-data="{
+                submitting: false,
+                email: '',
+                init() { try { this.email = sessionStorage.getItem('ck-reset-email') || '' } catch (e) {} },
+                remember(value) { try { sessionStorage.setItem('ck-reset-email', value) } catch (e) {} },
+             }">
+            <p class="font-hand text-3xl leading-none text-rose-500 -rotate-1">{{ __('f084ee9a-bca8-4dc3-bd83-fe35a2aa5807') }}</p>
+            <h1 class="ck-heading mt-2 text-3xl">{{ __('c0a1bc1d-d654-4d2a-b45e-122d0b28d3a2') }}</h1>
+            <p class="mt-2 text-sm text-ink/60">{{ __('cd61f6c6-6130-4791-a095-2f687e8c7002') }}</p>
 
-            <img src="/images/banner-forgot-password.jpg"
-                 alt="Lost in Vietnam Travel"
-                 class="absolute inset-0 w-full h-full object-cover opacity-40 scale-105 animate-[pulse_12s_infinite_alternate]">
+            <x-auth.recovery-steps :current="$sent ? 2 : 1" />
 
-            <div class="relative z-20 flex items-center gap-3">
-                <a href="/" class="flex items-center gap-2 group">
-                    <span class="text-2xl font-black tracking-wider text-white">
-                        Checkin<span class="text-transparent bg-clip-text bg-gradient-to-r from-[#5f5cf0] to-rose-500 bg-rose-500 px-2 py-0.5 rounded-xl ml-1 text-sm uppercase">Nào</span>
-                    </span>
+            @if ($sent)
+                <div class="mt-6 rounded-2xl bg-emerald-50 p-4 ring-1 ring-emerald-200" role="status">
+                    <p class="flex items-center gap-2 font-display text-lg font-semibold text-emerald-800">
+                        <i class="fa-solid fa-paper-plane" aria-hidden="true"></i> {{ __('7712a9f1-c7e3-49d4-a9b0-d167a70947ca') }}
+                    </p>
+                    <p class="mt-1 text-sm text-emerald-800/90">{{ session('status') }}</p>
+                    <p class="mt-2 text-sm text-emerald-900" x-show="email" x-cloak>
+                        {{ __('849dfda5-fd26-4d2f-85f6-1db16be3071b') }}: <strong class="break-all" x-text="email"></strong>
+                    </p>
+                    <ul class="mt-3 space-y-1 text-xs text-emerald-900/80">
+                        <li><i class="fa-solid fa-magnifying-glass mr-1" aria-hidden="true"></i> {{ __('70d2bb84-16ac-4f45-94d0-751a628fbcc4') }}</li>
+                        <li><i class="fa-regular fa-clock mr-1" aria-hidden="true"></i> {{ __('1b5e23fb-46a2-4db9-8528-ed3f9b83699c', ['minutes' => $expire]) }}</li>
+                    </ul>
+                </div>
+            @endif
+
+            <form method="POST" action="{{ route('password.email') }}" class="mt-7 space-y-6"
+                  x-on:submit="submitting = true; remember($refs.email.value)">
+                @csrf
+
+                <div>
+                    <label for="email" class="font-hand text-2xl text-ink/75">{{ __('d18a37ea-eb5c-461d-9e02-f13d61220208') }}:</label>
+                    <input id="email" x-ref="email" type="email" name="email" value="{{ old('email') }}" required @unless($sent) autofocus @endunless
+                        autocomplete="email" inputmode="email" placeholder="ban@vidu.com"
+                        @if($sent) x-init="if (!$el.value && email) $el.value = email" @endif
+                        @error('email') aria-invalid="true" aria-describedby="email-error" @enderror
+                        class="{{ $field }} {{ $errors->has('email') ? 'border-rose-400' : 'border-ink/25' }}">
+                    @error('email') <p id="email-error" class="mt-1 text-xs font-semibold text-rose-600" role="alert">{{ $message }}</p> @enderror
+                </div>
+
+                <button type="submit" :disabled="submitting"
+                    class="ck-focus flex w-full items-center justify-center gap-2 rounded-2xl {{ $sent ? 'bg-ink hover:bg-ink/90 shadow-ink/20' : 'bg-rose-500 hover:bg-rose-600 shadow-rose-500/25' }} py-3.5 text-sm font-bold text-white shadow-lg transition active:scale-[0.98] disabled:opacity-70">
+                    <i class="fa-solid" :class="submitting ? 'fa-circle-notch animate-spin' : '{{ $sent ? 'fa-rotate-right' : 'fa-paper-plane' }}'" aria-hidden="true"></i>
+                    {{ $sent ? __('57c522a6-d202-4f98-b179-e82d7d3334ce') : __('35a9251f-16cd-4439-92a5-09e2908808fb') }}
+                </button>
+            </form>
+
+            <div class="mt-8 flex flex-wrap items-center justify-between gap-3 border-t-2 border-dashed border-ink/15 pt-6 text-sm">
+                <span class="text-ink/60">{{ __('0a744bc0-802d-48df-a427-ceaa5d1bb571') }}</span>
+                <a href="{{ route('login') }}" class="ck-focus inline-flex items-center gap-2 rounded-2xl bg-white px-4 py-2.5 font-bold text-ink ring-1 ring-ink/15 transition hover:ring-rose-300">
+                    <i class="fa-solid fa-arrow-left text-rose-500" aria-hidden="true"></i> {{ __('00afa747-6b8b-4f4e-8490-0c88ec481e81') }}
                 </a>
             </div>
-
-            <div class="relative z-20 space-y-6 mt-auto">
-                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 backdrop-blur-md">
-                    <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
-                    <span class="text-xs font-bold text-amber-300 uppercase tracking-widest"> {{ __('7d785ae6-f195-41f0-906d-a2e98173787d') }}</span>
-                </div>
-
-                <h1 class="text-3xl xl:text-4xl font-black text-white leading-tight tracking-tight">
-                    {{ __('4fc95a71-6d49-4331-ae77-14a097042409') }}<br>
-                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#7b79ff] via-pink-400 to-rose-400 drop-shadow-[0_4px_15px_rgba(123,121,255,0.3)]">
-                        {{ __('2a8b0f2c-2cd6-4548-bd8a-4b3eb343f959') }}
-                    </span>
-                </h1>
-
-                <p class="text-slate-400 text-xs leading-relaxed">
-                    {{ __('12b70f43-b062-4517-8786-833667ec5e1d') }}
-                </p>
-            </div>
-
-            <p class="relative z-20 text-xs text-slate-600 font-medium">
-                &copy; {{ date('Y') }} CheckinNao. All rights reserved.
-            </p>
         </div>
-
-        <div class="col-span-1 lg:col-span-7 flex flex-col justify-center p-6 md:p-12 relative z-20">
-
-            <div class="w-full max-w-md mx-auto bg-[#111827]/40 backdrop-blur-2xl border border-white/10 rounded-[32px] p-8 md:p-10 shadow-2xl relative group">
-
-                <div class="mb-6 text-center lg:text-left">
-                    <h2 class="text-2xl font-black text-white tracking-tight flex items-center justify-center lg:justify-start gap-2">
-                        <span>{{ __('c0a1bc1d-d654-4d2a-b45e-122d0b28d3a2') }}</span> 🔑
-                    </h2>
-                    <p class="text-xs text-slate-400 mt-1.5 font-medium">Cấp lại chìa khóa bảo mật cho tài khoản của bạn</p>
-                </div>
-
-                <div class="mb-6 text-xs text-slate-300 bg-slate-950/50 border border-white/5 rounded-2xl p-4 leading-relaxed font-medium">
-                    {{ __('f650bafe-f528-4490-bc54-2fc639d54642') }}
-                </div>
-
-                <x-auth-session-status class="mb-4 text-xs p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 font-semibold" :status="session('status')" />
-
-                <form method="POST" action="{{ route('password.email') }}" class="space-y-5">
-                    @csrf
-
-                    <div class="space-y-1.5">
-                        <x-input-label for="email" class="text-xs font-bold uppercase tracking-wider text-slate-300" :value="__('Email Đăng Ký')" />
-                        <div class="relative">
-                            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-500 text-sm pointer-events-none">✉️</span>
-                            <input id="email"
-                                   type="email"
-                                   name="email"
-                                   value="{{ old('email') }}"
-                                   required
-                                   autofocus
-                                   placeholder="name@example.com"
-                                   class="block w-full pl-10 pr-4 py-3 bg-slate-950/60 border border-white/10 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#7b79ff]/50 focus:border-[#7b79ff] transition-all">
-                        </div>
-                        <x-input-error :messages="$errors->get('email')" class="mt-1 text-xs text-rose-400" />
-                    </div>
-
-                    <div class="pt-2">
-                        <button type="submit" class="w-full relative group/btn overflow-hidden bg-gradient-to-r from-[#5f5cf0] to-[#7b79ff] hover:from-[#7b79ff] hover:to-rose-500 text-white font-bold py-3 px-4 rounded-xl text-xs transition-all duration-300 shadow-lg shadow-[#5f5cf0]/20 hover:shadow-rose-500/20 active:scale-[0.98] uppercase tracking-wider">
-                            <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover/btn:animate-[shimmer_1.5s_infinite]"></div>
-                            <span class="relative z-10 flex items-center justify-center gap-2">
-                                {{ __('35a9251f-16cd-4439-92a5-09e2908808fb') }} ✉️
-                            </span>
-                        </button>
-                    </div>
-
-                    <div class="text-center pt-4 border-t border-white/5 mt-4">
-                        <a class="text-xs font-semibold text-[#7b79ff] hover:text-rose-400 transition-colors underline underline-offset-4" href="{{ route('login') }}">
-                            {{ __('00afa747-6b8b-4f4e-8490-0c88ec481e81') }}
-                        </a>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-
-    <style>
-        @keyframes shimmer {
-            100% { transform: translateX(100%); }
-        }
-    </style>
+    </x-auth.shell>
 </x-guest-layout>

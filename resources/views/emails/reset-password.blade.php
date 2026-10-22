@@ -1,55 +1,44 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
-<html xmlns="http://www.w3.org/1999/xhtml">
-<head>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
-    <title>Khôi phục mật khẩu CheckinNao</title>
-    <style>
-        body { background-color: #070a13; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; margin: 0; padding: 0; width: 100% !important; color: #cbd5e1; }
-        .wrapper { background-color: #070a13; margin: 0; padding: 40px 16px; width: 100%; text-align: center; }
-        .card { background-color: #111827; border: 1px solid rgba(244, 63, 94, 0.15); border-radius: 24px; margin: 0 auto; max-width: 520px; padding: 40px 32px; text-align: left; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.6); }
-        .logo { font-size: 24px; font-weight: 900; color: #ffffff; text-decoration: none; text-align: center; display: block; margin-bottom: 32px; tracking-wider; }
-        .logo span { background-color: #f43f5e; color: #ffffff; padding: 3px 10px; border-radius: 10px; font-size: 13px; margin-left: 6px; font-weight: 800; text-transform: uppercase; }
-        h1 { color: #ffffff; font-size: 20px; font-weight: 800; margin-top: 0; margin-bottom: 16px; }
-        p { color: #94a3b8; font-size: 14px; line-height: 1.6; margin-top: 0; margin-bottom: 20px; }
-        .highlight { color: #f43f5e; font-weight: 600; }
-        .btn-container { text-align: center; margin: 30px 0; }
-        .button { background-color: #f43f5e; background-image: linear-gradient(to right, #f43f5e, #ec4899); border-radius: 14px; color: #ffffff !important; display: inline-block; font-size: 14px; font-weight: bold; padding: 14px 28px; text-decoration: none; text-align: center; box-shadow: 0 6px 20px rgba(244, 63, 94, 0.4); }
-        .subtext { border-top: 1px solid rgba(255, 255, 255, 0.06); margin-top: 28px; padding-top: 24px; font-size: 12px; color: #64748b; line-height: 1.5; word-break: break-all; }
-        .subtext a { color: #f43f5e; text-decoration: none; }
-        .footer { text-align: center; margin-top: 32px; font-size: 12px; color: #475569; font-weight: 500; }
-    </style>
-</head>
-<body>
-    <div class="wrapper">
-        <div class="card">
-            <a href="{{ config('app.url') }}" class="logo">
-                Checkin<span>Nào</span>
-            </a>
+@extends('emails.layouts.base')
 
-            <h1>Xin chào bạn đồng hành! 👋</h1>
-            <p>Bạn nhận được email này vì hệ thống vừa nhận được một yêu cầu cấp lại chìa khóa bảo mật (đặt lại mật khẩu) cho tài khoản phượt thủ / chủ chỗ nghỉ của bạn trên hệ thống bản đồ số.</p>
+@php $expire = config('auth.passwords.' . config('auth.defaults.passwords') . '.expire'); @endphp
 
-            <div class="btn-container">
-                <a href="{{ $url }}" class="button" target="_blank" rel="noopener">
-                    Đặt Lại Mật Khẩu Ngay 🔑
-                </a>
-            </div>
+@section('title', 'Đặt lại mật khẩu CheckIn Nào')
+@section('preheader', 'Yêu cầu đặt lại mật khẩu cho tài khoản CheckIn Nào của bạn. Liên kết có hiệu lực trong ' . $expire . ' phút.')
+@section('eyebrow', 'Bảo mật tài khoản')
 
-            <p>Liên kết đặt lại mật mã hành trình này sẽ chính thức hết hạn sau <strong class="highlight">{{ config('auth.passwords.'.config('auth.defaults.passwords').'.expire') }} phút</strong> vì lý do an toàn thông tin.</p>
-            <p>If you did not request a password reset, no further action is required. Mật mã cũ của bạn vẫn được giữ an toàn tuyệt đối trên radar hệ thống.</p>
-
-            <p>Thân mến,<br><strong style="color: #ffffff;">Đội ngũ CheckinNao</strong></p>
-
-            <div class="subtext">
-                Nếu nút bấm phía trên không hoạt động, bro vui lòng sao chép và dán liên kết dưới đây thẳng vào thanh địa chỉ của trình duyệt web: <br>
-                <a href="{{ $url }}">{{ $url }}</a>
-            </div>
-        </div>
-
-        <div class="footer">
-            &copy; {{ date('Y') }} CheckinNao. Mạng lưới bản đồ du lịch số hóa Việt Nam.
-        </div>
-    </div>
-</body>
-</html>
+@section('content')
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+        <tr>
+            <td class="ck-pad" style="padding:34px 36px 8px;">
+                <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                    <tr>
+                        <td align="center" valign="middle" style="width:56px; height:56px; background-color:#FFF1F2; border-radius:16px; font-size:26px; text-align:center;">🔑</td>
+                    </tr>
+                </table>
+                <h1 class="ck-display ck-h1" style="margin:16px 0 10px; font-size:28px; line-height:34px; font-weight:600; color:#14213D;">Lấy lại chìa khoá cho hành trình của bạn</h1>
+                <p style="margin:0; font-size:15px; line-height:24px; color:#4B5563;">Chúng tôi vừa nhận được yêu cầu đặt lại mật khẩu cho tài khoản CheckIn Nào gắn với email này. Bấm nút bên dưới để tạo mật khẩu mới.</p>
+            </td>
+        </tr>
+        <tr>
+            <td class="ck-pad" align="center" style="padding:24px 36px 6px;">
+                @include('emails.partials.button', ['url' => $url, 'label' => 'Đặt lại mật khẩu', 'color' => '#14213D'])
+                <p style="margin:12px 0 0; font-size:12px; color:#6B7280;">Liên kết hết hạn sau <strong style="color:#E11D48;">{{ $expire }} phút</strong> để đảm bảo an toàn.</p>
+            </td>
+        </tr>
+        <tr>
+            <td class="ck-pad" style="padding:24px 36px 32px;">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#FEF3C7; border-radius:12px;">
+                    <tr>
+                        <td style="padding:12px 16px; font-size:13px; line-height:20px; color:#78350F;">
+                            <strong>Không phải bạn yêu cầu?</strong> Bạn có thể bỏ qua email này — mật khẩu hiện tại vẫn được giữ nguyên. Đừng chia sẻ liên kết này cho bất kỳ ai.
+                        </td>
+                    </tr>
+                </table>
+                <p style="margin:16px 0 0; padding:14px 16px; background-color:#FBF6EE; border-radius:12px; font-size:12px; line-height:19px; color:#6B7280; word-break:break-all;">
+                    Nút không hoạt động? Sao chép liên kết sau vào trình duyệt:<br>
+                    <a href="{{ $url }}" style="color:#E11D48;">{{ $url }}</a>
+                </p>
+            </td>
+        </tr>
+    </table>
+@endsection

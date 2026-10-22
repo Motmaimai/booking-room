@@ -11,6 +11,7 @@ use App\Filament\Resources\Bookings\Schemas\BookingInfolist;
 use App\Filament\Resources\Bookings\Tables\BookingsTable;
 use App\Models\Booking;
 use BackedEnum;
+use UnitEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -20,7 +21,21 @@ class BookingResource extends Resource
 {
     protected static ?string $model = Booking::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string | UnitEnum | null $navigationGroup = 'Đặt phòng';
+
+    protected static ?int $navigationSort = 1;
+
+    protected static ?string $navigationLabel = 'Đơn đặt phòng';
+
+    protected static ?string $modelLabel = 'đơn đặt phòng';
+
+    protected static bool $hasTitleCaseModelLabel = false;
+
+    protected static ?string $pluralModelLabel = 'Đơn đặt phòng';
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCalendarDays;
+
+    protected static string|BackedEnum|null $activeNavigationIcon = Heroicon::CalendarDays;
 
     protected static ?string $recordTitleAttribute = 'booking_code';
 
@@ -52,5 +67,25 @@ class BookingResource extends Resource
             'index' => ListBookings::route('/'),
             'view' => ViewBooking::route('/{record}'),
         ];
+    }
+
+    /**
+     * Huy hiệu trên menu: số việc đang chờ xử lý (ẩn khi bằng 0).
+     */
+    public static function getNavigationBadge(): ?string
+    {
+        $count = Booking::query()->where('status', Booking::STATUS_PENDING)->count();
+
+        return $count ? (string) $count : null;
+    }
+
+    public static function getNavigationBadgeColor(): ?string
+    {
+        return 'warning';
+    }
+
+    public static function getNavigationBadgeTooltip(): ?string
+    {
+        return 'Đơn chờ xác nhận';
     }
 }

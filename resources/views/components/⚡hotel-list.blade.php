@@ -326,7 +326,7 @@ new class extends Component
                                 <i class="fa-solid fa-rotate-left" aria-hidden="true"></i> {{ __('9d6177ed-2b0a-4b69-83d1-e46d1469493d') }}
                             </button>
                         @endif
-                        <a href="{{ route('register') }}" class="ck-focus inline-flex items-center gap-2 rounded-full bg-rose-500 px-4 py-2 text-xs font-bold text-white transition hover:bg-rose-600">
+                        <a href="{{ route('register', ['role' => 'hotel_owner']) }}" class="ck-focus inline-flex items-center gap-2 rounded-full bg-rose-500 px-4 py-2 text-xs font-bold text-white transition hover:bg-rose-600">
                             <i class="fa-solid fa-handshake" aria-hidden="true"></i> {{ __('9003d8ca-095a-45a0-a109-0d0ca3073757') }}
                         </a>
                     </div>

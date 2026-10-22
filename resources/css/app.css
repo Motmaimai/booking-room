@@ -213,3 +213,5 @@
     .no-scrollbar { scrollbar-width: none; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
 }
+
+[x-cloak] { display: none !important; }

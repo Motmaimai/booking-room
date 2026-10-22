@@ -1,151 +1,95 @@
 <x-guest-layout>
-    <div class="min-h-screen grid grid-cols-1 lg:grid-cols-12 relative overflow-hidden bg-[#070a13]">
+    @php
+        $field = 'block w-full border-0 border-b-2 border-dashed bg-transparent px-1 pb-1.5 pt-1 text-base text-ink placeholder:font-hand placeholder:text-xl placeholder:text-ink/30 focus:border-solid focus:border-rose-500 focus:ring-0';
+    @endphp
 
-        <div class="absolute top-[-10%] left-[-10%] w-[500px] h-[500px] rounded-full bg-[#5f5cf0]/10 blur-[120px] pointer-events-none"></div>
-        <div class="absolute bottom-[-10%] right-[20%] w-[600px] h-[600px] rounded-full bg-rose-500/10 blur-[150px] pointer-events-none"></div>
-
-        <div class="hidden lg:flex lg:col-span-7 relative flex-col justify-between p-12 overflow-hidden border-r border-white/5">
-            <div class="absolute inset-0 bg-gradient-to-br from-[#070a13]/90 via-[#070a13]/40 to-transparent z-10"></div>
-
-            <img src="/images/banner-login.jpg"
-                 alt="Vietnam Travel"
-                 class="absolute inset-0 w-full h-full object-cover opacity-60 scale-105 animate-[pulse_8s_infinite_alternate]">
-
-            <div class="relative z-20 flex items-center gap-3">
-                <a href="/" class="flex items-center gap-2 group">
-                    <span class="text-2xl font-black tracking-wider text-white bg-clip-text">
-                        Checkin<span class="text-transparent bg-clip-text bg-gradient-to-r from-[#5f5cf0] to-rose-500 bg-rose-500 px-2 py-0.5 rounded-xl ml-1 text-sm uppercase">Nào</span>
+    <x-auth.shell banner="/images/banner-login.jpg" caption="{{ __('3a557d5f-2b56-44d9-8369-a5bf8d5cf377') }}">
+        <x-slot:aside>
+            <div class="relative mt-8 grid grid-cols-3 gap-4">
+                @foreach([
+                    ['fa-camera-retro', '64a3cacb-25aa-4de5-ba4e-694cd8bde9ad', 'border-rose-400 text-rose-500 -rotate-6'],
+                    ['fa-route', '1a642bb2-44f6-4be1-a0ca-f34a23188c9a', 'border-stamp-teal text-stamp-teal rotate-3'],
+                    ['fa-bed', '404908b8-6d5e-49ae-8c94-e55f7de4a94c', 'border-amber-500 text-amber-600 -rotate-2'],
+                ] as [$icon, $label, $tone])
+                    <span class="ck-postmark mx-auto h-24 w-24 bg-white/85 {{ $tone }}">
+                        <i class="fa-solid {{ $icon }} text-lg"></i>
+                        <span class="mt-1.5 max-w-[4.5rem] text-[9px] leading-tight tracking-wider">{{ __($label) }}</span>
                     </span>
-                </a>
+                @endforeach
             </div>
+            <p class="relative mx-auto mt-8 max-w-md rotate-1 bg-amber-100 px-5 py-4 font-hand text-2xl leading-snug text-amber-900 shadow-md">{{ __('4fa9a76a-b443-431d-b145-82219b2f5f60') }}</p>
+        </x-slot:aside>
 
-            <div class="relative z-20 max-w-xl space-y-6 mt-auto">
-                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 backdrop-blur-md">
-                    <span class="w-2 h-2 rounded-full bg-rose-500 animate-ping"></span>
-                    <span class="text-xs font-bold text-rose-300 uppercase tracking-widest">{{ __('2a81d495-34f4-48f4-bc5c-3750251b2837') }}</span>
-                </div>
+        <div class="relative">
+            <p class="font-hand text-3xl leading-none text-rose-500 -rotate-1">{{ __('ac1086b5-1d68-4d06-a80f-2920ec7b126f') }}</p>
+            <h1 class="ck-heading mt-2 text-3xl">{{ __('37a126ea-e5df-4c07-9d10-b589712e9648') }}</h1>
+            <p class="mt-2 text-sm text-ink/60">{{ __('6260b6bb-bc20-47cd-88c1-9d6981eed604') }}</p>
 
-                <h1 class="text-4xl xl:text-5xl font-black text-white leading-[1.15] tracking-tight">
-                    {{ __('9d296db9-bb97-4501-995f-2d2f500d1797') }} <br>
-                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#7b79ff] via-pink-400 to-rose-400 drop-shadow-[0_4px_15px_rgba(123,121,255,0.3)]">
-                        {{ __('ef323328-864b-4dec-b49d-3ef89ce98da2') }}
-                    </span> {{ __('c345da80-00b7-4ae6-845e-ce1509f16d9e') }}
-                </h1>
-
-                <p class="text-slate-300 text-sm leading-relaxed font-medium">
-                    {{ __('4adf4cf8-4c42-4e39-a64d-7d8b3ff3198e') }}
+            @if (session('status'))
+                <p class="mt-5 rounded-xl bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700 ring-1 ring-emerald-200" role="status">{{ session('status') }}</p>
+            @endif
+            @php $otherErrors = collect($errors->getMessages())->except(['email', 'password'])->flatten(); @endphp
+            @if ($otherErrors->isNotEmpty())
+                <p class="mt-5 flex items-start gap-2 rounded-xl bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700 ring-1 ring-rose-200" role="alert">
+                    <i class="fa-solid fa-circle-exclamation mt-0.5" aria-hidden="true"></i> {{ $otherErrors->first() }}
                 </p>
+            @endif
 
-                <div class="grid grid-cols-3 gap-4 pt-4 border-t border-white/10">
-                    <div>
-                        <p class="text-2xl font-black text-white">63</p>
-                        <p class="text-[11px] text-slate-400 font-bold uppercase tracking-wider">{{ __('ae491d94-8400-4571-b467-f40a9eedf2cd') }}</p>
-                    </div>
-                    <div>
-                        <p class="text-2xl font-black text-[#7b79ff]">10k+</p>
-                        <p class="text-[11px] text-slate-400 font-bold uppercase tracking-wider">{{ __('d43d296a-b64e-478e-aa91-fea7a450cdf2') }}</p>
-                    </div>
-                    <div>
-                        <p class="text-2xl font-black text-rose-400">100%</p>
-                        <p class="text-[11px] text-slate-400 font-bold uppercase tracking-wider">{{ __('19649614-9dbe-4edf-9bea-60cedbbb7b96') }}</p>
-                    </div>
-                </div>
-            </div>
+            <form method="POST" action="{{ route('login') }}" class="mt-7 space-y-6" x-data="{ submitting: false, show: false }" x-on:submit="submitting = true">
+                @csrf
 
-            <p class="relative z-20 text-xs text-slate-500 font-medium">
-                &copy; {{ date('Y') }} {{ __('6e80039f-525c-4340-99e5-24f86b9f59a3') }}
-            </p>
-        </div>
-
-        <div class="col-span-1 lg:col-span-5 flex flex-col justify-center p-6 md:p-12 xl:p-16 relative z-20">
-
-            <div class="w-full max-w-md mx-auto bg-[#111827]/40 backdrop-blur-2xl border border-white/10 rounded-[32px] p-8 md:p-10 shadow-[0_25px_50px_-12px_rgba(0,0,0,0.5)] relative group">
-
-                <div class="absolute inset-0 rounded-[32px] border border-gradient-to-r from-[#5f5cf0]/30 to-transparent pointer-events-none transition-all duration-500 group-hover:border-rose-500/20"></div>
-
-                <div class="mb-8 text-center lg:text-left">
-                    <h2 class="text-2xl font-black text-white tracking-tight flex items-center justify-center lg:justify-start gap-2">
-                        <span>{{ __('c8647253-6216-41b3-a2a5-37a21c86b5e8') }}</span> 👋
-                    </h2>
-                    <p class="text-sm text-slate-400 mt-1.5 font-medium">{{ __('6260b6bb-bc20-47cd-88c1-9d6981eed604') }}</p>
+                <div>
+                    <label for="email" class="font-hand text-2xl text-ink/75">{{ __('bc56693f-e97f-4fe1-89b5-05df4364e774') }}:</label>
+                    <input id="email" type="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="username" inputmode="email"
+                        placeholder="ban@vidu.com"
+                        @error('email') aria-invalid="true" aria-describedby="email-error" @enderror
+                        class="{{ $field }} {{ $errors->has('email') ? 'border-rose-400' : 'border-ink/25' }}">
+                    @error('email') <p id="email-error" class="mt-1 text-xs font-semibold text-rose-600">{{ $message }}</p> @enderror
                 </div>
 
-                <x-auth-session-status class="mb-4 text-xs" :status="session('status')" />
-
-                <form method="POST" action="{{ route('login') }}" class="space-y-5">
-                    @csrf
-
-                    <div class="space-y-1.5">
-                        <x-input-label for="email" class="text-xs font-bold uppercase tracking-wider text-slate-300" :value="__('bc56693f-e97f-4fe1-89b5-05df4364e774')" />
-                        <div class="relative">
-                            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-500 text-sm pointer-events-none">✉️</span>
-                            <input id="email"
-                                   type="email"
-                                   name="email"
-                                   value="{{ old('email') }}"
-                                   required
-                                   autofocus
-                                   placeholder="name@example.com"
-                                   class="block w-full pl-10 pr-4 py-3 bg-slate-950/60 border border-white/10 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#7b79ff]/50 focus:border-[#7b79ff] transition-all"
-                                   autocomplete="username">
-                        </div>
-                        <x-input-error :messages="$errors->get('email')" class="mt-1 text-xs text-rose-400" />
+                <div>
+                    <div class="flex items-end justify-between gap-3">
+                        <label for="password" class="font-hand text-2xl text-ink/75">{{ __('cbfce036-0db7-4eae-8e8f-a4a9649afba4') }}:</label>
+                        @if (Route::has('password.request'))
+                            <a href="{{ route('password.request') }}" class="ck-focus mb-1 rounded text-xs font-bold text-rose-600 underline decoration-rose-200 underline-offset-2 hover:decoration-rose-500">{{ __('fa8eff30-d160-410d-981f-e5e17c39c80a') }}</a>
+                        @endif
                     </div>
-
-                    <div class="space-y-1.5">
-                        <div class="flex items-center justify-between">
-                            <x-input-label for="password" class="text-xs font-bold uppercase tracking-wider text-slate-300" :value="__('cbfce036-0db7-4eae-8e8f-a4a9649afba4')" />
-                            @if (Route::has('password.request'))
-                                <a class="text-xs font-semibold text-[#7b79ff] hover:text-rose-400 transition-colors" href="{{ route('password.request') }}">
-                                    {{ __('fa8eff30-d160-410d-981f-e5e17c39c80a') }}
-                                </a>
-                            @endif
-                        </div>
-                        <div class="relative">
-                            <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-500 text-sm pointer-events-none">🔒</span>
-                            <input id="password"
-                                   type="password"
-                                   name="password"
-                                   required
-                                   placeholder="••••••••"
-                                   class="block w-full pl-10 pr-4 py-3 bg-slate-950/60 border border-white/10 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-[#7b79ff]/50 focus:border-[#7b79ff] transition-all"
-                                   autocomplete="current-password">
-                        </div>
-                        <x-input-error :messages="$errors->get('password')" class="mt-1 text-xs text-rose-400" />
-                    </div>
-
-                    <div class="flex items-center justify-between pt-1">
-                        <label for="remember_me" class="inline-flex items-center cursor-pointer select-none">
-                            <input id="remember_me" type="checkbox" class="rounded border-white/10 bg-slate-950/80 text-[#7b79ff] shadow-sm focus:ring-[#7b79ff] focus:ring-offset-0 w-4 h-4 cursor-pointer" name="remember">
-                            <span class="ms-2 text-xs font-semibold text-slate-400 hover:text-slate-300 transition-colors">{{ __('becfb09e-c0f3-465b-bcda-b7dc81c918e5') }}</span>
-                        </label>
-                    </div>
-
-                    <div class="pt-2">
-                        <button type="submit" class="w-full relative group/btn overflow-hidden bg-gradient-to-r from-[#5f5cf0] to-[#7b79ff] hover:from-[#7b79ff] hover:to-rose-500 text-white font-bold py-3 px-4 rounded-xl text-sm transition-all duration-300 shadow-lg shadow-[#5f5cf0]/20 hover:shadow-rose-500/20 active:scale-[0.98]">
-                            <div class="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover/btn:animate-[shimmer_1.5s_infinite]"></div>
-                            <span class="relative z-10 flex items-center justify-center gap-2">
-                                {{ __('3e4ce300-9d41-464d-9186-88ca516666b1') }} 🚀
-                            </span>
+                    <div class="relative">
+                        <input id="password" :type="show ? 'text' : 'password'" type="password" name="password" required autocomplete="current-password"
+                            placeholder="••••••••"
+                            @error('password') aria-invalid="true" aria-describedby="password-error" @enderror
+                            class="{{ $field }} pr-10 {{ $errors->has('password') ? 'border-rose-400' : 'border-ink/25' }}">
+                        <button type="button" x-on:click="show = !show" :aria-pressed="show.toString()" aria-label="{{ __('6d68a98f-4fb8-4ad7-acf5-82ac5066bd96') }}"
+                            class="ck-focus absolute bottom-1 right-0 flex h-8 w-8 items-center justify-center rounded-full text-ink/40 hover:text-rose-600">
+                            <i class="fa-regular" :class="show ? 'fa-eye-slash' : 'fa-eye'" aria-hidden="true"></i>
                         </button>
                     </div>
+                    @error('password') <p id="password-error" class="mt-1 text-xs font-semibold text-rose-600">{{ $message }}</p> @enderror
+                </div>
 
-                    <div class="text-center pt-4 border-t border-white/5 mt-4">
-                        <p class="text-xs font-medium text-slate-400">
-                            {{ __('71fd8382-5a1c-4404-aafd-7d4f201ebc0a') }}
-                            <a class="font-bold text-[#7b79ff] hover:text-rose-400 transition-colors underline underline-offset-4 ml-1" href="{{ route('register') }}">
-                                {{ __('5169087f-26c2-4ed3-af8d-2e6bf6fceedf') }}
-                            </a>
-                        </p>
-                    </div>
-                </form>
+                <label for="remember_me" class="inline-flex cursor-pointer select-none items-center gap-2.5">
+                    <input id="remember_me" type="checkbox" name="remember" class="h-5 w-5 cursor-pointer rounded-md border-2 border-ink/30 text-rose-500 focus:ring-rose-500 focus:ring-offset-0">
+                    <span class="font-hand text-xl text-ink/70">{{ __('becfb09e-c0f3-465b-bcda-b7dc81c918e5') }}</span>
+                </label>
+
+                <button type="submit" :disabled="submitting"
+                    class="ck-focus flex w-full items-center justify-center gap-2 rounded-2xl bg-rose-500 py-3.5 text-sm font-bold text-white shadow-lg shadow-rose-500/25 transition hover:bg-rose-600 active:scale-[0.98] disabled:opacity-70">
+                    <i class="fa-solid" :class="submitting ? 'fa-circle-notch animate-spin' : 'fa-person-walking-luggage'" aria-hidden="true"></i>
+                    {{ __('74413b35-a090-41b0-914d-e62c4ce927d4') }}
+                </button>
+            </form>
+
+            <div class="mt-8 border-t-2 border-dashed border-ink/15 pt-6">
+                <p class="text-sm text-ink/60">{{ __('fcd0a5f2-d0e0-4e97-a6f5-2294ebd2bb73') }}</p>
+                <div class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    <a href="{{ route('register') }}" class="ck-focus inline-flex items-center justify-center gap-2 rounded-2xl bg-ink px-4 py-3 text-sm font-bold text-white transition hover:bg-ink/90">
+                        <i class="fa-solid fa-camera-retro text-rose-300" aria-hidden="true"></i> {{ __('3e2be24b-7e6c-4066-99fa-65d94a6f1fa4') }}
+                    </a>
+                    <a href="{{ route('register', ['role' => 'hotel_owner']) }}" class="ck-focus inline-flex items-center justify-center gap-2 rounded-2xl bg-white px-4 py-3 text-sm font-bold text-ink ring-1 ring-ink/15 transition hover:ring-rose-300">
+                        <i class="fa-solid fa-hotel text-amber-500" aria-hidden="true"></i> {{ __('ae6f0cd3-f6c6-4718-8d1c-388072226465') }}
+                    </a>
+                </div>
             </div>
         </div>
-    </div>
-
-    <style>
-        @keyframes shimmer {
-            100% { transform: translateX(100%); }
-        }
-    </style>
+    </x-auth.shell>
 </x-guest-layout>

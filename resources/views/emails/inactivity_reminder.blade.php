@@ -1,36 +1,55 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <meta charset="utf-8">
-</head>
-<body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333;">
-    <div style="max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #fce7f3; border-radius: 10px;">
-        <h2 style="color: #f43f5e;">🏕️ Anh em phượt thủ CheckinNao đang chờ bạn!</h2>
-        <p>Chào phượt thủ <strong>{{ $user->name }}</strong> thân mến,</p>
+@extends('emails.layouts.base')
 
-        <p>Đã tròn một tuần trôi qua kể từ lần cuối bạn ghé thăm <strong>CheckinNao</strong>. Cộng đồng đang rất nhớ những bài chia sẻ kinh nghiệm, hình ảnh check-in và những cung đường tuyệt vời từ bạn!</p>
+@section('title', 'Cộng đồng CheckIn Nào đang nhớ bạn')
+@section('preheader', 'Đã một tuần rồi đó! Ghé lại xem những góc check-in mới và lên kế hoạch cho chuyến đi tiếp theo nhé.')
+@section('eyebrow', 'Bưu thiếp gửi bạn')
 
-        <div style="background: #fff5f5; padding: 20px; border: 1px solid #fce7f3; border-radius: 8px; margin: 20px 0;">
-            <p style="margin-top: 0; font-weight: bold; color: #f43f5e;">🔥 Có gì mới tại CheckinNao tuần qua?</p>
-            <ul style="padding-left: 20px; margin-bottom: 0;">
-                <li>Hàng loạt địa điểm check-in hoang sơ mới vừa được các đồng phượt khám phá.</li>
-                <li>Hệ thống vừa cập nhật thêm nhiều tính năng theo dõi lịch trình cực tiện lợi.</li>
-                <li>Cộng đồng thảo luận sôi nổi về các tọa độ săn mây và cắm trại hot nhất mùa này.</li>
-            </ul>
-        </div>
+@section('content')
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+        <tr>
+            <td class="ck-pad" style="padding:32px 36px 8px;">
+                <p class="ck-hand" style="margin:0; font-size:26px; color:#E11D48;">Hey {{ $user->name }}, lâu rồi không gặp!</p>
+                <h1 class="ck-display ck-h1" style="margin:6px 0 12px; font-size:30px; line-height:36px; font-weight:600; color:#14213D;">Cuốn sổ check-in đang chờ trang tiếp theo của bạn 🏕️</h1>
+                <p style="margin:0; font-size:15px; line-height:24px; color:#4B5563;">Đã khoảng một tuần kể từ lần cuối bạn ghé CheckIn Nào. Cộng đồng vẫn đang chia sẻ những toạ độ săn mây, cung đường đẹp và chỗ nghỉ xinh — thiếu mỗi câu chuyện của bạn thôi!</p>
+            </td>
+        </tr>
+    </table>
 
-        <p>Đừng để đôi chân "cuồng đi" phải chờ đợi lâu, hãy quay lại hệ thống để cập nhật thông tin và lên kế hoạch cho những chuyến hành trình tiếp theo nhé!</p>
+    {{-- Bưu thiếp "có gì mới" --}}
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+        <tr>
+            <td class="ck-pad" style="padding:22px 36px 0;">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#FFFDF9; border:1px solid #E6D5BA; border-radius:18px;">
+                    <tr>
+                        <td style="padding:18px 20px;">
+                            <p class="ck-hand" style="margin:0 0 8px; font-size:22px; color:#14213D;">Có gì mới trên tường check-in?</p>
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="font-size:14px; line-height:21px; color:#374151;">
+                                <tr><td width="28" valign="top" style="padding:5px 0;">📍</td><td style="padding:5px 0;">Nhiều góc check-in hoang sơ mới vừa được các đồng phượt ghim lên.</td></tr>
+                                <tr><td width="28" valign="top" style="padding:5px 0;">🗺️</td><td style="padding:5px 0;">Lịch trình thực tế để bạn “copy” cho chuyến đi sắp tới.</td></tr>
+                                <tr><td width="28" valign="top" style="padding:5px 0;">🛏️</td><td style="padding:5px 0;">Chỗ nghỉ xinh xắn, đặt nhanh và thanh toán ký quỹ an toàn.</td></tr>
+                            </table>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+        <tr>
+            <td class="ck-pad" align="center" style="padding:26px 36px 10px;">
+                @include('emails.partials.button', ['url' => route('home'), 'label' => 'Quay lại CheckIn Nào ngay'])
+            </td>
+        </tr>
+        <tr>
+            <td class="ck-pad" align="center" style="padding:8px 36px 32px; font-size:13px;">
+                <a href="{{ route('place.index') }}" style="color:#14213D; font-weight:600; text-decoration:none;">Khám phá địa điểm</a>
+                <span style="color:#D1D5DB;">&nbsp;·&nbsp;</span>
+                <a href="{{ route('itinerary.index') }}" style="color:#14213D; font-weight:600; text-decoration:none;">Sổ lịch trình</a>
+                <span style="color:#D1D5DB;">&nbsp;·&nbsp;</span>
+                <a href="{{ route('user.places.create') }}" style="color:#E11D48; font-weight:700; text-decoration:none;">Đăng bài mới</a>
+            </td>
+        </tr>
+    </table>
+@endsection
 
-        <div style="text-align: center; margin: 25px 0;">
-            <a href="{{ route('home') }}" style="background-color: #f43f5e; color: #ffffff; padding: 12px 25px; text-decoration: none; font-weight: bold; border-radius: 5px; display: inline-block; box-shadow: 0 4px 6px -1px rgba(244, 63, 94, 0.2);">
-                Quay lại CheckinNao ngay
-            </a>
-        </div>
-
-        <p>Chúc bạn luôn tràn đầy năng lượng trên mọi vạn dặm hành trình!</p>
-
-        <hr style="border: 0; border-top: 1px solid #fbcfe8; margin: 20px 0;">
-        <p style="font-size: 11px; color: #9aa5b1; text-align: center;">Đội ngũ phát triển cộng đồng CheckinNao</p>
-    </div>
-</body>
-</html>
+@section('footer_note')
+    Bạn nhận email này vì là thành viên CheckIn Nào và đã một thời gian chưa ghé thăm.
+@endsection

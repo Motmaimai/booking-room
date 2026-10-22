@@ -33,7 +33,7 @@ class PlaceMilestoneMail extends Mailable implements ShouldQueue
     public function content(): Content
     {
         return new Content(
-            markdown: 'emails.places-milestone',
+            view: 'emails.places-milestone',
         );
     }
 }

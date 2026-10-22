@@ -32,7 +32,7 @@ class LatestSocialPosts extends TableWidget
                     ->label('Ảnh bìa')
                     ->disk('public')
                     ->circular()
-                    ->defaultImageUrl(asset('images/default-place.png')), // Ảnh thay thế nếu trống
+                    ->defaultImageUrl(asset('images/default/default-cover-photo.png')), // Ảnh thay thế nếu trống
 
                 TextColumn::make('title')
                     ->label('Địa điểm check-in')

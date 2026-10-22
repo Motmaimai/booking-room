@@ -11,6 +11,7 @@ use App\Filament\Resources\Notifications\Schemas\NotificationInfolist;
 use App\Filament\Resources\Notifications\Tables\NotificationsTable;
 use App\Models\Notification;
 use BackedEnum;
+use UnitEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -20,7 +21,21 @@ class NotificationResource extends Resource
 {
     protected static ?string $model = Notification::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string | UnitEnum | null $navigationGroup = 'Chăm sóc khách hàng';
+
+    protected static ?int $navigationSort = 2;
+
+    protected static ?string $navigationLabel = 'Thông báo';
+
+    protected static ?string $modelLabel = 'thông báo';
+
+    protected static bool $hasTitleCaseModelLabel = false;
+
+    protected static ?string $pluralModelLabel = 'Thông báo';
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBellAlert;
+
+    protected static string|BackedEnum|null $activeNavigationIcon = Heroicon::BellAlert;
 
     protected static ?string $recordTitleAttribute = 'title';
 

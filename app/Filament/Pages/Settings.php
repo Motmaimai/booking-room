@@ -19,12 +19,23 @@ use Illuminate\Support\Str;
 use Illuminate\Support\Arr;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use BackedEnum;
+use UnitEnum;
 
 class Settings extends Page implements HasForms
 {
     use InteractsWithForms;
 
+    protected static string | UnitEnum | null $navigationGroup = 'Hệ thống';
+
+    protected static ?int $navigationSort = 9;
+
+    protected static ?string $navigationLabel = 'Cài đặt chung';
+
+    protected static ?string $title = 'Cài đặt chung';
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCog6Tooth;
+
+    protected static string|BackedEnum|null $activeNavigationIcon = Heroicon::Cog6Tooth;
 
     protected string $view = 'filament.pages.settings';
 

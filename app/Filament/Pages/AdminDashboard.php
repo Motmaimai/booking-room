@@ -2,34 +2,92 @@
 
 namespace App\Filament\Pages;
 
-use Filament\Pages\Page;
-use App\Filament\Widgets\StatsOverview;
-use App\Filament\Widgets\RevenueAndEngagementChart;
-use App\Filament\Widgets\LatestSocialPosts;
+use App\Filament\Widgets\ActionCenter;
+use App\Filament\Widgets\BookingStatusChart;
+use App\Filament\Widgets\CommunityGrowthChart;
+use App\Filament\Widgets\CommunityStats;
 use App\Filament\Widgets\LatestBookings;
+use App\Filament\Widgets\LatestSocialPosts;
+use App\Filament\Widgets\RevenueAndEngagementChart;
+use App\Filament\Widgets\StatsOverview;
+use App\Filament\Widgets\TopCreators;
+use App\Filament\Widgets\TopHotels;
+use App\Filament\Widgets\TrendingPlaces;
+use App\Services\AdminMetrics;
+use BackedEnum;
+use Filament\Forms\Components\ToggleButtons;
+use Filament\Pages\Dashboard\Concerns\HasFiltersForm;
+use Filament\Pages\Page;
+use Filament\Schemas\Components\EmbeddedSchema;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Schema;
 
 class AdminDashboard extends Page
 {
+    use HasFiltersForm;
+
     protected string $view = 'filament.pages.admin-dashboard';
 
+    protected static ?string $title = 'Tổng quan vận hành';
+
+    protected static ?string $navigationLabel = 'Tổng quan';
+
+    protected static string | BackedEnum | null $navigationIcon = 'heroicon-o-presentation-chart-line';
+
+    protected static string | BackedEnum | null $activeNavigationIcon = 'heroicon-s-presentation-chart-line';
+
+    protected static ?int $navigationSort = -2;
+
+    public function getSubheading(): ?string
+    {
+        $metrics = AdminMetrics::fromFilters($this->filters);
+
+        return "Số liệu {$metrics->label()} ({$metrics->rangeLabel()}) · cập nhật lúc ".now()->format('H:i d/m/Y');
+    }
+
     /**
-     * Đăng ký các widget hiển thị lên trên Dashboard
+     * Bộ lọc kỳ báo cáo — mọi widget phụ thuộc kỳ sẽ tự tính lại khi đổi.
      */
-    public function getHeaderWidgets(): array
+    public function filtersForm(Schema $schema): Schema
+    {
+        return $schema
+            ->columns(1)
+            ->components([
+                ToggleButtons::make('period')
+                    ->label('Kỳ báo cáo')
+                    ->options(AdminMetrics::PERIODS)
+                    ->default(AdminMetrics::DEFAULT_PERIOD)
+                    ->inline(),
+            ]);
+    }
+
+    /**
+     * Thứ tự hiển thị: việc cần xử lý → kinh doanh → cộng đồng → hoạt động mới nhất.
+     */
+    public function getWidgets(): array
     {
         return [
-            StatsOverview::class,     // Hàng 1: Thống kê tổng số
-            RevenueAndEngagementChart::class,   // Hàng 2: Biểu đồ trực quan
-            LatestBookings::class,              // Hàng 3 (Trái): Đơn đặt phòng mới
-            LatestSocialPosts::class,           // Hàng 3 (Phải): Các bài check-in MXH mới
+            ActionCenter::class,               // Việc tồn đọng của đội vận hành
+            StatsOverview::class,              // Chỉ số kinh doanh
+            RevenueAndEngagementChart::class,  // Xu hướng GMV & đơn (2/3)
+            BookingStatusChart::class,         // Cơ cấu trạng thái đơn (1/3)
+            TopHotels::class,                  // Bảng xếp hạng khách sạn
+            CommunityStats::class,             // Chỉ số cộng đồng
+            CommunityGrowthChart::class,       // Tăng trưởng cộng đồng (2/3)
+            TopCreators::class,                // Thành viên tích cực (1/3)
+            TrendingPlaces::class,             // Địa điểm đang hot
+            LatestBookings::class,             // Đơn đặt phòng mới nhất (xử lý nhanh)
+            LatestSocialPosts::class,          // Bài check-in mới nhất (duyệt nhanh)
         ];
     }
 
-    public function getFooterWidgets(): array
+    public function content(Schema $schema): Schema
     {
-        return [
-            // Có thể thêm widget báo cáo chi tiết ở chân trang nếu cần
-        ];
+        return $schema->components([
+            EmbeddedSchema::make('filtersForm'),
+            Grid::make($this->getColumns())
+                ->schema(fn (): array => $this->getWidgetsSchemaComponents($this->getWidgets())),
+        ]);
     }
 
     /**
@@ -38,9 +96,8 @@ class AdminDashboard extends Page
     public function getColumns(): int | array
     {
         return [
-            'sm' => 1,
-            'md' => 2,
-            'xl' => 3, // Giữ cấu hình chuẩn của bạn giúp bố cục co giãn mượt mà
+            'default' => 1,
+            'xl' => 3,
         ];
     }
 }

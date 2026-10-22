@@ -39,7 +39,7 @@ class InactivityReminderMail extends Mailable
     public function content(): Content
     {
         return new Content(
-            markdown: 'emails.inactivity_reminder', // Hoặc view() tùy anh chọn
+            view: 'emails.inactivity_reminder', // Template là HTML đầy đủ nên render bằng view
         );
     }
 }

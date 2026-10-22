@@ -9,6 +9,8 @@ use Filament\Actions\ViewAction;
 
 use Filament\Tables\Columns\TextColumn;
 
+use App\Models\Booking;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 
 class BookingsTable
@@ -120,7 +122,9 @@ class BookingsTable
             ])
 
             ->filters([
-                //
+                SelectFilter::make('status')
+                    ->label('Trạng thái')
+                    ->options(Booking::getStatus()),
             ])
 
             ->recordActions([

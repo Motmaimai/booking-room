@@ -19,13 +19,23 @@ use UnitEnum;
 
 class RoleResource extends Resource
 {
-    protected static ?int $navigationSort = 31;
-    
-    protected static string | UnitEnum | null $navigationGroup = 'System';
-
     protected static ?string $model = Role::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string | UnitEnum | null $navigationGroup = 'Hệ thống';
+
+    protected static ?int $navigationSort = 2;
+
+    protected static ?string $navigationLabel = 'Vai trò';
+
+    protected static ?string $modelLabel = 'vai trò';
+
+    protected static bool $hasTitleCaseModelLabel = false;
+
+    protected static ?string $pluralModelLabel = 'Vai trò';
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedShieldCheck;
+
+    protected static string|BackedEnum|null $activeNavigationIcon = Heroicon::ShieldCheck;
 
     protected static ?string $recordTitleAttribute = 'name';
 

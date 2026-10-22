@@ -11,6 +11,7 @@ use App\Filament\Resources\Places\Schemas\PlaceInfolist;
 use App\Filament\Resources\Places\Tables\PlacesTable;
 use App\Models\Place;
 use BackedEnum;
+use UnitEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -20,7 +21,21 @@ class PlaceResource extends Resource
 {
     protected static ?string $model = Place::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string | UnitEnum | null $navigationGroup = 'Cộng đồng check-in';
+
+    protected static ?int $navigationSort = 1;
+
+    protected static ?string $navigationLabel = 'Địa điểm check-in';
+
+    protected static ?string $modelLabel = 'địa điểm';
+
+    protected static bool $hasTitleCaseModelLabel = false;
+
+    protected static ?string $pluralModelLabel = 'Địa điểm check-in';
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedMapPin;
+
+    protected static string|BackedEnum|null $activeNavigationIcon = Heroicon::MapPin;
 
     protected static ?string $recordTitleAttribute = 'title';
 
@@ -52,5 +67,25 @@ class PlaceResource extends Resource
             'index' => ListPlaces::route('/'),
             'view' => ViewPlace::route('/{record}'),
         ];
+    }
+
+    /**
+     * Huy hiệu trên menu: số việc đang chờ xử lý (ẩn khi bằng 0).
+     */
+    public static function getNavigationBadge(): ?string
+    {
+        $count = Place::query()->where('is_published', false)->count();
+
+        return $count ? (string) $count : null;
+    }
+
+    public static function getNavigationBadgeColor(): ?string
+    {
+        return 'warning';
+    }
+
+    public static function getNavigationBadgeTooltip(): ?string
+    {
+        return 'Địa điểm chờ duyệt';
     }
 }

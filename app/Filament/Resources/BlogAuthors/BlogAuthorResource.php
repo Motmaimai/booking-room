@@ -21,12 +21,23 @@ use UnitEnum;
 
 class BlogAuthorResource extends Resource
 {
+    protected static ?string $model = BlogAuthor::class;
 
     protected static string | UnitEnum | null $navigationGroup = 'Blog';
 
-    protected static ?string $model = BlogAuthor::class;
+    protected static ?int $navigationSort = 3;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUserCircle;
+    protected static ?string $navigationLabel = 'Tác giả';
+
+    protected static ?string $modelLabel = 'tác giả';
+
+    protected static bool $hasTitleCaseModelLabel = false;
+
+    protected static ?string $pluralModelLabel = 'Tác giả';
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPencilSquare;
+
+    protected static string|BackedEnum|null $activeNavigationIcon = Heroicon::PencilSquare;
 
     protected static ?string $recordTitleAttribute = 'name';
 
