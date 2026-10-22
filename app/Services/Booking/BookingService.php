@@ -21,8 +21,7 @@ class BookingService
     public function __construct(
         private readonly BookingPricingService $pricing,
         private readonly BookingPaymentService $payments,
-    ) {
-    }
+    ) {}
 
     /**
      * Tạo đơn ở trạng thái "chờ xác nhận". Giá luôn được tính lại tại server.

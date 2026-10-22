@@ -8,28 +8,35 @@ use App\Services\User\ProfileService;
 
 class UserController extends Controller
 {
-    public function dashboard() {
+    public function dashboard()
+    {
         return view('user.dashboard');
     }
 
-    public function placesCreate() {
+    public function placesCreate()
+    {
         return view('user.places-create');
     }
 
-    public function myBookings() {
+    public function myBookings()
+    {
         return view('user.my-bookings');
     }
 
-    public function profile($id) {
-        $user =  User::findOrFail($id);
+    public function profile($id)
+    {
+        $user = User::findOrFail($id);
+
         return view('user.profile', compact('user'));
     }
 
-    public function itineraryCreate() {
+    public function itineraryCreate()
+    {
         return view('user.itinerary-create');
     }
 
-    public function notifications() {
+    public function notifications()
+    {
         return view('user.notifications');
     }
 
@@ -42,13 +49,13 @@ class UserController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Cập nhật OneSignal ID thành công!'
+                'message' => 'Cập nhật OneSignal ID thành công!',
             ]);
         }
 
         return response()->json([
             'success' => false,
-            'message' => 'Người dùng chưa đăng nhập.'
+            'message' => 'Người dùng chưa đăng nhập.',
         ], 401);
     }
 }

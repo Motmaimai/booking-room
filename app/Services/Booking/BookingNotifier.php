@@ -14,9 +14,7 @@ use Throwable;
  */
 class BookingNotifier
 {
-    public function __construct(private readonly Mailer $mailer)
-    {
-    }
+    public function __construct(private readonly Mailer $mailer) {}
 
     public function sendConfirmation(Booking $booking): void
     {

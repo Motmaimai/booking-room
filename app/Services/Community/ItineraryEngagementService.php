@@ -32,9 +32,7 @@ class ItineraryEngagementService
         'group' => ':actor và những người khác đã lưu lịch trình của bạn: ":title"',
     ];
 
-    public function __construct(private readonly ActivityNotifier $notifier)
-    {
-    }
+    public function __construct(private readonly ActivityNotifier $notifier) {}
 
     /**
      * @return bool true nếu sau thao tác người dùng đang thích lịch trình.

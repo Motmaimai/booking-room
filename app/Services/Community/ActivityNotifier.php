@@ -17,7 +17,7 @@ class ActivityNotifier
      * Thông báo dạng gộp. Không gửi khi người tương tác chính là chủ bài viết.
      *
      * @param  array{title: string, match: string, icon: string, single: string, group: string}  $activity
-     *                                                                                                   `single` / `group` chứa :actor và :title.
+     *                                                                                                      `single` / `group` chứa :actor và :title.
      */
     public function aggregate(?string $ownerId, User $actor, array $activity, string $subject, string $actionUrl): void
     {

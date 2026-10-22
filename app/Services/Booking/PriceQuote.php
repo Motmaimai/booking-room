@@ -12,8 +12,7 @@ final readonly class PriceQuote
         public float $subtotal,
         public float $serviceFee,
         public float $taxAmount,
-    ) {
-    }
+    ) {}
 
     public function total(): float
     {

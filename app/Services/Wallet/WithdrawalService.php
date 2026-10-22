@@ -16,9 +16,7 @@ class WithdrawalService
 {
     public const MIN_AMOUNT = 10000;
 
-    public function __construct(private readonly WalletService $wallets)
-    {
-    }
+    public function __construct(private readonly WalletService $wallets) {}
 
     public function hotelWallet(User $owner): ?Wallet
     {

@@ -23,9 +23,7 @@ class BookingStatusService
         Booking::STATUS_CANCELLED,
     ];
 
-    public function __construct(private readonly BookingPaymentService $payments)
-    {
-    }
+    public function __construct(private readonly BookingPaymentService $payments) {}
 
     /**
      * Chủ khách sạn đổi trạng thái đơn. Trả phòng lần đầu sẽ giải ngân ký quỹ.

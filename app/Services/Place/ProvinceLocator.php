@@ -10,9 +10,7 @@ use Illuminate\Http\Client\Factory as HttpClient;
  */
 class ProvinceLocator
 {
-    public function __construct(private readonly HttpClient $http)
-    {
-    }
+    public function __construct(private readonly HttpClient $http) {}
 
     /**
      * @return Province|null Tỉnh khớp với toạ độ, hoặc null nếu không xác định được.

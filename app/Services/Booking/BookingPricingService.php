@@ -2,7 +2,6 @@
 
 namespace App\Services\Booking;
 
-use App\Models\Booking;
 use App\Models\RoomType;
 use App\Settings\GeneralSettings;
 use Carbon\CarbonImmutable;
@@ -17,9 +16,7 @@ class BookingPricingService
 {
     public const PAYMENT_PLATFORM = 'platform';
 
-    public function __construct(private readonly GeneralSettings $settings)
-    {
-    }
+    public function __construct(private readonly GeneralSettings $settings) {}
 
     /** Phí nền tảng (%) */
     public function serviceFeeRate(): float

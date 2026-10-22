@@ -4,7 +4,6 @@ namespace Tests\Feature\Services;
 
 use App\Models\Itinerary;
 use App\Models\ItineraryDay;
-use App\Models\Place;
 use App\Models\PlaceImage;
 use App\Models\User;
 use App\Services\Itinerary\ItineraryService;

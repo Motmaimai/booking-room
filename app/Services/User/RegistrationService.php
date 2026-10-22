@@ -15,9 +15,7 @@ use Illuminate\Support\Str;
  */
 class RegistrationService
 {
-    public function __construct(private readonly Dispatcher $events)
-    {
-    }
+    public function __construct(private readonly Dispatcher $events) {}
 
     /**
      * @param  array{name: string, email: string, password: string, role: string, hotel_name?: ?string, hotel_phone?: ?string, address?: ?string}  $data

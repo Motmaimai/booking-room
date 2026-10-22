@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Hotel\UpdateHotelRequest;
+use App\Models\Booking;
 use App\Models\Hotel;
 use App\Models\RoomType;
-use App\Models\Booking;
-use App\Http\Requests\Hotel\UpdateHotelRequest;
 use App\Services\Hotel\HotelProfileService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
@@ -18,7 +18,7 @@ class HotelController extends Controller
         $hotel = Hotel::where('owner_id', Auth::id())->first();
 
         // Nếu không tìm thấy (đề phòng lỗi hệ thống), có thể tạo mới hoặc báo lỗi
-        if (!$hotel) {
+        if (! $hotel) {
             return redirect()->route('user.dashboard')->with('error', 'Không tìm thấy thông tin khách sạn.');
         }
 
@@ -31,7 +31,7 @@ class HotelController extends Controller
         $hotel = Hotel::where('owner_id', Auth::id())->first();
 
         // Nếu không tìm thấy (đề phòng lỗi hệ thống), có thể tạo mới hoặc báo lỗi
-        if (!$hotel) {
+        if (! $hotel) {
             return redirect()->route('user.dashboard')->with('error', 'Không tìm thấy thông tin khách sạn.');
         }
 
@@ -77,7 +77,7 @@ class HotelController extends Controller
         // 2. Load kèm các quan hệ: hotel (để lấy tên hotel), roomType (để lấy tên loại phòng và ảnh)
         $booking = Booking::with([
             'hotel.images',
-            'roomType.images'
+            'roomType.images',
         ])->findOrFail($id);
 
         Gate::authorize('view', $booking);
@@ -86,7 +86,8 @@ class HotelController extends Controller
         return view('hotel.booking-success', compact('booking'));
     }
 
-    public function bookingManager() {
+    public function bookingManager()
+    {
         return view('hotel.booking-manager');
     }
 }
