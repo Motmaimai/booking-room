@@ -1,16 +1,20 @@
 <?php
 
 use Livewire\Component;
-use App\Models\ItineraryComment;
-use App\Models\ItineraryLike;
-use App\Models\Notification;
-use Illuminate\Support\Str;
+use App\Services\Community\ItineraryEngagementService;
 use Illuminate\Support\Facades\Auth;
 
 new class extends Component
 {
     public $itinerary;
     public $commentBody = '';
+
+    protected ItineraryEngagementService $engagement;
+
+    public function boot(ItineraryEngagementService $engagement)
+    {
+        $this->engagement = $engagement;
+    }
 
     public function mount($itinerary)
     {
@@ -23,22 +27,7 @@ new class extends Component
 
         $this->validate(['commentBody' => 'required|min:3']);
 
-        ItineraryComment::create([
-            'user_id' => Auth::id(),
-            'itinerary_id' => $this->itinerary->id,
-            'comment' => $this->commentBody
-        ]);
-
-        if ($this->itinerary->user_id !== Auth::id()) {
-            Notification::create([
-                'user_id'    => $this->itinerary->user_id,
-                'title'      => __('Thông báo mới'),
-                'content'    => Auth::user()->name . ' ' . __('đã bình luận về lịch trình của bạn: ') . '"' . Str::limit($this->itinerary->title, 30) . '"',
-                'icon'       => 'fa-regular fa-comment',
-                'type'       => Notification::TYPE_INFO,
-                'action_url' => route('itinerary.detail', $this->itinerary->slug),
-            ]);
-        }
+        $this->engagement->comment(Auth::user(), $this->itinerary, $this->commentBody);
 
         $this->commentBody = '';
         $this->dispatch('notify', message: 'Đã gửi bình luận!');
@@ -50,20 +39,7 @@ new class extends Component
             return redirect()->route('login');
         }
 
-        $userId = Auth::id();
-
-        $existingLike = ItineraryLike::where('user_id', $userId)
-            ->where('itinerary_id', $this->itinerary->id)
-            ->first();
-
-        if ($existingLike) {
-            $existingLike->delete();
-        } else {
-            ItineraryLike::create([
-                'user_id' => $userId,
-                'itinerary_id' => $this->itinerary->id,
-            ]);
-        }
+        $this->engagement->toggleLike(Auth::user(), $this->itinerary);
 
         $this->itinerary->load('likes');
     }

@@ -2,10 +2,7 @@
 
 use Livewire\Component;
 use App\Models\Place;
-use App\Models\PlaceLike;
-use App\Models\PlaceComment;
-use App\Models\Notification;
-use Illuminate\Support\Str;
+use App\Services\Community\PlaceEngagementService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 
@@ -15,6 +12,13 @@ new class extends Component {
 
     public $lightboxImages = [];
     public $lightboxIndex = null;
+
+    protected PlaceEngagementService $engagement;
+
+    public function boot(PlaceEngagementService $engagement)
+    {
+        $this->engagement = $engagement;
+    }
 
     public function mount(Place $place )
     {
@@ -27,18 +31,7 @@ new class extends Component {
     {
         if (!Auth::check()) return redirect()->route('login');
 
-        $like = PlaceLike::where('user_id', Auth::id())
-            ->where('place_id', $this->place->id)
-            ->first();
-
-        if ($like) {
-            $like->delete();
-        } else {
-            PlaceLike::create([
-                'user_id' => Auth::id(),
-                'place_id' => $this->place->id
-            ]);
-        }
+        $this->engagement->toggleLike(Auth::user(), $this->place);
 
         $this->place->load('likes');
     }
@@ -58,22 +51,7 @@ new class extends Component {
             ]
         );
 
-        PlaceComment::create([
-            'user_id' => Auth::id(),
-            'place_id' => $this->place->id,
-            'content' => $this->commentBody
-        ]);
-
-        if ($this->place->user_id !== Auth::id()) {
-            Notification::create([
-                'user_id'    => $this->place->user_id,
-                'title'      => __('Thông báo mới'),
-                'content'    => Auth::user()->name . ' ' . __('đã bình luận về bài viết của bạn: ') . '"' . Str::limit($this->place->title, 30) . '"',
-                'icon'       => 'fa-regular fa-comment',
-                'type'       => Notification::TYPE_INFO,
-                'action_url' => route('place.detail', $this->place->slug),
-            ]);
-        }
+        $this->engagement->comment(Auth::user(), $this->place, $this->commentBody);
 
         $this->commentBody = '';
         $this->place->load('comments.user');

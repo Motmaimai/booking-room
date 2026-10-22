@@ -2,15 +2,14 @@
 
 use Livewire\Component;
 use App\Models\Place;
-use App\Models\PlaceLike;
-use App\Models\FavoritePlace;
-use App\Models\Notification;
 use App\Models\Province;
 use App\Models\Category;
-use Illuminate\Support\Facades\Storage;
+use App\Services\Community\PlaceEngagementService;
+use App\Services\Place\PlaceFeedQuery;
+use App\Services\Place\ProvinceLocator;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Livewire\WithPagination;
-use Illuminate\Support\Str;
 
 new class extends Component
 {
@@ -22,6 +21,13 @@ new class extends Component
     public $category = null;
     public $province = '';
     public $userCurrentProvince = null;
+
+    protected PlaceEngagementService $engagement;
+
+    public function boot(PlaceEngagementService $engagement)
+    {
+        $this->engagement = $engagement;
+    }
 
     public function mount(Request $request)
     {
@@ -37,33 +43,15 @@ new class extends Component
         $this->dispatch('openShareModal', url: $url, title: $place->title);
     }
 
-    public function with()
+    public function with(PlaceFeedQuery $feed)
     {
-        $query = Place::with(['user', 'images', 'likes', 'comments', 'category', 'province'])
-            ->where('is_published', true);
-
-        $priorityProvince = session('user_province') ?? $this->userCurrentProvince;
-
-        if ($this->search) {
-            $query->where('title', 'like', '%' . $this->search . '%');
-        }
-
-        if ($this->searchCity) {
-            $query->where('province_id', $this->searchCity);
-        }
-
-        if ($priorityProvince) {
-            $query->leftJoin('provinces', 'places.province_id', '=', 'provinces.id')
-                  ->orderByRaw("CASE WHEN provinces.slug = ? THEN 0 ELSE 1 END", [$priorityProvince])
-                  ->select('places.*');
-        }
-
-        if ($this->category) {
-            $query->where('category_id', $this->category);
-        }
-
         return [
-            'places'        => $query->latest()->paginate(50),
+            'places'        => $feed->paginate([
+                'search' => $this->search,
+                'province_id' => $this->searchCity,
+                'category_id' => $this->category,
+                'priority_province_slug' => session('user_province') ?? $this->userCurrentProvince,
+            ], 50),
             'allProvinces'  => Province::with('translations')->get()
         ];
     }
@@ -74,64 +62,11 @@ new class extends Component
             return $this->redirect(route('login'), navigate: true);
         }
 
-        $userId = Auth::id();
-        $place = Place::with('user')->findOrFail($placeId);
+        $saved = $this->engagement->toggleFavorite(Auth::user(), Place::findOrFail($placeId));
 
-        $favorite = FavoritePlace::where('user_id', $userId)
-                                ->where('place_id', $placeId)
-                                ->first();
-
-        $actionUrl = route('place.detail', ['slug' => $place->slug]);
-
-        if ($favorite) {
-            if ($place->user_id && $place->user_id !== $userId) {
-                Notification::where('user_id', $place->user_id)
-                    ->where('action_url', $actionUrl)
-                    ->where('type', Notification::TYPE_INFO)
-                    ->where('content', 'like', '%' . Auth::user()->name . '%')
-                    ->where('title', 'like', '%Lưu địa điểm%')
-                    ->delete();
-            }
-
-            $favorite->delete();
-
-            $this->dispatch('notify', message: 'Đã xóa địa điểm checkin khỏi mục yêu thích 🗑️', type: 'info');
-        } else {
-            FavoritePlace::create([
-                'user_id' => $userId,
-                'place_id' => $placeId
-            ]);
-
-            if ($place->user_id && $place->user_id !== $userId) {
-                $actorName = Auth::user()->name;
-                $postTitle = Str::limit($place->title, 25);
-
-                $recentNotification = Notification::where('user_id', $place->user_id)
-                    ->where('action_url', $actionUrl)
-                    ->where('title', 'like', '%Lưu địa điểm%')
-                    ->where('created_at', '>=', now()->subHours(24))
-                    ->first();
-
-                if ($recentNotification) {
-                    $recentNotification->update([
-                        'content'    => "$actorName và những người khác đã lưu địa điểm của bạn: \"$postTitle\"",
-                        'created_at' => now(),
-                        'read_at'    => null
-                    ]);
-                } else {
-                    Notification::create([
-                        'user_id'    => $place->user_id,
-                        'title'      => 'Lưu địa điểm mới 📌',
-                        'content'    => "$actorName đã lưu địa điểm của bạn: \"$postTitle\"",
-                        'icon'       => 'fa-solid fa-bookmark text-amber-500',
-                        'type'       => Notification::TYPE_INFO,
-                        'action_url' => $actionUrl,
-                    ]);
-                }
-            }
-
-            $this->dispatch('notify', message: 'Đã thêm địa điểm checkin vào mục yêu thích 🎉', type: 'info');
-        }
+        $saved
+            ? $this->dispatch('notify', message: 'Đã thêm địa điểm checkin vào mục yêu thích 🎉', type: 'info')
+            : $this->dispatch('notify', message: 'Đã xóa địa điểm checkin khỏi mục yêu thích 🗑️', type: 'info');
         $this->dispatch('favoriteUpdated');
     }
 
@@ -141,58 +76,7 @@ new class extends Component
             return $this->redirect(route('login'), navigate: true);
         }
 
-        $userId = Auth::id();
-        $place = Place::with('user')->findOrFail($placeId);
-
-        $like = PlaceLike::where('user_id', $userId)
-                         ->where('place_id', $placeId)
-                         ->first();
-
-        $actionUrl = route('place.detail', ['slug' => $place->slug]);
-
-        if ($like) {
-            if ($place->user_id && $place->user_id !== $userId) {
-                Notification::where('user_id', $place->user_id)
-                    ->where('action_url', $actionUrl)
-                    ->where('type', Notification::TYPE_INFO)
-                    ->where('content', 'like', '%' . Auth::user()->name . '%')
-                    ->delete();
-            }
-
-            $like->delete();
-        } else {
-            PlaceLike::create([
-                'user_id' => $userId,
-                'place_id' => $placeId
-            ]);
-
-            if ($place->user_id && $place->user_id !== $userId) {
-                $actorName = Auth::user()->name;
-                $postTitle = Str::limit($place->title, 25);
-
-                $recentNotification = Notification::where('user_id', $place->user_id)
-                    ->where('action_url', $actionUrl)
-                    ->where('created_at', '>=', now()->subHours(24))
-                    ->first();
-
-                if ($recentNotification) {
-                    $recentNotification->update([
-                        'content'    => "$actorName và những người khác đã thích bài viết của bạn: \"$postTitle\"",
-                        'created_at' => now(),
-                        'read_at'    => null
-                    ]);
-                } else {
-                    Notification::create([
-                        'user_id'    => $place->user_id,
-                        'title'      => 'Lượt thích mới ❤️',
-                        'content'    => "$actorName đã thích bài viết của bạn: \"$postTitle\"",
-                        'icon'       => 'fa-solid fa-heart text-rose-500',
-                        'type'       => Notification::TYPE_INFO,
-                        'action_url' => $actionUrl,
-                    ]);
-                }
-            }
-        }
+        $this->engagement->toggleLike(Auth::user(), Place::findOrFail($placeId));
     }
 
     public function setCategory($cat)
@@ -200,36 +84,12 @@ new class extends Component
         $this->category = ($this->category === $cat) ? '' : $cat;
     }
 
-    public function getCityFromCoordinates($lat, $lng)
+    public function getCityFromCoordinates(ProvinceLocator $locator, $lat, $lng)
     {
         try {
-            $response = Http::withHeaders([
-                'User-Agent' => 'CheckinNao/1.0'
-            ])->get("https://nominatim.openstreetmap.org/reverse", [
-                'lat' => $lat,
-                'lon' => $lng,
-                'format' => 'json',
-                'accept-language' => 'vi'
-            ]);
-
-            $data = $response->json();
-
-            if (isset($data['address'])) {
-                $rawProvinceName = $data['address']['state'] ?? $data['address']['city'] ?? $data['address']['province'] ?? '';
-
-                $provinces = Province::with('translations')->get();
-
-                foreach ($provinces as $province) {
-                    $provinceLabel = $province->name;
-                    $cleanProvinceLabel = str_replace(['Tỉnh ', 'Thành phố '], '', $provinceLabel);
-                    $cleanProvinceLocal = str_replace(['Tỉnh ', 'Thành phố '], '', $rawProvinceName);
-
-                    if (mb_stripos(mb_strtolower($cleanProvinceLocal), mb_strtolower($cleanProvinceLabel)) !== false) {
-                        $this->userCurrentProvince = $province->slug;
-                        session(['user_province' => $province->slug]);
-                        break;
-                    }
-                }
+            if ($province = $locator->provinceAt($lat, $lng)) {
+                $this->userCurrentProvince = $province->slug;
+                session(['user_province' => $province->slug]);
             }
         } catch (\Exception $e) {
             report($e);
