@@ -20,6 +20,8 @@ window.initBookingDatePicker = function(element, wireSetCheckin, wireSetCheckout
 
 document.addEventListener("DOMContentLoaded", function () {
     const loader = document.getElementById("global-page-loader");
+    // Các trang dùng layout khách (đăng nhập, đăng ký…) không có loader
+    if (!loader) return;
 
     // 1. Khi trang đã tải xong lần đầu -> Ẩn loader mượt mà
     window.addEventListener("load", function () {
@@ -54,6 +56,7 @@ document.addEventListener("DOMContentLoaded", function () {
 window.addEventListener("pageshow", function (event) {
     if (event.persisted) {
         const loader = document.getElementById("global-page-loader");
+        if (!loader) return;
         loader.style.opacity = "0";
         loader.style.visibility = "hidden";
     }

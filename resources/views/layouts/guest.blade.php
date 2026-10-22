@@ -9,27 +9,27 @@
 
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=figtree:400,600,800&display=swap" rel="stylesheet" />
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         @livewireStyles
         @livewireScripts
     </head>
-    <body class="font-sans antialiased h-full text-slate-200 overflow-hidden relative">
+    <body class="font-sans antialiased min-h-full text-slate-200 relative">
 
         <div class="absolute top-4 right-4 z-50 sm:top-6 sm:right-6">
             @if(app()->getLocale() == 'en')
-                <a href="{{ route('change-language', 'vi') }}"
-                   class="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-slate-700 bg-slate-900/60 text-slate-300 hover:bg-slate-800 hover:text-white transition-all duration-200 text-sm font-medium backdrop-blur-md shadow-lg shadow-black/20"
-                   title="Chuyển sang Tiếng Việt">
-                    <span class="text-base">🇻🇳</span>
-                    <span class="tracking-wider">VI</span>
+                <a href="{{ route('change-language', 'vi') }}" lang="vi" title="Chuyển sang Tiếng Việt"
+                   class="flex items-center gap-2 rounded-full bg-white/90 px-3 py-1.5 text-sm font-bold text-ink shadow-sm ring-1 ring-black/10 backdrop-blur-md transition hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">
+                    <span aria-hidden="true">🇻🇳</span> VI
                 </a>
             @else
-                <a href="{{ route('change-language', 'en') }}"
-                   class="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-slate-700 bg-slate-900/60 text-slate-300 hover:bg-slate-800 hover:text-white transition-all duration-200 text-sm font-medium backdrop-blur-md shadow-lg shadow-black/20"
-                   title="Switch to English">
-                    <span class="text-base">🇬🇧</span>
-                    <span class="tracking-wider">EN</span>
+                <a href="{{ route('change-language', 'en') }}" lang="en" title="Switch to English"
+                   class="flex items-center gap-2 rounded-full bg-white/90 px-3 py-1.5 text-sm font-bold text-ink shadow-sm ring-1 ring-black/10 backdrop-blur-md transition hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-500">
+                    <span aria-hidden="true">🇬🇧</span> EN
                 </a>
             @endif
         </div>
