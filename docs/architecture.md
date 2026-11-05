@@ -48,6 +48,7 @@ Filament (`app/Filament`) là tầng giao diện quản trị riêng; widget th�
 | Review | `ReviewService` | Gửi đánh giá khách sạn |
 | Notification | `UserNotificationService` | Hộp thư thông báo (riêng + hệ thống), đánh dấu đã đọc |
 | User | `RegistrationService`, `ProfileService` | Đăng ký (kèm khách sạn chờ duyệt), hồ sơ, avatar, ngôn ngữ, OneSignal |
+| Telegram | `Telegram/TelegramNotificationService` + `Observers/Telegram/*` | Thông báo giám sát cho quản trị viên qua queue, chỉ sau commit — xem [`TELEGRAM_NOTIFICATION.md`](../TELEGRAM_NOTIFICATION.md). Service nghiệp vụ **không** gọi Telegram; sự kiện được bắt bằng observer |
 
 ## 3. Luồng dữ liệu — ví dụ thực tế
 

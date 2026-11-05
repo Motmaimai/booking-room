@@ -22,5 +22,18 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        // Lỗi hệ thống nghiêm trọng → cảnh báo Telegram (đã gom nhóm & giới hạn tần suất). Vẫn ghi log như bình thường.
+        $exceptions->report(function (Throwable $e) {
+            if (! config('telegram.report_exceptions') || $e instanceof \App\Services\Telegram\TelegramApiException) {
+                return;
+            }
+
+            try {
+                app(\App\Services\Telegram\TelegramNotificationService::class)->send(
+                    app(\App\Services\Telegram\Messages\SystemMessages::class)->exception($e, app()->runningInConsole() ? null : request()->path())
+                );
+            } catch (Throwable) {
+                // Không để việc cảnh báo che mất lỗi gốc
+            }
+        });
     })->create();
