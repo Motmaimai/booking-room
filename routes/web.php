@@ -1,14 +1,12 @@
 <?php
 
+use App\Http\Controllers\HotelController;
+use App\Http\Controllers\LanguageController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SiteController;
-use App\Http\Controllers\HotelController;
-use App\Http\Controllers\UserController;
 use App\Http\Controllers\SitemapController;
-
+use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
-use Coderstm\PageBuilder\Facades\Page;
-use App\Http\Controllers\LanguageController;
 
 Route::get('lang/{locale}', [LanguageController::class, 'switchLang'])->name('change-language');
 
@@ -34,7 +32,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/user/notifications', [UserController::class, 'notifications'])->name('user.notifications');
 });
 
-Route::middleware(['auth','role:user'])->group(function () {
+Route::middleware(['auth', 'role:user'])->group(function () {
     Route::get('/favorites', [SiteController::class, 'favorites'])->name('user.favorites');
 
     Route::get('/hotel/booking/{id}', [HotelController::class, 'booking'])->name('hotel.booking');
@@ -65,3 +63,8 @@ Route::get('/cookies', [SiteController::class, 'cookies'])->name('site.cookies')
 Route::get('/sitemap.xml', [SitemapController::class, 'index']);
 
 require __DIR__.'/auth.php';
+
+// Tra cứu địa chỉ cho trình chọn vị trí địa điểm trong admin (chỉ người có quyền vào panel admin)
+Route::get('/admin-tools/map/geocode', \App\Http\Controllers\Admin\MapGeocodeController::class)
+    ->middleware(['auth', 'throttle:30,1'])
+    ->name('admin.map.geocode');

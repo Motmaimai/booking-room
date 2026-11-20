@@ -2,13 +2,13 @@
 
 namespace App\Filament\Resources\Places\Schemas;
 
+use App\Models\Place;
 use Filament\Infolists\Components\IconEntry;
-use Filament\Infolists\Components\TextEntry;
 use Filament\Infolists\Components\ImageEntry;
 use Filament\Infolists\Components\RepeatableEntry;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
-use App\Models\Place;
 
 class PlaceInfolist
 {
@@ -60,6 +60,22 @@ class PlaceInfolist
                         TextEntry::make('lng')
                             ->label('Kinh độ (Longitude)')
                             ->icon('heroicon-m-arrows-up-down'),
+
+                        TextEntry::make('location_state')
+                            ->label('Trạng thái vị trí')
+                            ->state(fn ($record) => \App\Filament\Resources\Places\PlaceLocationAdmin::state($record))
+                            ->formatStateUsing(fn (string $state) => \App\Filament\Resources\Places\PlaceLocationAdmin::STATES[$state][0])
+                            ->color(fn (string $state) => \App\Filament\Resources\Places\PlaceLocationAdmin::STATES[$state][1])
+                            ->badge(),
+
+                        TextEntry::make('location_source')
+                            ->label('Nguồn tọa độ')
+                            ->formatStateUsing(fn (?string $state) => ['user' => 'Người dùng (GPS / tự chọn)', 'admin' => 'Quản trị viên', 'geocoded' => 'Geocoding'][$state] ?? '—')
+                            ->placeholder('—'),
+
+                        TextEntry::make('geocode_candidate.reason')
+                            ->label('Ghi chú vị trí')
+                            ->placeholder('—'),
                     ]),
 
                 // KHỐI 3: THÔNG TIN QUẢN TRỊ (Chia làm 4 cột hàng ngang cho gọn màn hình)
