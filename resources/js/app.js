@@ -1,4 +1,5 @@
 import './bootstrap';
+import './maps/discovery-map';
 
 import flatpickr from "flatpickr";
 

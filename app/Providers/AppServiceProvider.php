@@ -9,6 +9,7 @@ use App\Models\Hotel;
 use App\Models\Itinerary;
 use App\Models\Notification;
 use App\Models\Place;
+use App\Models\PlaceImage;
 use App\Models\Review;
 use App\Models\RoomType;
 use App\Models\RoomTypePrice;
@@ -23,13 +24,19 @@ use App\Observers\Telegram\RoomTypePriceTelegramObserver;
 use App\Observers\Telegram\RoomTypeTelegramObserver;
 use App\Observers\Telegram\TransactionTelegramObserver;
 use App\Observers\Telegram\UserTelegramObserver;
+use App\Services\Map\Geocoding\Geocoder;
+use App\Services\Map\Geocoding\NominatimGeocoder;
+use App\Services\Map\MapCache;
 use App\Services\Telegram\Messages\SystemMessages;
 use App\Services\Telegram\TelegramNotificationService;
 use Illuminate\Auth\Events\Login;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Queue\Events\JobFailed;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
 
@@ -40,7 +47,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Nhà cung cấp geocoding (config/maps.php → geocoding.driver)
+        $this->app->bind(Geocoder::class, fn ($app) => match (config('maps.geocoding.driver')) {
+            default => $app->make(NominatimGeocoder::class),
+        });
     }
 
     /**
@@ -56,6 +66,20 @@ class AppServiceProvider extends ServiceProvider
         Notification::observe(NotificationObserver::class);
 
         $this->registerTelegramNotifications();
+        $this->registerMapDiscovery();
+    }
+
+    /**
+     * Bản đồ khám phá: giới hạn tần suất API công khai, làm mới cache marker khi địa điểm thay đổi.
+     */
+    private function registerMapDiscovery(): void
+    {
+        RateLimiter::for('map', fn (Request $request) => Limit::perMinute(120)->by($request->ip()));
+
+        foreach ([Place::class, PlaceImage::class] as $model) {
+            $model::saved(fn () => MapCache::bump());
+            $model::deleted(fn () => MapCache::bump());
+        }
     }
 
     /**

@@ -1,0 +1,24 @@
+{
+  "type": "FeatureCollection",
+  "metadata": {
+    "description": "Điểm neo nhãn tên hai quần đảo của Việt Nam cho bản đồ CheckinNao. Chỉ là điểm đặt nhãn, không phải ranh giới hay đường biên.",
+    "source": "OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright)",
+    "retrieved": "2026-11-20 via Nominatim (nominatim.openstreetmap.org)",
+    "features": {
+      "paracel": "OSM relation 17296617, name:vi = Quần đảo Hoàng Sa, centroid lat 16.3211814 lon 111.9789227",
+      "spratly": "OSM relation 17296618, name:vi = Quần đảo Trường Sa, representative point lat 8.7879356 lon 112.2642141"
+    }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [111.9789227, 16.3211814] },
+      "properties": { "name": "Quần đảo Hoàng Sa", "name_en": "Paracel Islands", "osm_relation": 17296617 }
+    },
+    {
+      "type": "Feature",
+      "geometry": { "type": "Point", "coordinates": [112.2642141, 8.7879356] },
+      "properties": { "name": "Quần đảo Trường Sa", "name_en": "Spratly Islands", "osm_relation": 17296618 }
+    }
+  ]
+}

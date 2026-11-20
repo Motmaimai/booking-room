@@ -31,6 +31,11 @@ class PlaceService
                 'lng' => $data['lng'] ?? null,
             ]);
 
+            if (filled($data['lat'] ?? null) && filled($data['lng'] ?? null)) {
+                // Tọa độ do người dùng tự chọn / GPS — chưa được xác minh
+                $place->forceFill(['location_source' => Place::LOCATION_SOURCE_USER])->saveQuietly();
+            }
+
             foreach (array_values($images) as $index => $image) {
                 $this->storeImage($place, $image, $index === 0);
             }

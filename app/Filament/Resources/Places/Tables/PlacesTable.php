@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\Places\Tables;
 
+use App\Filament\Resources\Places\PlaceLocationAdmin;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -62,6 +64,8 @@ class PlacesTable
                     ->searchable()
                     ->sortable(),
 
+                PlaceLocationAdmin::column(),
+
                 TextColumn::make('category.name')
                     ->label('Danh mục')
                     ->badge()
@@ -100,9 +104,17 @@ class PlacesTable
                     ->label('Trạng thái duyệt')
                     ->trueLabel('Đã duyệt')
                     ->falseLabel('Chờ duyệt'),
+                PlaceLocationAdmin::filter(),
             ])
             ->recordActions([
                 ViewAction::make()->label('Xem'),
+
+                ActionGroup::make([
+                    PlaceLocationAdmin::editAction(),
+                    PlaceLocationAdmin::suggestAction(),
+                    PlaceLocationAdmin::acceptSuggestionAction(),
+                    PlaceLocationAdmin::verifyAction(),
+                ])->label('Vị trí')->icon('heroicon-m-map-pin')->button()->size('sm')->color('gray'),
 
                 // NÚT DUYỆT / BLOCK NHANH Ở ĐÂY BRO NHÉ
                 Action::make('toggle_publish')
@@ -149,6 +161,7 @@ class PlacesTable
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
+                    PlaceLocationAdmin::bulkGeocodeAction(),
                     DeleteBulkAction::make()->label('Xóa hàng loạt'),
                 ])->label('Thao tác hàng loạt'),
             ]);

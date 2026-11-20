@@ -16,6 +16,27 @@ class Place extends Model
         'address', 'province_id', 'lat', 'lng', 'category_id', 'is_published'
     ];
 
+    /** Nguồn tọa độ */
+    public const LOCATION_SOURCE_USER = 'user';
+
+    public const LOCATION_SOURCE_ADMIN = 'admin';
+
+    public const LOCATION_SOURCE_GEOCODED = 'geocoded';
+
+    /** Trạng thái tọa độ (null: chưa kiểm tra) */
+    public const LOCATION_VERIFIED = 'verified';       // quản trị viên đã xác minh — không bao giờ bị ghi đè tự động
+
+    public const LOCATION_AUTO = 'auto';               // geocoding tự lưu (độ tin cậy đạt ngưỡng), chưa xác minh
+
+    public const LOCATION_NEEDS_REVIEW = 'needs_review'; // có ứng viên, chờ xác nhận / tọa độ bất thường
+
+    public const LOCATION_FAILED = 'failed';           // geocoding không tìm được vị trí đủ tin cậy
+
+    protected $casts = [
+        'geocode_candidate' => 'array',
+        'location_checked_at' => 'datetime',
+    ];
+
     protected static function boot()
     {
         parent::boot();

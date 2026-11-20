@@ -173,9 +173,10 @@
         </section>
     </div>
 
-    {{-- ============ 03 · BƯU THIẾP & 04 · BỘ SƯU TẬP ============ --}}
-    <div class="ck-paper -mx-4 md:mx-0 px-4 md:px-6 lg:px-8 pt-14 md:pt-20">
-        <livewire:new-places />
+    {{-- ============ 03 · BẢN ĐỒ CHECK-IN & 04 · BỘ SƯU TẬP ============ --}}
+    {{-- Bản đồ thay cho danh sách bưu thiếp địa điểm (component livewire:new-places vẫn được giữ lại) --}}
+    <div class="ck-paper -mx-4 md:mx-0 px-4 md:px-6 lg:px-8 pt-14 md:pt-20 pb-14 md:pb-20">
+        <x-discovery.map />
     </div>
 
     <div class="-mx-4 md:mx-0 bg-white">

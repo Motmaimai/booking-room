@@ -65,3 +65,8 @@ Route::get('/cookies', [SiteController::class, 'cookies'])->name('site.cookies')
 Route::get('/sitemap.xml', [SitemapController::class, 'index']);
 
 require __DIR__.'/auth.php';
+
+// Tra cứu địa chỉ cho trình chọn vị trí địa điểm trong admin (chỉ người có quyền vào panel admin)
+Route::get('/admin-tools/map/geocode', \App\Http\Controllers\Admin\MapGeocodeController::class)
+    ->middleware(['auth', 'throttle:30,1'])
+    ->name('admin.map.geocode');
