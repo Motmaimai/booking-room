@@ -41,6 +41,9 @@ liệu này.
 ### Website công khai
 
 -   Trang chủ, nội dung và địa điểm nổi bật
+-   Bản đồ khám phá địa điểm check-in trên trang chủ (MapLibre + OpenFreeMap,
+    tải theo khung nhìn, lọc theo tỉnh / danh mục, "Gần tôi"); quản trị tọa
+    độ và geocoding trong admin. Xem `docs/interactive-map.md`.
 -   Danh sách và chi tiết khách sạn
 -   Danh sách và chi tiết địa điểm
 -   Khám phá hành trình du lịch
@@ -199,7 +202,8 @@ khi đã cấu hình đúng database và hiểu tác động lên môi trường
 tại. - Nếu dự án có seeders, storage link, queue hoặc các bước cài đặt
 riêng, hãy làm theo hướng dẫn thực tế trong repository. - Nếu
 `npm run build` không tồn tại, kiểm tra `package.json` thay vì tự tạo
-script không cần thiết.
+script không cần thiết. - Bổ sung tọa độ cho địa điểm cần worker cho queue `geocoding`
+(`php artisan queue:work --queue=geocoding`), xem `docs/interactive-map.md`.
 
 ## Kiểm thử và chất lượng code
 

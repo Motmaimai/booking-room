@@ -2,23 +2,25 @@
 
 namespace App\Filament\Resources\Places;
 
+use App\Filament\Resources\Places\Pages\CreatePlace;
+use App\Filament\Resources\Places\Pages\EditPlace;
 use App\Filament\Resources\Places\Pages\ListPlaces;
 use App\Filament\Resources\Places\Pages\ViewPlace;
 use App\Filament\Resources\Places\Schemas\PlaceInfolist;
 use App\Filament\Resources\Places\Tables\PlacesTable;
 use App\Models\Place;
 use BackedEnum;
+use UnitEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
-use UnitEnum;
 
 class PlaceResource extends Resource
 {
     protected static ?string $model = Place::class;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Cộng đồng check-in';
+    protected static string | UnitEnum | null $navigationGroup = 'Cộng đồng check-in';
 
     protected static ?int $navigationSort = 1;
 

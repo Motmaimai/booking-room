@@ -2,18 +2,18 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
+use Illuminate\Database\Eloquent\Concerns\HasUlids;
 
 class Place extends Model
 {
     use HasFactory, HasUlids;
 
     protected $fillable = [
-        'user_id', 'title', 'slug', 'description', 'views',
-        'address', 'province_id', 'lat', 'lng', 'category_id', 'is_published',
+        'user_id', 'title', 'slug', 'description','views',
+        'address', 'province_id', 'lat', 'lng', 'category_id', 'is_published'
     ];
 
     /** Nguồn tọa độ */
@@ -41,7 +41,7 @@ class Place extends Model
     {
         parent::boot();
         static::creating(function ($place) {
-            $place->slug = Str::slug($place->title).'-'.rand(1000, 9999);
+            $place->slug = Str::slug($place->title) . '-' . rand(1000, 9999);
         });
     }
 
@@ -77,10 +77,7 @@ class Place extends Model
 
     public function isLikedBy($user)
     {
-        if (! $user) {
-            return false;
-        }
-
+        if (!$user) return false;
         return $this->likes()->where('user_id', $user->id)->exists();
     }
 
@@ -96,10 +93,7 @@ class Place extends Model
 
     public function isFavoritedBy($user)
     {
-        if (! $user) {
-            return false;
-        }
-
+        if (!$user) return false;
         return $this->favoritePlaces()->where('user_id', $user->id)->exists();
     }
 }

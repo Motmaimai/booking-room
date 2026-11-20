@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 // Bản đồ khám phá địa điểm trên trang chủ (dữ liệu công khai, chỉ đọc)
