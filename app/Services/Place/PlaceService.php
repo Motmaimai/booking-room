@@ -3,10 +3,11 @@
 namespace App\Services\Place;
 
 use App\Models\Place;
-use App\Models\PlaceImage;
 use App\Models\User;
+use App\Services\Media\ImageUploadService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Vòng đời bài check-in địa điểm của người dùng: đăng, sửa, quản lý ảnh, xoá.
@@ -16,13 +17,22 @@ class PlaceService
 {
     private const EDITABLE = ['title', 'description', 'address', 'province_id', 'category_id'];
 
+    public const MAX_IMAGES = 5;
+
+    public function __construct(private ImageUploadService $uploads) {}
+
     /**
      * @param  array{title: string, description?: ?string, address: string, province_id: string, category_id: string, lat?: mixed, lng?: mixed}  $data
      * @param  array<int, UploadedFile>  $images  Ảnh đầu tiên được dùng làm ảnh đại diện.
      */
     public function create(User $author, array $data, array $images): Place
     {
-        return DB::transaction(function () use ($author, $data, $images) {
+        if (count($images) < 1) {
+            throw ValidationException::withMessages(['images' => __('Choose at least one image.')]);
+        }
+        $uploads = $this->checkinUploads($images, 'images');
+
+        return $this->uploads->persist($uploads, fn (array $paths) => DB::transaction(function () use ($author, $data, $paths) {
             $place = Place::create([
                 'user_id' => $author->id,
                 ...array_intersect_key($data, array_flip(self::EDITABLE)),
@@ -36,12 +46,12 @@ class PlaceService
                 $place->forceFill(['location_source' => Place::LOCATION_SOURCE_USER])->saveQuietly();
             }
 
-            foreach (array_values($images) as $index => $image) {
-                $this->storeImage($place, $image, $index === 0);
+            foreach ($paths as $index => $path) {
+                $place->images()->create(['image' => $path, 'is_primary' => $index === 0]);
             }
 
             return $place;
-        });
+        }));
     }
 
     /**
@@ -50,15 +60,22 @@ class PlaceService
      */
     public function update(Place $place, array $data, array $newImages = []): Place
     {
-        return DB::transaction(function () use ($place, $data, $newImages) {
+        $uploads = $this->checkinUploads($newImages, 'newImages');
+
+        return $this->uploads->persist($uploads, fn (array $paths) => DB::transaction(function () use ($place, $data, $paths) {
+            Place::whereKey($place->getKey())->lockForUpdate()->firstOrFail();
+            if ($paths && $place->images()->count() + count($paths) > self::MAX_IMAGES) {
+                throw ValidationException::withMessages(['newImages' => __('A check-in can have at most :count images.', ['count' => self::MAX_IMAGES])]);
+            }
+
             $place->update(array_intersect_key($data, array_flip(self::EDITABLE)));
 
-            foreach ($newImages as $image) {
-                $this->storeImage($place, $image, false);
+            foreach ($paths as $path) {
+                $place->images()->create(['image' => $path, 'is_primary' => false]);
             }
 
             return $place;
-        });
+        }));
     }
 
     public function setPrimaryImage(Place $place, string $imageId): void
@@ -73,23 +90,50 @@ class PlaceService
 
     public function deleteImage(Place $place, string $imageId): void
     {
-        $place->images()->whereKey($imageId)->delete();
+        $path = DB::transaction(function () use ($place, $imageId) {
+            Place::whereKey($place->getKey())->lockForUpdate()->firstOrFail();
+            $image = $place->images()->whereKey($imageId)->first();
+            $image?->delete();
+
+            return $image?->image;
+        });
+
+        $this->removeManagedImages(array_filter([$path]));
     }
 
     public function delete(Place $place): void
     {
-        DB::transaction(function () use ($place) {
+        $paths = DB::transaction(function () use ($place) {
+            Place::whereKey($place->getKey())->lockForUpdate()->firstOrFail();
+            $paths = $place->images()->pluck('image')->all();
             $place->images()->delete();
             $place->delete();
+
+            return $paths;
         });
+        $this->removeManagedImages($paths);
     }
 
-    private function storeImage(Place $place, UploadedFile $file, bool $primary): PlaceImage
+    private function removeManagedImages(array $paths): void
     {
-        return PlaceImage::create([
-            'place_id' => $place->id,
-            'image' => $file->store('places', 'public'),
-            'is_primary' => $primary,
-        ]);
+        foreach (array_unique($paths) as $path) {
+            if (preg_match('~^places/v1v?-[a-f0-9-]{36}\.[a-z]+$~D', $path)) {
+                $this->uploads->removeUnreferenced($path, 'places');
+            }
+        }
+    }
+
+    private function checkinUploads(array $files, string $field): array
+    {
+        if (count($files) > self::MAX_IMAGES) {
+            throw ValidationException::withMessages([$field => __('A check-in can have at most :count images.', ['count' => self::MAX_IMAGES])]);
+        }
+
+        $uploads = [];
+        foreach ($files as $index => $file) {
+            $uploads[] = [$file, 'checkin', "$field.$index"];
+        }
+
+        return $uploads;
     }
 }

@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests;
 
+use App\Services\Media\ImageUploadService;
+
 use App\Models\User;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -28,8 +30,8 @@ class ProfileUpdateRequest extends FormRequest
             ],
             'phone' => ['nullable', 'string', 'max:20'],
             'bio' => ['nullable', 'string', 'max:500'],
-            'avatar' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,svg', 'max:2048'],
-            'cover_photo' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'max:5120'],
+            'avatar' => [...ImageUploadService::rules('avatar', required: false), 'mimes:jpeg,png,gif'],
+            'cover_photo' => [...ImageUploadService::rules('cover', required: false), 'mimes:jpeg,png,gif,webp'],
         ];
     }
 }

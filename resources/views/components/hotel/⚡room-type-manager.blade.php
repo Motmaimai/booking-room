@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\DB;
 use Livewire\WithFileUploads;
 use App\Services\Hotel\RoomTypeService;
+use App\Services\Media\ImageUploadService;
 
 new class extends Component
 {
@@ -88,6 +89,7 @@ new class extends Component
     public function removeImage($roomIndex, $imageIndex, $imageId = null)
     {
         if ($imageId) {
+            $this->authorizeHotel();
             $this->roomTypeService->deleteImage($this->hotel, (string) $imageId);
         }
 
@@ -97,11 +99,12 @@ new class extends Component
 
     public function save()
     {
+        $this->authorizeHotel();
         $this->validate(
             [
                 'roomTypes.*.name'       => 'required|string|max:255',
                 'roomTypes.*.base_price' => 'required|numeric|min:0',
-                'newImages.*.*'          => 'nullable|image|max:2048', // Max 2MB/ảnh
+                'newImages.*.*'          => ImageUploadService::rules('room'),
             ],
             [
                 'roomTypes.*.name.required'       => __('60516ce1-d62c-4768-a98c-5ef660b2b580'),
@@ -126,6 +129,7 @@ new class extends Component
 
     public function setPrimaryImage($roomIndex, $imageId)
     {
+        $this->authorizeHotel();
         $roomTypeId = $this->roomTypes[$roomIndex]['id'];
 
         if (!$roomTypeId) return;
@@ -134,6 +138,11 @@ new class extends Component
 
         $this->loadRoomTypes();
         $this->dispatch('notify', message: __('f1bfb598-b647-4ae4-b66b-e87d6542ae3e'), type: 'success');
+    }
+
+    private function authorizeHotel(): void
+    {
+        abort_unless(auth()->check() && $this->hotel->owner_id === auth()->id(), 403);
     }
 
     public function saveNewAmenityToRoom($index)

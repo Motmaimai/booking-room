@@ -167,7 +167,16 @@ new class extends Component {
                                     <span class="ck-pin {{ $pinTones[$index % count($pinTones)] }}" aria-hidden="true"></span>
                                     <span class="relative block aspect-square overflow-hidden bg-paper-200">
                                         <span class="absolute inset-0 flex items-center justify-center text-ink/20" aria-hidden="true"><i class="fa-regular fa-image text-3xl"></i></span>
-                                        <img src="{{ Storage::url($image->image) }}" alt="" loading="{{ $index < 3 ? 'eager' : 'lazy' }}" onerror="this.remove()"
+                                        @php
+                                            $smallImage = \App\Services\Media\ImageUploadService::variantPath($image->image, 320);
+                                            $mediumImage = \App\Services\Media\ImageUploadService::variantPath($image->image, 768);
+                                        @endphp
+                                        <img src="{{ \App\Services\Media\ImageUploadService::publicUrl($mediumImage) }}" alt="" loading="{{ $index === 0 ? 'eager' : 'lazy' }}" decoding="async"
+                                             @if($index === 0) fetchpriority="high" @endif
+                                             @if($mediumImage !== $image->image)
+                                                 srcset="{{ \App\Services\Media\ImageUploadService::publicUrl($smallImage) }} 320w, {{ \App\Services\Media\ImageUploadService::publicUrl($mediumImage) }} 768w"
+                                                 sizes="(min-width: 1024px) 23vw, 33vw"
+                                             @endif
                                              class="relative h-full w-full object-cover transition-transform duration-700 group-hover:scale-105">
                                     </span>
                                     <span class="absolute inset-x-2 bottom-1.5 sm:bottom-2 flex items-center justify-between gap-2 font-hand text-ink/70 {{ $index === 0 ? 'text-2xl sm:text-3xl' : 'text-lg sm:text-xl' }}">

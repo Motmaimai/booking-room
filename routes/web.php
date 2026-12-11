@@ -16,6 +16,7 @@ Route::get('/', [SiteController::class, 'home'])->name('home');
 
 Route::get('/hotels', [SiteController::class, 'hotels'])->name('hotel.index');
 Route::get('/places', [SiteController::class, 'places'])->name('place.index');
+Route::view('/places/map', 'site.places-map')->name('place.map');
 Route::get('/itineraries', [SiteController::class, 'itineraries'])->name('itinerary.index');
 Route::get('/itinerary/{slug}', [SiteController::class, 'itineraryDetail'])->name('itinerary.detail');
 

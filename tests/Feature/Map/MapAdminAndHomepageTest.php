@@ -26,6 +26,19 @@ class MapAdminAndHomepageTest extends TestCase
 
     // ------------------------------------------------------------------ Trang chủ
 
+    public function test_dedicated_map_renders_searchable_province_filter(): void
+    {
+        $this->get(route('place.map'))
+            ->assertOk()
+            ->assertSee('discoveryMap(', false)
+            ->assertSee('role="combobox"', false)
+            ->assertSee('role="listbox"', false)
+            ->assertSee(route('place.index'), false)
+            ->assertSee(route('home'), false)
+            ->assertDontSee('global-page-loader', false)
+            ->assertDontSee('footer-title', false);
+    }
+
     public function test_homepage_renders_map_instead_of_place_list_and_reports_missing_locations(): void
     {
         $this->place();

@@ -7,6 +7,7 @@ use App\Models\ReviewImage;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Livewire\WithFileUploads;
+use App\Services\Media\ImageUploadService;
 use App\Services\Review\ReviewService;
 
 new class extends Component {
@@ -51,7 +52,7 @@ new class extends Component {
                 'service'     => 'required|integer|min:1|max:5',
                 'location'    => 'required|integer|min:1|max:5',
                 'value'       => 'required|integer|min:1|max:5',
-                'photos.*'    => 'nullable|image|max:2048',
+                'photos.*'    => ImageUploadService::rules('review'),
             ],
             [
                 'rating.required'      => __('21ac9075-6600-4a55-b767-adb3596c5a55'),

@@ -17,7 +17,10 @@ use Illuminate\View\View;
  */
 class Map extends Component
 {
-    public function __construct(private readonly CoordinateValidator $coordinates) {}
+    public function __construct(
+        private readonly CoordinateValidator $coordinates,
+        public readonly bool $explorer = false,
+    ) {}
 
     public function render(): View
     {
@@ -45,6 +48,7 @@ class Map extends Component
                 'provinces' => $provinces,
                 'categories' => $categories,
                 'initialProvinceId' => $initialProvince['id'] ?? null,
+                'explorer' => $this->explorer,
             ],
             'counts' => $this->counts(),
         ]);

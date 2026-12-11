@@ -1,6 +1,7 @@
 <?php
 use Livewire\Component;
 use Livewire\WithFileUploads;
+use App\Services\Media\ImageUploadService;
 use App\Models\Place;
 use App\Models\Itinerary;
 use App\Models\PlaceLike;
@@ -89,7 +90,7 @@ new class extends Component {
     {
         $this->validate(
             [
-                'avatar' => 'image|max:2048|mimes:jpeg,png,jpg,webp',
+                'avatar' => [...ImageUploadService::rules('avatar'), 'mimes:jpeg,png,webp'],
             ],
             [
                 'avatar.image' => __('3d79c74e-0cc7-445e-8ff7-0c235acf4330'),
@@ -107,7 +108,7 @@ new class extends Component {
     {
         $this->validate(
             [
-                'coverPhoto' => 'image|max:5120|mimes:jpeg,png,jpg,webp', // Tối đa 5MB
+                'coverPhoto' => [...ImageUploadService::rules('cover'), 'mimes:jpeg,png,webp'],
             ],
             [
                 'coverPhoto.image' => __('7a36ce5f-6903-4bdb-be3c-11051f7613f0'),
@@ -256,10 +257,11 @@ new class extends Component {
                 </div>
             </div>
 
-            @if($errors->has('avatar') || $errors->has('coverPhoto'))
+            @if($errors->hasAny(['avatar', 'coverPhoto', 'cover_photo']))
                 <div role="alert" class="mt-4 space-y-1 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-xs font-semibold text-rose-700">
                     @error('avatar') <p><i class="fa-solid fa-triangle-exclamation mr-1" aria-hidden="true"></i>{{ $message }}</p> @enderror
                     @error('coverPhoto') <p><i class="fa-solid fa-triangle-exclamation mr-1" aria-hidden="true"></i>{{ $message }}</p> @enderror
+                    @error('cover_photo') <p><i class="fa-solid fa-triangle-exclamation mr-1" aria-hidden="true"></i>{{ $message }}</p> @enderror
                 </div>
             @endif
 

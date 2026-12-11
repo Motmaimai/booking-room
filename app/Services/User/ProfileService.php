@@ -3,15 +3,15 @@
 namespace App\Services\User;
 
 use App\Models\User;
+use App\Services\Media\ImageUploadService;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * Hồ sơ cá nhân: thông tin cơ bản, ảnh đại diện, ảnh bìa, ngôn ngữ, thiết bị nhận thông báo đẩy.
  */
 class ProfileService
 {
-    private const DISK = 'public';
+    public function __construct(private ImageUploadService $uploads) {}
 
     /**
      * Cập nhật thông tin; đổi email sẽ yêu cầu xác thực lại.
@@ -20,21 +20,27 @@ class ProfileService
      */
     public function update(User $user, array $data, ?UploadedFile $avatar = null, ?UploadedFile $coverPhoto = null): User
     {
-        $user->fill(array_intersect_key($data, array_flip(['name', 'email', 'phone', 'bio'])));
-
+        $uploads = [];
         if ($avatar) {
-            $user->avatar = $this->replaceFile($user->avatar, $avatar, 'avatars');
+            $uploads['avatar'] = [$avatar, 'avatar', 'avatar'];
         }
 
         if ($coverPhoto) {
-            $user->cover_photo = $this->replaceFile($user->cover_photo, $coverPhoto, 'covers');
+            $uploads['cover_photo'] = [$coverPhoto, 'cover', 'cover_photo'];
         }
 
-        if ($user->isDirty('email')) {
-            $user->email_verified_at = null;
+        $oldPaths = array_intersect_key($user->getAttributes(), $uploads);
+        $this->uploads->persist($uploads, function (array $paths) use ($user, $data) {
+            $user->fill(array_intersect_key($data, array_flip(['name', 'email', 'phone', 'bio'])));
+            $user->forceFill($paths);
+            if ($user->isDirty('email')) {
+                $user->email_verified_at = null;
+            }
+            $user->save();
+        });
+        foreach (array_filter($oldPaths) as $field => $path) {
+            $this->uploads->removeUnreferenced($path, $field === 'avatar' ? 'avatars' : 'covers');
         }
-
-        $user->save();
 
         return $user;
     }
@@ -55,8 +61,9 @@ class ProfileService
             return;
         }
 
-        $this->deleteFile($user->avatar);
+        $path = $user->avatar;
         $user->update(['avatar' => null]);
+        $this->uploads->removeUnreferenced($path, 'avatars');
     }
 
     public function setLocale(?User $user, string $locale): void
@@ -67,21 +74,5 @@ class ProfileService
     public function setPushSubscription(User $user, string $oneSignalId): void
     {
         $user->update(['onesignal_id' => $oneSignalId]);
-    }
-
-    private function replaceFile(?string $oldPath, UploadedFile $file, string $directory): string
-    {
-        if ($oldPath) {
-            $this->deleteFile($oldPath);
-        }
-
-        return $file->store($directory, self::DISK);
-    }
-
-    private function deleteFile(string $path): void
-    {
-        if (Storage::disk(self::DISK)->exists($path)) {
-            Storage::disk(self::DISK)->delete($path);
-        }
     }
 }

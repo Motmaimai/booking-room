@@ -3,6 +3,7 @@
 use Livewire\Component;
 use App\Models\Itinerary;
 use App\Services\Itinerary\ItineraryService;
+use App\Services\Media\ImageUploadService;
 use Livewire\WithFileUploads;
 use Livewire\Attributes\On;
 
@@ -29,7 +30,14 @@ new class extends Component
         $this->authorize('update', $itinerary);
 
         $this->selectedItinerary = $itinerary->toArray();
+        foreach ($this->selectedItinerary['days'] as &$day) {
+            foreach (array_keys($day['activities'] ?? []) as $index) {
+                unset($day['activities'][$index]['thumbnail_upload']);
+            }
+        }
+        unset($day);
         $this->showModal = true;
+        $this->resetValidation();
     }
 
     public function closeModal()
@@ -76,10 +84,11 @@ new class extends Component
         if ($this->tempActivityUpload) {
             $files = is_array($this->tempActivityUpload) ? $this->tempActivityUpload : [$this->tempActivityUpload];
 
-            $this->selectedItinerary['days'][$dayIndex]['activities'][$actIndex]['thumbnail'] = $this->itineraries->storeActivityImages($files);
+            $itinerary = Itinerary::findOrFail($this->selectedItinerary['id']);
+            $this->authorize('update', $itinerary);
+            $this->selectedItinerary['days'][$dayIndex]['activities'][$actIndex]['thumbnail_upload'] = $files;
 
             $this->tempActivityUpload = null;
-            $this->dispatch('notify', message: 'Đã tải ảnh lên!');
         }
     }
 
@@ -87,6 +96,10 @@ new class extends Component
     {
         $itinerary = Itinerary::findOrFail($this->selectedItinerary['id']);
         $this->authorize('update', $itinerary);
+        $this->validate([
+            'tempThumbnail' => ImageUploadService::rules('itinerary_cover', required: false),
+            'selectedItinerary.days.*.activities.*.thumbnail_upload.*' => ImageUploadService::rules('itinerary_activity'),
+        ]);
 
         $this->itineraries->update(
             $itinerary,
@@ -211,7 +224,7 @@ new class extends Component
 
                                                 <div class="flex gap-2 flex-wrap">
                                                     @php
-                                                        $thumbnails = $activity['thumbnail'] ?? [];
+                                                        $thumbnails = $activity['thumbnail_upload'] ?? $activity['thumbnail'] ?? [];
                                                     @endphp
                                                     @if(!empty($thumbnails) && is_array($thumbnails))
                                                         @foreach($thumbnails as $item)

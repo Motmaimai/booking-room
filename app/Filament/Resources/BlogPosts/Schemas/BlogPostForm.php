@@ -6,6 +6,7 @@ use Filament\Schemas\Schema;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\FileUpload;
+use App\Services\Media\ImageUploadService;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\DatePicker;
@@ -66,6 +67,8 @@ class BlogPostForm
                         ->columnSpanFull(),
 
                     RichEditor::make('content')
+                        ->saveUploadedFileAttachmentUsing(fn (RichEditor $component, $file) => app(ImageUploadService::class)
+                            ->storeAttachment($file, $component->getStatePath(), $component->getFileAttachmentsDiskName(), $component->getFileAttachmentsDirectory(), $component->getFileAttachmentsVisibility()))
                         ->label('Nội dung')
                         ->required()
                         ->columnSpanFull(),
@@ -97,6 +100,9 @@ class BlogPostForm
                         ->image()
                         ->directory('blog-posts')
                         ->disk('public')
+                        ->maxSize(config('image.profiles.banner.kib'))
+                        ->saveUploadedFileUsing(fn (FileUpload $component, $file) => app(ImageUploadService::class)
+                            ->store($file, 'banner', $component->getStatePath(), $component->getDiskName(), $component->getDirectory(), $component->getVisibility()))
                         ->imageEditor()
                         ->multiple(false)
                         ->nullable()

@@ -97,4 +97,22 @@ class PlaceAndItineraryServiceTest extends TestCase
         $this->assertSame(0, Itinerary::count());
         $this->assertSame(0, ItineraryDay::count());
     }
+
+    public function test_removing_a_checkin_image_keeps_a_file_referenced_by_an_itinerary(): void
+    {
+        $author = User::factory()->create();
+        $place = $this->makePlace($author);
+        $places = app(PlaceService::class);
+        $places->update($place, [], [UploadedFile::fake()->image('shared.jpg')]);
+        $image = $place->images()->sole();
+        app(ItineraryService::class)->create($author, ['title' => 'Shared photos'], [[
+            'title' => 'First day',
+            'activities' => [['thumbnail' => [$image->image]]],
+        ]]);
+
+        $places->deleteImage($place, $image->id);
+
+        $this->assertModelMissing($image);
+        Storage::disk('public')->assertExists($image->image);
+    }
 }

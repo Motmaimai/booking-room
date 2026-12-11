@@ -91,6 +91,8 @@ new class extends Component
     $likesCount = $item->likes()->count();
     $commentsOpen = in_array($item->id, $activeCommentsForPlace);
     $coverImage = $item->images->first();
+    $smallCover = $coverImage ? \App\Services\Media\ImageUploadService::variantPath($coverImage->image, 320) : null;
+    $mediumCover = $coverImage ? \App\Services\Media\ImageUploadService::variantPath($coverImage->image, 768) : null;
 @endphp
 
 <article class="group/card rounded-[1.75rem] bg-white p-2.5 shadow-[0_18px_40px_-24px_rgba(20,33,61,0.4)] ring-1 ring-ink/5 transition-shadow duration-300 hover:shadow-[0_24px_50px_-22px_rgba(20,33,61,0.5)]">
@@ -99,7 +101,11 @@ new class extends Component
     <div class="relative">
         <a href="{{ route('place.detail', $item->slug) }}" class="ck-focus block overflow-hidden rounded-[1.3rem] bg-paper-200 aspect-[4/3]">
             @if($coverImage)
-                <img src="{{ asset('storage/' . $coverImage->image) }}" alt="{{ $item->title }}" loading="lazy"
+                <img src="{{ \App\Services\Media\ImageUploadService::publicUrl($mediumCover) }}" alt="{{ $item->title }}" loading="lazy" decoding="async"
+                     @if($mediumCover !== $coverImage->image)
+                         srcset="{{ \App\Services\Media\ImageUploadService::publicUrl($smallCover) }} 320w, {{ \App\Services\Media\ImageUploadService::publicUrl($mediumCover) }} 768w"
+                         sizes="(min-width: 1280px) 25vw, (min-width: 640px) 50vw, 100vw"
+                     @endif
                      class="h-full w-full object-cover transition-transform duration-700 group-hover/card:scale-105">
             @else
                 <span class="flex h-full w-full items-center justify-center text-ink/25">

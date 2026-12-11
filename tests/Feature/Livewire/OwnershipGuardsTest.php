@@ -5,6 +5,8 @@ namespace Tests\Feature\Livewire;
 use App\Models\PlaceImage;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Tests\Concerns\CreatesDomainData;
 use Tests\TestCase;
@@ -66,5 +68,37 @@ class OwnershipGuardsTest extends TestCase
             ->test('common.itinerary-edit-modal')
             ->call('openModal', $itinerary->id)
             ->assertForbidden();
+    }
+
+    public function test_checkin_create_and_edit_enforce_the_same_album_limit(): void
+    {
+        Storage::fake('public');
+        $owner = User::factory()->create();
+        $province = \App\Models\Province::forceCreate(['slug' => 'da-nang']);
+        $category = \App\Models\Category::forceCreate(['slug' => 'bien']);
+        $category->translations()->create(['locale' => 'vi', 'name' => 'Biển']);
+        $photos = [];
+        for ($index = 0; $index < 5; $index++) {
+            $photos[] = UploadedFile::fake()->image("photo-$index.jpg");
+        }
+
+        Livewire::actingAs($owner)->test('user.place-create')
+            ->set('title', 'Địa điểm mới')
+            ->set('address', 'Đà Nẵng')
+            ->set('province_id', $province->id)
+            ->set('category_id', $category->id)
+            ->set('images', $photos)
+            ->call('save')
+            ->assertRedirect('/places');
+
+        $place = \App\Models\Place::where('user_id', $owner->id)->sole();
+        Livewire::actingAs($owner)->test('common.place-edit-modal')
+            ->call('openModal', $place->id)
+            ->set('newImages', [UploadedFile::fake()->image('extra.jpg')])
+            ->call('updatePlace')
+            ->assertHasErrors('newImages');
+
+        $this->assertSame(5, $place->images()->count());
+        $this->assertCount(5, Storage::disk('public')->allFiles('places'));
     }
 }

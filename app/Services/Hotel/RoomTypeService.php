@@ -6,9 +6,9 @@ use App\Models\Amenity;
 use App\Models\Hotel;
 use App\Models\RoomType;
 use App\Models\RoomTypeImage;
+use App\Services\Media\ImageUploadService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * Hạng phòng của khách sạn: thông tin, giá theo thứ trong tuần, tiện ích, ảnh.
@@ -21,6 +21,8 @@ class RoomTypeService
         'bathrooms', 'base_price', 'quantity', 'room_size', 'is_active',
     ];
 
+    public function __construct(private ImageUploadService $uploads) {}
+
     /**
      * Lưu toàn bộ danh sách hạng phòng từ form quản lý.
      *
@@ -29,7 +31,20 @@ class RoomTypeService
      */
     public function saveAll(Hotel $hotel, array $roomTypes, array $newImages = []): void
     {
-        DB::transaction(function () use ($hotel, $roomTypes, $newImages) {
+        $uploads = [];
+        foreach (array_keys($roomTypes) as $index) {
+            foreach ($newImages[$index] ?? [] as $imageIndex => $file) {
+                $uploads["$index.$imageIndex"] = [$file, 'room', "newImages.$index.$imageIndex"];
+            }
+        }
+
+        $this->uploads->persist($uploads, fn (array $paths) => DB::transaction(function () use ($hotel, $roomTypes, $paths) {
+            Hotel::whereKey($hotel->getKey())->lockForUpdate()->firstOrFail();
+            $roomPaths = [];
+            foreach ($paths as $key => $path) {
+                [$index] = explode('.', $key, 2);
+                $roomPaths[$index][] = $path;
+            }
             foreach ($roomTypes as $index => $data) {
                 $attributes = array_intersect_key($data, array_flip(self::EDITABLE));
 
@@ -41,10 +56,13 @@ class RoomTypeService
                 }
 
                 $this->syncAmenities($roomType, $data['amenities'] ?? []);
-                $this->storeImages($roomType, $newImages[$index] ?? []);
+                $sort = $roomType->images()->count();
+                foreach ($roomPaths[$index] ?? [] as $path) {
+                    $roomType->images()->create(['image' => $path, 'sort_order' => $sort++]);
+                }
                 $this->syncWeeklyPrices($roomType, $data['prices'] ?? []);
             }
-        });
+        }));
     }
 
     public function setPrimaryImage(Hotel $hotel, string $roomTypeId, string $imageId): void
@@ -68,8 +86,8 @@ class RoomTypeService
             return;
         }
 
-        Storage::disk('public')->delete($image->image);
         $image->delete();
+        $this->uploads->removeUnreferenced($image->image, 'room-types');
     }
 
     /**
@@ -88,19 +106,6 @@ class RoomTypeService
         $ids = collect($amenities)->pluck('id')->filter()->all();
 
         $roomType->amenities()->sync(Amenity::whereKey($ids)->pluck('id')->all());
-    }
-
-    /**
-     * @param  array<int, UploadedFile>  $files
-     */
-    private function storeImages(RoomType $roomType, array $files): void
-    {
-        foreach ($files as $file) {
-            $roomType->images()->create([
-                'image' => $file->store('room-types', 'public'),
-                'sort_order' => $roomType->images()->count(),
-            ]);
-        }
     }
 
     /**

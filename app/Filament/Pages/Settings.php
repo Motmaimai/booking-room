@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Support\Arr;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
+use App\Services\Media\ImageUploadService;
 use BackedEnum;
 use UnitEnum;
 
@@ -120,6 +121,9 @@ class Settings extends Page implements HasForms
                                     ->imageEditor()
                                     ->directory('settings')
                                     ->disk('public')
+                                    ->maxSize(config('image.profiles.logo.kib'))
+                                    ->saveUploadedFileUsing(fn (FileUpload $component, $file) => app(ImageUploadService::class)
+                                        ->store($file, 'logo', $component->getStatePath(), $component->getDiskName(), $component->getDirectory(), $component->getVisibility()))
                                     ->columnSpan(2)
                                     ->multiple(false),
 
@@ -230,13 +234,13 @@ class Settings extends Page implements HasForms
         // CHỖ NÀY QUAN TRỌNG: Nếu logo là file mới upload (Object TemporaryUploadedFile)
         if ($logoValue instanceof TemporaryUploadedFile) {
             // Gọi hàm store() của Filament để lưu file vào disk public, thư mục settings
-            $logoValue = $logoValue->store('settings', 'public');
+            $logoValue = app(ImageUploadService::class)->store($logoValue, 'logo', 'data.logo');
         }
         // Nếu Filament ném về dạng mảng chứa Object file tạm
         elseif (is_array($logoValue)) {
             $firstElement = reset($logoValue);
             if ($firstElement instanceof TemporaryUploadedFile) {
-                $logoValue = $firstElement->store('settings', 'public');
+                $logoValue = app(ImageUploadService::class)->store($firstElement, 'logo', 'data.logo');
             } else {
                 $logoValue = $firstElement; // Giữ nguyên chuỗi đường dẫn cũ nếu không thay đổi ảnh
             }

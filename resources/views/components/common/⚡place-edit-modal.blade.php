@@ -8,6 +8,7 @@ use App\Models\PlaceImage;
 use App\Models\Province;
 use App\Models\Category;
 use App\Services\Place\PlaceService;
+use App\Services\Media\ImageUploadService;
 use Livewire\Attributes\On;
 use App\Traits\GeocodingTrait;
 
@@ -90,9 +91,14 @@ new class extends Component
 
     public function updatePlace()
     {
-        $this->validate();
+        $place = $this->editablePlace();
+        $this->validate([
+            ...$this->rules,
+            'newImages' => 'array|max:'.PlaceService::MAX_IMAGES,
+            'newImages.*' => [...ImageUploadService::rules('checkin'), 'mimes:jpeg,png,gif,webp'],
+        ]);
 
-        $this->places->update($this->editablePlace(), [
+        $this->places->update($place, [
             'title' => $this->title,
             'province_id' => $this->province_id,
             'address' => $this->address,
@@ -236,7 +242,7 @@ new class extends Component
                                 <div class="grid grid-cols-5 gap-2 sm:gap-3">
                                     @foreach($existingImages as $img)
                                         <div wire:key="edit-img-{{ $img['id'] }}" class="relative aspect-square overflow-hidden rounded-xl ring-2 transition {{ $img['is_primary'] ? 'ring-rose-500 shadow-md' : 'ring-transparent' }}">
-                                            <img src="{{ asset('storage/' . $img['image']) }}" alt="" onerror="this.remove()" class="h-full w-full bg-paper-200 object-cover">
+                                            <img src="{{ ImageUploadService::publicUrl(ImageUploadService::variantPath($img['image'], 320)) }}" alt="" decoding="async" width="84" height="84" class="h-full w-full bg-paper-200 object-cover">
 
                                             @if($img['is_primary'])
                                                 <span class="absolute inset-x-0 bottom-0 bg-rose-500 py-0.5 text-center text-[9px] font-bold uppercase text-white">{{ __('922320ba-c8d9-4ec7-bd13-86d595885871') }}</span>
@@ -275,11 +281,12 @@ new class extends Component
                                             <i wire:loading.remove wire:target="newImages" class="fa-solid fa-plus" aria-hidden="true"></i>
                                             <i wire:loading wire:target="newImages" class="fa-solid fa-spinner fa-spin text-rose-500" aria-hidden="true"></i>
                                             <span class="sr-only">{{ __('632bf1c1-3d50-4b07-a3b6-7ebe5104b08a') }}</span>
-                                            <input type="file" wire:model="newImages" class="sr-only" multiple accept="image/*">
+                                            <input type="file" wire:model="newImages" class="sr-only" multiple accept=".jpg,.jpeg,.png,.gif,.webp">
                                         </label>
                                     @endif
                                 </div>
                                 @error('newImages.*') <span class="text-rose-500 text-[10px] font-bold">{{ $message }}</span> @enderror
+                                @error('newImages') <span class="text-rose-500 text-[10px] font-bold">{{ $message }}</span> @enderror
                             </div>
                         </div>
 

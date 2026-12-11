@@ -4,6 +4,7 @@ use Livewire\Component;
 use App\Models\Hotel;
 use App\Models\HotelImage;
 use App\Services\Hotel\HotelImageService;
+use App\Services\Media\ImageUploadService;
 use Livewire\WithFileUploads;
 use Illuminate\Support\Facades\Storage;
 
@@ -29,8 +30,10 @@ new class extends Component
 
     public function uploadImages()
     {
+        $this->authorizeHotel();
         $this->validate([
-            'newImages.*' => 'image|max:5120',
+            'newImages' => 'array',
+            'newImages.*' => ImageUploadService::rules('hotel'),
         ], [
             'newImages.*.image' => __('b1f1f339-1541-4801-ba49-95a3c77d8cd7'),
             'newImages.*.max' => __('b03c5d7e-fe31-4b04-a717-3528ebafc80c'),
@@ -45,6 +48,7 @@ new class extends Component
 
     public function setPrimary($imageId)
     {
+        $this->authorizeHotel();
         $this->images->setPrimary($this->hotel, (string) $imageId);
 
         $this->hotel->load('images');
@@ -52,6 +56,7 @@ new class extends Component
 
     public function deleteImage($imageId)
     {
+        $this->authorizeHotel();
         $this->images->delete($this->hotel, (string) $imageId);
 
         $this->hotel->load('images');
@@ -60,6 +65,11 @@ new class extends Component
     public function removePreview($index)
     {
         array_splice($this->newImages, $index, 1);
+    }
+
+    private function authorizeHotel(): void
+    {
+        abort_unless(auth()->check() && $this->hotel->owner_id === auth()->id(), 403);
     }
 
     public function with()

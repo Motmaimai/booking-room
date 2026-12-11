@@ -7,6 +7,7 @@ use App\Models\Hotel;
 use App\Models\Review;
 use App\Models\ReviewImage;
 use App\Models\User;
+use App\Services\Media\ImageUploadService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 
@@ -15,13 +16,20 @@ use Illuminate\Support\Facades\DB;
  */
 class ReviewService
 {
+    public function __construct(private ImageUploadService $uploads) {}
+
     /**
      * @param  array{rating: int, comment: string, cleanliness: int, service: int, location: int, value: int}  $data
      * @param  array<int, UploadedFile>  $photos
      */
     public function submit(User $author, Hotel $hotel, array $data, array $photos = [], ?string $bookingId = null): Review
     {
-        return DB::transaction(function () use ($author, $hotel, $data, $photos, $bookingId) {
+        $uploads = [];
+        foreach ($photos as $index => $photo) {
+            $uploads[] = [$photo, 'review', "photos.$index"];
+        }
+
+        return $this->uploads->persist($uploads, fn (array $paths) => DB::transaction(function () use ($author, $hotel, $data, $paths, $bookingId) {
             $review = Review::create([
                 'hotel_id' => $hotel->id,
                 'user_id' => $author->id,
@@ -35,15 +43,15 @@ class ReviewService
                 'is_visible' => true,
             ]);
 
-            foreach ($photos as $photo) {
+            foreach ($paths as $path) {
                 ReviewImage::create([
                     'review_id' => $review->id,
-                    'image' => $photo->store('reviews', 'public'),
+                    'image' => $path,
                 ]);
             }
 
             return $review;
-        });
+        }));
     }
 
     /**

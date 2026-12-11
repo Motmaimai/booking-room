@@ -5,6 +5,7 @@ namespace App\Filament\Resources\BlogCategories\Schemas;
 use Filament\Schemas\Schema;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\RichEditor;
+use App\Services\Media\ImageUploadService;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
 
@@ -54,6 +55,8 @@ class BlogCategoryForm
                 ])->columns(1),
 
                 RichEditor::make('description')
+                    ->saveUploadedFileAttachmentUsing(fn (RichEditor $component, $file) => app(ImageUploadService::class)
+                        ->storeAttachment($file, $component->getStatePath(), $component->getFileAttachmentsDiskName(), $component->getFileAttachmentsDirectory(), $component->getFileAttachmentsVisibility()))
                     ->label('Nội dung')
                     ->required()
                     ->columnSpanFull(),

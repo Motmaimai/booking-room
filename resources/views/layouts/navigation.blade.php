@@ -56,8 +56,6 @@
                 </div>
             </div>
 
-            <livewire:common.header-search />
-
             {{-- Hành động bên phải --}}
             <div class="flex items-center gap-2 lg:gap-3">
                 {{-- Tìm kiếm nhanh trên tablet --}}
@@ -274,6 +272,8 @@
         </div>
     </div>
 </nav>
+
+<livewire:common.header-search />
 
 {{-- ============ THANH ĐIỀU HƯỚNG DƯỚI ĐÁY (MOBILE) ============ --}}
 <nav aria-label="{{ __('a6cb7034-eb91-4b32-b7d5-5e868f3c5c3a') }}" class="fixed inset-x-0 bottom-0 z-40 border-t border-paper-300 bg-paper/95 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-1.5 shadow-[0_-6px_20px_rgba(20,33,61,0.06)] backdrop-blur-md sm:hidden">

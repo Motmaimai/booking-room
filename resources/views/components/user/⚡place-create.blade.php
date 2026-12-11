@@ -9,6 +9,7 @@ use App\Models\Category;
 use Illuminate\Support\Facades\Auth;
 use App\Traits\GeocodingTrait;
 use App\Services\Place\PlaceService;
+use App\Services\Media\ImageUploadService;
 
 new class extends Component
 {
@@ -52,8 +53,8 @@ new class extends Component
                 'address'     => 'required',
                 'province_id' => 'required',
                 'category_id' => 'required',
-                'images.*'    => 'image|max:5120',
-                'images'      => 'required|min:1|max:5',
+                'images.*'    => [...ImageUploadService::rules('checkin'), 'mimes:jpeg,png,gif,webp'],
+                'images'      => 'required|array|min:1|max:'.PlaceService::MAX_IMAGES,
             ],
             [
                 'title.required'       => __('4e77c06e-1d2f-4073-86a5-379a59cbd669'),
@@ -100,7 +101,7 @@ new class extends Component
         $this->resetErrorBag('images.*');
 
         $this->validate([
-            'images.*' => 'image|mimes:jpeg,png,jpg,gif,webp|max:5120',
+            'images.*' => [...ImageUploadService::rules('checkin'), 'mimes:jpeg,png,gif,webp'],
         ], [
             'images.*.mimes' => __('852cfa39-41f6-48c7-b7ad-67f12abb201a'),
             'images.*.image' => __('e4384db8-6570-4482-ae18-409fd4aab304'),
@@ -161,10 +162,19 @@ new class extends Component
         uploading: false,
         progress: 0,
         uploadFailed: false,
+        tooManyPhotos: false,
         dragging: false,
+        preparing: false,
+        uploadController: null,
+        lastFiles: [],
+        originalBytes: 0,
+        sentBytes: 0,
 
         init() {
             if (this.useLocation) this.locate();
+        },
+        destroy() {
+            this.uploadController?.abort();
         },
         locate() {
             if (!this.useLocation) return;
@@ -197,15 +207,40 @@ new class extends Component
                 this.$nextTick(() => this.$refs.address.focus());
             }
         },
-        dropFiles(files) {
+        async dropFiles(files) {
             this.dragging = false;
-            if (!files || !files.length) return;
+            if (!files || !files.length || this.uploading) return;
+            const selected = Array.from(files);
+            this.tooManyPhotos = selected.length + ($wire.images || []).length > @js(PlaceService::MAX_IMAGES);
+            if (this.tooManyPhotos) return;
+            const controller = new AbortController();
+            this.uploadController = controller;
+            this.lastFiles = selected;
+            this.originalBytes = selected.reduce((sum, file) => sum + file.size, 0);
+            this.sentBytes = 0;
             this.uploading = true; this.uploadFailed = false; this.progress = 0;
-            $wire.uploadMultiple('images', files,
-                () => { this.uploading = false; },
+            this.preparing = true;
+            let prepared = selected;
+            if (@js(config('image.browser_checkin_optimization')) && window.prepareCheckinPhotos) {
+                try {
+                    prepared = await window.prepareCheckinPhotos(selected, @js(config('image.profiles.checkin.edge')), controller.signal);
+                } catch {}
+            }
+            if (controller.signal.aborted) return;
+            this.preparing = false;
+            this.sentBytes = prepared.reduce((sum, file) => sum + file.size, 0);
+            $wire.uploadMultiple('images', prepared,
+                () => { this.uploading = false; this.lastFiles = []; },
                 () => { this.uploading = false; this.uploadFailed = true; },
-                (e) => { this.progress = e.detail.progress; }
+                (e) => { this.progress = e.detail.progress; },
+                () => { this.uploading = false; }
             );
+        },
+        cancelPhotoUpload() {
+            this.uploadController?.abort();
+            if (!this.preparing) $wire.cancelUpload('images');
+            this.preparing = false;
+            this.uploading = false;
         },
         get checklist() {
             return [
@@ -319,7 +354,7 @@ new class extends Component
                                             <span class="block h-full rounded-full bg-rose-500 transition-all" :style="`width: ${progress}%`"></span>
                                         </span>
                                     </span>
-                                <input id="diary-photo-input" type="file" wire:model="images" multiple class="sr-only"
+                                <input id="diary-photo-input" type="file" @change="dropFiles($event.target.files); $event.target.value = ''" multiple class="sr-only"
                                        accept=".jpg,.jpeg,.png,.gif,.webp"
                                        @error('images') aria-invalid="true" @enderror>
                             </label>
@@ -334,6 +369,15 @@ new class extends Component
                     <p x-show="uploadFailed" x-cloak class="mt-2 text-xs font-semibold text-rose-600" role="alert" style="display: none;">
                         <i class="fa-solid fa-triangle-exclamation mr-1" aria-hidden="true"></i>{{ __('fdbf85ec-d9d1-47c9-8888-6824e6fb5410') }}
                     </p>
+                    <p x-show="tooManyPhotos" x-cloak class="mt-2 text-xs font-semibold text-rose-600" role="alert">
+                        {{ __('ad75d861-448a-4800-a8df-5e2ff9931919') }}
+                    </p>
+                    <div class="mt-2 flex items-center gap-3 text-xs" x-show="preparing || uploading || sentBytes || (uploadFailed && lastFiles.length)" x-cloak>
+                        <span x-show="preparing" role="status">{{ __('Preparing photos…') }}</span>
+                        <span x-show="sentBytes" x-text="(originalBytes / 1048576).toFixed(1) + ' → ' + (sentBytes / 1048576).toFixed(1) + ' MiB'"></span>
+                        <button type="button" x-show="uploading" @click="cancelPhotoUpload()" class="font-semibold text-rose-700">{{ __('Cancel') }}</button>
+                        <button type="button" x-show="uploadFailed && lastFiles.length" @click="dropFiles(lastFiles)" class="font-semibold text-rose-700">{{ __('Retry') }}</button>
+                    </div>
                     @if ($errors->has('images.*') || $errors->has('images'))
                         <div class="mt-2 space-y-0.5 text-xs font-semibold text-rose-600" role="alert">
                             @error('images') <p><i class="fa-solid fa-triangle-exclamation mr-1" aria-hidden="true"></i>{{ $message }}</p> @enderror

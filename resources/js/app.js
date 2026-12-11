@@ -1,5 +1,8 @@
 import './bootstrap';
 import './maps/discovery-map';
+import { prepareCheckinPhotos } from './media/checkin-photos';
+
+window.prepareCheckinPhotos = prepareCheckinPhotos;
 
 import flatpickr from "flatpickr";
 

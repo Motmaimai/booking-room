@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Livewire\WithFileUploads;
 use App\Services\Itinerary\ItineraryService;
+use App\Services\Media\ImageUploadService;
 
 new class extends Component
 {
@@ -77,25 +78,14 @@ new class extends Component
         // Ô nào vừa được sửa thì bỏ thông báo lỗi cũ của ô đó
         $this->resetErrorBag($key);
 
-        if (str_contains($key, 'thumbnail_upload')) {
-            $parts = explode('.', $key);
-            $dayIndex = $parts[1];
-            $actIndex = $parts[3];
-
-            $files = $this->days[$dayIndex]['activities'][$actIndex]['thumbnail_upload'];
-
-            if ($files) {
-                $paths = $this->itineraries->storeActivityImages($files);
-                $this->days[$dayIndex]['activities'][$actIndex]['thumbnail'] = $paths;
-            }
-        }
     }
 
     public function save() {
 
         $this->validate([
             'title' => 'required|min:5',
-            'thumbnail' => 'nullable|image|max:1024',
+            'thumbnail' => ImageUploadService::rules('itinerary_cover', required: false),
+            'days.*.activities.*.thumbnail_upload.*' => ImageUploadService::rules('itinerary_activity'),
             'days.*.title' => 'required'
         ], [
             'title.required' => 'Bạn chưa nhập tiêu đề lịch trình.',
@@ -125,7 +115,7 @@ new class extends Component
     $activityTypes = config('activities.types');
     $totalActivities = collect($days)->sum(fn ($d) => count($d['activities'] ?? []));
     $totalPhotos = collect($days)->flatMap(fn ($d) => $d['activities'] ?? [])
-        ->sum(fn ($a) => is_array($a['thumbnail'] ?? null) ? count($a['thumbnail']) : 0);
+        ->sum(fn ($a) => count($a['thumbnail_upload'] ?? []));
     $coverUrl = null;
     try { $coverUrl = $thumbnail ? $thumbnail->temporaryUrl() : null; } catch (\Throwable $e) { $coverUrl = null; }
 @endphp

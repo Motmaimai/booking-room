@@ -244,10 +244,16 @@ new class extends Component
                     </div>
                 </div>
 
-                <a href="{{ route('user.places.create') }}"
-                   class="ck-focus flex shrink-0 items-center justify-center gap-2 rounded-2xl bg-rose-500 px-7 py-3.5 text-sm font-bold text-white shadow-lg shadow-rose-500/25 transition hover:bg-rose-600">
-                    <i class="fa-solid fa-camera-retro" aria-hidden="true"></i> {{ __('e299b05c-bb94-480f-8fa3-580bc9d52f6a') }}
-                </a>
+                <div class="flex shrink-0 flex-wrap gap-2.5 lg:flex-nowrap">
+                    <a href="{{ route('place.map') }}"
+                       class="ck-focus inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-2xl border border-paper-300 bg-paper-50 px-4 py-3.5 text-sm font-bold text-ink transition hover:border-rose-300 hover:text-rose-600">
+                        <i class="fa-solid fa-map-location-dot text-rose-500" aria-hidden="true"></i> {{ __('Xem trên bản đồ') }}
+                    </a>
+                    <a href="{{ route('user.places.create') }}"
+                       class="ck-focus inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-2xl border border-transparent bg-rose-500 px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-rose-500/25 transition hover:bg-rose-600">
+                        <i class="fa-solid fa-camera-retro" aria-hidden="true"></i> {{ __('e299b05c-bb94-480f-8fa3-580bc9d52f6a') }}
+                    </a>
+                </div>
             </div>
         </div>
 

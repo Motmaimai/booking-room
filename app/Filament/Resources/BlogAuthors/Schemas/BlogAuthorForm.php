@@ -5,6 +5,7 @@ namespace App\Filament\Resources\BlogAuthors\Schemas;
 use Filament\Schemas\Schema;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\FileUpload;
+use App\Services\Media\ImageUploadService;
 use Filament\Forms\Components\Textarea;
 use Filament\Schemas\Components\Section;
 
@@ -58,6 +59,9 @@ class BlogAuthorForm
                         ->label('Ảnh đại diện')
                         ->image()
                         ->directory('blog-authors')
+                        ->maxSize(config('image.profiles.author.kib'))
+                        ->saveUploadedFileUsing(fn (FileUpload $component, $file) => app(ImageUploadService::class)
+                            ->store($file, 'author', $component->getStatePath(), $component->getDiskName(), $component->getDirectory(), $component->getVisibility()))
                         ->imageEditor()
                         ->avatar()
                         ->nullable(),

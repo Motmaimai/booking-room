@@ -9,27 +9,43 @@
         'provinceNoArea' => __('Chưa có dữ liệu vị trí cho tỉnh này — bạn có thể kéo bản đồ để khám phá.'),
         'modeArea' => __('Khu vực đang xem'),
         'modeNear' => __('Gần bạn'),
+        'nationwide' => __('Toàn quốc'),
         'geoUnsupported' => __('Trình duyệt không hỗ trợ định vị.'),
         'geoDenied' => __('Bạn chưa cho phép truy cập vị trí.'),
         'geoFailed' => __('Không xác định được vị trí của bạn.'),
     ];
 @endphp
 
-<section aria-labelledby="discovery-map-title" class="max-w-7xl mx-auto" x-data="discoveryMap(@js($config))">
+<section aria-labelledby="discovery-map-title" @class(['mx-auto max-w-7xl' => ! $explorer, 'h-full' => $explorer]) x-data="discoveryMap(@js($config))">
+    @if ($explorer)
+        <h1 id="discovery-map-title" class="sr-only">{{ __('Bản đồ địa điểm check-in') }}</h1>
+    @else
     <div class="mb-5 md:mb-7 flex flex-wrap items-end justify-between gap-4">
         <div class="space-y-1.5">
             <span class="ck-eyebrow">{{ __('Bản đồ check-in') }}</span>
             <h2 id="discovery-map-title" class="ck-heading text-3xl md:text-4xl">{{ __('Khám phá địa điểm trên bản đồ') }}</h2>
             <p class="max-w-xl text-sm text-ink/60">{{ __('Kéo, phóng to hoặc chọn tỉnh / thành để xem các điểm check-in do cộng đồng chia sẻ.') }}</p>
         </div>
-        <a href="{{ route('place.index') }}" class="ck-focus inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-bold text-ink shadow-sm ring-1 ring-ink/10 transition hover:text-rose-600">
-            <i class="fa-solid fa-list" aria-hidden="true"></i> {{ __('Xem dạng danh sách') }}
+        <a href="{{ route('place.map') }}" class="ck-focus inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-bold text-ink shadow-sm ring-1 ring-ink/10 transition hover:text-rose-600">
+            <i class="fa-solid fa-expand" aria-hidden="true"></i> {{ __('Mở trang bản đồ') }}
         </a>
     </div>
+    @endif
 
     {{-- ============ Bộ lọc ============ --}}
-    <div class="mb-3 flex flex-col gap-3 md:flex-row md:items-center">
-        <label class="relative flex-1 md:max-w-sm">
+    <div @class(['grid h-full min-h-0 grid-cols-1 grid-rows-[auto_minmax(0,1fr)_auto] lg:grid-cols-[21rem_minmax(0,1fr)] lg:grid-rows-[auto_minmax(0,1fr)]' => $explorer])>
+    <div @class(['relative z-20 gap-3', 'mb-3 flex flex-col md:flex-row md:items-center' => ! $explorer, 'grid grid-cols-2 border-b border-paper-300 bg-paper px-3 py-2 lg:grid-cols-1 lg:p-4' => $explorer])>
+        @if ($explorer)
+            <nav aria-label="{{ __('Điều hướng bản đồ') }}" class="col-span-full flex items-center justify-between gap-2">
+                <a href="{{ route('place.index') }}" class="ck-focus inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-bold text-ink hover:bg-white">
+                    <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> {{ __('Quay lại') }}
+                </a>
+                <a href="{{ route('home') }}" class="ck-focus inline-flex items-center gap-2 rounded-full bg-white px-3 py-2 text-sm font-bold text-ink shadow-sm hover:text-rose-600">
+                    <i class="fa-solid fa-house" aria-hidden="true"></i> {{ __('Trang chủ') }}
+                </a>
+            </nav>
+        @endif
+        <label @class(['relative min-w-0', 'flex-1 md:max-w-sm' => ! $explorer])>
             <span class="sr-only">{{ __('Tìm địa điểm trên bản đồ') }}</span>
             <i class="fa-solid fa-magnifying-glass pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-sm text-ink/40" aria-hidden="true"></i>
             <input type="search" x-model="q" x-on:input="onSearchInput()" maxlength="100"
@@ -37,21 +53,56 @@
                    class="w-full rounded-full border-0 bg-white py-3 pl-11 pr-4 text-sm text-ink shadow-sm ring-1 ring-ink/10 placeholder:text-ink/40 focus:ring-2 focus:ring-rose-400">
         </label>
 
-        <label class="relative md:w-64">
-            <span class="sr-only">{{ __('Tỉnh / thành phố') }}</span>
+        <div @class(['relative min-w-0', 'shrink-0 md:w-64' => ! $explorer]) x-id="['province-options']"
+             x-on:click.outside="provincePickerOpen = false"
+             x-on:focusout="if (!$el.contains($event.relatedTarget)) provincePickerOpen = false">
             <i class="fa-solid fa-location-dot pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-sm text-rose-500" aria-hidden="true"></i>
-            <select x-model="provinceId" x-on:change="selectProvince($event.target.value)"
-                    class="w-full appearance-none rounded-full border-0 bg-white py-3 pl-10 pr-10 text-sm font-semibold text-ink shadow-sm ring-1 ring-ink/10 focus:ring-2 focus:ring-rose-400">
-                <option value="">{{ __('Toàn quốc') }}</option>
-                @foreach ($config['provinces'] as $province)
-                    <option value="{{ $province['id'] }}">{{ $province['name'] }}</option>
-                @endforeach
-            </select>
-            <i class="fa-solid fa-chevron-down pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[10px] text-ink/40" aria-hidden="true"></i>
-        </label>
+            <input type="text" role="combobox" aria-autocomplete="list" autocomplete="off"
+                   aria-label="{{ __('Tỉnh / thành phố') }}" :aria-expanded="provincePickerOpen"
+                   :aria-controls="$id('province-options')"
+                   :aria-activedescendant="provincePickerOpen && provinceActive >= 0 ? $id('province-options') + '-' + provinceActive : null"
+                   :value="provincePickerOpen ? provinceQuery : provinceLabel"
+                   placeholder="{{ __('Gõ tên tỉnh / thành phố…') }}"
+                   x-ref="provinceInput"
+                   x-on:focus="openProvincePicker()"
+                   x-on:click="if (!provincePickerOpen) openProvincePicker()"
+                   x-on:input="provinceQuery = $event.target.value; provinceActive = provinceOptions.length ? 0 : -1"
+                   x-on:keydown.arrow-down.prevent="moveProvinceOption(1)"
+                   x-on:keydown.arrow-up.prevent="moveProvinceOption(-1)"
+                   x-on:keydown.enter.prevent="if (provincePickerOpen) chooseProvince(provinceOptions[Math.max(0, provinceActive)]); else openProvincePicker()"
+                   x-on:keydown.escape="if (provincePickerOpen) { $event.stopPropagation(); provincePickerOpen = false; }"
+                   class="w-full rounded-full border-0 bg-white py-3 pl-10 pr-10 text-sm font-semibold text-ink shadow-sm ring-1 ring-ink/10 placeholder:text-ink/50 focus:ring-2 focus:ring-rose-400">
+            <button type="button" tabindex="-1" aria-label="{{ __('Chọn tỉnh / thành phố') }}"
+                    x-on:mousedown.prevent
+                    x-on:click="if (provincePickerOpen) provincePickerOpen = false; else { $refs.provinceInput.focus(); if (!provincePickerOpen) openProvincePicker(); }"
+                    class="absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-r-full text-ink/50">
+                <i class="fa-solid fa-chevron-down text-[10px] transition-transform" :class="{ 'rotate-180': provincePickerOpen }" aria-hidden="true"></i>
+            </button>
+            <div x-show="provincePickerOpen" x-cloak class="absolute inset-x-0 top-full mt-2 rounded-2xl border border-paper-300 bg-white p-1.5 shadow-xl">
+                <ul x-ref="provinceList" :id="$id('province-options')" role="listbox" aria-label="{{ __('Danh sách tỉnh / thành phố') }}" class="max-h-64 overflow-y-auto overscroll-contain">
+                    <template x-for="(province, index) in provinceOptions" :key="province.id">
+                        <li role="option" :id="$id('province-options') + '-' + index" :aria-selected="province.id === provinceId"
+                            x-on:mousedown.prevent x-on:click="chooseProvince(province)"
+                            :class="provinceActive === index ? 'bg-rose-50 text-rose-700' : 'text-ink hover:bg-paper-100'"
+                            class="flex cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-sm">
+                            <span x-text="province.name"></span>
+                            <i x-show="province.id === provinceId" class="fa-solid fa-check text-xs text-rose-600" aria-hidden="true"></i>
+                        </li>
+                    </template>
+                </ul>
+                <p x-show="!provinceOptions.length" role="status" class="px-3 py-3 text-sm text-ink/60">{{ __('Không tìm thấy tỉnh / thành phố') }}</p>
+            </div>
+        </div>
 
         @if (count($config['categories']))
-            <div class="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:flex-1 md:px-0" role="group" aria-label="{{ __('Danh mục') }}">
+            <div x-ref="categoryCarousel" @class(['flex min-w-0 items-center gap-1.5', 'md:flex-1' => ! $explorer, 'col-span-full' => $explorer]) role="group" aria-label="{{ __('Danh mục') }}">
+                <button type="button" x-show="categoriesOverflow" x-cloak :disabled="!canScrollCategoriesBack"
+                        x-on:click="scrollCategories(-1)" aria-label="{{ __('Danh mục trước') }}" title="{{ __('Danh mục trước') }}"
+                        class="ck-focus grid size-9 shrink-0 place-items-center rounded-full bg-white text-xs text-ink shadow-sm ring-1 ring-ink/10 hover:text-rose-600 disabled:opacity-35">
+                    <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+                </button>
+                <div x-ref="categoryScroller" x-on:scroll.passive="updateCategoryScroll()" class="no-scrollbar min-w-0 flex-1 overflow-x-auto overscroll-x-contain">
+                    <div x-ref="categoryStrip" class="flex w-max gap-2 px-1 py-1">
                 @foreach ($config['categories'] as $category)
                     <button type="button" x-on:click="selectCategory('{{ $category['id'] }}')"
                             :aria-pressed="categoryId === '{{ $category['id'] }}' ? 'true' : 'false'"
@@ -60,13 +111,20 @@
                         @if ($category['icon'])<span aria-hidden="true">{{ $category['icon'] }}</span>@endif {{ $category['name'] }}
                     </button>
                 @endforeach
+                    </div>
+                </div>
+                <button type="button" x-show="categoriesOverflow" x-cloak :disabled="!canScrollCategoriesForward"
+                        x-on:click="scrollCategories(1)" aria-label="{{ __('Danh mục tiếp theo') }}" title="{{ __('Danh mục tiếp theo') }}"
+                        class="ck-focus grid size-9 shrink-0 place-items-center rounded-full bg-white text-xs text-ink shadow-sm ring-1 ring-ink/10 hover:text-rose-600 disabled:opacity-35">
+                    <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                </button>
             </div>
         @endif
     </div>
 
     {{-- ============ Bản đồ ============ --}}
-    <div class="relative overflow-hidden rounded-[1.75rem] bg-paper-200 shadow-[0_24px_50px_-28px_rgba(20,33,61,0.45)] ring-1 ring-ink/10">
-        <div x-ref="map" wire:ignore class="h-[68vh] min-h-[420px] w-full md:h-[560px]" role="region" aria-label="{{ __('Bản đồ địa điểm check-in') }}"></div>
+    <div @class(['relative min-h-0 min-w-0 overflow-hidden bg-paper-200', 'rounded-[1.75rem] shadow-[0_24px_50px_-28px_rgba(20,33,61,0.45)] ring-1 ring-ink/10' => ! $explorer, 'lg:col-start-2 lg:row-start-1 lg:row-span-2' => $explorer])>
+        <div x-ref="map" wire:ignore @class(['w-full', 'h-[68vh] min-h-[420px] md:h-[560px]' => ! $explorer, 'h-full' => $explorer]) role="region" aria-label="{{ __('Bản đồ địa điểm check-in') }}"></div>
 
         {{-- Khung chờ (trước khi bản đồ sẵn sàng) — cùng kích thước, không gây nhảy bố cục --}}
         <div x-show="status === 'idle' || status === 'loading'" class="ck-shimmer absolute inset-0 flex items-center justify-center" aria-hidden="true">
@@ -135,7 +193,9 @@
                 <p class="mt-1 text-sm text-ink/60">{{ __('Kiểm tra kết nối mạng rồi thử lại, hoặc xem danh sách địa điểm.') }}</p>
                 <div class="mt-4 flex justify-center gap-2">
                     <button type="button" x-on:click="retry()" class="ck-focus rounded-full bg-rose-500 px-4 py-2 text-xs font-bold text-white hover:bg-rose-600">{{ __('Thử lại') }}</button>
-                    <a href="{{ route('place.index') }}" class="ck-focus rounded-full bg-white px-4 py-2 text-xs font-bold text-ink ring-1 ring-ink/15">{{ __('Xem danh sách') }}</a>
+                    @unless ($explorer)
+                        <a href="{{ route('place.index') }}" class="ck-focus rounded-full bg-white px-4 py-2 text-xs font-bold text-ink ring-1 ring-ink/15">{{ __('Xem danh sách') }}</a>
+                    @endunless
                 </div>
             </div>
         </div>
@@ -168,7 +228,8 @@
     </div>
 
     {{-- ============ Danh sách trong khung nhìn (thay thế có thể truy cập bằng bàn phím) ============ --}}
-    <div class="mt-4 flex flex-wrap items-center justify-between gap-2 text-sm">
+    <div @class(['min-w-0', 'max-h-[24dvh] min-h-0 overflow-y-auto overscroll-contain border-paper-300 bg-white p-3 lg:col-start-1 lg:row-start-2 lg:max-h-none lg:border-r lg:p-4' => $explorer])>
+    <div @class(['flex flex-wrap items-center justify-between gap-2 text-sm', 'mt-4' => ! $explorer])>
         <p class="font-semibold text-ink/70" aria-live="polite">
             <span x-show="status === 'ready'" x-text="@js(__(':count địa điểm trong khung nhìn')).replace(':count', visibleCount)"></span>
         </p>
@@ -176,14 +237,18 @@
             <p class="text-xs text-ink/50">
                 <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
                 {{ __(':count địa điểm chưa có vị trí trên bản đồ —', ['count' => number_format($counts['missing'], 0, ',', '.')]) }}
-                <a href="{{ route('place.index') }}" class="font-bold text-rose-600 underline decoration-rose-200 underline-offset-2">{{ __('xem trong danh sách') }}</a>
+                @if ($explorer)
+                    {{ __('quay lại danh sách để xem') }}
+                @else
+                    <a href="{{ route('place.index') }}" class="font-bold text-rose-600 underline decoration-rose-200 underline-offset-2">{{ __('xem trong danh sách') }}</a>
+                @endif
             </p>
         @endif
     </div>
 
-    <ul x-show="items.length" x-cloak class="no-scrollbar -mx-4 mt-3 flex snap-x gap-3 overflow-x-auto px-4 pb-2 md:mx-0 md:px-0" aria-label="{{ __('Địa điểm trong khung nhìn') }}">
+    <ul x-show="items.length" x-cloak @class(['mt-3', 'grid gap-2' => $explorer, 'no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 md:mx-0 md:px-0' => ! $explorer]) aria-label="{{ __('Địa điểm trong khung nhìn') }}">
         <template x-for="item in items" :key="item.id">
-            <li class="w-60 shrink-0 snap-start">
+            <li @class(['min-w-0', 'w-60 shrink-0 snap-start' => ! $explorer])>
                 <div class="group flex h-full items-center gap-3 rounded-2xl bg-white p-2.5 shadow-sm ring-1 ring-ink/10 transition hover:ring-rose-300">
                     <button type="button" x-on:click="focusItem(item)" class="ck-focus h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-paper-200" :aria-label="@js(__('Xem trên bản đồ: ')) + item.title">
                         <img x-show="item.thumb" :src="item.thumb" alt="" class="h-full w-full object-cover" loading="lazy">
@@ -199,4 +264,6 @@
             </li>
         </template>
     </ul>
+    </div>
+    </div>
 </section>

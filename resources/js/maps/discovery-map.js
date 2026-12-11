@@ -8,6 +8,8 @@
 
 const STORAGE_KEY = 'ck:discovery-map:v1';
 const LIST_LIMIT = 12;
+const normalizeProvince = (value) => value.toLocaleLowerCase('vi')
+    .normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/g, 'd').replace(/[^a-z0-9]+/g, ' ').trim();
 
 const readState = () => {
     try { return JSON.parse(sessionStorage.getItem(STORAGE_KEY) || 'null'); } catch { return null; }
@@ -21,8 +23,10 @@ document.addEventListener('alpine:init', () => {
         // Không đặt đối tượng MapLibre vào state reactive của Alpine (tránh proxy hoá đối tượng nặng)
         let engine = null;
         let observer = null;
+        let categoryObserver = null;
         let searchTimer = null;
         let saveTimer = null;
+        let boundsRequest = 0;
 
         return {
             status: 'idle',            // idle → loading → ready | error
@@ -31,7 +35,13 @@ document.addEventListener('alpine:init', () => {
             baseError: false,
             mode: 'area',
             provinceId: '',
+            provincePickerOpen: false,
+            provinceQuery: '',
+            provinceActive: -1,
             categoryId: '',
+            categoriesOverflow: false,
+            canScrollCategoriesBack: false,
+            canScrollCategoriesForward: false,
             q: '',
             provinceBounds: null,
             provinceNotice: '',
@@ -45,6 +55,15 @@ document.addEventListener('alpine:init', () => {
             sheet: { open: false, state: 'loading', place: null },
 
             init() {
+                const { categoryCarousel, categoryScroller, categoryStrip } = this.$refs;
+                if (categoryCarousel && categoryStrip) {
+                    categoryObserver = new ResizeObserver(() => this.updateCategoryScroll());
+                    categoryObserver.observe(categoryCarousel);
+                    categoryObserver.observe(categoryScroller);
+                    categoryObserver.observe(categoryStrip);
+                    this.updateCategoryScroll();
+                }
+
                 const saved = readState();
                 if (saved) {
                     this.mode = saved.mode ?? 'area';
@@ -81,7 +100,7 @@ document.addEventListener('alpine:init', () => {
                 engine = new DiscoveryMap(this.$refs.map, {
                     ...config,
                     ...view,
-                    cooperativeGestures: window.matchMedia('(pointer: coarse)').matches,
+                    cooperativeGestures: !config.explorer && window.matchMedia('(pointer: coarse)').matches,
                 }, {
                     onReady: () => this.onReady(Boolean(saved?.center)),
                     onBaseMapError: () => { this.baseError = true; this.status = 'error'; },
@@ -115,6 +134,40 @@ document.addEventListener('alpine:init', () => {
 
             // ------------------------------------------------------------ Bộ lọc & chế độ
 
+            get provinceLabel() {
+                return config.provinces.find((province) => province.id === this.provinceId)?.name ?? config.texts.nationwide;
+            },
+
+            get provinceOptions() {
+                const query = normalizeProvince(this.provinceQuery);
+                return [{ id: '', name: config.texts.nationwide }, ...config.provinces].filter(
+                    (province) => normalizeProvince(province.name).includes(query) || normalizeProvince(province.slug ?? '').includes(query),
+                );
+            },
+
+            openProvincePicker() {
+                this.provinceQuery = '';
+                this.provinceActive = -1;
+                this.provincePickerOpen = true;
+            },
+
+            moveProvinceOption(direction) {
+                if (!this.provincePickerOpen) this.openProvincePicker();
+                const count = this.provinceOptions.length;
+                if (!count) return;
+                this.provinceActive = this.provinceActive < 0
+                    ? (direction > 0 ? 0 : count - 1)
+                    : (this.provinceActive + direction + count) % count;
+                this.$nextTick(() => this.$refs.provinceList.querySelectorAll('[role="option"]')[this.provinceActive]?.scrollIntoView({ block: 'nearest' }));
+            },
+
+            chooseProvince(province) {
+                if (!province) return;
+                this.provincePickerOpen = false;
+                if (province.id) this.selectProvince(province.id);
+                else this.resetView();
+            },
+
             async selectProvince(id) {
                 this.provinceId = id;
                 this.mode = id ? 'province' : 'area';
@@ -131,17 +184,22 @@ document.addEventListener('alpine:init', () => {
             },
 
             async loadProvinceBounds(move) {
+                const id = this.provinceId;
+                const request = ++boundsRequest;
+                const isCurrent = () => request === boundsRequest && this.mode === 'province' && this.provinceId === id;
+                this.provinceBounds = null;
                 try {
-                    const response = await fetch(config.boundsUrl.replace('__ID__', encodeURIComponent(this.provinceId)), { headers: { Accept: 'application/json' } });
+                    const response = await fetch(config.boundsUrl.replace('__ID__', encodeURIComponent(id)), { headers: { Accept: 'application/json' } });
                     const data = response.ok ? await response.json() : null;
+                    if (!isCurrent()) return;
                     this.provinceBounds = data?.bounds ?? null;
                     if (!this.provinceBounds) {
                         this.provinceNotice = config.texts.provinceNoArea;
                         return;
                     }
-                    if (move) engine?.fitBounds(this.provinceBounds);
+                    if (move && this.status === 'ready') engine?.fitBounds(this.provinceBounds);
                 } catch {
-                    this.provinceNotice = config.texts.provinceNoArea;
+                    if (isCurrent()) this.provinceNotice = config.texts.provinceNoArea;
                 }
             },
 
@@ -149,6 +207,21 @@ document.addEventListener('alpine:init', () => {
                 this.categoryId = this.categoryId === id ? '' : id;
                 engine?.setFilters(this.currentFilters());
                 this.persist();
+            },
+
+            updateCategoryScroll() {
+                const { categoryCarousel, categoryScroller, categoryStrip } = this.$refs;
+                this.categoriesOverflow = categoryStrip.offsetWidth > categoryCarousel.clientWidth;
+                this.canScrollCategoriesBack = categoryScroller.scrollLeft > 1;
+                this.canScrollCategoriesForward = categoryScroller.scrollLeft + categoryScroller.clientWidth < categoryScroller.scrollWidth - 1;
+            },
+
+            scrollCategories(direction) {
+                const scroller = this.$refs.categoryScroller;
+                scroller.scrollBy({
+                    left: direction * Math.round(scroller.clientWidth * 0.8),
+                    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+                });
             },
 
             onSearchInput() {
@@ -224,7 +297,7 @@ document.addEventListener('alpine:init', () => {
 
             onViewport(items, total) {
                 this.visibleCount = total;
-                this.items = items.slice(0, LIST_LIMIT);
+                this.items = config.explorer ? items : items.slice(0, LIST_LIMIT);
             },
 
             focusItem(item) {
@@ -257,6 +330,8 @@ document.addEventListener('alpine:init', () => {
             },
 
             destroy() {
+                categoryObserver?.disconnect();
+                boundsRequest++;
                 observer?.disconnect();
                 clearTimeout(searchTimer);
                 clearTimeout(saveTimer);
