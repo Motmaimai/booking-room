@@ -117,7 +117,7 @@ class PlaceService
     private function removeManagedImages(array $paths): void
     {
         foreach (array_unique($paths) as $path) {
-            if (preg_match('~^places/v1v?-[a-f0-9-]{36}\.[a-z]+$~D', $path)) {
+            if (preg_match('~^places/(?:v1v?|v2-\d+x\d+)-[a-f0-9-]{36}\.[a-z]+$~D', $path)) {
                 $this->uploads->removeUnreferenced($path, 'places');
             }
         }

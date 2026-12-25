@@ -36,7 +36,7 @@ class PreviewLegacyImages extends Command
         $after = (string) $this->option('after');
         $listing = $disk->getDriver()->listContents($settings['directory'], false)
             ->filter(fn ($entry) => $entry instanceof FileAttributes && strcmp($entry->path(), $after) > 0
-                && ! preg_match('~^v1v?-~', basename($entry->path()))
+                && ! preg_match('~^v[12]v?-~', basename($entry->path()))
                 && preg_match('~\.(jpe?g|png|gif|webp|bmp|heic|heif|avif)$~iD', $entry->path()))
             ->sortByPath();
         $rows = [];

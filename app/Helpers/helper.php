@@ -29,3 +29,17 @@ if (!function_exists('generate_toc')) {
         return $toc;
     }
 }
+
+if (!function_exists('image_upload_attributes')) {
+    /** Attributes that let resources/js/media/prepare-images.js shrink photos before upload. */
+    function image_upload_attributes(string $profile): string
+    {
+        if (!config('image.browser_checkin_optimization')) {
+            return '';
+        }
+
+        $settings = config("image.profiles.$profile");
+
+        return sprintf('data-image-edge="%d" data-image-max="%d"', $settings['edge'], $settings['kib'] * 1024);
+    }
+}

@@ -238,3 +238,7 @@
 .ck-map-card__link { font-weight: 700; color: theme('colors.rose.600'); white-space: nowrap; }
 .ck-map-card__link:hover { text-decoration: underline; }
 .maplibregl-ctrl-attrib { font-size: 11px; }
+
+/* Đang thu nhỏ ảnh trên trình duyệt trước khi tải lên */
+[data-preparing-images] { cursor: progress; }
+[data-preparing-images] label:has([data-image-edge]), label[data-preparing-images] { opacity: .55; }

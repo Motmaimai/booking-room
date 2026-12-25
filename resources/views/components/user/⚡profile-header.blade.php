@@ -133,7 +133,7 @@ new class extends Component {
     {{-- ============ ẢNH BÌA ============ --}}
     <div class="relative h-44 sm:h-64 md:h-72 overflow-hidden rounded-[2rem] bg-gradient-to-br {{ $theme['cover'] }}">
         @if($user->cover_photo)
-            <img src="{{ $user->cover_photo_url }}" alt="" onerror="this.remove()" class="absolute inset-0 h-full w-full object-cover">
+            <x-common.responsive-image :path="$user->cover_photo" sizes="(min-width: 1280px) 1280px, 100vw" priority onerror="this.remove()" class="absolute inset-0 h-full w-full object-cover" />
         @else
             <div class="absolute inset-0 opacity-25" aria-hidden="true"
                  style="background-image: repeating-radial-gradient(circle at 15% 120%, #fff 0 1px, transparent 1px 18px);"></div>

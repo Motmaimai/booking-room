@@ -76,8 +76,8 @@ new class extends Component
                         <a href="{{ route('itinerary.detail', $item->slug) }}" class="relative block aspect-[16/9] overflow-hidden bg-paper-200" tabindex="-1" aria-hidden="true">
                             <span class="absolute inset-0 flex items-center justify-center text-ink/20"><i class="fa-solid fa-map-location-dot text-3xl"></i></span>
                             @if($item->thumbnail)
-                                <img src="{{ asset('storage/' . $item->thumbnail) }}" alt="" loading="lazy" onerror="this.remove()"
-                                     class="relative h-full w-full object-cover transition-transform duration-500 group-hover:scale-105">
+                                <x-common.responsive-image :path="$item->thumbnail" sizes="(min-width: 1280px) 25vw, (min-width: 640px) 50vw, 100vw" onerror="this.remove()"
+                                     class="relative h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                             @endif
                         </a>
                         <div class="relative -mt-5 ml-3 w-fit -rotate-3 rounded-lg bg-white px-3 py-1 pl-6 shadow-md ring-1 ring-ink/10">

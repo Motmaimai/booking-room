@@ -192,7 +192,7 @@ new class extends Component {
                                     <span class="mt-1 text-[10px] font-bold">{{ __('683d4792-db9b-429c-be01-e9139b4b9db1') }}</span>
                                 </span>
                                 <span wire:loading wire:target="photos"><i class="fa-solid fa-circle-notch animate-spin text-lg" aria-hidden="true"></i></span>
-                                <input type="file" wire:model="photos" class="sr-only" multiple accept="image/*">
+                                <input type="file" {!! image_upload_attributes('review') !!} wire:model="photos" class="sr-only" multiple accept="image/*">
                             </label>
                         </div>
                         @error('photos.*') <p class="mt-1 text-xs font-semibold text-rose-600" role="alert">{{ $message }}</p> @enderror

@@ -170,7 +170,7 @@ new class extends Component
                         <div class="relative lg:col-span-7 min-h-[260px] sm:min-h-[340px] bg-ink-700">
                             <span class="absolute inset-0 flex items-center justify-center text-white/15" aria-hidden="true"><i class="fa-solid fa-map-location-dot text-6xl"></i></span>
                             @if($featured->thumbnail)
-                                <img src="{{ asset('storage/'.$featured->thumbnail) }}" alt="" onerror="this.remove()" class="absolute inset-0 h-full w-full object-cover">
+                                <x-common.responsive-image :path="$featured->thumbnail" sizes="(min-width: 1280px) 720px, (min-width: 1024px) 58vw, 100vw" priority onerror="this.remove()" class="absolute inset-0 h-full w-full object-cover" />
                             @endif
                             <div class="absolute inset-0 bg-gradient-to-t from-ink via-ink/30 to-transparent lg:bg-gradient-to-r lg:from-transparent lg:via-ink/10 lg:to-ink"></div>
 
@@ -290,8 +290,8 @@ new class extends Component
                             <a href="{{ route('itinerary.detail', $itinerary->slug) }}" class="relative block aspect-[16/10] overflow-hidden bg-paper-200" tabindex="-1" aria-hidden="true">
                                 <span class="absolute inset-0 flex items-center justify-center text-ink/20"><i class="fa-solid fa-map-location-dot text-4xl"></i></span>
                                 @if($itinerary->thumbnail)
-                                    <img src="{{ asset('storage/'.$itinerary->thumbnail) }}" alt="" loading="lazy" onerror="this.remove()"
-                                         class="relative h-full w-full object-cover transition-transform duration-700 group-hover:scale-105">
+                                    <x-common.responsive-image :path="$itinerary->thumbnail" sizes="(min-width: 1280px) 25vw, (min-width: 640px) 50vw, 100vw" onerror="this.remove()"
+                                         class="relative h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
                                 @endif
                             </a>
 

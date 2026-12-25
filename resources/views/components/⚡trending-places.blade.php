@@ -51,8 +51,8 @@ new class extends Component {
                         <a href="{{ route('place.detail',['slug' => $place->slug]) }}"
                            class="ck-focus {{ $index % 2 == 0 ? 'min-w-[82%] md:min-w-[62%]' : 'min-w-[70%] md:min-w-[34%]' }} snap-start rounded-[1.75rem] overflow-hidden relative group bg-paper-200">
                             @if($place->primaryImage)
-                                <img src="{{ asset('storage/' . $place->primaryImage->image) }}" loading="lazy"
-                                     class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" alt="{{ $place->title }}">
+                                <x-common.responsive-image :path="$place->primaryImage->image" sizes="(min-width: 768px) 60vw, 82vw"
+                                     class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" alt="{{ $place->title }}" />
                             @else
                                 <div class="absolute inset-0 bg-gradient-to-br from-rose-400 to-stamp-gold opacity-80"></div>
                             @endif

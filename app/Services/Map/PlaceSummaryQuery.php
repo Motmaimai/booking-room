@@ -3,7 +3,7 @@
 namespace App\Services\Map;
 
 use App\Models\Place;
-use Illuminate\Support\Facades\Storage;
+use App\Services\Media\ImageUploadService;
 use Illuminate\Support\Str;
 
 /**
@@ -33,7 +33,7 @@ class PlaceSummaryQuery
             'id' => $place->id,
             'title' => $place->title,
             'url' => route('place.detail', $place->slug),
-            'image' => $image ? Storage::url($image) : null,
+            'image' => $image ? ImageUploadService::publicUrl(ImageUploadService::variantPath($image, 768)) : null,
             'address' => $place->address,
             'province' => $place->province?->name,
             'category' => $place->category?->name,

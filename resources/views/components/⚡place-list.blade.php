@@ -318,9 +318,9 @@ new class extends Component
                                 </span>
                                 <a href="{{ route('place.detail', ['slug' => $place->slug]) }}" class="ck-focus absolute inset-0 block" tabindex="-1" aria-hidden="true">
                                     @if($place->primaryImage)
-                                        <img src="{{ Storage::url($place->primaryImage->image) }}" alt="" loading="lazy"
+                                        <x-common.responsive-image :path="$place->primaryImage->image" sizes="(min-width: 1024px) 25vw, 50vw"
                                              onerror="this.remove()"
-                                             class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105">
+                                             class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
                                     @endif
                                 </a>
 

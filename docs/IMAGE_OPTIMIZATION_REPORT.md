@@ -21,3 +21,26 @@ Chưa có benchmark HTTP, SSIM, xác nhận visual trên mobile hoặc kiểm th
 ## Kiểm thử local
 
 PHPUnit chạy nhóm xử lý ảnh, check-in và lịch trình, quản lý ảnh hotel/room, quyền Livewire và hồ sơ. Kết quả 33 tests, 99 assertions. `npm run build`, lint PHP/JS, `git diff --check`, kiểm tra variants cục bộ và dry-run với cursor đều hoàn tất.
+
+## Đợt 2: ảnh chụp từ điện thoại (12/2026)
+
+Phần này thay thế mô tả về worker và ICC ở mục Triển khai phía trên.
+
+- **Trình duyệt.** `resources/js/media/prepare-images.js` thu nhỏ ảnh trước khi tải lên cho mọi `<input type="file">` có thuộc tính từ helper `image_upload_attributes('<profile>')`. Sự kiện `change` được giữ lại, thay bằng file đã nén rồi phát lại, nên Livewire, Alpine và form thường không cần đổi. Trang tạo check-in gọi trực tiếp `window.prepareImages`. Ảnh có ICC, MPF hoặc Ultra HDR được chuyển về sRGB. Trình duyệt không mã hóa được WebP (Safari) dùng JPEG. Lỗi hoặc quá 12 giây mỗi ảnh thì gửi file gốc.
+- **Server.** JPEG, PNG và WebP tĩnh có ICC được resize, nén và xóa EXIF/GPS như ảnh thường. Hồ sơ màu RGB được chép sang WebP và các biến thể để giữ đúng màu. GIF, ảnh động và PNG có `cICP` vẫn giữ nguyên bản.
+- **Chất lượng.** Check-in, lịch trình, ảnh bìa, review và attachment dùng 82. Hotel, phòng và banner dùng 85.
+- `CHECKIN_BROWSER_IMAGE_OPTIMIZATION=false` tắt bước trình duyệt ở mọi form. Form quản trị Filament chỉ có bước server.
+- Ảnh đã lưu trước đợt này được chuyển bằng `images:migrate`, xem [IMAGE_MIGRATION_GUIDE.md](IMAGE_MIGRATION_GUIDE.md).
+
+## Đợt 3: hiển thị ảnh (12/2026)
+
+- **Biến thể.** Profile có `variants => true` trong `config/image.php` sinh WebP rộng 320, 768 và 1280 khi ảnh rộng hơn mức đó. Tên file mới là `v2-<rộng>x<cao>-<uuid>.<ext>`, nên view biết kích thước và các biến thể mà không cần truy vấn DB. Tên `v1v-` của ảnh check-in trước đây vẫn được hỗ trợ.
+- **View.** Dùng `<x-common.responsive-image :path="..." sizes="..." />` cho ảnh người dùng tải lên. Thêm `priority` cho ảnh lớn đầu trang. Ảnh cũ không có biến thể tự dùng file gốc.
+- **Avatar và bản đồ** dùng bản 320, thẻ địa điểm trên bản đồ dùng bản 768. Khung xem ảnh phóng to dùng ảnh chính.
+- **Cache.** `public/.htaccess` đặt cache một năm cho ảnh tải lên và file Vite khi server là Apache hoặc LiteSpeed. Với nginx, thêm vào server block:
+
+```nginx
+location ~* "^/storage/.+/(v[12]v?-[0-9a-fx-]+|[A-Za-z0-9]{26}|[A-Za-z0-9]{40})\.(webp|jpe?g|png|gif)$" {
+    add_header Cache-Control "public, max-age=31536000, immutable";
+}
+```

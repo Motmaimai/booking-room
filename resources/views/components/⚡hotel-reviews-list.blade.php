@@ -158,7 +158,7 @@ new class extends Component {
                                     <button type="button" wire:click="openReviewSlider('{{ $review->images->pluck('image')->toJson() }}', {{ $index }})"
                                         aria-label="{{ __('4efcc25a-a046-49a0-a297-7ef9a0bb9caf') }} {{ $index + 1 }}"
                                         class="ck-focus h-16 w-16 bg-white p-1 pb-2.5 shadow-md ring-1 ring-ink/5 transition hover:rotate-0 hover:scale-105 {{ $loop->odd ? '-rotate-3' : 'rotate-2' }}">
-                                        <img src="{{ $img->image_url }}" alt="" loading="lazy" class="h-full w-full object-cover">
+                                        <x-common.responsive-image :path="$img->image" sizes="64px" class="h-full w-full object-cover" />
                                     </button>
                                 @endforeach
                             </div>

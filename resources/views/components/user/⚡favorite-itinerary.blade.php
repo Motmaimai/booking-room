@@ -89,8 +89,8 @@ new class extends Component
                                         <a href="{{ route('itinerary.detail', $itin->slug) }}" class="group relative block aspect-[16/10] overflow-hidden bg-paper-200" tabindex="-1" aria-hidden="true">
                                             <span class="absolute inset-0 flex items-center justify-center text-ink/20"><i class="fa-solid fa-map-location-dot text-3xl"></i></span>
                                             @if($itin->thumbnail)
-                                                <img src="{{ asset('storage/' . $itin->thumbnail) }}" alt="" loading="lazy" onerror="this.remove()"
-                                                    class="relative h-full w-full object-cover transition-transform duration-700 group-hover:scale-105">
+                                                <x-common.responsive-image :path="$itin->thumbnail" sizes="(min-width: 1280px) 25vw, (min-width: 640px) 50vw, 100vw" onerror="this.remove()"
+                                                    class="relative h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
                                             @endif
                                             <span class="ck-postmark absolute right-2 top-2 h-14 w-14 border-white bg-ink/40 text-white backdrop-blur-sm">
                                                 <span class="font-display text-lg normal-case">{{ $itin->days->count() }}</span>

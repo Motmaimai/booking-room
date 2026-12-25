@@ -46,8 +46,8 @@ new class extends Component
                 class="ck-focus relative m-2.5 aspect-[4/3] shrink-0 overflow-hidden rounded-[1.25rem] bg-paper-100 enabled:cursor-zoom-in md:mr-0 md:aspect-auto md:w-2/5 md:min-h-[15rem]"
                 aria-label="{{ __('6001170d-1b14-47aa-baa3-86b20a59649d') }}: {{ $room->name }} ({{ $photoCount }})">
                 @if($roomImg)
-                    <img src="{{ Storage::url($roomImg->image) }}" alt="{{ $room->name }}" loading="lazy"
-                        class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" onerror="this.remove()">
+                    <x-common.responsive-image :path="$roomImg->image" sizes="(min-width: 1024px) 27vw, (min-width: 768px) 40vw, 100vw" alt="{{ $room->name }}"
+                        class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" onerror="this.remove()" />
                 @else
                     <span class="absolute inset-0 flex items-center justify-center text-4xl text-ink/15" aria-hidden="true"><i class="fa-solid fa-bed"></i></span>
                 @endif

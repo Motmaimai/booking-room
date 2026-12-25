@@ -42,7 +42,7 @@ new class extends Component
                             {{ $hotelImageCount === 3 && $index === 0 ? 'row-span-2' : '' }}"
                             @click="showHotelImage('{{ $imgUrl }}')"
                             aria-label="{{ $item->name }} — {{ $index + 1 }}/{{ $item->images->count() }}">
-                            <img src="{{ $imgUrl }}" loading="lazy" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" alt="">
+                            <x-common.responsive-image :path="$img->image" sizes="(min-width: 768px) 30vw, 50vw" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                             @if($index === $hotelImageCount - 1 && $item->images->count() > $hotelImageCount)
                                 <span class="absolute inset-0 flex items-center justify-center bg-ink/60 text-lg font-bold text-white backdrop-blur-sm">
                                     +{{ $item->images->count() - $hotelImageCount }} Ảnh
