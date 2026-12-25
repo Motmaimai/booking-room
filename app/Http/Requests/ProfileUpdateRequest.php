@@ -30,7 +30,7 @@ class ProfileUpdateRequest extends FormRequest
             ],
             'phone' => ['nullable', 'string', 'max:20'],
             'bio' => ['nullable', 'string', 'max:500'],
-            'avatar' => [...ImageUploadService::rules('avatar', required: false), 'mimes:jpeg,png,gif'],
+            'avatar' => [...ImageUploadService::rules('avatar', required: false), 'mimes:jpeg,png,gif,webp'],
             'cover_photo' => [...ImageUploadService::rules('cover', required: false), 'mimes:jpeg,png,gif,webp'],
         ];
     }

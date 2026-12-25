@@ -63,6 +63,7 @@ new class extends Component
                     'province_name' => $hotel->province ? $hotel->province->name : null,
                     'address' => $hotel->address,
                     'star_rating' => $hotel->star_rating,
+                    'image' => $primaryImage,
                     'image_url' => $primaryImage ? Storage::url($primaryImage) : null,
                     'price' => $minPrice,
                 ];
@@ -255,9 +256,9 @@ new class extends Component
                                 {{-- ảnh --}}
                                 <div class="relative m-2.5 mb-0 aspect-[4/3] overflow-hidden rounded-[1.3rem] bg-paper-200">
                                     <span class="absolute inset-0 flex items-center justify-center text-ink/20" aria-hidden="true"><i class="fa-solid fa-hotel text-4xl"></i></span>
-                                    @if($hotel['image_url'])
-                                        <img src="{{ $hotel['image_url'] }}" alt="" loading="lazy" onerror="this.remove()"
-                                             class="relative h-full w-full object-cover transition-transform duration-700 group-hover:scale-105">
+                                    @if($hotel['image'])
+                                        <x-common.responsive-image :path="$hotel['image']" sizes="(min-width: 1280px) 25vw, (min-width: 640px) 50vw, 100vw" onerror="this.remove()"
+                                             class="relative h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
                                     @endif
                                     @if($hotel['province_name'])
                                         <span class="absolute left-2.5 top-2.5 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-ink shadow-sm backdrop-blur">

@@ -52,11 +52,12 @@ foreach ($files as $file) {
         $hashes[$hash]['count'] = ($hashes[$hash]['count'] ?? 0) + 1;
         $hashes[$hash]['bytes'] = $bytes;
     }
-    $variant = preg_match('~^places/v1v-[a-f0-9-]{36}-(?:320|768)\.webp$~D', $relative);
+    $variant = preg_match('~^(?:places/v1v|[a-z-]+/v2-\d+x\d+)-[a-f0-9-]{36}-(?:320|768|1280)\.webp$~D', $relative);
     $variants += (int) ($variant || preg_match('~(?:^|[/_.-])(?:thumb(?:nail)?|variants?)(?:[/_.-]|$)~i', $relative));
-    if ($verify && preg_match('~^places/(v1v-[a-f0-9-]{36})\.[a-z]+$~D', $relative, $parts)) {
-        foreach ([320, 768] as $variantWidth) {
-            $variantPath = $root.'/places/'.$parts[1].'-'.$variantWidth.'.webp';
+    if ($verify && preg_match('~^((?:places/v1v|[a-z-]+/v2-(\d+)x\d+)-[a-f0-9-]{36})\.[a-z]+$~D', $relative, $parts)) {
+        $originalWidth = (int) ($parts[2] ?? 0);
+        foreach ($originalWidth ? array_filter([320, 768, 1280], fn ($width) => $width < $originalWidth) : [320, 768] as $variantWidth) {
+            $variantPath = $root.'/'.$parts[1].'-'.$variantWidth.'.webp';
             if (! is_file($variantPath)) {
                 $missingVariants++;
                 continue;

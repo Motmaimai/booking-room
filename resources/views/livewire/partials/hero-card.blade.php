@@ -7,8 +7,8 @@
    class="ck-polaroid ck-tape ck-focus block {{ $tilt }} transition-transform duration-300 hover:rotate-0 hover:scale-[1.03]">
     <div class="relative aspect-[4/5] overflow-hidden bg-paper-200">
         @if($item['image'])
-            <img src="{{ asset('storage/'.$item['image']) }}" loading="lazy"
-                 class="w-full h-full object-cover" alt="{{ $isClone ? '' : $item['title'] }}">
+            <x-common.responsive-image :path="$item['image']" sizes="(min-width: 768px) 240px, 45vw"
+                 class="w-full h-full object-cover" alt="{{ $isClone ? '' : $item['title'] }}" />
         @else
             <div class="flex h-full w-full items-center justify-center text-ink/30">
                 <i class="fa-solid fa-mountain-sun text-3xl" aria-hidden="true"></i>

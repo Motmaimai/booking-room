@@ -269,8 +269,8 @@ new class extends Component {
                     <div class="shrink-0 md:w-64">
                         <div class="relative aspect-[16/9] overflow-hidden rounded-[1.25rem] bg-paper-100 md:aspect-[4/3]">
                             @forelse($roomImages as $i => $img)
-                                <img src="{{ Storage::url($img->image) }}" alt="{{ $roomType->name }}" x-show="active === {{ $i }}" @if($i > 0) style="display: none;" @endif
-                                    class="absolute inset-0 h-full w-full object-cover" onerror="this.remove()">
+                                <x-common.responsive-image :path="$img->image" sizes="(min-width: 768px) 256px, 100vw" :priority="$i === 0" alt="{{ $roomType->name }}" x-show="active === {{ $i }}" :style="$i > 0 ? 'display: none;' : null"
+                                    class="absolute inset-0 h-full w-full object-cover" onerror="this.remove()" />
                             @empty
                                 <span class="absolute inset-0 flex items-center justify-center text-4xl text-ink/15" aria-hidden="true"><i class="fa-solid fa-bed"></i></span>
                             @endforelse
@@ -282,7 +282,7 @@ new class extends Component {
                                         aria-label="{{ __('78ebdb2c-5b27-4879-9838-19a082952630') }} {{ $i + 1 }}"
                                         class="ck-focus h-12 w-12 shrink-0 overflow-hidden rounded-lg ring-2 transition"
                                         :class="active === {{ $i }} ? 'ring-rose-500' : 'ring-transparent opacity-70 hover:opacity-100'">
-                                        <img src="{{ Storage::url($img->image) }}" alt="" class="h-full w-full object-cover">
+                                        <x-common.responsive-image :path="$img->image" sizes="48px" class="h-full w-full object-cover" />
                                     </button>
                                 @endforeach
                             </div>
@@ -502,7 +502,7 @@ new class extends Component {
                     <div class="flex h-[7.5rem] items-center gap-4 px-5 md:px-6">
                         <div class="h-16 w-16 shrink-0 overflow-hidden rounded-2xl bg-paper-100">
                             @if($hotelImage)
-                                <img src="{{ Storage::url($hotelImage->image) }}" alt="" class="h-full w-full object-cover" onerror="this.remove()">
+                                <x-common.responsive-image :path="$hotelImage->image" sizes="64px" class="h-full w-full object-cover" onerror="this.remove()" />
                             @else
                                 <span class="flex h-full w-full items-center justify-center text-ink/20" aria-hidden="true"><i class="fa-solid fa-hotel text-xl"></i></span>
                             @endif

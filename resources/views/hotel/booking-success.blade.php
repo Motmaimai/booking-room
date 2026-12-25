@@ -64,7 +64,7 @@
                     <div class="min-w-0">
                         <div class="relative h-40 overflow-hidden bg-paper-100 md:h-48">
                             @if($hotelImage)
-                                <img src="{{ Storage::url($hotelImage->image) }}" alt="" class="h-full w-full object-cover" onerror="this.remove()">
+                                <x-common.responsive-image :path="$hotelImage->image" sizes="(min-width: 768px) 50vw, 100vw" class="h-full w-full object-cover" onerror="this.remove()" />
                             @else
                                 <span class="absolute inset-0 flex items-center justify-center text-5xl text-ink/10" aria-hidden="true"><i class="fa-solid fa-hotel"></i></span>
                             @endif

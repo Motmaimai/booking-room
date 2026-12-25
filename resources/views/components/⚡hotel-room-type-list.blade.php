@@ -99,9 +99,9 @@ new class extends Component {
                             class="ck-focus relative mx-2.5 mt-2.5 block aspect-[4/3] overflow-hidden rounded-[1.25rem] bg-paper-100 enabled:cursor-zoom-in"
                             aria-label="{{ __('44ad5204-5b77-41ed-b008-6cb80a845373') }}: {{ $room->name }} ({{ $photoCount }})">
                             @if($primaryRoomImage)
-                                <img src="{{ Storage::url($primaryRoomImage->image) }}" alt="{{ $room->name }}" loading="lazy"
+                                <x-common.responsive-image :path="$primaryRoomImage->image" sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" alt="{{ $room->name }}"
                                     class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-                                    onerror="this.remove()">
+                                    onerror="this.remove()" />
                             @else
                                 <span class="absolute inset-0 flex items-center justify-center text-4xl text-ink/15" aria-hidden="true"><i class="fa-solid fa-bed"></i></span>
                             @endif

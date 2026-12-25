@@ -211,7 +211,7 @@ new class extends Component {
                 <button type="button" wire:click="openLightbox('{{ Storage::url($images[0]->image) }}')"
                     class="ck-focus group relative col-span-full h-60 sm:h-72 overflow-hidden rounded-[1.25rem] bg-paper-100 md:h-auto md:row-span-2 {{ $sideCount ? 'md:col-span-2' : 'md:col-span-4' }}"
                     aria-label="{{ __('4efcc25a-a046-49a0-a297-7ef9a0bb9caf') }} 1">
-                    <img src="{{ Storage::url($images[0]->image) }}" alt="{{ $hotel->name }}" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105">
+                    <x-common.responsive-image :path="$images[0]->image" :sizes="$sideCount ? '(min-width: 1280px) 600px, (min-width: 768px) 50vw, 100vw' : '(min-width: 1280px) 1200px, 100vw'" priority alt="{{ $hotel->name }}" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
                     <span class="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1.5 text-xs font-bold text-ink shadow backdrop-blur">
                         <i class="fa-solid fa-camera-retro text-rose-500" aria-hidden="true"></i>
                         {{ $images->count() }} {{ __('1c215f73-4580-4fcf-87b3-bdeb79a984db') }}
@@ -222,7 +222,7 @@ new class extends Component {
                     <button type="button" wire:click="openLightbox('{{ Storage::url($img->image) }}')" wire:key="hd-side-{{ $img->id }}"
                         class="ck-focus group relative col-span-1 aspect-[4/3] overflow-hidden rounded-xl bg-paper-100 md:aspect-auto md:rounded-[1.25rem] {{ $sideSpan($i) }}"
                         aria-label="{{ __('4efcc25a-a046-49a0-a297-7ef9a0bb9caf') }} {{ $i + 2 }}">
-                        <img src="{{ Storage::url($img->image) }}" alt="" loading="lazy" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110">
+                        <x-common.responsive-image :path="$img->image" sizes="(min-width: 768px) 25vw, 50vw" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110" />
                         @if($loop->last && $extraPhotos > 0)
                             <span class="absolute inset-0 flex items-center justify-center bg-ink/55 font-display text-xl font-semibold text-white md:text-3xl">+{{ $extraPhotos }}</span>
                         @endif

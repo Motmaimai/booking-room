@@ -80,8 +80,8 @@ new class extends Component {
                         <a href="{{ route('place.detail', $place->slug) }}" class="ck-focus relative block aspect-[4/3] overflow-hidden bg-paper-200" tabindex="-1" aria-hidden="true">
                             <span class="absolute inset-0 flex items-center justify-center text-ink/20"><i class="fa-regular fa-image text-3xl"></i></span>
                             @if($place->primaryImage)
-                                <img src="{{ asset('storage/' . $place->primaryImage->image) }}" alt="" loading="lazy" onerror="this.remove()"
-                                     class="relative h-full w-full object-cover transition-transform duration-700 group-hover:scale-105">
+                                <x-common.responsive-image :path="$place->primaryImage->image" sizes="(min-width: 1280px) 25vw, (min-width: 640px) 50vw, 100vw" onerror="this.remove()"
+                                     class="relative h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
                             @endif
                         </a>
                         <div class="pointer-events-none absolute left-4 top-4 flex flex-wrap gap-1.5">

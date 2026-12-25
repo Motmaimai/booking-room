@@ -55,7 +55,7 @@
                     <label for="cover_photo" class="absolute inset-0 flex items-center justify-center cursor-pointer opacity-0 group-hover/cover:opacity-100 transition-opacity bg-black/40 text-gray-800 text-xs font-bold gap-2">
                         <i class="fa-solid fa-cloud-arrow-up"></i> {{ __('e365aab3-b274-4ec6-968d-c2e75784a041') }}
                     </label>
-                    <input type="file" id="cover_photo" name="cover_photo" class="hidden" accept="image/*" onchange="previewImage(event, 'cover-preview')">
+                    <input type="file" {!! image_upload_attributes('cover') !!} id="cover_photo" name="cover_photo" class="hidden" accept="image/*" onchange="previewImage(event, 'cover-preview')">
                 </div>
                 <p class="text-[10px] text-slate-400 font-medium">{{ __('9d35dded-13db-4e90-9e7d-305529ac8dfb') }}</p>
                 <x-input-error class="mt-2" :messages="$errors->get('cover_photo')" />
@@ -73,7 +73,7 @@
                         <label for="avatar" class="absolute inset-0 flex items-center justify-center cursor-pointer opacity-0 group-hover/avatar:opacity-100 transition-opacity bg-black/40 text-[10px] font-bold text-gray-800 text-center">
                             {{ __('7e404b72-1d2c-4f8d-a864-3064d2a51839') }}
                         </label>
-                        <input type="file" id="avatar" name="avatar" class="hidden" accept="image/*" onchange="previewImage(event, 'avatar-preview')">
+                        <input type="file" {!! image_upload_attributes('avatar') !!} id="avatar" name="avatar" class="hidden" accept="image/*" onchange="previewImage(event, 'avatar-preview')">
                     </div>
                     <div class="space-y-1">
                         <p class="text-xs font-bold text-gray-800">{{ __('e19863dd-7d66-4819-8917-659a38b05f2c') }}</p>

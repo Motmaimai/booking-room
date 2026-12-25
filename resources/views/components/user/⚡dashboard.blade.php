@@ -167,7 +167,6 @@ new class extends Component {
     $categoryNames = Category::with('translations')->whereIn('id', array_keys($categoryStats))->get()->keyBy('id');
     $coverUrl = null;
     try { $coverUrl = $coverPhoto ? $coverPhoto->temporaryUrl() : null; } catch (\Throwable $e) { $coverUrl = null; }
-    $coverUrl = $coverUrl ?: ($user->cover_photo ? $user->cover_photo_url : null);
     $avatarUrl = null;
     try { $avatarUrl = $avatar ? $avatar->temporaryUrl() : null; } catch (\Throwable $e) { $avatarUrl = null; }
     $avatarUrl = $avatarUrl ?: $user->avatar_url;
@@ -186,6 +185,10 @@ new class extends Component {
                 <img src="{{ $coverUrl }}" alt="" onerror="this.remove()"
                      wire:loading.class="opacity-50" wire:target="coverPhoto"
                      class="absolute inset-0 h-full w-full object-cover transition-opacity duration-300">
+            @elseif($user->cover_photo)
+                <x-common.responsive-image :path="$user->cover_photo" sizes="(min-width: 1280px) 1280px, 100vw" priority onerror="this.remove()"
+                     wire:loading.class="opacity-50" wire:target="coverPhoto"
+                     class="absolute inset-0 h-full w-full object-cover transition-opacity duration-300" />
             @else
                 <div class="absolute inset-0 opacity-[0.12]" aria-hidden="true"
                      style="background-image: repeating-radial-gradient(circle at 0 100%, #fff 0 1px, transparent 1px 16px);"></div>
@@ -197,7 +200,7 @@ new class extends Component {
                 class="absolute right-3 top-3 z-20 inline-flex cursor-pointer items-center gap-2 rounded-full bg-ink/60 px-3.5 py-2 text-xs font-bold text-white shadow-lg backdrop-blur-md transition hover:bg-ink/80 focus-within:ring-2 focus-within:ring-white sm:right-4 sm:top-4">
                 <span wire:loading.remove wire:target="coverPhoto"><i class="fa-solid fa-image mr-1" aria-hidden="true"></i>{{ __('d910fb11-869e-4967-86e7-ac8ef83bcc02') }}</span>
                 <span wire:loading wire:target="coverPhoto" role="status"><i class="fa-solid fa-spinner fa-spin mr-1" aria-hidden="true"></i>{{ __('5d75d530-e3be-44ba-a650-0cf43889f1bc') }}</span>
-                <input id="dashboard-cover-input" type="file" wire:model="coverPhoto" class="sr-only" accept=".jpg,.jpeg,.png,.webp"
+                <input id="dashboard-cover-input" type="file" {!! image_upload_attributes('cover') !!} wire:model="coverPhoto" class="sr-only" accept=".jpg,.jpeg,.png,.webp"
                        @error('coverPhoto') aria-invalid="true" @enderror>
             </label>
         </div>
@@ -221,7 +224,7 @@ new class extends Component {
                         class="absolute -bottom-2 -right-2 z-10 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-rose-500 text-white shadow-lg ring-4 ring-white transition hover:bg-rose-600 focus-within:ring-rose-200">
                         <i class="fa-solid fa-camera text-sm" aria-hidden="true"></i>
                         <span class="sr-only">{{ __('96ed73ae-251e-4b8e-ae0f-2e1cb758104d') }}</span>
-                        <input id="dashboard-avatar-input" type="file" wire:model="avatar" class="sr-only" accept=".jpg,.jpeg,.png,.webp"
+                        <input id="dashboard-avatar-input" type="file" {!! image_upload_attributes('avatar') !!} wire:model="avatar" class="sr-only" accept=".jpg,.jpeg,.png,.webp"
                                @error('avatar') aria-invalid="true" @enderror>
                     </label>
                 </div>
@@ -395,8 +398,8 @@ new class extends Component {
                                         <span class="relative block aspect-square overflow-hidden bg-paper-200">
                                             <span class="absolute inset-0 flex items-center justify-center text-ink/20" aria-hidden="true"><i class="fa-regular fa-image"></i></span>
                                             @if($recent->primaryImage)
-                                                <img src="{{ asset('storage/' . $recent->primaryImage->image) }}" alt="" loading="lazy" onerror="this.remove()"
-                                                     class="relative h-full w-full object-cover transition-transform duration-500 group-hover:scale-105">
+                                                <x-common.responsive-image :path="$recent->primaryImage->image" sizes="(min-width: 640px) 25vw, 50vw" onerror="this.remove()"
+                                                     class="relative h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                                             @endif
                                         </span>
                                         <span class="mt-1 block truncate font-hand text-base text-ink/80">{{ $recent->title }}</span>

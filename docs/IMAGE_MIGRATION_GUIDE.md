@@ -20,3 +20,16 @@ Trên staging, khôi phục snapshot DB/kho ảnh và thử một batch. Lệnh 
 - Cân đối `upload_max_filesize`, `post_max_size`, `max_file_uploads` và giới hạn body web server. Album check-in 5 × 5 MiB có thể cần trên 25 MiB cho cả multipart. Cấu hình PHP CLI cục bộ 20 MiB chỉ cho phép batch nhỏ hơn mức lý thuyết nếu web SAPI dùng cùng giới hạn.
 - Đo giới hạn worker, free space, cache/CDN và lưu lượng ảnh trước khi bật. Đặt media directory ở nơi web server chỉ phục vụ file tĩnh. Các key ảnh mới có thể cache dài vì path đổi khi thay ảnh.
 - Tắt rollout và dừng batch khi gặp lỗi. Dùng manifest để đổi lại từng ref theo điều kiện ref vẫn trỏ key mới. Kiểm URL cũ, bìa, gallery và các trang có ảnh rich text. Giữ cả hai bộ file tới khi xác nhận hết tham chiếu và có phê duyệt riêng cho việc dọn kho.
+
+## Lệnh chuyển đổi ảnh cũ (12/2026)
+
+`images:migrate` thay cho phần ghi dữ liệu được mô tả là dự kiến ở trên. Lệnh đọc ảnh theo tham chiếu trong DB (check-in, lịch trình, hotel, phòng, review, ảnh bìa, avatar), tạo file mới có biến thể rồi đổi đường dẫn trong DB. File gốc luôn được giữ.
+
+| Lệnh | Hành vi |
+|---|---|
+| `php artisan images:migrate` | Xem trước, không thay đổi gì |
+| `php artisan images:migrate --write --limit=200` | Chuyển tối đa 200 ảnh. Chạy lại để làm tiếp, ảnh đã xong được bỏ qua |
+| `php artisan images:migrate --write --profile=hotel` | Chỉ chuyển một loại ảnh |
+| `php artisan images:migrate --rollback=<tên>` | Trả đường dẫn cũ theo manifest và xóa file mới không còn dùng |
+
+Trên production: triển khai code của đợt hiển thị ảnh trước, sao lưu DB, xem trước, chạy một batch nhỏ, kiểm tra trang rồi mới chạy hết. Mỗi lần ghi tạo một manifest trong `storage/app/private/image-migrations/`, cần giữ lại để hoàn tác. Ảnh người dùng đã thay sau khi chuyển sẽ không bị hoàn tác. Ảnh blog, logo và ảnh trong rich text không thuộc phạm vi lệnh. Lệnh chưa có bước dọn file gốc, nên dung lượng đĩa tăng cho tới khi có quyết định riêng.

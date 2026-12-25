@@ -214,7 +214,7 @@ new class extends Component
                         <span class="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white ring-1 ring-paper-300">
                             @php $cover = collect($room['images'] ?? [])->firstWhere('is_primary', true) ?? ($room['images'][0] ?? null); @endphp
                             @if($cover)
-                                <img src="{{ Storage::url($cover['image']) }}" alt="" class="h-full w-full object-cover">
+                                <x-common.responsive-image :path="$cover['image']" sizes="44px" class="h-full w-full object-cover" />
                             @else
                                 <i class="fa-solid fa-bed text-ink/25" aria-hidden="true"></i>
                             @endif
@@ -296,7 +296,7 @@ new class extends Component
                         <ul class="flex flex-wrap gap-2.5">
                             @foreach($room['images'] ?? [] as $imgIndex => $img)
                                 <li wire:key="rt-{{ $index }}-img-{{ $img['id'] }}" class="group relative h-20 w-20">
-                                    <img src="{{ Storage::url($img['image']) }}" alt="" class="h-full w-full rounded-xl object-cover {{ $img['is_primary'] ? 'ring-[3px] ring-rose-500' : 'ring-1 ring-paper-300' }}">
+                                    <x-common.responsive-image :path="$img['image']" sizes="80px" class="h-full w-full rounded-xl object-cover {{ $img['is_primary'] ? 'ring-[3px] ring-rose-500' : 'ring-1 ring-paper-300' }}" />
                                     @if($img['is_primary'])
                                         <span class="absolute -left-1 -top-1 rounded-full bg-rose-500 px-1.5 py-0.5 text-[9px] font-bold text-white shadow">{{ __('b3ba563d-de7b-45aa-a071-4c2877a43be7') }}</span>
                                     @else
@@ -324,7 +324,7 @@ new class extends Component
                                 <label class="relative flex h-20 w-20 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-paper-300 bg-paper-50 text-ink/40 transition focus-within:ring-2 focus-within:ring-rose-500 hover:border-rose-400 hover:text-rose-500">
                                     <i class="fa-solid fa-camera" aria-hidden="true"></i>
                                     <span class="text-[10px] font-bold">{{ __('567592d1-22e9-4e31-9748-5b7d55bf4ea7') }}</span>
-                                    <input type="file" wire:model="newImages.{{ $index }}" class="sr-only" multiple accept="image/*">
+                                    <input type="file" {!! image_upload_attributes('room') !!} wire:model="newImages.{{ $index }}" class="sr-only" multiple accept="image/*">
                                     <span wire:loading.flex wire:target="newImages.{{ $index }}" class="absolute inset-0 items-center justify-center rounded-xl bg-white/85">
                                         <i class="fa-solid fa-circle-notch animate-spin text-rose-500" aria-hidden="true"></i>
                                     </span>

@@ -281,7 +281,7 @@ new class extends Component
                                             <i wire:loading.remove wire:target="newImages" class="fa-solid fa-plus" aria-hidden="true"></i>
                                             <i wire:loading wire:target="newImages" class="fa-solid fa-spinner fa-spin text-rose-500" aria-hidden="true"></i>
                                             <span class="sr-only">{{ __('632bf1c1-3d50-4b07-a3b6-7ebe5104b08a') }}</span>
-                                            <input type="file" wire:model="newImages" class="sr-only" multiple accept=".jpg,.jpeg,.png,.gif,.webp">
+                                            <input type="file" {!! image_upload_attributes('checkin') !!} wire:model="newImages" class="sr-only" multiple accept=".jpg,.jpeg,.png,.gif,.webp">
                                         </label>
                                     @endif
                                 </div>

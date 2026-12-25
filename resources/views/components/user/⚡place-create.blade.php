@@ -221,9 +221,9 @@ new class extends Component
             this.uploading = true; this.uploadFailed = false; this.progress = 0;
             this.preparing = true;
             let prepared = selected;
-            if (@js(config('image.browser_checkin_optimization')) && window.prepareCheckinPhotos) {
+            if (@js(config('image.browser_checkin_optimization')) && window.prepareImages) {
                 try {
-                    prepared = await window.prepareCheckinPhotos(selected, @js(config('image.profiles.checkin.edge')), controller.signal);
+                    prepared = await window.prepareImages(selected, { edge: @js(config('image.profiles.checkin.edge')), maxBytes: @js(config('image.profiles.checkin.kib') * 1024) }, controller.signal);
                 } catch {}
             }
             if (controller.signal.aborted) return;

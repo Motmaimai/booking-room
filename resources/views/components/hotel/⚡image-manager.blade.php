@@ -98,7 +98,7 @@ new class extends Component
                 x-on:drop.prevent="over = false; $refs.files.files = $event.dataTransfer.files; $refs.files.dispatchEvent(new Event('change', { bubbles: true }))"
                 class="relative flex aspect-square cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed px-2 text-center transition focus-within:ring-2 focus-within:ring-rose-500"
                 :class="over ? 'border-rose-500 bg-rose-50' : 'border-paper-300 bg-paper-50 hover:border-rose-400 hover:bg-rose-50/60'">
-                <input x-ref="files" type="file" wire:model="newImages" multiple class="sr-only" accept="image/*">
+                <input x-ref="files" type="file" {!! image_upload_attributes('hotel') !!} wire:model="newImages" multiple class="sr-only" accept="image/*">
                 <span class="flex h-11 w-11 items-center justify-center rounded-full bg-white text-rose-500 shadow-sm ring-1 ring-paper-300" aria-hidden="true">
                     <i class="fa-solid fa-camera-retro"></i>
                 </span>
@@ -126,7 +126,7 @@ new class extends Component
         {{-- Ảnh đã lưu --}}
         @foreach($images as $img)
             <li wire:key="hi-img-{{ $img->id }}" class="group relative aspect-square overflow-hidden rounded-2xl bg-paper-100 {{ $img->is_primary ? 'ring-[3px] ring-rose-500' : 'ring-1 ring-paper-300' }}">
-                <img src="{{ Storage::url($img->image) }}" alt="" class="h-full w-full object-cover" loading="lazy">
+                <x-common.responsive-image :path="$img->image" sizes="(min-width: 640px) 25vw, 50vw" class="h-full w-full object-cover" />
                 @if($img->is_primary)
                     <span class="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-rose-500 px-2 py-0.5 text-[10px] font-bold text-white shadow">
                         <i class="fa-solid fa-star text-[8px]" aria-hidden="true"></i> {{ __('b3ba563d-de7b-45aa-a071-4c2877a43be7') }}

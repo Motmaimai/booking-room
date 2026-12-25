@@ -79,7 +79,7 @@ new class extends Component
             <div class="relative lg:col-span-7 min-h-[240px] sm:min-h-[320px] lg:min-h-[420px] bg-ink-700">
                 <span class="absolute inset-0 flex items-center justify-center text-white/15" aria-hidden="true"><i class="fa-solid fa-map-location-dot text-6xl"></i></span>
                 @if($itinerary->thumbnail)
-                    <img src="{{ asset('storage/'.$itinerary->thumbnail) }}" alt="{{ $itinerary->title }}" onerror="this.remove()" class="absolute inset-0 h-full w-full object-cover">
+                    <x-common.responsive-image :path="$itinerary->thumbnail" sizes="(min-width: 1280px) 720px, (min-width: 1024px) 58vw, 100vw" priority alt="{{ $itinerary->title }}" onerror="this.remove()" class="absolute inset-0 h-full w-full object-cover" />
                 @endif
                 <div class="absolute inset-0 bg-gradient-to-t from-ink/70 to-transparent lg:bg-gradient-to-r lg:from-transparent lg:to-ink/60"></div>
 
@@ -259,7 +259,7 @@ new class extends Component
                                                                     aria-label="{{ __('97fcd769-455a-4f22-926e-45ab5789e3dc') }} {{ $loop->iteration }}"
                                                                     class="group relative aspect-video overflow-hidden rounded-xl bg-paper-200 ring-4 ring-white shadow-sm {{ $loop->odd ? '-rotate-1' : 'rotate-1' }} transition hover:rotate-0 focus:outline-none focus-visible:ring-rose-400">
                                                                     <span class="absolute inset-0 flex items-center justify-center text-ink/20" aria-hidden="true"><i class="fa-regular fa-image text-2xl"></i></span>
-                                                                    <img src="{{ $thumbUrl }}" alt="" loading="lazy" onerror="this.remove()" class="relative h-full w-full object-cover transition-transform duration-500 group-hover:scale-105">
+                                                                    <x-common.responsive-image :path="$thumb" sizes="(min-width: 1024px) 25vw, 45vw" onerror="this.remove()" class="relative h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                                                                 </button>
                                                             @endforeach
                                                         </div>

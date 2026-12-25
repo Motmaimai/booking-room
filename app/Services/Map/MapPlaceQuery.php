@@ -3,10 +3,10 @@
 namespace App\Services\Map;
 
 use App\Models\Place;
+use App\Services\Media\ImageUploadService;
 use Illuminate\Contracts\Cache\Repository as Cache;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * Marker địa điểm theo khung nhìn bản đồ (GeoJSON FeatureCollection, tọa độ [lng, lat]).
@@ -106,7 +106,7 @@ class MapPlaceQuery
                 'slug' => $row->slug,
                 'title' => $row->title,
                 'category_id' => $row->category_id,
-                'thumb' => $row->thumb ? Storage::url($row->thumb) : null,
+                'thumb' => $row->thumb ? ImageUploadService::publicUrl(ImageUploadService::variantPath($row->thumb, 320)) : null,
             ],
         ])->values()->all();
 

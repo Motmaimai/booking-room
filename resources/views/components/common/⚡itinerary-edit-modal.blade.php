@@ -143,11 +143,11 @@ new class extends Component
                                 @if($tempCoverUrl)
                                     <img src="{{ $tempCoverUrl }}" alt="" class="w-full h-full object-cover">
                                 @elseif(!empty($selectedItinerary['thumbnail']))
-                                    <img src="{{ asset('storage/' . $selectedItinerary['thumbnail']) }}" class="w-full h-full object-cover">
+                                    <x-common.responsive-image :path="$selectedItinerary['thumbnail']" sizes="(min-width: 1024px) 320px, 100vw" class="w-full h-full object-cover" />
                                 @else
                                     <i class="fa-solid fa-image text-gray-300 text-2xl"></i>
                                 @endif
-                                <input type="file" wire:model="tempThumbnail" class="sr-only" accept=".jpg,.jpeg,.png,.webp,.gif">
+                                <input type="file" {!! image_upload_attributes('itinerary_cover') !!} wire:model="tempThumbnail" class="sr-only" accept=".jpg,.jpeg,.png,.webp,.gif">
                             </label>
                         </div>
                         <div class="lg:col-span-2 space-y-4">
@@ -211,6 +211,7 @@ new class extends Component
                                                     </span>
                                                     <input
                                                         type="file"
+                                                        {!! image_upload_attributes('itinerary_activity') !!}
                                                         multiple
                                                         accept=".jpg,.jpeg,.png,.webp,.gif"
                                                         class="sr-only"
@@ -232,7 +233,7 @@ new class extends Component
                                                                 @php try { $actPreview = $item->temporaryUrl(); } catch (\Throwable $e) { $actPreview = null; } @endphp
                                                                 @if($actPreview)<img src="{{ $actPreview }}" alt="" class="w-12 h-12 object-cover rounded-xl border shadow-xs">@endif
                                                             @elseif(is_string($item))
-                                                                <img src="{{ asset('storage/' . $item) }}" alt="" onerror="this.remove()" class="w-12 h-12 object-cover rounded-xl border shadow-xs">
+                                                                <x-common.responsive-image :path="$item" sizes="48px" onerror="this.remove()" class="w-12 h-12 object-cover rounded-xl border shadow-xs" />
                                                             @endif
                                                         @endforeach
                                                     @endif

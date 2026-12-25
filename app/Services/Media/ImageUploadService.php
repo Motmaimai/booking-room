@@ -14,6 +14,10 @@ use Throwable;
 
 class ImageUploadService
 {
+    private const VARIANT_WIDTHS = [320, 768, 1280];
+
+    private const MAX_COLOR_PROFILE_BYTES = 65536;
+
     private const FORMATS = [
         'image/jpeg' => 'jpg',
         'image/png' => 'png',
@@ -75,27 +79,16 @@ class ImageUploadService
         }
 
         [$bytes, $extension, $variants] = $this->prepare($source, $profile, $field);
-        if ($disk !== 'public' || ($directory ?? $settings['directory']) !== 'places') {
-            $variants = [];
+        if ($disk !== 'public' || ($directory ?? $settings['directory']) !== $settings['directory']) {
+            $variants = null;
         }
-        $prefix = $variants ? 'v1v-' : 'v1-';
-        $path = trim($directory ?? $settings['directory'], '/').'/'.$prefix.Str::uuid().'.'.$extension;
-        try {
-            foreach ($variants as $width => $variant) {
-                $this->write($disk, self::variantPath($path, $width), $variant, 'image/webp', $visibility);
-            }
-            $this->write($disk, $path, $bytes, getimagesizefromstring($bytes)['mime'], $visibility);
-        } catch (Throwable $failure) {
-            $this->discard([$path], $disk);
-
-            throw $failure;
-        }
+        $path = $this->publish($bytes, $extension, $variants, $disk, $directory ?? $settings['directory'], $visibility);
 
         if (config('image.metrics_enabled')) {
             rescue(fn () => Log::info('Image stored', [
                 'profile' => $profile, 'disk' => $disk, 'format' => $extension,
                 'input_bytes' => strlen($source), 'output_bytes' => strlen($bytes),
-                'variant_bytes' => array_sum(array_map(strlen(...), $variants)),
+                'variant_bytes' => array_sum(array_map(strlen(...), $variants ?? [])),
                 'elapsed_ms' => round((hrtime(true) - $started) / 1_000_000, 1),
             ]), report: false);
         }
@@ -103,15 +96,47 @@ class ImageUploadService
         return $path;
     }
 
-    public function preview(string $source, string $profile): array
+    /** Name, main file and variants. The main file is written last, so a path that exists is complete. */
+    private function publish(string $bytes, string $extension, ?array $variants, string $disk, string $directory, ?string $visibility): string
     {
-        [$bytes, $extension, $variants] = $this->prepare($source, $profile, 'image');
+        $info = getimagesizefromstring($bytes);
+        // The v2 name records the size, which tells views the dimensions and the variants that exist.
+        $prefix = $variants === null ? 'v1-' : "v2-{$info[0]}x{$info[1]}-";
+        $path = trim($directory, '/').'/'.$prefix.Str::uuid().'.'.$extension;
+        try {
+            foreach ($variants ?? [] as $width => $variant) {
+                $this->write($disk, self::variantPath($path, $width), $variant, 'image/webp', $visibility);
+            }
+            $this->write($disk, $path, $bytes, $info['mime'], $visibility);
+        } catch (Throwable $failure) {
+            $this->discard([$path], $disk);
+
+            throw $failure;
+        }
+
+        return $path;
+    }
+
+    /** Stores an already accepted image again with variants. Returns null when its format has to stay as it is. */
+    public function storeAgain(string $source, string $profile): ?string
+    {
+        [$bytes, $extension, $variants] = $this->prepare($source, $profile, 'image', strlen($source));
+
+        return $variants === null
+            ? null
+            : $this->publish($bytes, $extension, $variants, 'public', config("image.profiles.$profile.directory"), null);
+    }
+
+    public function preview(string $source, string $profile, ?int $maxBytes = null): array
+    {
+        [$bytes, $extension, $variants] = $this->prepare($source, $profile, 'image', $maxBytes);
         [$width, $height] = getimagesizefromstring($bytes);
 
         return [
             'source_bytes' => strlen($source),
             'output_bytes' => strlen($bytes),
-            'variant_bytes' => array_sum(array_map(strlen(...), $variants)),
+            'variant_bytes' => array_sum(array_map(strlen(...), $variants ?? [])),
+            'has_variants' => $variants !== null,
             'format' => $extension,
             'width' => $width,
             'height' => $height,
@@ -133,10 +158,10 @@ class ImageUploadService
         return $path;
     }
 
-    private function prepare(string $source, string $profile, string $field): array
+    private function prepare(string $source, string $profile, string $field, ?int $maxBytes = null): array
     {
         $settings = config("image.profiles.$profile");
-        if (strlen($source) > $settings['kib'] * 1024) {
+        if (strlen($source) > ($maxBytes ?? $settings['kib'] * 1024)) {
             $this->invalid($field, __('The uploaded image exceeds the file size limit.'));
         }
         $info = @getimagesizefromstring($source);
@@ -162,16 +187,50 @@ class ImageUploadService
             }
         }
         [$bytes, $extension] = $this->process($source, $extension, $edge, $settings, $field);
-        return [$bytes, $extension, $profile === 'checkin' ? $this->checkinVariants($bytes, $extension) : []];
+        return [$bytes, $extension, ($settings['variants'] ?? false) ? $this->variants($bytes, $extension) : null];
     }
 
+    /** Path of the variant with exactly this width, or the image itself when there is none. */
     public static function variantPath(string $path, int $width): string
     {
-        if (! in_array($width, [320, 768], true) || ! preg_match('~^places/v1v-[a-f0-9-]{36}\.[a-z]+$~D', $path)) {
-            return $path;
+        return self::variantPaths($path)[$width] ?? $path;
+    }
+
+    /** @return array{int, int}|null Width and height, known only for images stored with a v2 name. */
+    public static function dimensions(string $path): ?array
+    {
+        return preg_match('~^[a-z-]+/v2-(\d+)x(\d+)-[a-f0-9-]{36}\.[a-z]+$~D', $path, $match)
+            ? [(int) $match[1], (int) $match[2]]
+            : null;
+    }
+
+    public static function srcset(string $path): string
+    {
+        $candidates = self::variantPaths($path);
+        if ($candidates && $dimensions = self::dimensions($path)) {
+            $candidates[$dimensions[0]] = $path;
         }
 
-        return pathinfo($path, PATHINFO_DIRNAME).'/'.pathinfo($path, PATHINFO_FILENAME)."-{$width}.webp";
+        return implode(', ', array_map(
+            fn (string $candidate, int $width) => self::publicUrl($candidate)." {$width}w",
+            $candidates,
+            array_keys($candidates),
+        ));
+    }
+
+    /** @return array<int, string> Path by width. */
+    private static function variantPaths(string $path): array
+    {
+        if ($dimensions = self::dimensions($path)) {
+            $widths = array_filter(self::VARIANT_WIDTHS, fn (int $width) => $width < $dimensions[0]);
+        } elseif (preg_match('~^places/v1v-[a-f0-9-]{36}\.[a-z]+$~D', $path)) {
+            $widths = [320, 768];
+        } else {
+            return [];
+        }
+        $name = pathinfo($path, PATHINFO_DIRNAME).'/'.pathinfo($path, PATHINFO_FILENAME);
+
+        return array_combine($widths, array_map(fn (int $width) => "$name-$width.webp", $widths));
     }
 
     public static function publicUrl(string $path): string
@@ -218,27 +277,32 @@ class ImageUploadService
         }
     }
 
-    private function checkinVariants(string $bytes, string $extension): array
+    /** @return array<int, string>|null Encoded variants by width, or null when the format has to stay as uploaded. */
+    private function variants(string $bytes, string $extension): ?array
     {
         $info = getimagesizefromstring($bytes);
-        if ($info[0] <= 768 || ! function_exists('imagewebp') || ! in_array($extension, ['jpg', 'png', 'webp'], true)
-            || str_contains($bytes, 'ANIM') || str_contains($bytes, 'acTL') || str_contains($bytes, 'iCCP')
-            || str_contains($bytes, "ICC_PROFILE\0") || str_contains($bytes, 'ICCP') || str_contains($bytes, 'cICP')) {
+        if (! function_exists('imagewebp') || ! in_array($extension, ['jpg', 'png', 'webp'], true)
+            || str_contains($bytes, 'ANIM') || str_contains($bytes, 'acTL') || str_contains($bytes, 'cICP')) {
+            return null;
+        }
+        $widths = array_filter(self::VARIANT_WIDTHS, fn (int $width) => $width < $info[0]);
+        if (! $widths) {
             return [];
         }
 
         $source = @imagecreatefromstring($bytes);
         if (! $source) {
-            return [];
+            return null;
         }
+        $profile = $this->colorProfile($bytes, $extension);
         $variants = [];
-        foreach ([320, 768] as $width) {
+        foreach ($widths as $width) {
             $height = max(1, (int) round($info[1] * $width / $info[0]));
             $image = imagecreatetruecolor($width, $height);
             imagealphablending($image, false);
             imagesavealpha($image, true);
             imagecopyresampled($image, $source, 0, 0, 0, 0, $width, $height, $info[0], $info[1]);
-            $variants[$width] = $this->encode($image, 'webp', 80);
+            $variants[$width] = $this->embedColorProfile($this->encode($image, 'webp', 80), $profile, $width, $height);
         }
 
         return $variants;
@@ -333,11 +397,13 @@ class ImageUploadService
 
     private function process(string $source, string $extension, int $edge, array $settings, string $field): array
     {
-        // Retain formats GD would flatten or color profiles it cannot convert safely.
+        // GD ignores ICC profiles, so the profile is carried over to the WebP output. PNG output cannot carry it.
+        $profile = $this->colorProfile($source, $extension);
+        // Retain formats GD would flatten.
         $preserve = $extension === 'gif'
-            || ($extension === 'webp' && (str_contains($source, 'ANIM') || str_contains($source, 'ICCP')))
-            || ($extension === 'png' && (str_contains($source, 'acTL') || str_contains($source, 'iCCP') || str_contains($source, 'cICP')))
-            || ($extension === 'jpg' && str_contains($source, "ICC_PROFILE\0"));
+            || ($extension === 'webp' && str_contains($source, 'ANIM'))
+            || ($extension === 'png' && (str_contains($source, 'acTL') || str_contains($source, 'cICP')))
+            || ($profile !== null && ($settings['lossless'] ?? false));
         if ($preserve) {
             return [$source, $extension];
         }
@@ -391,6 +457,9 @@ class ImageUploadService
             ? ($extension === 'jpg' && ! ($settings['lossless'] ?? false) ? 'jpg' : 'png')
             : 'webp';
         $bytes = $this->encode($image, $output, $settings['quality']);
+        if ($output === 'webp') {
+            $bytes = $this->embedColorProfile($bytes, $profile, $width, $height);
+        }
         if ($scale === 1 && ! $sensitive && ($settings['lossless'] ?? false) && $extension === 'png') {
             return strlen($source) < strlen($bytes) ? [$source, $extension] : [$bytes, $output];
         }
@@ -399,6 +468,54 @@ class ImageUploadService
         }
 
         return [$bytes, $output];
+    }
+
+    private function colorProfile(string $source, string $extension): ?string
+    {
+        $profile = '';
+        if ($extension === 'jpg') {
+            $parts = [];
+            $offset = 0;
+            while (($offset = strpos($source, "ICC_PROFILE\0", $offset)) !== false) {
+                if ($offset + 14 > strlen($source)) {
+                    break;
+                }
+                $length = unpack('n', $source, $offset - 2)[1];
+                // Embedded secondary images can repeat the segments, the first set belongs to the photo.
+                $parts[ord($source[$offset + 12])] ??= substr($source, $offset + 14, max(0, $length - 16));
+                $offset += 14;
+            }
+            ksort($parts);
+            $profile = implode('', $parts);
+        } elseif ($extension === 'png' && ($offset = strpos($source, 'iCCP')) !== false) {
+            $data = substr($source, $offset + 4, unpack('N', $source, $offset - 4)[1]);
+            $name = strpos($data, "\0");
+            $profile = $name === false ? '' : (string) @gzuncompress(substr($data, $name + 2), self::MAX_COLOR_PROFILE_BYTES);
+        } elseif ($extension === 'webp' && substr($source, 12, 4) === 'VP8X' && substr($source, 30, 4) === 'ICCP') {
+            $profile = substr($source, 38, unpack('V', $source, 34)[1]);
+        }
+
+        // GD always decodes to RGB, profiles of other color spaces no longer apply.
+        return strlen($profile) >= 128 && strlen($profile) <= self::MAX_COLOR_PROFILE_BYTES
+            && substr($profile, 16, 4) === 'RGB ' && substr($profile, 36, 4) === 'acsp' ? $profile : null;
+    }
+
+    private function embedColorProfile(string $webp, ?string $profile, int $width, int $height): string
+    {
+        $type = substr($webp, 12, 4);
+        if ($profile === null || ! in_array($type, ['VP8 ', 'VP8X'], true)) {
+            return $webp;
+        }
+        $flags = 0x20;
+        $chunks = substr($webp, 12);
+        if ($type === 'VP8X') {
+            $flags |= ord($webp[20]);
+            $chunks = substr($webp, 30);
+        }
+        $body = 'WEBPVP8X'.pack('VV', 10, $flags).substr(pack('V', $width - 1), 0, 3).substr(pack('V', $height - 1), 0, 3)
+            .'ICCP'.pack('V', strlen($profile)).$profile.(strlen($profile) % 2 ? "\0" : '').$chunks;
+
+        return 'RIFF'.pack('V', strlen($body)).$body;
     }
 
     private function encode(GdImage $image, string $output, int $quality): string
@@ -441,7 +558,7 @@ class ImageUploadService
     {
         foreach ($paths as $path) {
             try {
-                Storage::disk($disk)->delete(array_unique([$path, self::variantPath($path, 320), self::variantPath($path, 768)]));
+                Storage::disk($disk)->delete([$path, ...array_values(self::variantPaths($path))]);
             } catch (Throwable $failure) {
                 report($failure);
             }

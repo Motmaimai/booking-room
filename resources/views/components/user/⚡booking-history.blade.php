@@ -180,8 +180,8 @@ new class extends Component {
                                 <div class="relative h-40 overflow-hidden rounded-2xl bg-paper-200 sm:h-auto sm:min-h-[8.5rem]">
                                     <span class="absolute inset-0 flex items-center justify-center text-ink/20" aria-hidden="true"><i class="fa-solid fa-bed text-3xl"></i></span>
                                     @if($roomImg)
-                                        <img src="{{ Storage::url($roomImg->image) }}" alt="" loading="lazy" onerror="this.remove()"
-                                             class="relative h-full w-full object-cover {{ $cancelled ? 'grayscale' : '' }}">
+                                        <x-common.responsive-image :path="$roomImg->image" sizes="(min-width: 640px) 136px, 100vw" onerror="this.remove()"
+                                             class="relative h-full w-full object-cover {{ $cancelled ? 'grayscale' : '' }}" />
                                     @endif
                                     <span class="ck-postmark absolute bottom-2 right-2 h-[70px] w-[70px] bg-white/90 p-1 text-[8px] {{ $style['stamp'] }}" aria-hidden="true">
                                         <i class="fa-solid {{ $style['icon'] }} mb-0.5 text-xs"></i>

@@ -9,6 +9,7 @@ use Illuminate\Notifications\Notifiable;
 use Spatie\Permission\Traits\HasRoles;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use App\Mail\ResetPasswordMail;
+use App\Services\Media\ImageUploadService;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Filament\Models\Contracts\FilamentUser;
@@ -133,7 +134,7 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     public function getAvatarUrlAttribute()
     {
         if ($this->avatar) {
-            return Storage::url($this->avatar);
+            return ImageUploadService::publicUrl(ImageUploadService::variantPath($this->avatar, 320));
         }
 
         return 'https://ui-avatars.com/api/?name=' . urlencode($this->name) . '&color=FFFFFF&background=F43F5E';

@@ -176,7 +176,7 @@ new class extends Component
                             <span class="absolute inset-x-2 bottom-1.5 truncate text-center font-hand text-lg text-ink/60">
                                 {{ $coverUrl ? __('01273208-3d99-47e8-8453-e70d52e6c18b') : __('e80b7fd1-5820-426f-8508-4c9641f477a9') }}
                             </span>
-                            <input id="itin-cover" type="file" wire:model="thumbnail" accept=".jpg,.jpeg,.png,.webp,.gif" class="sr-only"
+                            <input id="itin-cover" type="file" {!! image_upload_attributes('itinerary_cover') !!} wire:model="thumbnail" accept=".jpg,.jpeg,.png,.webp,.gif" class="sr-only"
                                 @error('thumbnail') aria-invalid="true" aria-describedby="itin-cover-error" @enderror>
                         </label>
                         <p class="mt-3 text-center text-[11px] text-ink/40">{{ __('b1e6a95c-8c2b-4035-bb23-5f22a88ea176') }}</p>
@@ -309,7 +309,7 @@ new class extends Component
                                                     class="inline-flex cursor-pointer items-center gap-2 rounded-xl border-2 border-dashed border-paper-300 bg-white px-3 py-2 text-xs font-bold text-ink/60 transition hover:border-rose-300 hover:text-rose-600 focus-within:ring-2 focus-within:ring-rose-500">
                                                     <span x-show="!uploading"><i class="fa-solid fa-paperclip mr-1" aria-hidden="true"></i>{{ __('f5ca84cd-3ea9-48fc-b05b-1209539f327d') }}</span>
                                                     <span x-show="uploading" style="display: none;" role="status"><i class="fa-solid fa-spinner fa-spin mr-1 text-rose-500" aria-hidden="true"></i>{{ __('4d8ba879-a542-445b-a4bb-79f2b549b05f') }} <span x-text="progress + '%'"></span></span>
-                                                    <input id="act-photos-{{ $index }}-{{ $actIndex }}" type="file" multiple accept=".jpg,.jpeg,.png,.webp,.gif" class="sr-only"
+                                                    <input id="act-photos-{{ $index }}-{{ $actIndex }}" type="file" {!! image_upload_attributes('itinerary_activity') !!} multiple accept=".jpg,.jpeg,.png,.webp,.gif" class="sr-only"
                                                         wire:model="{{ $field }}.thumbnail_upload" aria-label="{{ __('4b42f969-4496-420a-8ca3-81b7d3cc3293') }}">
                                                 </label>
                                                 <p x-show="failed" style="display: none;" class="w-full text-xs font-semibold text-rose-600" role="alert">
