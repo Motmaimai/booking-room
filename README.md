@@ -26,6 +26,7 @@ Các công nghệ được định hướng/sử dụng theo README hiện tại
 -   **Backend:** Laravel, PHP
 -   **View/UI:** Blade, Tailwind CSS
 -   **Tương tác giao diện:** Livewire nếu module hiện tại đang sử dụng
+-   **App mobile:** React Native (Expo) trong `mobile/`, gọi API `/api/v1`
 -   **Database:** MySQL hoặc MariaDB
 -   **Routing:** Laravel routes
 -   **Authentication/Authorization:** Laravel Auth, middleware và cơ chế
@@ -48,6 +49,13 @@ liệu này.
 -   Danh sách và chi tiết địa điểm
 -   Khám phá hành trình du lịch
 -   Các trang chính sách và thông tin
+
+### App mobile cho khách check-in
+
+-   Bảng tin, bản đồ, đăng địa điểm, bình luận, theo dõi
+-   Đóng dấu bằng GPS, sổ lưu bút, hộ chiếu 63 tỉnh thành, bộ sưu tập
+-   Không phục vụ chủ khách sạn (quản lý booking trên web)
+-   Cách chạy, giới hạn và phần chưa làm: `docs/mobile-app.md`
 
 ### Tài khoản người dùng
 
@@ -102,7 +110,9 @@ resources/
 
 routes/
 ├── web.php
-└── api.php                # Nếu dự án có API
+└── api.php                # Bản đồ trang chủ và API v1 cho app mobile
+
+mobile/                    # App React Native (Expo), xem docs/mobile-app.md
 
 tests/
 ├── Feature/
@@ -227,8 +237,8 @@ thành:
 2.  **Booking:** đặt phòng, quản lý booking và công cụ dành cho chủ
     khách sạn.
 3.  **Cộng đồng:** feed, bình luận, like và theo dõi.
-4.  **Mở rộng:** gợi ý địa điểm bằng AI, lập lịch trình bằng AI và ứng
-    dụng di động.
+4.  **Mở rộng:** gợi ý địa điểm bằng AI, lập lịch trình bằng AI; đưa app
+    mobile lên App Store và Google Play.
 5.  **Tích hợp tùy nhu cầu:** cổng thanh toán, notification center,
     analytics và API booking.
 

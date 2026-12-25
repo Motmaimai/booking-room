@@ -86,6 +86,12 @@ class Place extends Model
         return $this->hasMany(PlaceComment::class)->latest();
     }
 
+    /** Con dấu "Tôi đã đến đây" của những người đã ghé (app mobile). */
+    public function visits()
+    {
+        return $this->hasMany(PlaceVisit::class)->latest();
+    }
+
     public function favoritePlaces()
     {
         return $this->hasMany(FavoritePlace::class, 'place_id');

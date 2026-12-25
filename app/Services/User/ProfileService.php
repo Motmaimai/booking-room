@@ -70,9 +70,4 @@ class ProfileService
     {
         $user?->update(['locale' => $locale]);
     }
-
-    public function setPushSubscription(User $user, string $oneSignalId): void
-    {
-        $user->update(['onesignal_id' => $oneSignalId]);
-    }
 }

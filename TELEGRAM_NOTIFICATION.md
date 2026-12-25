@@ -11,7 +11,7 @@ dòng tiền nội bộ và cảnh báo kỹ thuật được đẩy về Telegr
 |---|---|
 | Nền tảng | Laravel 12, PHP 8.3, Livewire 4 (component single-file `resources/views/components/**/⚡*.blade.php`), Filament 5 (`/admin-checkinnao`), spatie/laravel-permission |
 | Queue | `QUEUE_CONNECTION=database`; đã có job `SendInactivityReminderJob`, lệnh gửi mail theo lịch (`routes/console.php`) |
-| Thông báo có sẵn | Thông báo trong app (`notifications` + OneSignal), email (`app/Mail`) |
+| Thông báo có sẵn | Thông báo trong app (`notifications`), email (`app/Mail`) |
 | Social / check-in | **Check-in = bài đăng địa điểm (`Place`) kèm ảnh**, đăng là hiển thị ngay (`is_published=true`, admin ẩn được). **Bài viết dài = Lịch trình (`Itinerary`)**. Có thích / bình luận / lưu (`place_likes`, `place_comments`, `favorite_places`, `itinerary_likes`, `itinerary_comments`, `favorite_itineraries`) |
 | Không tồn tại | Theo dõi người dùng, chia sẻ phía server (chỉ là modal copy link), **báo cáo vi phạm**, video, đánh giá địa điểm (chỉ có đánh giá khách sạn) |
 | Khách sạn | Chủ khách sạn đăng ký kèm khách sạn ở trạng thái `is_active=false`; quản trị viên bật `is_active` trong Filament = **duyệt**. Hạng phòng (`room_types`), giá theo thứ (`room_type_prices`), tiện ích, ảnh, đánh giá (`reviews`) |

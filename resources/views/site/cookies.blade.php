@@ -31,11 +31,10 @@
             ['group' => 'Thiết yếu', 'tone' => 'bg-emerald-50 text-emerald-700 ring-emerald-200', 'name' => 'XSRF-TOKEN', 'owner' => 'CheckIn Nào', 'purpose' => 'Mã bảo mật chống giả mạo yêu cầu (CSRF) khi gửi biểu mẫu.', 'life' => 'Cùng thời hạn phiên'],
             ['group' => 'Thiết yếu', 'tone' => 'bg-emerald-50 text-emerald-700 ring-emerald-200', 'name' => 'remember_web_*', 'owner' => 'CheckIn Nào', 'purpose' => 'Chỉ tạo khi bạn chọn “Ghi nhớ đăng nhập”, giúp không phải đăng nhập lại.', 'life' => 'Tối đa khoảng 400 ngày hoặc đến khi bạn đăng xuất'],
             ['group' => 'Phân tích', 'tone' => 'bg-sky-50 text-sky-700 ring-sky-200', 'name' => '_ga, _ga_*', 'owner' => 'Google Analytics', 'purpose' => 'Thống kê lượt truy cập, trang được xem nhiều để cải thiện trải nghiệm.', 'life' => 'Tối đa 2 năm'],
-            ['group' => 'Thông báo', 'tone' => 'bg-amber-50 text-amber-700 ring-amber-200', 'name' => 'Bộ nhớ trình duyệt (OneSignal)', 'owner' => 'OneSignal', 'purpose' => 'Ghi nhớ việc bạn đã bật thông báo đẩy và mã thiết bị nhận thông báo.', 'life' => 'Đến khi bạn tắt thông báo hoặc xoá dữ liệu trình duyệt'],
         ];
     @endphp
 
-    <x-legal.page current="cookies" icon="fa-cookie-bite" updated="22/10/2026"
+    <x-legal.page current="cookies" icon="fa-cookie-bite" updated="25/12/2026"
         eyebrow="Bánh quy trong ba lô"
         title="Chính sách cookie"
         intro="CheckIn Nào dùng cookie và bộ nhớ trình duyệt để giữ bạn đăng nhập an toàn, bảo vệ biểu mẫu và hiểu cách cộng đồng sử dụng nền tảng. Dưới đây là danh sách cụ thể và cách bạn kiểm soát chúng."
@@ -54,11 +53,10 @@
         </x-legal.section>
 
         <x-legal.section id="phan-loai" no="2" title="Các loại cookie chúng tôi sử dụng">
-            <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 @foreach([
                     ['fa-key', 'Thiết yếu', 'Bắt buộc để đăng nhập, đặt phòng và bảo mật biểu mẫu. Không thể tắt nếu muốn dùng các tính năng này.'],
                     ['fa-chart-line', 'Phân tích', 'Giúp chúng tôi biết trang nào hữu ích, nơi nào chậm để tối ưu. Dữ liệu được tổng hợp, không dùng để nhận diện bạn.'],
-                    ['fa-bell', 'Thông báo', 'Chỉ hoạt động khi bạn đồng ý nhận thông báo đẩy trên trình duyệt.'],
                 ] as [$icon, $t, $d])
                     <div class="rounded-2xl bg-paper-50 px-4 py-4 ring-1 ring-paper-300">
                         <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-rose-50 text-rose-500" aria-hidden="true"><i class="fa-solid {{ $icon }} text-sm"></i></span>
@@ -116,7 +114,6 @@
         <x-legal.section id="ben-thu-ba" no="4" title="Dịch vụ bên thứ ba">
             <ul>
                 <li><strong>Google Analytics:</strong> đo lường lượt truy cập để cải thiện nền tảng. Bạn có thể từ chối bằng <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener">tiện ích chặn Google Analytics</a>.</li>
-                <li><strong>OneSignal:</strong> gửi thông báo đẩy khi bạn đồng ý nhận thông báo trên trình duyệt.</li>
                 <li><strong>OpenStreetMap:</strong> bản đồ nhúng trên trang chi tiết có thể đặt cookie riêng của OpenStreetMap khi được tải.</li>
                 <li><strong>Phông chữ & biểu tượng</strong> (Google Fonts, cdnjs): được tải từ máy chủ bên ngoài; các dịch vụ này có thể nhận địa chỉ IP của bạn khi tải tệp nhưng chúng tôi không dùng chúng để đặt cookie.</li>
             </ul>
@@ -137,7 +134,6 @@
                     </a>
                 @endforeach
             </div>
-            <p>Để ngừng nhận thông báo đẩy, hãy tắt quyền thông báo của CheckIn Nào trong cài đặt trang web của trình duyệt.</p>
             <blockquote class="rounded-r-2xl border-l-4 border-amber-400 bg-amber-50 px-4 py-3 text-sm">
                 <strong>Lưu ý:</strong> nếu chặn cookie thiết yếu, bạn sẽ không thể đăng nhập, đặt phòng hoặc gửi các biểu mẫu trên CheckIn Nào.
             </blockquote>

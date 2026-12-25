@@ -23,7 +23,7 @@
         <meta name="twitter:description" content="Cam kết minh bạch về quyền an toàn vị trí GPS, thư viện hình ảnh và quyền kiểm soát dữ liệu cá nhân của bạn tại CheckinNao.">
         <meta name="twitter:image" content="{{ url('og-image.png') }}">
     @endpush
-    <x-legal.page current="privacy" icon="fa-shield-halved" updated="22/10/2026"
+    <x-legal.page current="privacy" icon="fa-shield-halved" updated="25/12/2026"
         eyebrow="Két sắt hành lý"
         title="Chính sách bảo mật"
         intro="Quyền riêng tư của bạn quan trọng như hộ chiếu trong chuyến đi. Chính sách này giải thích CheckIn Nào thu thập dữ liệu gì, dùng để làm gì, chia sẻ với ai và bạn có những quyền nào."
@@ -65,7 +65,7 @@
                 <li><strong>Nội dung bạn đăng:</strong> địa điểm check-in, ảnh, lịch trình, bình luận, lượt thích, đánh giá và danh sách đã lưu.</li>
                 <li><strong>Thông tin đặt phòng:</strong> họ tên, số điện thoại, email, ngày nhận/trả phòng, số khách, ghi chú, phương thức và trạng thái thanh toán. Chúng tôi không thu thập hay lưu số thẻ ngân hàng.</li>
                 <li><strong>Thông tin đối tác:</strong> thông tin cơ sở lưu trú, số điện thoại liên hệ, số dư ví và lịch sử giao dịch rút tiền.</li>
-                <li><strong>Dữ liệu kỹ thuật:</strong> địa chỉ IP, loại trình duyệt, thiết bị, nhật ký truy cập và mã đăng ký nhận thông báo đẩy (nếu bạn bật thông báo).</li>
+                <li><strong>Dữ liệu kỹ thuật:</strong> địa chỉ IP, loại trình duyệt, thiết bị và nhật ký truy cập.</li>
             </ul>
         </x-legal.section>
 
@@ -80,7 +80,7 @@
             <ul>
                 <li>Tạo và quản lý tài khoản, hiển thị hồ sơ và nội dung bạn chia sẻ.</li>
                 <li>Xử lý đặt phòng, thanh toán, ký quỹ, hoàn tiền và hỗ trợ khi có sự cố.</li>
-                <li>Gửi thông báo cần thiết: xác nhận đặt phòng, bình luận mới, cập nhật hệ thống (qua email hoặc thông báo đẩy).</li>
+                <li>Gửi thông báo cần thiết: xác nhận đặt phòng, bình luận mới, cập nhật hệ thống (qua email hoặc thông báo trong ứng dụng).</li>
                 <li>Gợi ý địa điểm, lịch trình, chỗ nghỉ phù hợp và thống kê ẩn danh để cải thiện sản phẩm.</li>
                 <li>Phát hiện, ngăn chặn gian lận, spam, tấn công hệ thống và thực hiện nghĩa vụ theo yêu cầu của pháp luật.</li>
             </ul>
@@ -90,7 +90,7 @@
             <p><strong>Nguyên tắc:</strong> CheckIn Nào <strong>không bán, không cho thuê</strong> dữ liệu cá nhân. Dữ liệu chỉ được chia sẻ trong các trường hợp cần thiết sau:</p>
             <ul>
                 <li><strong>Cơ sở lưu trú bạn đặt:</strong> nhận họ tên, số điện thoại, email, ngày lưu trú, số khách và ghi chú để chuẩn bị phòng và liên hệ với bạn.</li>
-                <li><strong>Nhà cung cấp dịch vụ kỹ thuật:</strong> dịch vụ gửi email, thông báo đẩy (OneSignal), phân tích truy cập (Google Analytics), bản đồ (OpenStreetMap) và tạo mã QR chuyển khoản (VietQR — chỉ nhận số tiền và mã đặt phòng). Các bên này chỉ được xử lý dữ liệu trong phạm vi dịch vụ cung cấp cho chúng tôi.</li>
+                <li><strong>Nhà cung cấp dịch vụ kỹ thuật:</strong> dịch vụ gửi email, phân tích truy cập (Google Analytics), bản đồ (OpenStreetMap) và tạo mã QR chuyển khoản (VietQR — chỉ nhận số tiền và mã đặt phòng). Các bên này chỉ được xử lý dữ liệu trong phạm vi dịch vụ cung cấp cho chúng tôi.</li>
                 <li><strong>Cơ quan nhà nước có thẩm quyền:</strong> khi có yêu cầu hợp pháp theo quy định của pháp luật Việt Nam.</li>
             </ul>
         </x-legal.section>

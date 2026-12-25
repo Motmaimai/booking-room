@@ -7,7 +7,6 @@ use App\Listeners\UpdateUserDeviceInfoOnLogin;
 use App\Models\Booking;
 use App\Models\Hotel;
 use App\Models\Itinerary;
-use App\Models\Notification;
 use App\Models\Place;
 use App\Models\PlaceImage;
 use App\Models\Review;
@@ -15,7 +14,6 @@ use App\Models\RoomType;
 use App\Models\RoomTypePrice;
 use App\Models\Transaction;
 use App\Models\User;
-use App\Observers\NotificationObserver;
 use App\Observers\Telegram\BookingTelegramObserver;
 use App\Observers\Telegram\CommunityTelegramObserver;
 use App\Observers\Telegram\HotelTelegramObserver;
@@ -63,7 +61,6 @@ class AppServiceProvider extends ServiceProvider
             return $user->hasRole('super_admin') ? true : null;
         });
         Event::listen(Login::class, UpdateUserDeviceInfoOnLogin::class);
-        Notification::observe(NotificationObserver::class);
 
         $this->registerTelegramNotifications();
         $this->registerMapDiscovery();

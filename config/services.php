@@ -35,11 +35,6 @@ return [
         ],
     ],
 
-    'onesignal' => [
-        'app_id' => env('ONESIGNAL_APP_ID'),
-        'api_key' => env('ONESIGNAL_REST_API_KEY'),
-    ],
-
     'google' => [
         'maps_key' => env('GOOGLE_MAPS_KEY'),
     ],

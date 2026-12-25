@@ -37,6 +37,6 @@ class Category extends Model
             $translation = $this->translations->where('locale', 'vi')->first();
         }
 
-        return $translation ? $translation->name : $this->attributes['name'];
+        return $translation ? $translation->name : $this->attributes['name'] ?? $this->slug;
     }
 }

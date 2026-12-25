@@ -15,10 +15,11 @@ use Illuminate\Support\Facades\Storage;
 use Filament\Models\Contracts\FilamentUser;
 use App\Notifications\VerifyEmail;
 use Filament\Panel;
+use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable implements FilamentUser, MustVerifyEmail
 {
-    use HasFactory, Notifiable, HasRoles, HasUlids;
+    use HasApiTokens, HasFactory, Notifiable, HasRoles, HasUlids;
 
     /**
      * Định nghĩa các hằng số Role để tránh dùng "magic strings" trong code.
@@ -56,7 +57,6 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
         'cover_photo',
         'locale',
         'is_verified',
-        'onesignal_id'
     ];
 
     /**
@@ -172,6 +172,22 @@ class User extends Authenticatable implements FilamentUser, MustVerifyEmail
     public function places()
     {
         return $this->hasMany(Place::class);
+    }
+
+    public function visits()
+    {
+        return $this->hasMany(PlaceVisit::class);
+    }
+
+    /** Những người mà người dùng này đang theo dõi. */
+    public function following()
+    {
+        return $this->belongsToMany(self::class, 'user_follows', 'follower_id', 'followed_id')->withTimestamps();
+    }
+
+    public function followers()
+    {
+        return $this->belongsToMany(self::class, 'user_follows', 'followed_id', 'follower_id')->withTimestamps();
     }
 
     public function itineraries()

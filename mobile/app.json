@@ -1,0 +1,59 @@
+{
+  "expo": {
+    "name": "Checkin Nào",
+    "slug": "checkinnao",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.checkinnao.app"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#DB5C6D",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "com.checkinnao.app"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/logo.png",
+          "imageWidth": 140,
+          "backgroundColor": "#FBF6EE"
+        }
+      ],
+      "expo-secure-store",
+      "expo-image",
+      "expo-sharing",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Checkin Nào dùng vị trí để tìm địa điểm quanh bạn và xác nhận con dấu khi bạn đến nơi."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Chọn ảnh để đăng địa điểm check-in.",
+          "cameraPermission": "Chụp ảnh địa điểm check-in.",
+          "microphonePermission": false
+        }
+      ]
+    ],
+    "scheme": "checkinnao",
+    "backgroundColor": "#FBF6EE"
+  }
+}

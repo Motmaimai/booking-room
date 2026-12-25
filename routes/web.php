@@ -31,7 +31,6 @@ Route::get('/place/{slug}', [SiteController::class, 'placeDetail'])->name('place
 Route::get('/hotel/{slug}', [HotelController::class, 'detail'])->name('hotel.detail');
 
 Route::middleware('auth')->group(function () {
-    Route::post('/update-onesignal-id', [UserController::class, 'updateOneSignalId']);
     Route::get('/user/notifications', [UserController::class, 'notifications'])->name('user.notifications');
 });
 

@@ -43,11 +43,15 @@ Filament (`app/Filament`) là tầng giao diện quản trị riêng; widget th�
 | Wallet | `WithdrawalService` | Rút tiền: khoá dòng ví, kiểm tra số dư, tạo giao dịch chi trả |
 | Hotel | `HotelProfileService`, `HotelImageService`, `HotelAmenityService`, `RoomTypeService` | Chủ khách sạn tự quản lý hồ sơ, ảnh, tiện ích, hạng phòng — luôn giới hạn trong khách sạn được truyền vào |
 | Community | `PlaceEngagementService`, `ItineraryEngagementService`, `ActivityNotifier` | Thích / lưu / bình luận, thông báo gộp cho chủ bài viết |
+| | `PlaceVisitService`, `FollowService` | App mobile: đóng dấu bằng GPS + sổ lưu bút, theo dõi người dùng |
+| Passport | `PassportQuery`, `LeaderboardQuery` | App mobile: con dấu tỉnh, chuỗi tuần, bộ sưu tập, bảng xếp hạng — xem [`mobile-app.md`](mobile-app.md) |
 | Place | `PlaceService`, `PlaceFeedQuery`, `HomeFeedQuery`, `ProvinceLocator` | Vòng đời bài check-in, bảng tin, xác định tỉnh từ GPS |
+| | `MobileFeedQuery` | Bảng tin, quanh đây và gợi ý điểm đến cho app mobile |
 | Itinerary | `ItineraryService` | Tạo / sửa (đồng bộ ngày) / xoá lịch trình, lưu ảnh hoạt động |
 | Review | `ReviewService` | Gửi đánh giá khách sạn |
 | Notification | `UserNotificationService` | Hộp thư thông báo (riêng + hệ thống), đánh dấu đã đọc |
-| User | `RegistrationService`, `ProfileService` | Đăng ký (kèm khách sạn chờ duyệt), hồ sơ, avatar, ngôn ngữ, OneSignal |
+| User | `RegistrationService`, `ProfileService` | Đăng ký (kèm khách sạn chờ duyệt), hồ sơ, avatar, ngôn ngữ |
+| | `MobileSessionService` | Đăng nhập app mobile bằng Sanctum token, từ chối chủ khách sạn |
 | Telegram | `Telegram/TelegramNotificationService` + `Observers/Telegram/*` | Thông báo giám sát cho quản trị viên qua queue, chỉ sau commit — xem [`TELEGRAM_NOTIFICATION.md`](../TELEGRAM_NOTIFICATION.md). Service nghiệp vụ **không** gọi Telegram; sự kiện được bắt bằng observer |
 
 ## 3. Luồng dữ liệu — ví dụ thực tế

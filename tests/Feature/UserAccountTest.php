@@ -91,17 +91,6 @@ class UserAccountTest extends TestCase
         $this->assertSame('en', session('locale'));
     }
 
-    public function test_onesignal_id_is_saved(): void
-    {
-        $user = User::factory()->create();
-
-        $this->actingAs($user)->postJson('/update-onesignal-id', ['onesignal_id' => 'abc-123'])
-            ->assertOk()->assertJson(['success' => true]);
-        $this->assertSame('abc-123', $user->fresh()->onesignal_id);
-
-        $this->actingAs($user)->postJson('/update-onesignal-id', [])->assertUnprocessable();
-    }
-
     public function test_dashboard_avatar_upload_goes_through_profile_service(): void
     {
         Storage::fake('public');
